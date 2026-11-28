@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-11-28T13:53:02.195Z",
+  "generatedAt": "2026-11-28T21:31:56.976Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 53,
-    "month": 595,
-    "year": 3007,
-    "total": 3049,
+    "today": 89,
+    "month": 631,
+    "year": 3043,
+    "total": 3085,
     "currentStreak": 14,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 2980,
+      "commits": 3015,
       "issues": 1,
       "pullRequests": 7,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 53,
-    "month": 591,
-    "year": 2980,
-    "total": 3018
+    "today": 88,
+    "month": 626,
+    "year": 3015,
+    "total": 3053
   },
   "calendar": [
     {
@@ -2238,35 +2238,35 @@
     },
     {
       "date": "2026-11-27",
-      "count": 46,
+      "count": 63,
       "level": "FIRST_QUARTILE",
       "weekday": 5
     },
     {
       "date": "2026-11-28",
-      "count": 7,
+      "count": 26,
       "level": "FIRST_QUARTILE",
       "weekday": 6
     }
   ],
   "repos": {
-    "publicCount": 11,
+    "publicCount": 10,
     "totalStars": 28,
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60059297,
+        "bytes": 60026719,
         "percent": 86.3
       },
       {
         "name": "JavaScript",
-        "bytes": 5745047,
+        "bytes": 5774822,
         "percent": 8.3
       },
       {
         "name": "Python",
-        "bytes": 2825175,
-        "percent": 4.1
+        "bytes": 2792419,
+        "percent": 4
       },
       {
         "name": "CSS",
@@ -2313,7 +2313,7 @@
       "name": "Chess-Review",
       "description": "Free, open source chess game review. [Currently 1000+ active, weekly users]",
       "url": "https://github.com/T-Julsgaard/Chess-Review",
-      "pushedAt": "2026-11-28T13:44:06Z",
+      "pushedAt": "2026-11-28T19:12:03Z",
       "language": "JavaScript"
     },
     "featured": [
@@ -2322,7 +2322,7 @@
         "description": "Free, open source chess game review. [Currently 1000+ active, weekly users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-11-28T13:44:06Z",
+        "pushedAt": "2026-11-28T19:12:03Z",
         "stars": 28,
         "language": "JavaScript"
       },
@@ -2352,15 +2352,6 @@
         "pushedAt": "2026-08-13T19:58:36Z",
         "stars": 0,
         "language": "HTML"
-      },
-      {
-        "name": "bitcoin-mining-miningame",
-        "description": "A real-time visualization experiment that transforms live blockchain data into a skill-based clicker game. ",
-        "url": "https://github.com/T-Julsgaard/bitcoin-mining-miningame",
-        "homepageUrl": "https://t-julsgaard.github.io/bitcoin-mining-miningame/Bitcoin_Miner_Minigame/output/btc_miner_preview.html",
-        "pushedAt": "2026-08-13T19:45:52Z",
-        "stars": 0,
-        "language": "Python"
       }
     ]
   },
