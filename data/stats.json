@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-11-29T11:30:00.514Z",
+  "generatedAt": "2026-11-29T19:31:10.385Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 54,
-    "month": 659,
-    "year": 3071,
-    "total": 3113,
+    "today": 154,
+    "month": 776,
+    "year": 3188,
+    "total": 3230,
     "currentStreak": 15,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3043,
+      "commits": 3158,
       "issues": 1,
       "pullRequests": 7,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 53,
-    "month": 654,
-    "year": 3043,
-    "total": 3081
+    "today": 151,
+    "month": 769,
+    "year": 3158,
+    "total": 3196
   },
   "calendar": [
     {
@@ -2196,20 +2196,20 @@
     },
     {
       "date": "2026-11-27",
-      "count": 63,
-      "level": "FIRST_QUARTILE",
+      "count": 80,
+      "level": "SECOND_QUARTILE",
       "weekday": 5
     },
     {
       "date": "2026-11-28",
-      "count": 31,
+      "count": 49,
       "level": "FIRST_QUARTILE",
       "weekday": 6
     },
     {
       "date": "2026-11-29",
-      "count": 23,
-      "level": "FIRST_QUARTILE",
+      "count": 105,
+      "level": "SECOND_QUARTILE",
       "weekday": 0
     }
   ],
@@ -2274,10 +2274,10 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-11-29T02:48:42Z",
+      "name": "Software_engineering_project_sem1",
+      "description": "PowerBuddy: an offline electricity and water household simulation",
+      "url": "https://github.com/T-Julsgaard/Software_engineering_project_sem1",
+      "pushedAt": "2026-11-29T15:57:12Z",
       "language": "HTML"
     },
     "featured": [
