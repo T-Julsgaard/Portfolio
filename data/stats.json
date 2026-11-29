@@ -1,69 +1,27 @@
 {
-  "generatedAt": "2026-11-28T21:31:56.976Z",
+  "generatedAt": "2026-11-29T02:48:37.029Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 89,
-    "month": 631,
-    "year": 3043,
-    "total": 3085,
-    "currentStreak": 14,
+    "today": 53,
+    "month": 658,
+    "year": 3070,
+    "total": 3112,
+    "currentStreak": 15,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3015,
+      "commits": 3042,
       "issues": 1,
       "pullRequests": 7,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 88,
-    "month": 626,
-    "year": 3015,
-    "total": 3053
+    "today": 52,
+    "month": 653,
+    "year": 3042,
+    "total": 3080
   },
   "calendar": [
-    {
-      "date": "2025-11-23",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 0
-    },
-    {
-      "date": "2025-11-24",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 1
-    },
-    {
-      "date": "2025-11-25",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 2
-    },
-    {
-      "date": "2025-11-26",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 3
-    },
-    {
-      "date": "2025-11-27",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 4
-    },
-    {
-      "date": "2025-11-28",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 5
-    },
-    {
-      "date": "2025-11-29",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 6
-    },
     {
       "date": "2025-11-30",
       "count": 0,
@@ -2244,14 +2202,20 @@
     },
     {
       "date": "2026-11-28",
-      "count": 26,
+      "count": 31,
       "level": "FIRST_QUARTILE",
       "weekday": 6
+    },
+    {
+      "date": "2026-11-29",
+      "count": 22,
+      "level": "FIRST_QUARTILE",
+      "weekday": 0
     }
   ],
   "repos": {
     "publicCount": 10,
-    "totalStars": 28,
+    "totalStars": 29,
     "languages": [
       {
         "name": "HTML",
@@ -2310,11 +2274,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Chess-Review",
-      "description": "Free, open source chess game review. [Currently 1000+ active, weekly users]",
-      "url": "https://github.com/T-Julsgaard/Chess-Review",
-      "pushedAt": "2026-11-28T19:12:03Z",
-      "language": "JavaScript"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-11-28T21:32:01Z",
+      "language": "HTML"
     },
     "featured": [
       {
@@ -2323,7 +2287,7 @@
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
         "pushedAt": "2026-11-28T19:12:03Z",
-        "stars": 28,
+        "stars": 29,
         "language": "JavaScript"
       },
       {
