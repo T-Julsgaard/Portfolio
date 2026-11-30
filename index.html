@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ASCII Portrait — Interactive Prototype</title>
+<title>Portfolio | Thomas Julsgaard</title>
+<link rel="canonical" href="https://www.julsgaard.dev/">
+<meta name="googlebot" content="nosnippet">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
@@ -84,7 +86,7 @@
      Welcome hides both rails because its in-scene columns already navigate. */
 
   /* Only project surfaces that benefit from being experienced in place develop into the
-     Welcome facet: Wind and Bitcoin stay interactive; Chess develops to a still image. */
+     Welcome facet: Wind stays interactive; Chess develops to a video poster. */
   #project-live {
     position:fixed; left:0; top:0; z-index:6; width:720px; height:405px;
     transform-origin:top left; will-change:transform; visibility:hidden; opacity:0;
@@ -2301,14 +2303,6 @@ const PORTFOLIO_PROJECTS=[
     liveBase:'https://t-julsgaard.github.io/danish-wind-mapper/wind-asset-map/',
     visual:'wind', accent:'#69c7d5',
     blurb:"Python-based visualization tool that generates a dynamic map of Denmark's wind energy infrastructure. Features include interactive filtering for individual turbines, wind parks, and owner information, complete with financial data and capacity metrics."},
-  {id:'bitcoin-miningame', label:'Bitcoin miningame', repoName:'bitcoin-mining-miningame',
-    repo:'https://github.com/T-Julsgaard/bitcoin-mining-miningame',
-    actionUrl:'https://t-julsgaard.github.io/bitcoin-mining-miningame/', actionLabel:'TRY IT OUT',
-    liveMode:'rebased',
-    live:'https://t-julsgaard.github.io/bitcoin-mining-miningame/Bitcoin_Miner_Minigame/output/btc_miner_preview.html',
-    liveBase:'https://t-julsgaard.github.io/bitcoin-mining-miningame/Bitcoin_Miner_Minigame/output/',
-    visual:'bitcoin', accent:'#f2a900',
-    blurb:'A real-time visualization experiment that transforms live blockchain data into a skill-based clicker game. Connect directly to the Bitcoin mempool and watch actual, unconfirmed transactions stream into the browser in real time.'}
 ];
 
 // Traffic copy and observations are shared by the glyph stage and phone surfaces.
@@ -2882,7 +2876,7 @@ for(const r of [railAbout,railPortfolio]){
    The dossier is no longer a screen-space card. Welcome owns one auxiliary facet,
    hung on the same world plane to PORTFOLIO's right. Its terrain glyphs assemble
    the selected project's normalized frame and reorder in place on selection changes.
-   Wind and Bitcoin develop into projected iframes; Chess develops into a video poster.
+   Wind develops into a projected iframe; Chess develops into a video poster.
    Every project keeps its links as terrain-built stencil buttons. */
 const PROJECT_LIVE_W=720, PROJECT_LIVE_H=405;
 const projectLive=document.createElement('div');
@@ -4213,7 +4207,7 @@ function buildWelcomeTypeSpec(t,cell,x0,yTop){
   return {text:t, cells, cursorX, yTop, cell, w:stCols(t)*cell, h:7*cell};
 }
 const PROJECT_STAGE_W=21.5, PROJECT_STAGE_H=19.0;
-const PROJECT_SCREEN_W=14.8, PROJECT_SCREEN_H=8.325; // shared compact 16:9 surface for all five project dossiers
+const PROJECT_SCREEN_W=14.8, PROJECT_SCREEN_H=8.325; // shared compact 16:9 project surface
 const PROJECT_COPY_W=15.8, PROJECT_SCREEN_TOP=3.10, PROJECT_ACTION_TOP=-6.90;
 function projectStageArt(type){
   if(type==='chess') return [
@@ -4260,22 +4254,12 @@ function projectStageArt(type){
     ' . . . . . . . . . . +-------------+ . . ',
     ' . . . . . . . . . . | DATA FILTER ^| . '
   ];
-  return [
-    '              BITCOIN MINER                  ',
-    '       ==============================        ',
-    '                                              ',
-    '       CLICK TRANSACTIONS TO MINE BTC        ',
-    '       LIVE ON-CHAIN TRANSACTION DATA         ',
-    '       CURRENT BLOCK HEIGHT: LOADING          ',
-    '                                              ',
-    '       [ START MINING ] [ LEADERBOARD ]       ',
-    '                                              '
-  ];
+  return [];
 }
 function buildProjectStageLayout(p){
   const items=[], btns=[], W=PROJECT_STAGE_W, H=PROJECT_STAGE_H, top=H/2, bot=-H/2;
   /* The copy column is centred as one block, while each wrapped line stays left-aligned.
-     A shared column, screen top, and action row keep all five project dossiers congruent. */
+     All project layouts share a column, screen top, and action row. */
   const copyWidth=PROJECT_COPY_W; let copyLeft=-copyWidth/2;
   const putLine=(text,s,y,maxW,L,extra)=>{
     const t=asciiSafe(String(text)).toUpperCase(), q0=layoutLine(t,s), ss=q0.w>maxW?s*(maxW/q0.w):s, q=layoutLine(t,ss), x0=copyLeft;

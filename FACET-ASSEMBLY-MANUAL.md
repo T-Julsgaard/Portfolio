@@ -1,5 +1,11 @@
 # Facet Assembly Manual — how stops assemble content from the portrait's glyphs
 
+## 2026-11-30: Featured portfolio projects
+
+Welcome's portfolio column draws Case Studies and four featured projects from the
+journey and `PORTFOLIO_PROJECTS`. Removing Bitcoin Mining Minigame also removes its
+project stage and glyph art. The five rows still use the four-row scroll window.
+
 ## 2026-10-28: ITU specialization
 
 The shared Education ITU Software Design card reads "Specializing in artificial intelligence." Desktop facets and mobile Details use this same gallery blurb.

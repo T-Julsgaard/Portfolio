@@ -1,5 +1,11 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-11-30: Welcome portfolio rows
+
+The Welcome facet builds five portfolio rows: Case Studies and the four records
+in `PORTFOLIO_PROJECTS`. The four-row window still scrolls to the final entry,
+Danish Wind Mapper. The shared project-stage reserve considers the same four records.
+
 ## 2026-10-28: ITU specialization
 
 The shared Education ITU Software Design card reads "Specializing in artificial intelligence." Desktop facets and mobile Details use this same gallery blurb.
