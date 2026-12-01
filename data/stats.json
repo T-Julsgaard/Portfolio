@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-01T00:13:47.672Z",
+  "generatedAt": "2026-12-01T16:26:20.576Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 61,
-    "month": 61,
-    "year": 3283,
-    "total": 3325,
+    "today": 65,
+    "month": 65,
+    "year": 3287,
+    "total": 3329,
     "currentStreak": 16,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3249,
+      "commits": 3253,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 58,
-    "month": 58,
-    "year": 3249,
-    "total": 3287
+    "today": 62,
+    "month": 62,
+    "year": 3253,
+    "total": 3291
   },
   "calendar": [
     {
@@ -2214,7 +2214,7 @@
     },
     {
       "date": "2026-11-30",
-      "count": 61,
+      "count": 65,
       "level": "FIRST_QUARTILE",
       "weekday": 1
     },
@@ -2291,11 +2291,11 @@
       }
     ],
     "mostRecent": {
-      "name": "portfolio_0.1",
-      "description": "dated_portfolio",
-      "url": "https://github.com/T-Julsgaard/portfolio_0.1",
-      "pushedAt": "2026-11-30T20:43:54Z",
-      "language": "Python"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-12-01T00:13:52Z",
+      "language": "HTML"
     },
     "featured": [
       {
