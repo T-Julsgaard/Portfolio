@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-01T16:26:20.576Z",
+  "generatedAt": "2026-12-02T14:01:47.088Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 65,
-    "month": 65,
-    "year": 3287,
-    "total": 3329,
-    "currentStreak": 16,
+    "today": 4,
+    "month": 69,
+    "year": 3291,
+    "total": 3333,
+    "currentStreak": 1,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3253,
+      "commits": 3257,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 62,
-    "month": 62,
-    "year": 3253,
-    "total": 3291
+    "today": 4,
+    "month": 66,
+    "year": 3257,
+    "total": 3295
   },
   "calendar": [
     {
@@ -2223,6 +2223,12 @@
       "count": 0,
       "level": "NONE",
       "weekday": 2
+    },
+    {
+      "date": "2026-12-02",
+      "count": 4,
+      "level": "FIRST_QUARTILE",
+      "weekday": 3
     }
   ],
   "repos": {
@@ -2291,11 +2297,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-01T00:13:52Z",
-      "language": "HTML"
+      "name": "Erdos677",
+      "description": "Proof that two disjoint blocks of five, or of six, consecutive integers never have the same least common multiple, answering Erdős Problem #677 for every length up to six.",
+      "url": "https://github.com/T-Julsgaard/Erdos677",
+      "pushedAt": "2026-12-02T02:18:32Z",
+      "language": "Lean"
     },
     "featured": [
       {
