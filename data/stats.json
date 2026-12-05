@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-04T18:14:24.989Z",
+  "generatedAt": "2026-12-05T01:11:36.198Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 86,
+    "today": 36,
     "month": 155,
     "year": 3377,
     "total": 3419,
@@ -16,7 +16,7 @@
     }
   },
   "commits": {
-    "today": 85,
+    "today": 35,
     "month": 151,
     "year": 3342,
     "total": 3380
@@ -2241,6 +2241,12 @@
       "count": 36,
       "level": "FIRST_QUARTILE",
       "weekday": 5
+    },
+    {
+      "date": "2026-12-05",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 6
     }
   ],
   "repos": {
@@ -2309,11 +2315,11 @@
       }
     ],
     "mostRecent": {
-      "name": "cairn-protocol",
-      "description": "An open protocol for sharing AI-assisted mathematics research: a record format (CRRP) for problems, attempts, dead ends and evidence, plus a reference registry with an MCP server for agents.",
-      "url": "https://github.com/T-Julsgaard/cairn-protocol",
-      "pushedAt": "2026-12-04T17:18:14Z",
-      "language": "JavaScript"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-12-04T18:14:31Z",
+      "language": "HTML"
     },
     "featured": [
       {
