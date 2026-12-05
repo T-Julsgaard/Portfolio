@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-05T01:11:36.198Z",
+  "generatedAt": "2026-12-05T09:31:42.476Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 36,
-    "month": 155,
-    "year": 3377,
-    "total": 3419,
-    "currentStreak": 3,
+    "today": 84,
+    "month": 231,
+    "year": 3453,
+    "total": 3495,
+    "currentStreak": 21,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3342,
+      "commits": 3417,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 35,
-    "month": 151,
-    "year": 3342,
-    "total": 3380
+    "today": 82,
+    "month": 226,
+    "year": 3417,
+    "total": 3455
   },
   "calendar": [
     {
@@ -2220,13 +2220,13 @@
     },
     {
       "date": "2026-12-01",
-      "count": 0,
-      "level": "NONE",
+      "count": 24,
+      "level": "FIRST_QUARTILE",
       "weekday": 2
     },
     {
       "date": "2026-12-02",
-      "count": 4,
+      "count": 8,
       "level": "FIRST_QUARTILE",
       "weekday": 3
     },
@@ -2238,35 +2238,35 @@
     },
     {
       "date": "2026-12-04",
-      "count": 36,
+      "count": 44,
       "level": "FIRST_QUARTILE",
       "weekday": 5
     },
     {
       "date": "2026-12-05",
-      "count": 0,
-      "level": "NONE",
+      "count": 40,
+      "level": "FIRST_QUARTILE",
       "weekday": 6
     }
   ],
   "repos": {
-    "publicCount": 16,
+    "publicCount": 17,
     "totalStars": 30,
     "languages": [
       {
         "name": "HTML",
         "bytes": 60028330,
-        "percent": 83.3
+        "percent": 83
       },
       {
         "name": "JavaScript",
-        "bytes": 6487968,
-        "percent": 9
+        "bytes": 6613413,
+        "percent": 9.1
       },
       {
         "name": "Python",
-        "bytes": 3261824,
-        "percent": 4.5
+        "bytes": 3387485,
+        "percent": 4.7
       },
       {
         "name": "Lean",
@@ -2285,7 +2285,7 @@
       },
       {
         "name": "MATLAB",
-        "bytes": 140191,
+        "bytes": 140814,
         "percent": 0.2
       },
       {
@@ -2299,13 +2299,23 @@
         "percent": 0
       },
       {
+        "name": "M",
+        "bytes": 3562,
+        "percent": 0
+      },
+      {
+        "name": "Shell",
+        "bytes": 3252,
+        "percent": 0
+      },
+      {
         "name": "Batchfile",
         "bytes": 1636,
         "percent": 0
       },
       {
-        "name": "Shell",
-        "bytes": 468,
+        "name": "Wolfram Language",
+        "bytes": 780,
         "percent": 0
       },
       {
@@ -2315,11 +2325,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-04T18:14:31Z",
-      "language": "HTML"
+      "name": "Erdos699",
+      "description": null,
+      "url": "https://github.com/T-Julsgaard/Erdos699",
+      "pushedAt": "2026-12-05T03:32:23Z",
+      "language": "Python"
     },
     "featured": [
       {
