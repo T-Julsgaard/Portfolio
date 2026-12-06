@@ -1,69 +1,27 @@
 {
-  "generatedAt": "2026-12-05T18:37:12.180Z",
+  "generatedAt": "2026-12-06T00:45:42.763Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 122,
-    "month": 270,
-    "year": 3492,
-    "total": 3534,
+    "today": 116,
+    "month": 308,
+    "year": 3530,
+    "total": 3572,
     "currentStreak": 21,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3456,
+      "commits": 3494,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 120,
-    "month": 265,
-    "year": 3456,
-    "total": 3494
+    "today": 115,
+    "month": 303,
+    "year": 3494,
+    "total": 3532
   },
   "calendar": [
-    {
-      "date": "2025-11-30",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 0
-    },
-    {
-      "date": "2025-12-01",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 1
-    },
-    {
-      "date": "2025-12-02",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 2
-    },
-    {
-      "date": "2025-12-03",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 3
-    },
-    {
-      "date": "2025-12-04",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 4
-    },
-    {
-      "date": "2025-12-05",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 5
-    },
-    {
-      "date": "2025-12-06",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 6
-    },
     {
       "date": "2025-12-07",
       "count": 0,
@@ -2244,9 +2202,15 @@
     },
     {
       "date": "2026-12-05",
-      "count": 78,
+      "count": 116,
       "level": "SECOND_QUARTILE",
       "weekday": 6
+    },
+    {
+      "date": "2026-12-06",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 0
     }
   ],
   "repos": {
@@ -2256,7 +2220,7 @@
       {
         "name": "HTML",
         "bytes": 60028330,
-        "percent": 82.8
+        "percent": 82.7
       },
       {
         "name": "JavaScript",
@@ -2265,8 +2229,8 @@
       },
       {
         "name": "Python",
-        "bytes": 3536753,
-        "percent": 4.9
+        "bytes": 3659224,
+        "percent": 5
       },
       {
         "name": "Lean",
@@ -2328,7 +2292,7 @@
       "name": "Erdos699",
       "description": null,
       "url": "https://github.com/T-Julsgaard/Erdos699",
-      "pushedAt": "2026-12-05T16:13:29Z",
+      "pushedAt": "2026-12-05T22:26:19Z",
       "language": "Python"
     },
     "featured": [
