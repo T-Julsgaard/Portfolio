@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T00:45:42.763Z",
+  "generatedAt": "2026-12-06T08:31:48.279Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
     "today": 116,
@@ -2289,11 +2289,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Erdos699",
-      "description": null,
-      "url": "https://github.com/T-Julsgaard/Erdos699",
-      "pushedAt": "2026-12-05T22:26:19Z",
-      "language": "Python"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-12-06T00:45:48Z",
+      "language": "HTML"
     },
     "featured": [
       {
