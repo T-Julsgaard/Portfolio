@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-09T04:13:55.227Z",
+  "generatedAt": "2026-12-09T18:13:59.426Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 1,
-    "month": 309,
-    "year": 3531,
-    "total": 3573,
-    "currentStreak": 1,
+    "today": 3,
+    "month": 311,
+    "year": 3533,
+    "total": 3575,
+    "currentStreak": 2,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3495,
+      "commits": 3496,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 1,
-    "month": 304,
-    "year": 3495,
-    "total": 3533
+    "today": 2,
+    "month": 305,
+    "year": 3496,
+    "total": 3534
   },
   "calendar": [
     {
@@ -2226,19 +2226,19 @@
     },
     {
       "date": "2026-12-09",
-      "count": 0,
-      "level": "NONE",
+      "count": 2,
+      "level": "FIRST_QUARTILE",
       "weekday": 3
     }
   ],
   "repos": {
-    "publicCount": 17,
+    "publicCount": 18,
     "totalStars": 32,
     "languages": [
       {
         "name": "HTML",
         "bytes": 60028330,
-        "percent": 82.7
+        "percent": 82.5
       },
       {
         "name": "JavaScript",
@@ -2247,8 +2247,8 @@
       },
       {
         "name": "Python",
-        "bytes": 3659224,
-        "percent": 5
+        "bytes": 3701647,
+        "percent": 5.1
       },
       {
         "name": "Lean",
@@ -2262,8 +2262,8 @@
       },
       {
         "name": "TeX",
-        "bytes": 425038,
-        "percent": 0.6
+        "bytes": 543636,
+        "percent": 0.7
       },
       {
         "name": "MATLAB",
@@ -2307,11 +2307,11 @@
       }
     ],
     "mostRecent": {
-      "name": "cairn-protocol",
-      "description": "An open protocol for sharing AI-assisted mathematics research: a record format (CRRP) for problems, attempts, dead ends and evidence, plus a reference registry with an MCP server for agents.",
-      "url": "https://github.com/T-Julsgaard/cairn-protocol",
-      "pushedAt": "2026-12-08T21:29:01Z",
-      "language": "JavaScript"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-12-09T17:17:57Z",
+      "language": "HTML"
     },
     "featured": [
       {
