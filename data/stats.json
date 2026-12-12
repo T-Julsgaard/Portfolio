@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-11T16:53:13.530Z",
+  "generatedAt": "2026-12-12T08:35:16.774Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 40,
-    "month": 352,
-    "year": 3574,
-    "total": 3616,
-    "currentStreak": 1,
+    "today": 58,
+    "month": 380,
+    "year": 3602,
+    "total": 3644,
+    "currentStreak": 4,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3536,
+      "commits": 3564,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 39,
-    "month": 345,
-    "year": 3536,
-    "total": 3574
+    "today": 57,
+    "month": 373,
+    "year": 3564,
+    "total": 3602
   },
   "calendar": [
     {
@@ -2208,8 +2208,8 @@
     },
     {
       "date": "2026-12-06",
-      "count": 0,
-      "level": "NONE",
+      "count": 4,
+      "level": "FIRST_QUARTILE",
       "weekday": 0
     },
     {
@@ -2226,21 +2226,27 @@
     },
     {
       "date": "2026-12-09",
-      "count": 2,
+      "count": 6,
       "level": "FIRST_QUARTILE",
       "weekday": 3
     },
     {
       "date": "2026-12-10",
-      "count": 0,
-      "level": "NONE",
+      "count": 2,
+      "level": "FIRST_QUARTILE",
       "weekday": 4
     },
     {
       "date": "2026-12-11",
-      "count": 40,
+      "count": 58,
       "level": "FIRST_QUARTILE",
       "weekday": 5
+    },
+    {
+      "date": "2026-12-12",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 6
     }
   ],
   "repos": {
@@ -2254,12 +2260,12 @@
       },
       {
         "name": "JavaScript",
-        "bytes": 6615078,
+        "bytes": 6622947,
         "percent": 9.1
       },
       {
         "name": "Python",
-        "bytes": 3701647,
+        "bytes": 3722428,
         "percent": 5.1
       },
       {
@@ -2322,7 +2328,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-11T01:05:18Z",
+      "pushedAt": "2026-12-11T20:02:22Z",
       "language": "HTML"
     },
     "featured": [
