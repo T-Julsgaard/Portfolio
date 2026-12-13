@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-12T08:35:16.774Z",
+  "generatedAt": "2026-12-13T00:52:36.439Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 58,
+    "today": 0,
     "month": 380,
     "year": 3602,
     "total": 3644,
-    "currentStreak": 4,
+    "currentStreak": 0,
     "longestStreak": 24,
     "breakdown": {
       "commits": 3564,
@@ -16,54 +16,12 @@
     }
   },
   "commits": {
-    "today": 57,
+    "today": 0,
     "month": 373,
     "year": 3564,
     "total": 3602
   },
   "calendar": [
-    {
-      "date": "2025-12-07",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 0
-    },
-    {
-      "date": "2025-12-08",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 1
-    },
-    {
-      "date": "2025-12-09",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 2
-    },
-    {
-      "date": "2025-12-10",
-      "count": 3,
-      "level": "FIRST_QUARTILE",
-      "weekday": 3
-    },
-    {
-      "date": "2025-12-11",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 4
-    },
-    {
-      "date": "2025-12-12",
-      "count": 6,
-      "level": "FIRST_QUARTILE",
-      "weekday": 5
-    },
-    {
-      "date": "2025-12-13",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 6
-    },
     {
       "date": "2025-12-14",
       "count": 0,
@@ -2247,6 +2205,12 @@
       "count": 0,
       "level": "NONE",
       "weekday": 6
+    },
+    {
+      "date": "2026-12-13",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 0
     }
   ],
   "repos": {
@@ -2328,7 +2292,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-11T20:02:22Z",
+      "pushedAt": "2026-12-12T18:52:47Z",
       "language": "HTML"
     },
     "featured": [
