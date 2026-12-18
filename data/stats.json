@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T14:40:08.670Z",
+  "generatedAt": "2026-12-18T19:28:36.321Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
     "today": 0,
@@ -2245,7 +2245,7 @@
   ],
   "repos": {
     "publicCount": 18,
-    "totalStars": 36,
+    "totalStars": 37,
     "languages": [
       {
         "name": "HTML",
@@ -2322,7 +2322,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-18T09:59:45Z",
+      "pushedAt": "2026-12-18T14:40:14Z",
       "language": "HTML"
     },
     "featured": [
@@ -2332,7 +2332,7 @@
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
         "pushedAt": "2026-12-07T08:16:35Z",
-        "stars": 36,
+        "stars": 37,
         "language": "JavaScript"
       },
       {
