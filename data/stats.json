@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T07:40:42.962Z",
+  "generatedAt": "2026-12-19T13:51:19.634Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
     "today": 0,
@@ -2328,13 +2328,13 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-19T01:58:34Z",
+      "pushedAt": "2026-12-19T09:36:40Z",
       "language": "HTML"
     },
     "featured": [
       {
         "name": "Chess-Review",
-        "description": "Free, open source chess game review. [1000+ daily users]",
+        "description": "Free, open source chess game review. [2000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
         "pushedAt": "2026-12-07T08:16:35Z",
