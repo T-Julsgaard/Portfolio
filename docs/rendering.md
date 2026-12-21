@@ -73,8 +73,8 @@ the camera at overview. These branches are mobile-only; replay/dev modes remain 
 
 Reduced Motion also disables a persisted auto-tour preference, shortens entry/exit,
 inter-stop and dock blend clocks, and disables docked camera breathing; Save-Data also
-chooses the instant phone reveal in addition to changing DPR. Stats polling is skipped while the page is
-hidden and refreshed on visibility return. The phone overview camera distance is derived
+chooses the instant phone reveal in addition to changing DPR. Stats and traffic load once per page,
+including on phones. Tab visibility changes do not trigger requests. The phone overview camera distance is derived
 from the real portrait span, current aspect, and `BASE_FOV`; desktop retains the authored
 distance exactly. See `docs/mobile.md` before changing any of these guards.
 

@@ -1,13 +1,11 @@
 # Refreshes data/stats.json with my GitHub statistics.
 #
-# - Runs every 30 minutes (GitHub's cron is best-effort — often 10–30 min late,
-#   which is fine; the site shows the file's own generatedAt timestamp).
+# - Runs every six hours. The 23:17 UTC slot follows Copenhagen midnight
+#   in both winter and summer so the daily counters can roll over promptly.
 # - Can be run by hand: repo → Actions → "Update GitHub stats" → Run workflow.
 # - Reads the API with the STATS_TOKEN secret (read:user scope only).
 # - Commits with the workflow's own GITHUB_TOKEN as github-actions[bot].
-# - Skips the commit entirely when the numbers haven't changed, so the repo
-#   doesn't fill with empty commits (which would inflate the very contribution
-#   graph this displays).
+# - The script leaves the file untouched when only timestamps changed.
 #
 # NOTE: the repo-level default workflow permission is read-only; the
 # `permissions:` block below grants THIS workflow write access to contents.
@@ -19,7 +17,7 @@ name: Update GitHub stats
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '17 5,11,17,23 * * *'
   workflow_dispatch:
 
 permissions:

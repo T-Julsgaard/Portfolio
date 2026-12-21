@@ -79,8 +79,7 @@ projects the lines onto the facet plane; mobile shows them in the native footer
 and card. Each metric scales to its own peak; the graphs show change over time,
 not relative clone/view magnitude. Unknown bins break the line, known zeros lie
 on the baseline, and isolated observations appear as points.
-Missing totals show `--`; a missing trend produces no graph. Failed refreshes
-retain the prior observation. Older summaries without `totals` never silently
+Missing totals show `--`; a missing trend produces no graph. Older summaries without `totals` never silently
 substitute the 14-day count for the full recorded total. Dates and rolling-window
 values remain in the archived data for future use.
 
@@ -88,9 +87,9 @@ The deployed site reads the public summary from Portfolio's `main` branch at
 `raw.githubusercontent.com`, with the deployed JSON as a fallback. This avoids a
 stale Pages artifact: bot commits using `GITHUB_TOKEN` do not trigger Pages builds.
 Local loopback previews read the local summary. The browser never receives a token
-or calls the authenticated traffic API. Refreshes occur every minute while visible
-and on returning to the tab. The glyph layout takes fresh data on the next project
-selection; polling must not interrupt video or reassign donors mid-transition.
+or calls the authenticated traffic API. Both profiles request the summary once per page
+load. Returning to the tab makes no new request. If the response arrives during
+playback or a transition, the glyph layout uses it on the next project selection.
 
 ## Checks and troubleshooting
 

@@ -38,10 +38,6 @@ const FEATURED_REPOS = [
 ];
 
 const TOKEN = process.env.GH_TOKEN;
-if (!TOKEN) {
-  console.error('fetch-stats: GH_TOKEN environment variable is not set. Aborting.');
-  process.exit(1);
-}
 
 /* -------------------------------------------------------- tiny API helpers */
 
@@ -127,7 +123,16 @@ async function countRange(fromISO, toISO) {
   };
 }
 
+// A stats commit itself advances Portfolio's pushedAt. Ignore timestamps
+// only for comparison, keeping them in the snapshot when real data changes.
+function sameStats(previous, next) {
+  const omitTimestamps = (key, value) =>
+    key === 'generatedAt' || key === 'pushedAt' ? undefined : value;
+  return JSON.stringify(previous, omitTimestamps) === JSON.stringify(next, omitTimestamps);
+}
+
 async function main() {
+  if (!TOKEN) throw new Error('GH_TOKEN environment variable is not set. Aborting.');
   const now = new Date();
   const today = cphToday();
 
@@ -319,13 +324,19 @@ async function main() {
   };
 
   const fs = require('fs');
+  if (fs.existsSync(OUTPUT) && sameStats(JSON.parse(fs.readFileSync(OUTPUT, 'utf8')), out)) {
+    console.log('Stats unchanged. Keeping the previous snapshot.');
+    return;
+  }
   fs.mkdirSync('data', { recursive: true });
   fs.writeFileSync(OUTPUT, JSON.stringify(out, null, 2) + '\n');
   console.log('Wrote ' + OUTPUT + ' — ' + calendar.length + ' calendar days, '
     + out.commits.total + ' total commits, generated ' + out.generatedAt);
 }
 
-main().catch((err) => {
+module.exports = { sameStats };
+
+if (require.main === module) main().catch((err) => {
   // Print the MESSAGE only. Never dump whole error/request objects — they can
   // carry request headers, and headers carry the token.
   console.error('fetch-stats FAILED: ' + (err && err.message ? err.message : String(err)));

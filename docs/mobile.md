@@ -133,7 +133,7 @@ Desktop retains its established autoplay gamble. Mobile prewarms only the YouTub
 - the 13,268-glyph creation loop yields every 480 glyphs on mobile and reports progress through `#mobile-status`;
 - normal phone startup uses the lighter surface reveal and does not allocate the progressive animation's extra 16,830 proxy glyphs; Save-Data or Reduced Motion reveals immediately at overview;
 - WebGL context loss shows a restoring message and context restore forces a repaint;
-- hidden tabs skip the 60-second stats poll and refresh once visible;
+- both profiles load GitHub stats and project traffic once per page load, with no background polling or refetch on tab return;
 - Reduced Motion disables persisted auto-tour, shortens enter/exit, inter-stop, dock and facet flights, removes camera breathing, and collapses CSS animation/transition duration.
 
 ## Future-change checklist

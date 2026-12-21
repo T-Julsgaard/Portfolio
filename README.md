@@ -13,7 +13,9 @@ calendar, a compact latest-repository README line, total stars across the public
 repositories, and per-project stars/language for the assembled in-scene project stage.
 Because the site is static (GitHub Pages),
 the numbers are fetched **ahead of time** by a scheduled GitHub Actions
-workflow that writes them to `data/stats.json`; the site just reads that file.
+workflow that writes them to `data/stats.json`. On each page load, the site reads
+stats and Chess Review traffic once from the public files on `main`, falling back
+to the deployed copies if needed. Switching tabs does not reload either file.
 The browser never talks to the GitHub API and never sees a token.
 
 The moving parts:
@@ -21,7 +23,7 @@ The moving parts:
 | Piece | What it does |
 |---|---|
 | `scripts/fetch-stats.js` | Reads my public GitHub activity from the API and writes `data/stats.json` |
-| `.github/workflows/stats.yml` | Runs that script every 30 minutes and commits the file when it changed |
+| `.github/workflows/stats.yml` | Checks every six hours and commits only when more than timestamps change |
 | `STATS_TOKEN` (repo secret) | A personal access token with **read:user only** — lets the script read contribution data |
 
 All numbers are **public activity only** (the token deliberately cannot see
@@ -52,7 +54,9 @@ The token never goes in any file. Only in that secret.
 
 Repo → **Actions** tab → "Update GitHub stats" (left sidebar) →
 **Run workflow** button → green Run. It takes under a minute; when it's green,
-`data/stats.json` is fresh.
+the check succeeded. The script ignores `generatedAt` and repository `pushedAt`
+when comparing snapshots, so a successful check can leave the file untouched.
+The scheduled checks run at 05:17, 11:17, 17:17 and 23:17 UTC.
 
 ### When the numbers stop moving, check in this order
 
@@ -65,10 +69,9 @@ Repo → **Actions** tab → "Update GitHub stats" (left sidebar) →
 2. **No runs at all lately?** GitHub disables scheduled workflows after
    ~60 days without any repo activity. Open the workflow in the Actions tab —
    there'll be a banner with an "Enable" button.
-3. **Runs are green but the site is stale?** The site caches nothing
-   (it fetches the JSON with a cache-buster every minute) — hard-refresh
-   (Ctrl+F5) once; if it persists, GitHub Pages itself is still deploying
-   the newest commit (check the repo's deployments in the sidebar).
+3. **Runs are green but the site is stale?** Reload the page to request
+   the latest snapshot. Compare the numbers with `data/stats.json` on `main`.
+   If the raw GitHub request failed, the deployed fallback may be older.
 
 ### Local preview without real stats
 

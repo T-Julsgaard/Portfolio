@@ -3552,22 +3552,26 @@ const WAVE_STYLES={
   flap:    {rise:300,preHold:80, wig:1200,fall:340,rest:2200, amp:0.34,freq:2.0,baseK:1.04,back:1,decay:0.25}  // brisk arm flap
 };
 let welcomeWave=localStorage.getItem('pf_welcome_wave')||'friendly'; // 'off' = static (not in WAVE_STYLES)
-/* Live stats: fetched from data/stats.json (written ahead of time by the Actions
-   workflow — the browser never touches the GitHub API or a token). Cache-busted,
-   polled every 60 s, degrades gracefully when the file is missing. On localhost
-   with no real file yet, falls back to data/stats.sample.json (obviously fake). */
+/* Load both public snapshots once per page. Bot commits do not trigger Pages
+   builds, so prefer main on the deployed site and fall back to the bundled JSON. */
 let GH_STATS=null, GH_STAMP='';
 function statsReady(){ return GH_STATS&&GH_STATS.calendar&&GH_STATS.calendar.length; }
-async function fetchJSON(url){ const r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw 0; return r.json(); }
+const localPreview=/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)||location.protocol==='file:';
+async function fetchSnapshot(path,remote){
+  async function read(url){
+    const r=await fetch(url+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('Snapshot HTTP '+r.status);
+    return r.json();
+  }
+  if(!localPreview && remote){
+    try{ return await read(remote); }catch(e){ /* use the deployed copy */ }
+  }
+  return read(path);
+}
 async function loadProjectTraffic(){
   await Promise.all(PORTFOLIO_PROJECTS.filter(p=>p.traffic).map(async p=>{
     try{
-      // Bot commits do not trigger Pages builds. Read the live archive directly
-      // on the deployed site; local previews use their own collected snapshot.
-      const local=/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)||location.protocol==='file:';
-      let data;
-      try{ data=await fetchJSON((local?p.traffic.path:p.traffic.url)+'?t='+Date.now()); }
-      catch(e){ if(local) throw e; data=await fetchJSON(p.traffic.path+'?t='+Date.now()); }
+      const data=await fetchSnapshot(p.traffic.path,p.traffic.url);
       if(data.schemaVersion!==1||data.repository!==new URL(p.repo).pathname.slice(1)||data.windowDays!==14||
         !Number.isFinite(Date.parse(data.generatedAt))||!['clones','views'].every(name=>data[name]&&Number.isSafeInteger(data[name].count)&&data[name].count>=0)) return;
       if(data.totals&&!['clones','views'].every(name=>{
@@ -3589,21 +3593,16 @@ async function loadProjectTraffic(){
 }
 async function loadStats(){
   let data=null;
-  try{ data=await fetchJSON('data/stats.json?t='+Date.now()); }
+  try{ data=await fetchSnapshot('data/stats.json','https://raw.githubusercontent.com/T-Julsgaard/Portfolio/main/data/stats.json'); }
   catch(e){
-    const local=/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)||location.protocol==='file:';
-    if(local){ try{ data=await fetchJSON('data/stats.sample.json?t='+Date.now()); }catch(e2){} }
+    if(localPreview){ try{ data=await fetchSnapshot('data/stats.sample.json'); }catch(e2){} }
   }
-  if(!data||!data.calendar) return; // keep whatever we had; the layout degrades if still null
-  const stamp=data.generatedAt||'';
-  const changed=(stamp!==GH_STAMP);
-  GH_STATS=data; GH_STAMP=stamp;
-  // if we're parked at the welcome stop, rebuild it with the fresh numbers
-  if(changed&&uiState==='journey'&&jMode==='docked'&&stopInfoMode==='assemble'&&STOPS[dockIdx]&&STOPS[dockIdx].github) assembleStop(dockIdx);
+  if(!data||!data.calendar) return;
+  GH_STATS=data; GH_STAMP=data.generatedAt||'';
+  // The visitor may already be at Welcome when the initial request finishes.
+  if(uiState==='journey'&&jMode==='docked'&&stopInfoMode==='assemble'&&STOPS[dockIdx]&&STOPS[dockIdx].github) assembleStop(dockIdx);
 }
 loadStats(); loadProjectTraffic();
-setInterval(()=>{ if(!document.hidden){ loadStats(); loadProjectTraffic(); } },60000);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ loadStats(); loadProjectTraffic(); } });
 let stopInfoMode=ud('stopInfoSelect','assemble'); // 'assemble' | 'panel'
 // welcome-stop framing (dev panel > Welcome Stop): WELCOME_SIZE scales the panorama
 // below the fit cap so real scene frames it on both flanks; WELCOME_HALO is the clearing
