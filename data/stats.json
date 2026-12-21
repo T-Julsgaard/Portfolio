@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-21T11:40:03.915Z",
+  "generatedAt": "2026-12-21T23:33:36.002Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 6,
-    "month": 386,
-    "year": 3608,
-    "total": 3650,
+    "today": 14,
+    "month": 394,
+    "year": 3616,
+    "total": 3658,
     "currentStreak": 1,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3570,
+      "commits": 3578,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 6,
-    "month": 379,
-    "year": 3570,
-    "total": 3608
+    "today": 14,
+    "month": 387,
+    "year": 3578,
+    "total": 3616
   },
   "calendar": [
     {
@@ -2214,23 +2214,29 @@
     },
     {
       "date": "2026-12-21",
-      "count": 6,
+      "count": 14,
       "level": "FIRST_QUARTILE",
       "weekday": 1
+    },
+    {
+      "date": "2026-12-22",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 2
     }
   ],
   "repos": {
     "publicCount": 18,
-    "totalStars": 39,
+    "totalStars": 41,
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60038063,
-        "percent": 82.5
+        "bytes": 60037478,
+        "percent": 82.4
       },
       {
         "name": "JavaScript",
-        "bytes": 6622947,
+        "bytes": 6660628,
         "percent": 9.1
       },
       {
@@ -2245,7 +2251,7 @@
       },
       {
         "name": "CSS",
-        "bytes": 731702,
+        "bytes": 734946,
         "percent": 1
       },
       {
@@ -2295,11 +2301,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-21T11:08:57Z",
-      "language": "HTML"
+      "name": "Chess-Review",
+      "description": "Free, open source chess game review. [2000+ daily users & 6000 installs]",
+      "url": "https://github.com/T-Julsgaard/Chess-Review",
+      "pushedAt": "2026-12-21T16:38:39Z",
+      "language": "JavaScript"
     },
     "featured": [
       {
@@ -2307,8 +2313,8 @@
         "description": "Free, open source chess game review. [2000+ daily users & 6000 installs]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-21T08:15:13Z",
-        "stars": 39,
+        "pushedAt": "2026-12-21T16:38:39Z",
+        "stars": 41,
         "language": "JavaScript"
       },
       {
