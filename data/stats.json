@@ -1,111 +1,27 @@
 {
-  "generatedAt": "2026-12-11T16:53:13.530Z",
+  "generatedAt": "2026-12-21T03:58:46.256Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 40,
-    "month": 352,
-    "year": 3574,
-    "total": 3616,
-    "currentStreak": 1,
+    "today": 0,
+    "month": 380,
+    "year": 3602,
+    "total": 3644,
+    "currentStreak": 0,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3536,
+      "commits": 3564,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 39,
-    "month": 345,
-    "year": 3536,
-    "total": 3574
+    "today": 0,
+    "month": 373,
+    "year": 3564,
+    "total": 3602
   },
   "calendar": [
-    {
-      "date": "2025-12-07",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 0
-    },
-    {
-      "date": "2025-12-08",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 1
-    },
-    {
-      "date": "2025-12-09",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 2
-    },
-    {
-      "date": "2025-12-10",
-      "count": 3,
-      "level": "FIRST_QUARTILE",
-      "weekday": 3
-    },
-    {
-      "date": "2025-12-11",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 4
-    },
-    {
-      "date": "2025-12-12",
-      "count": 6,
-      "level": "FIRST_QUARTILE",
-      "weekday": 5
-    },
-    {
-      "date": "2025-12-13",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 6
-    },
-    {
-      "date": "2025-12-14",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 0
-    },
-    {
-      "date": "2025-12-15",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 1
-    },
-    {
-      "date": "2025-12-16",
-      "count": 8,
-      "level": "FIRST_QUARTILE",
-      "weekday": 2
-    },
-    {
-      "date": "2025-12-17",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 3
-    },
-    {
-      "date": "2025-12-18",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 4
-    },
-    {
-      "date": "2025-12-19",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 5
-    },
-    {
-      "date": "2025-12-20",
-      "count": 15,
-      "level": "FIRST_QUARTILE",
-      "weekday": 6
-    },
     {
       "date": "2025-12-21",
       "count": 0,
@@ -2208,8 +2124,8 @@
     },
     {
       "date": "2026-12-06",
-      "count": 0,
-      "level": "NONE",
+      "count": 4,
+      "level": "FIRST_QUARTILE",
       "weekday": 0
     },
     {
@@ -2226,26 +2142,86 @@
     },
     {
       "date": "2026-12-09",
-      "count": 2,
+      "count": 6,
       "level": "FIRST_QUARTILE",
       "weekday": 3
     },
     {
       "date": "2026-12-10",
+      "count": 2,
+      "level": "FIRST_QUARTILE",
+      "weekday": 4
+    },
+    {
+      "date": "2026-12-11",
+      "count": 58,
+      "level": "FIRST_QUARTILE",
+      "weekday": 5
+    },
+    {
+      "date": "2026-12-12",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 6
+    },
+    {
+      "date": "2026-12-13",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 0
+    },
+    {
+      "date": "2026-12-14",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 1
+    },
+    {
+      "date": "2026-12-15",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 2
+    },
+    {
+      "date": "2026-12-16",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 3
+    },
+    {
+      "date": "2026-12-17",
       "count": 0,
       "level": "NONE",
       "weekday": 4
     },
     {
-      "date": "2026-12-11",
-      "count": 40,
-      "level": "FIRST_QUARTILE",
+      "date": "2026-12-18",
+      "count": 0,
+      "level": "NONE",
       "weekday": 5
+    },
+    {
+      "date": "2026-12-19",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 6
+    },
+    {
+      "date": "2026-12-20",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 0
+    },
+    {
+      "date": "2026-12-21",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 1
     }
   ],
   "repos": {
     "publicCount": 18,
-    "totalStars": 32,
+    "totalStars": 39,
     "languages": [
       {
         "name": "HTML",
@@ -2254,12 +2230,12 @@
       },
       {
         "name": "JavaScript",
-        "bytes": 6615078,
+        "bytes": 6622947,
         "percent": 9.1
       },
       {
         "name": "Python",
-        "bytes": 3701647,
+        "bytes": 3722428,
         "percent": 5.1
       },
       {
@@ -2322,17 +2298,17 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-11T01:05:18Z",
+      "pushedAt": "2026-12-20T23:46:06Z",
       "language": "HTML"
     },
     "featured": [
       {
         "name": "Chess-Review",
-        "description": "Free, open source chess game review. [1000+ daily users]",
+        "description": "Free, open source chess game review. [2000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
         "pushedAt": "2026-12-07T08:16:35Z",
-        "stars": 32,
+        "stars": 39,
         "language": "JavaScript"
       },
       {
@@ -2365,7 +2341,7 @@
     ]
   },
   "profile": {
-    "followers": 7,
+    "followers": 6,
     "createdAt": "2024-11-19T21:48:55Z"
   }
 }
