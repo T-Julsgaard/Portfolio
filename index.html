@@ -548,11 +548,11 @@
     background:rgba(0,0,0,.72); border-color:rgba(255,255,255,.34); backdrop-filter:blur(12px);
   }
   html.mobile-ui #m-eq { margin-right:7px; }
-  html.mobile-ui #m-title { flex:1 1 auto; min-width:24px; max-width:none; font-size:9px; letter-spacing:.1em; }
+  html.mobile-ui #m-title { flex:1 1 auto; min-width:24px; max-width:none; font-size:11px; line-height:48px; letter-spacing:.04em; }
   html.mobile-ui .m-sep { margin:0 3px; }
   html.mobile-ui #m-ctl { gap:0; }
   html.mobile-ui #music button { width:48px; height:48px; color:rgba(255,255,255,.78); }
-  html.mobile-ui #music svg { width:13px; height:13px; }
+  html.mobile-ui #music svg { width:16px; height:16px; }
   html.mobile-ui #m-vol { position:relative; }
   html.mobile-ui #m-vol input { position:absolute; right:0; top:52px; width:112px; height:48px; opacity:0;
     padding:22px 8px; background-clip:content-box; pointer-events:none; }
@@ -560,88 +560,137 @@
     width:112px; opacity:1; margin:0; pointer-events:auto; background-color:rgba(255,255,255,.45);
   }
   html.mobile-ui #fs-btn { left:calc(var(--safe-left) + var(--mobile-edge)); top:calc(var(--safe-top) + 68px); width:48px; height:48px; }
-  html.mobile-ui #enter-btn,html.mobile-ui #explore-btn {
-    right:calc(var(--safe-right) + var(--mobile-edge)); top:calc(var(--safe-top) + 68px);
-    min-width:76px; min-height:48px; padding:0 13px; background:rgba(0,0,0,.62); font-size:10px;
-  }
+  html.mobile-ui #enter-btn {
+    top:auto; bottom:calc(var(--safe-bottom) + 16px); left:calc(var(--safe-left) + 16px); right:calc(var(--safe-right) + 16px);
+    display:flex; align-items:center; justify-content:space-between; min-height:56px; padding:0 20px;
+    background:#fff; color:#080808; border:0; font-size:13px; font-weight:600; letter-spacing:.1em;
+    box-shadow:0 0 42px 18px #000; }
+  html.mobile-ui #enter-btn::after { content:'→'; font:24px/1 system-ui; }
+  html.mobile-ui #enter-btn:active { background:#ccc; }
   html.mobile-ui #explore-btn { display:none!important; }
-  html.mobile-ui.mobile-volume-open #enter-btn { opacity:0; pointer-events:none; }
+  html.mobile-ui #mobile-intro { position:fixed; z-index:7; bottom:calc(var(--safe-bottom) + 90px);
+    left:0; right:0; padding:60px 16px 0; background:linear-gradient(transparent,#000 64%);
+    box-shadow:0 15px 0 #000; pointer-events:none; }
+  html.mobile-ui #mobile-intro h1 { font-size:clamp(21px,6vw,30px); letter-spacing:-.04em; font-weight:500; }
+  html.mobile-ui #mobile-intro p { margin-top:5px; font:14px/1.35 system-ui,sans-serif; color:#ccc; }
+  @media (max-height:660px), (orientation:landscape) {
+    html.mobile-ui #mobile-intro { display:none; }
+  }
   html.mobile-ui #hint { bottom:calc(var(--safe-bottom) + var(--mobile-nav-h) + 16px); width:calc(100% - 32px); font-size:9px; line-height:1.5; }
 
   html.mobile-ui #mobile-nav {
     position:fixed; z-index:16; left:calc(var(--safe-left) + 8px); right:calc(var(--safe-right) + 8px);
-    bottom:calc(var(--safe-bottom) + 8px); min-height:56px; display:grid;
+    bottom:calc(var(--safe-bottom) + 8px); min-height:60px; display:grid;
     grid-template-columns:56px minmax(0,1fr) 56px 56px; gap:4px; padding:4px;
     background:rgba(3,3,3,.86); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(14px);
     transform:translateY(calc(100% + var(--safe-bottom) + 16px)); opacity:0; pointer-events:none;
     transition:transform .32s cubic-bezier(.22,.8,.28,1),opacity .25s ease;
   }
+  html.mobile-ui #mobile-nav::before { content:''; position:absolute; left:0; right:0; top:100%;
+    height:calc(10px + var(--safe-bottom)); background:black; pointer-events:none; }
   html.mobile-ui #mobile-nav.active { transform:none; opacity:1; pointer-events:auto; }
   html.mobile-ui #mobile-nav button { min-width:48px; min-height:48px; border:0; background:transparent; color:rgba(255,255,255,.8);
     font:inherit; text-transform:uppercase; cursor:pointer; }
   html.mobile-ui #mobile-nav button:active { background:rgba(255,255,255,.12); }
-  html.mobile-ui #mobile-nav button:disabled { opacity:.28; cursor:default; }
+  html.mobile-ui #mobile-nav button:disabled { opacity:.4; cursor:default; }
   html.mobile-ui .mn-icon { display:block; font-size:22px; line-height:1; }
-  html.mobile-ui .mn-small { display:block; margin-top:3px; font-size:7px; letter-spacing:.12em; }
-  html.mobile-ui #mobile-section { min-width:0; padding:4px 8px; border-inline:1px solid rgba(255,255,255,.14); }
-  html.mobile-ui #mobile-section .mn-eyebrow { display:block; color:rgba(255,255,255,.48); font-size:7px; letter-spacing:.2em; }
-  html.mobile-ui #mobile-current { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:3px;
-    color:#fff; font-size:11px; letter-spacing:.1em; font-weight:500; }
+  html.mobile-ui .mn-small { display:block; margin-top:3px; font-size:10px; letter-spacing:.06em; }
+  html.mobile-ui #mobile-nav #mobile-section { min-width:0; padding:4px; background:#f4f4f4; color:#080808; }
+  html.mobile-ui #mobile-nav #mobile-section:active { background:#ccc; }
+  html.mobile-ui #mobile-section .mn-eyebrow { display:block; font-size:10px; letter-spacing:.02em; }
+  html.mobile-ui #mobile-current { display:block; margin-top:3px; font-size:13px; line-height:1.15; font-weight:600; }
+  html.mobile-ui #mobile-picks { display:none; }
+  html.mobile-ui #mobile-picks button:focus-visible { outline-offset:-3px; }
+  @media (orientation:portrait) and (min-height:640px) {
+    html.mobile-ui #mobile-picks:not([hidden]) { display:flex; gap:10px; position:fixed; z-index:15;
+      left:var(--safe-left); right:var(--safe-right); bottom:calc(var(--safe-bottom) + 80px);
+      padding:4px 12px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:12px;
+      touch-action:pan-x; overscroll-behavior-x:contain; scrollbar-width:none; }
+    html.mobile-ui #mobile-picks::-webkit-scrollbar { display:none; }
+    html.mobile-ui #mobile-picks button { position:relative; flex:0 0 84%; min-width:0; scroll-snap-align:start;
+      text-align:left; color:#fff; background:rgba(14,14,14,.96); border:1px solid #444;
+      font:inherit; padding:12px 36px 12px 14px; }
+    html.mobile-ui #mobile-picks button:active { border-color:white; }
+    html.mobile-ui #mobile-picks button::after { content:'↗'; position:absolute; right:14px; top:12px; font:18px/1 system-ui; }
+    html.mobile-ui #mobile-picks span { display:block; font-size:10px; color:#b6b6b6; text-transform:uppercase; letter-spacing:.07em; }
+    html.mobile-ui #mobile-picks strong { display:block; font:600 16px/1.3 system-ui,sans-serif; margin-top:5px;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  }
 
   html.mobile-ui #mobile-sheet { position:fixed; inset:0; z-index:24; }
   html.mobile-ui .mobile-sheet-backdrop { position:absolute; inset:0; width:100%; height:100%; border:0;
     background:rgba(0,0,0,.66); backdrop-filter:blur(4px); }
-  html.mobile-ui .mobile-sheet-panel { position:absolute; left:0; right:0; bottom:0; max-height:calc(100dvh - var(--safe-top) - 64px);
+  html.mobile-ui .mobile-sheet-panel { position:absolute; left:0; right:0; bottom:0; max-height:calc(100dvh - var(--safe-top) - 24px);
     display:flex; flex-direction:column; padding-bottom:var(--safe-bottom); background:#080808;
     border-top:1px solid rgba(255,255,255,.32); box-shadow:0 -24px 70px rgba(0,0,0,.72); }
-  html.mobile-ui .mobile-sheet-head { flex:none; min-height:60px; display:flex; align-items:center; gap:12px; padding:10px 12px;
+  html.mobile-ui .mobile-sheet-panel:not(.compact) { height:calc(100dvh - var(--safe-top) - 24px); }
+  html.mobile-ui .mobile-sheet-head { flex:none; min-height:60px; display:flex; align-items:center; gap:8px; padding:10px 12px 10px 18px;
     border-bottom:1px solid rgba(255,255,255,.15); }
-  html.mobile-ui .mobile-sheet-kicker { color:rgba(255,255,255,.48); font-size:8px; letter-spacing:.2em; text-transform:uppercase; }
-  html.mobile-ui #mobile-sheet-title { margin-top:3px; font-size:17px; letter-spacing:.05em; font-weight:500; }
-  html.mobile-ui #mobile-sheet-close { margin-left:auto; width:48px; height:48px; flex:none; border:1px solid rgba(255,255,255,.28);
-    background:transparent; color:#fff; font:20px/1 inherit; }
-  html.mobile-ui #mobile-sheet-content { overflow:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom; padding:20px 16px 34px;
+  html.mobile-ui .mobile-sheet-kicker { color:#aaa; font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+  html.mobile-ui #mobile-sheet-title { margin-top:3px; font:600 20px/1.15 system-ui,sans-serif; }
+  html.mobile-ui #mobile-sheet-close,html.mobile-ui #mobile-index-toggle { height:48px; flex:none; border:1px solid #555;
+    background:transparent; color:#fff; font:inherit; }
+  html.mobile-ui #mobile-sheet-close { width:48px; font-size:24px; }
+  html.mobile-ui #mobile-index-toggle { margin-left:auto; padding:0 12px; font-size:12px; }
+  html.mobile-ui #mobile-index-toggle[aria-expanded=true] { color:#000; background:white; }
+  html.mobile-ui #mobile-index { touch-action:pan-y; overflow:auto; padding:8px 18px; overscroll-behavior:contain; }
+  html.mobile-ui #mobile-index button { display:flex; gap:16px; align-items:center; min-height:56px; width:100%;
+    border:none; border-bottom:1px solid #333; background:none; color:#fff; font:inherit; }
+  html.mobile-ui #mobile-index span { color:#aaa; font-size:12px; }
+  html.mobile-ui #mobile-index button[aria-current]::after { content:'●'; margin-left:auto; color:#67d88b; }
+  html.mobile-ui #mobile-sheet-content { overflow:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom; padding:20px 16px 34px; overflow-wrap:anywhere;
     -webkit-overflow-scrolling:touch; }
-  html.mobile-ui .ms-lede { color:rgba(255,255,255,.82); font-size:14px; line-height:1.65; white-space:pre-line; }
-  html.mobile-ui .ms-heading { margin:26px 0 10px; color:rgba(255,255,255,.5); font-size:9px; letter-spacing:.22em; text-transform:uppercase; }
-  html.mobile-ui .ms-grid { display:grid; gap:10px; }
+  html.mobile-ui .ms-lede { color:rgba(255,255,255,.82); font:16px/1.55 system-ui,sans-serif; white-space:pre-line; }
+  html.mobile-ui .ms-heading { margin:26px 0 12px; color:#bbb; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+  html.mobile-ui .ms-lede+.ms-grid,html.mobile-ui figure+.ms-grid { margin-top:20px; }
+  html.mobile-ui .ms-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
   html.mobile-ui .ms-card { width:100%; min-height:64px; padding:14px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.025);
     color:#fff; text-align:left; font:inherit; text-decoration:none; }
   html.mobile-ui button.ms-card { cursor:pointer; }
-  html.mobile-ui .ms-card strong { display:block; font-size:14px; line-height:1.35; letter-spacing:.04em; font-weight:500; }
-  html.mobile-ui .ms-card span,html.mobile-ui .ms-card p { display:block; margin-top:6px; color:rgba(255,255,255,.68); font-size:13px; line-height:1.6; }
-  html.mobile-ui .ms-card .ms-meta { color:rgba(255,255,255,.42); font-size:8px; letter-spacing:.16em; text-transform:uppercase; }
+  html.mobile-ui .ms-card strong { display:block; font:600 19px/1.3 system-ui,sans-serif; }
+  html.mobile-ui .ms-card span,html.mobile-ui .ms-card p { display:block; margin-top:6px; color:#ccc; font:15px/1.55 system-ui,sans-serif; white-space:pre-line; }
+  html.mobile-ui .ms-card .ms-meta { margin:0 0 5px; color:#aaa; font:11px/1.4 monospace; letter-spacing:.08em; text-transform:uppercase; }
   html.mobile-ui .ms-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
   html.mobile-ui .ms-action { min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px;
-    border:1px solid rgba(255,255,255,.32); background:transparent; color:#fff; font:10px/1 inherit;
+    border:1px solid rgba(255,255,255,.32); background:transparent; color:#fff; font:inherit; font-size:12px;
     letter-spacing:.13em; text-transform:uppercase; text-decoration:none; }
   html.mobile-ui .ms-action.primary { background:#fff; color:#000; border-color:#fff; }
   html.mobile-ui .ms-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   html.mobile-ui .ms-tags span { padding:5px 7px; border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.65);
-    font-size:8px; letter-spacing:.11em; text-transform:uppercase; }
-  html.mobile-ui .ms-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
-  html.mobile-ui .ms-stat { padding:12px; border:1px solid rgba(255,255,255,.18); }
+    font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
+  html.mobile-ui .ms-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin-top:12px; background:#333; border:1px solid #333; }
+  html.mobile-ui .ms-stat { padding:12px 8px; background:#101010; }
   html.mobile-ui .ms-stat strong { display:block; font-size:19px; font-weight:500; }
-  html.mobile-ui .ms-stat span { display:block; margin-top:4px; color:rgba(255,255,255,.48); font-size:8px; letter-spacing:.15em; text-transform:uppercase; }
-  html.mobile-ui .ms-ascii { margin:10px 0 0; max-height:128px; overflow:hidden; color:rgba(255,255,255,.5);
-    font:4px/4px "Share Tech Mono",monospace; white-space:pre; }
-  html.mobile-ui .ms-video { width:100%; display:block; margin-top:12px; border:1px solid rgba(255,255,255,.22); background:#000; }
+  html.mobile-ui .ms-stat span { display:block; margin-top:4px; color:#bbb; font:12px/1.3 system-ui,sans-serif; }
+  html.mobile-ui .ms-cover { display:block; float:right; width:24%; height:86px; object-fit:contain; margin:0 0 10px 12px; }
+  html.mobile-ui .ms-detail,html.mobile-ui .ms-actions,html.mobile-ui .ms-tags { clear:both; }
+  html.mobile-ui .ms-card .project-traffic span { font-size:12px; margin:0; }
+  html.mobile-ui .ms-card .traffic-total { display:block; }
+  html.mobile-ui .ms-card .ms-tags span { margin-top:0; }
+  html.mobile-ui .ms-card .ms-action { flex:auto; padding:0 10px; letter-spacing:.06em; }
+  html.mobile-ui .ms-card .ms-action.primary { flex-basis:100%; }
+  html.mobile-ui .ms-video { clear:both; width:100%; aspect-ratio:16/9; object-fit:contain; display:block; margin-top:12px; border:1px solid rgba(255,255,255,.22); background:#000; }
   html.mobile-ui .ms-media { width:100%; max-height:280px; display:block; object-fit:contain; margin-top:12px;
     border:1px solid rgba(255,255,255,.22); background:#030303; }
   html.mobile-ui .ms-caption { margin-top:6px; color:rgba(255,255,255,.52); font-size:11px; line-height:1.5; }
   html.mobile-ui .ms-detail { margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12); }
-  html.mobile-ui .ms-detail h4 { margin:10px 0 4px; color:rgba(255,255,255,.48); font-size:8px; letter-spacing:.17em; text-transform:uppercase; }
-  html.mobile-ui .ms-detail p { margin:0; color:rgba(255,255,255,.72); font-size:13px; line-height:1.6; }
+  html.mobile-ui .ms-detail h4 { margin:10px 0 4px; color:#aaa; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  html.mobile-ui .ms-detail p { margin:0; color:#ccc; font:15px/1.55 system-ui,sans-serif; }
   html.mobile-ui .ms-detail p>a { display:inline-flex; min-height:48px; align-items:center; }
+  html.mobile-ui .ms-tip:empty { display:none; }
+  html.mobile-ui .ms-action[aria-disabled] { color:#999; border-style:dashed; }
+  html.mobile-ui .ms-detail a { color:white; }
+  html.mobile-ui .ms-heading:first-child { margin-top:0; }
   html.mobile-ui .ms-tip { margin-top:20px; padding:13px; border-left:2px solid rgba(255,255,255,.38); color:rgba(255,255,255,.62);
     font-size:12px; line-height:1.6; }
 
   html.mobile-ui #mobile-coach { position:fixed; z-index:19; left:calc(var(--safe-left) + 14px); right:calc(var(--safe-right) + 14px);
-    bottom:calc(var(--safe-bottom) + var(--mobile-nav-h) + 20px); padding:14px 52px 14px 14px;
+    top:calc(var(--safe-top) + 70px); padding:12px 52px 12px 14px; min-height:50px;
     background:rgba(5,5,5,.92); border:1px solid rgba(255,255,255,.28); box-shadow:0 12px 38px rgba(0,0,0,.6);
-    color:rgba(255,255,255,.78); font-size:10px; line-height:1.55; letter-spacing:.08em; text-transform:uppercase; }
+    color:rgba(255,255,255,.78); font:14px/1.45 system-ui,sans-serif; }
+  html.mobile-ui.mobile-volume-open #mobile-coach { display:none; }
   html.mobile-ui #mobile-coach button { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:48px; height:48px;
-    border:0; background:transparent; color:#fff; font:18px/1 inherit; }
+    border:0; background:transparent; color:#fff; font:inherit; font-size:22px; }
   html.mobile-ui #mobile-status { position:fixed; z-index:30; inset:0; display:flex; align-items:center; justify-content:center;
     padding:24px; background:#000; color:rgba(255,255,255,.7); font-size:10px; letter-spacing:.18em; text-transform:uppercase; }
   html.mobile-ui #mobile-status::before { content:''; width:9px; height:9px; margin-right:12px; border:1px solid #fff; animation:pl-spin .8s steps(4,end) infinite; }
@@ -655,10 +704,8 @@
   html.mobile-ui #more-close { width:48px; height:48px; }
   html.mobile-ui #more-card .mc-dl { min-height:48px; display:inline-flex; align-items:center; padding:0 14px; }
 
-  html.mobile-ui #project-live { left:calc(var(--safe-left) + 12px)!important; right:calc(var(--safe-right) + 12px); top:calc(var(--safe-top) + 64px)!important;
-    width:auto; height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--mobile-nav-h) - 88px);
-    z-index:21; transform:none!important; }
-  html.mobile-ui #project-live .pl-shell { border:1px solid rgba(255,255,255,.3); box-shadow:0 24px 80px rgba(0,0,0,.85); }
+  html.mobile-ui #project-live { inset:0!important; width:auto; height:100dvh; padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    z-index:21; transform:none!important; background:#080808; }
   html.mobile-ui #project-live.open { pointer-events:auto; }
   html.mobile-ui #pl-frame.pl-desktop { width:100%; height:100%; transform:none; }
   html.mobile-ui #pl-load { font-size:10px; }
@@ -666,16 +713,27 @@
   html.mobile-ui .pl-mobile-head { height:60px; display:flex; align-items:center; gap:6px; padding:6px;
     background:rgba(0,0,0,.94); border:1px solid rgba(255,255,255,.3); border-bottom:0; }
   html.mobile-ui .pl-mobile-title { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    padding-left:7px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+    padding-left:7px; font:600 16px/1.2 system-ui,sans-serif; }
   html.mobile-ui .pl-mobile-head a { min-width:48px; height:48px; display:flex; align-items:center; justify-content:center; padding:0 9px;
-    border:1px solid rgba(255,255,255,.3); color:#fff; font-size:8px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; }
+    border:1px solid rgba(255,255,255,.3); color:#fff; font-size:11px; letter-spacing:.02em; text-transform:uppercase; text-decoration:none; }
+  html.mobile-ui .pl-mobile-head a[hidden] { display:none; }
   html.mobile-ui .pl-mobile-close { width:48px; height:48px; display:flex; align-items:center; justify-content:center;
-    border:1px solid rgba(255,255,255,.36); background:transparent; color:#fff; font:20px/1 inherit; cursor:pointer; }
+    border:1px solid rgba(255,255,255,.36); background:transparent; color:#fff; font:inherit; font-size:22px; cursor:pointer; }
   html.mobile-ui #project-live .pl-shell { height:calc(100% - 60px); }
   html.mobile-ui #pl-traffic { display:grid; flex:none; margin:0; padding:8px 12px; border-bottom:0; }
+  html.mobile-ui #pl-traffic .traffic-total { display:block; }
+  @media (orientation:portrait) {
+    html.mobile-ui .pl-mobile-head { height:96px; display:grid; grid-template-columns:1fr 1fr 48px; grid-template-rows:28px 48px; }
+    html.mobile-ui .pl-mobile-title { grid-column:1 / -1; }
+    html.mobile-ui #project-live .pl-shell { height:calc(100% - 96px); }
+  }
   html.mobile-ui #pl-play .pl-play-mark { width:56px; height:56px; }
   html.mobile-ui #pl-play pre { font-size:12px; line-height:7.2px; }
   @media (orientation:landscape) {
+    html.mobile-ui #project-live .pl-shell { flex-direction:row; }
+    html.mobile-ui .pl-stage { min-width:0; }
+    html.mobile-ui #pl-traffic { width:clamp(128px,22%,180px); grid-template-columns:1fr; overflow:auto;
+      align-content:center; border-top:0; border-left:1px solid #333; }
     html.mobile-ui #pl-play .pl-play-mark { width:48px; height:48px; }
     html.mobile-ui #pl-play pre { font-size:10px; line-height:6px; }
   }
@@ -695,33 +753,51 @@
   html.mobile-ui #cfields.on { pointer-events:auto; }
   html.mobile-ui #cfields .cf-mobile-head { display:block; margin-bottom:14px; }
   html.mobile-ui #cfields .cf-mobile-head strong { display:block; font-size:18px; letter-spacing:.06em; font-weight:500; }
-  html.mobile-ui #cfields .cf-mobile-head span { display:block; margin-top:5px; color:rgba(255,255,255,.55); font-size:10px; line-height:1.45; }
+  html.mobile-ui #cfields .cf-mobile-head span { display:block; margin-top:5px; font:13px/1.4 system-ui,sans-serif; color:#bbb; }
   html.mobile-ui #cfields input,html.mobile-ui #cfields textarea { position:relative!important; left:auto!important; top:auto!important; width:100%!important;
     height:48px!important; margin:0 0 10px; padding:0 12px!important; transform:none!important; border:1px solid rgba(255,255,255,.28);
     font-size:16px!important; line-height:1.35; background:#050505; }
   html.mobile-ui #cfields textarea { height:108px!important; padding-top:12px!important; }
   html.mobile-ui #cf-note { position:relative!important; left:auto!important; top:auto!important; transform:none!important; min-height:18px;
-    margin:2px 0 8px; font-size:10px!important; white-space:normal; }
+    margin:2px 0 8px; font:13px/1.4 system-ui,sans-serif; color:#ccc; text-transform:none; letter-spacing:normal; white-space:normal; }
   html.mobile-ui #cf-mobile-send { width:100%; min-height:48px; display:block; border:1px solid #fff; background:#fff; color:#000;
-    font:10px/1 inherit; letter-spacing:.16em; text-transform:uppercase; pointer-events:auto; }
+    font:inherit; font-size:12px; letter-spacing:.16em; text-transform:uppercase; pointer-events:auto; }
   .cf-mobile-head,#cf-mobile-send { display:none; }
   html:not(.mobile-ui) #cfields input::placeholder,html:not(.mobile-ui) #cfields textarea::placeholder { color:transparent; }
   html.mobile-ui.mobile-keyboard #mobile-nav,html.mobile-ui.mobile-keyboard #mobile-coach { display:none; }
   html.mobile-ui.mobile-keyboard #cfields { bottom:calc(max(var(--mobile-keyboard,0px),var(--safe-bottom)) + 8px);
     max-height:calc(100dvh - max(var(--mobile-keyboard,0px),var(--safe-bottom)) - var(--safe-top) - 20px); }
 
+  html.mobile-ui #cfields { box-shadow:0 -32px 32px 12px #000; }
+  html.mobile-ui #cfields input:focus,html.mobile-ui #cfields textarea:focus { border-color:#fff; }
+  html.mobile-ui #cfields ::placeholder { color:#aaa; }
+  html.mobile-ui #cfields [aria-invalid=true] { border-color:#ffa596; }
+  @media (max-height:640px) {
+    html.mobile-ui #mobile-coach { padding-block:8px; font-size:12px; }
+  }
   @media (max-width:350px) {
     html.mobile-ui #m-eq { display:none; }
-    html.mobile-ui #mobile-nav { grid-template-columns:52px minmax(0,1fr) 52px 52px; }
+    html.mobile-ui #mobile-nav { grid-template-columns:48px minmax(0,1fr) 48px 48px; }
   }
   @media (orientation:landscape) and (max-height:560px) {
     html.mobile-ui { --mobile-nav-h:58px; }
-    html.mobile-ui #music { right:auto; width:min(430px,calc(100% - var(--safe-left) - var(--safe-right) - 112px)); }
-    html.mobile-ui #enter-btn,html.mobile-ui #explore-btn { top:calc(var(--safe-top) + 10px); }
+    html.mobile-ui #music { right:auto; width:clamp(246px,36%,430px); }
+    html.mobile-ui #enter-btn { left:auto; bottom:auto; top:calc(var(--safe-top) + 8px); min-height:52px; gap:12px; box-shadow:none; }
+    html.mobile-ui #m-eq { display:none; }
+    html.mobile-ui #enter-btn { padding:0 12px; font-size:11px; }
+    html.mobile-ui #mobile-coach { display:none; }
     html.mobile-ui #mobile-nav { left:50%; right:auto; width:min(620px,calc(100% - var(--safe-left) - var(--safe-right) - 16px)); transform:translate(-50%,calc(100% + var(--safe-bottom) + 16px)); }
     html.mobile-ui #mobile-nav.active { transform:translateX(-50%); }
     html.mobile-ui .mobile-sheet-panel { left:12%; right:12%; max-height:calc(100dvh - var(--safe-top) - 12px); border-inline:1px solid rgba(255,255,255,.25); }
     html.mobile-ui #cfields { left:max(15%,calc(var(--safe-left) + 12px)); right:max(15%,calc(var(--safe-right) + 12px)); }
+    html.mobile-ui #cfields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; box-shadow:none; }
+    html.mobile-ui #cfields .cf-mobile-head { grid-column:1 / -1; margin:0; }
+    html.mobile-ui #cfields .cf-mobile-head span { display:none; }
+    html.mobile-ui #cfields input,html.mobile-ui #cfields textarea { margin:0; }
+    html.mobile-ui #cfields textarea { grid-column:2; grid-row:2 / 4; height:104px!important; }
+    html.mobile-ui #cf-mobile-send { grid-column:2; grid-row:4; }
+    html.mobile-ui #cf-note { grid-column:1 / -1; grid-row:5; margin:0; }
+    html.mobile-ui #cf-note:empty { display:none; }
     html.mobile-ui #cboard .cb-bar { display:none; }
     html.mobile-ui.mobile-chess-open #music { display:none; }
     html.mobile-ui #cb-ctl.mobile-landscape { width:176px; height:104px; padding:0; display:grid;
@@ -790,27 +866,31 @@
   </div>
 
   <div id="mobile-shell">
+    <div id="mobile-intro"><h1></h1><p></p></div>
+    <div id="mobile-picks" role="group" aria-label="Featured entries" hidden></div>
     <div id="mobile-status" role="status" aria-live="polite">Building portrait</div>
     <nav id="mobile-nav" aria-label="Portfolio journey">
       <button id="mobile-prev" type="button" aria-label="Previous section"><span class="mn-icon">&lsaquo;</span><span class="mn-small">Prev</span></button>
       <button id="mobile-section" type="button" aria-haspopup="dialog" aria-controls="mobile-sheet" aria-expanded="false">
-        <span class="mn-eyebrow">Tap for details</span><strong id="mobile-current">Overview</strong>
+        <span class="mn-eyebrow">Details</span><strong id="mobile-current">Overview</strong>
       </button>
       <button id="mobile-next" type="button" aria-label="Next section"><span class="mn-icon">&rsaquo;</span><span class="mn-small">Next</span></button>
-      <button id="mobile-home" type="button" aria-label="Return to portrait overview"><span class="mn-icon">&times;</span><span class="mn-small">Roam</span></button>
+      <button id="mobile-home" type="button" aria-label="Return to portrait overview"><span class="mn-icon">&times;</span><span class="mn-small">Exit</span></button>
     </nav>
     <div id="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-sheet-title" hidden>
       <button class="mobile-sheet-backdrop" type="button" tabindex="-1" aria-label="Close section details"></button>
       <section class="mobile-sheet-panel">
         <header class="mobile-sheet-head">
           <div><div class="mobile-sheet-kicker">Portfolio section</div><h2 id="mobile-sheet-title">Overview</h2></div>
+          <button id="mobile-index-toggle" type="button" aria-expanded="false" aria-controls="mobile-index">Sections</button>
           <button id="mobile-sheet-close" type="button" aria-label="Close section details">&times;</button>
         </header>
+        <nav id="mobile-index" aria-label="All sections" hidden></nav>
         <div id="mobile-sheet-content"></div>
       </section>
     </div>
     <div id="mobile-coach" role="status" hidden>
-      Drag to look &bull; swipe to change view &bull; pinch to zoom &bull; use the bottom arrows to travel
+      Drag to look. Pinch to zoom. Tap Details to read or jump to a section.
       <button type="button" aria-label="Dismiss touch guide">&times;</button>
     </div>
   </div>
@@ -1952,7 +2032,7 @@ new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts
     function finishBuild(){
       glyphsDirty=true;
       if(mobileStatus) mobileStatus.hidden=true;
-      if(MOBILE_UI){ const b=document.getElementById('enter-btn'); b.disabled=false; b.textContent='Enter'; }
+      if(MOBILE_UI){ const b=document.getElementById('enter-btn'); b.disabled=false; b.textContent='Enter portfolio'; }
       if(MOBILE_UI&&(REDUCED_MOTION||SAVE_DATA)){
         revealPortraitInstant(); introActive=false; introCamActive=false; progActive=false;
         camera.position.copy(frontPos2); camera.up.set(0,1,0); camera.lookAt(faceCenter);
@@ -2341,6 +2421,9 @@ function projectTrafficHTML(p){
 
 /* Mobile accessibility/content layer. It reads the same STOPS, gallery and project
    objects that build the glyph facets, so content changes cannot drift between views. */
+const mobilePicks=document.getElementById('mobile-picks');
+const mobileIndex=document.getElementById('mobile-index');
+const mobileIndexToggle=document.getElementById('mobile-index-toggle');
 const mobileNav=document.getElementById('mobile-nav');
 const mobileCurrent=document.getElementById('mobile-current');
 const mobileSheet=document.getElementById('mobile-sheet');
@@ -2370,7 +2453,7 @@ function mobileSetModalInert(surface,on){
   mobileSetModalInert(surface,false);
   const ids=surface.id==='project-live'
     ?['mobile-shell','app','music','enter-btn','explore-btn','hint','cfields','cboard','cb-ctl','more-card']
-    :['mobile-nav','mobile-coach','mobile-status','app','music','enter-btn','explore-btn','hint','cfields','cboard','cb-ctl','project-live','more-card'];
+    :['mobile-nav','mobile-picks','mobile-coach','mobile-status','app','music','enter-btn','explore-btn','hint','cfields','cboard','cb-ctl','project-live','more-card'];
   for(const id of ids){
     const el=document.getElementById(id); if(!el||el===surface||el.contains(surface)) continue;
     mobileInerted.set(el,{inert:el.inert,aria:el.getAttribute('aria-hidden')}); el.inert=true; el.setAttribute('aria-hidden','true');
@@ -2397,20 +2480,19 @@ function mobileMoreHTML(g){
   const secs=g.more.sections||[['Context',g.more.context],['Methods',g.more.methods],['Outcomes',g.more.outcomes]];
   return '<div class="ms-detail">'+secs.map(s=>s&&s[1]?'<h4>'+mobileEsc(s[0])+'</h4><p>'+mobileEsc(s[1])+'</p>':'').join('')+'</div>';
 }
-function mobileAsciiHTML(g){
-  if(!g||!g.img) return '';
-  const A=ASCII_COVERS[g.ascii||g.img];
-  return A&&A.g?'<pre class="ms-ascii" aria-hidden="true">'+mobileEsc(A.g.join('\n'))+'</pre>':'';
+function mobileCoverHTML(g){
+  const photo=g.img&&!g.games&&!g.vids&&COVER_PHOTOS[g.img];
+  return photo?'<img class="ms-cover" loading="lazy" alt="" src="'+photo+'">':'';
 }
 function mobileGalleryHTML(g,i){
   const tags=g.tags?'<div class="ms-tags">'+g.tags.split(' / ').map(t=>'<span>'+mobileEsc(t)+'</span>').join('')+'</div>':'';
   const list=g.list?'<div class="ms-detail">'+g.list.map(x=>'<h4>'+mobileEsc(x.h)+'</h4><p>'+mobileEsc(x.d)+'</p>').join('')+'</div>':'';
   const games=g.games?'<div class="ms-detail"><h4>Featured games</h4>'+g.games.map(x=>'<p><a href="'+mobileEsc(x.link)+'" target="_blank" rel="noopener">'+mobileEsc(x.cap)+'</a></p>').join('')+'</div>':'';
-  const vids=g.vids?g.vids.map(v=>v.src?'<video class="ms-video" controls playsinline preload="none" src="'+mobileEsc(v.src)+'" aria-label="'+mobileEsc(v.cap||g.title)+'"></video><p>'+mobileEsc(v.cap||'')+'</p>':'<p>'+mobileEsc(v.cap||'')+'</p>').join(''):'';
-  return '<article class="ms-card">'+
-    '<span class="ms-meta">'+mobileEsc(g.meta||'Portfolio facet')+'</span><strong>'+mobileEsc(g.title||'Untitled')+'</strong>'+
-    (g.sub?'<span>'+mobileEsc(g.sub)+'</span>':'')+(g.blurb?'<p>'+mobileEsc(g.blurb)+'</p>':'')+tags+mobileAsciiHTML(g)+list+games+vids+mobileMoreHTML(g)+
-    '<div class="ms-actions"><button class="ms-action primary" type="button" data-mobile-gallery="'+i+'">View in portrait</button>'+
+  const vids=g.vids?g.vids.map(v=>v.src?'<video class="ms-video" controls playsinline preload="none" '+(COVER_PHOTOS[v.ascii]?'poster="'+COVER_PHOTOS[v.ascii]+'" ':'')+'src="'+mobileEsc(v.src)+'" aria-label="'+mobileEsc(v.cap||g.title)+'"></video><p>'+mobileEsc(v.cap||'')+'</p>':'<p>'+mobileEsc(v.cap||'')+'</p>').join(''):'';
+  return '<article class="ms-card">'+mobileCoverHTML(g)+
+    (g.meta?'<span class="ms-meta">'+mobileEsc(g.meta)+'</span>':'')+'<strong>'+mobileEsc(g.title||'Untitled')+'</strong>'+
+    (g.sub?'<span>'+mobileEsc(g.sub)+'</span>':'')+(g.blurb?'<p>'+mobileEsc(g.blurb)+'</p>':'')+tags+list+games+vids+mobileMoreHTML(g)+
+    '<div class="ms-actions"><button class="ms-action primary" type="button" data-mobile-gallery="'+i+'">View in 3D</button>'+
     mobileAction(g.pdf,g.pdfLabel||'Download report',false)+mobileAction(g.link,'Visit website',false)+mobileMarkHTML(g.mark)+'</div></article>';
 }
 function mobileProjectHTML(p){
@@ -2419,44 +2501,98 @@ function mobileProjectHTML(p){
     '<div class="ms-actions"><button class="ms-action primary" type="button" data-mobile-project="'+mobileEsc(p.id)+'">View project</button>'+
     mobileAction(p.actionUrl,p.actionLabel||'Open',false)+mobileAction(p.repo,'Open repo',false)+'</div></article>';
 }
+function mobileToggleIndex(open){
+  mobileSheet.querySelector('.mobile-sheet-panel').classList.toggle('compact',open||!!STOPS[mobileSheetStop].contact);
+  mobileIndex.hidden=!open;
+  mobileSheetContent.hidden=open;
+  mobileIndexToggle.setAttribute('aria-expanded',String(open));
+  mobileIndexToggle.textContent=open?'Details':'Sections';
+  if(open) mobileIndex.scrollTop=0;
+}
+function mobileEntryOrder(st){
+  return st.scrollOrder||(st.gallery||[]).map((_,i)=>i);
+}
+function mobileBuildPicks(st){
+  const entries=st.github?PORTFOLIO_PROJECTS:mobileEntryOrder(st).map(i=>st.gallery[i]);
+  mobilePicks.innerHTML=entries.map((entry,i)=>
+    '<button type="button" aria-haspopup="dialog" data-entry="'+i+'"><span>'+
+    (st.github?'Project':mobileEsc(st.label))+' · '+(i+1)+' / '+entries.length+'</span><strong>'+
+    mobileEsc(entry.label||entry.title)+'</strong></button>').join('');
+  mobilePicks.hidden=false;
+  mobilePicks.scrollLeft=0;
+  mobileSyncPicks();
+}
+function mobileSyncPicks(){
+  // Leave the canvas clear while viewing a selected entry or zooming in.
+  const show=uiState==='journey'&&jMode==='docked'&&mobilePicks.childElementCount>0&&
+    !projectStageState.id&&dockZoomT<=1&&stopFacets&&
+    (stopFacets.scrollMode?stopFacets.scrollIndex===0:Math.abs(wrapAng(freeYawT))<.1);
+  const hidden=!show;
+  if(mobilePicks.hidden!==hidden) mobilePicks.hidden=hidden;
+}
 function mobileRenderStop(k){
   const st=STOPS[Math.max(0,Math.min(STOPS.length-1,k))]; if(!st) return;
   mobileSheetStop=STOPS.indexOf(st); mobileSheetTitle.textContent=st.title||st.label;
-  let html=st.body?'<p class="ms-lede">'+mobileEsc(st.body)+'</p>':'';
+  mobileToggleIndex(false);
+  mobileSheet.querySelector('.mobile-sheet-kicker').textContent='Section '+(k+1)+' / '+STOPS.length;
+  // Welcome ends with mouse/scroll instructions. The touch guide supplies phone gestures.
+  const body=st.github?st.body.split('\n').slice(0,2).join('\n'):st.body;
+  let html=body?'<p class="ms-lede">'+mobileEsc(body)+'</p>':'';
   html+=mobileMediaHTML(st.media);
   if(st.github){
     const c=GH_STATS&&GH_STATS.contributions,r=GH_STATS&&GH_STATS.repos;
     const stats=c?'<h3 class="ms-heading">Live GitHub activity</h3><div class="ms-stats">'+
       [[c.today,'Today'],[c.year,'This year'],[c.total,'All contributions'],[c.currentStreak,'Current streak'],[r&&r.publicCount,'Public repositories'],[r&&r.totalStars,'Repository stars']]
         .map(x=>'<div class="ms-stat"><strong>'+mobileEsc(x[0]==null?'--':x[0])+'</strong><span>'+mobileEsc(x[1])+'</span></div>').join('')+'</div>':'';
-    html+='<p class="ms-lede">Explore the live ASCII landscape, then use this readable guide whenever you want the details.</p>'+stats+
+    html+=stats+
       '<h3 class="ms-heading">Portfolio projects</h3><div class="ms-grid">'+PORTFOLIO_PROJECTS.map(mobileProjectHTML).join('')+'</div>';
   }
   if(st.gallery&&st.gallery.length){
-    html+='<h3 class="ms-heading">'+mobileEsc(st.label)+' facets</h3><div class="ms-grid">'+st.gallery.map(mobileGalleryHTML).join('')+'</div>';
+    html+='<div class="ms-grid">'+mobileEntryOrder(st).map(i=>mobileGalleryHTML(st.gallery[i],i)).join('')+'</div>';
   }
   if(st.contact){
-    html+='<p class="ms-tip">The native contact form stays above the portrait at this stop, so it remains comfortable with a phone keyboard.</p>'+
-      '<h3 class="ms-heading">Profiles</h3><div class="ms-actions">'+(st.contact.marks||[]).map(mobileMarkHTML).join('')+'</div><p class="ms-tip" data-mobile-copy-note role="status" aria-live="polite"></p>';
+    html+='<h3 class="ms-heading">Profiles</h3><div class="ms-actions">'+st.contact.marks.map(mobileMarkHTML).join('')+
+      '</div><p class="ms-tip" data-mobile-copy-note role="status" aria-live="polite"></p>';
   }
-  if(st.links&&st.links.length) html+='<h3 class="ms-heading">Links and documents</h3><div class="ms-actions">'+st.links.map(x=>mobileAction(x.href,x.label,false)).join('')+'</div>';
-  html+='<h3 class="ms-heading">All sections</h3><div class="ms-grid">'+STOPS.map((x,i)=>
-    '<button class="ms-card" type="button" data-mobile-stop="'+i+'"'+(i===dockIdx?' aria-current="page"':'')+'><span class="ms-meta">'+String(i+1).padStart(2,'0')+' / '+String(STOPS.length).padStart(2,'0')+'</span><strong>'+mobileEsc(x.label)+'</strong></button>').join('')+'</div>'+
-    '<p class="ms-tip">Touch guide: drag to look, swipe sideways to change a facet, pinch to zoom, and use the persistent bottom arrows to move between sections.</p>';
-  mobileSheetContent.innerHTML=html; mobileSheetContent.scrollTop=0;
+  const links=(st.links||[]).filter(x=>x.href&&!(st.contact&&st.contact.marks.some(m=>m.href===x.href)));
+  if(links.length) html+='<h3 class="ms-heading">Links and documents</h3><div class="ms-actions">'+links.map(x=>mobileAction(x.href,x.label,false)).join('')+'</div>';
+  mobileIndex.innerHTML=STOPS.map((x,i)=>
+    '<button type="button" data-mobile-stop="'+i+'"'+(i===k?' aria-current="page"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+mobileEsc(x.label)+'</button>').join('');
+  mobileSheetContent.innerHTML=html;
 }
 function mobileShowSheet(k,focusClose){
   mobileRenderStop(k); if(!mobileSheet.contains(document.activeElement)) mobileLastFocus=document.activeElement;
   mobileSheet.hidden=false;
+  mobileSheetContent.scrollTop=0;
   document.getElementById('mobile-section').setAttribute('aria-expanded','true');
   ROOT.classList.add('mobile-sheet-open');
   mobileSetModalInert(mobileSheet,true); mobileDismissCoach();
   if(focusClose!==false) requestAnimationFrame(()=>document.getElementById('mobile-sheet-close').focus({preventScroll:true}));
 }
-function mobileOpenSheet(){
+function mobileGalleryFacet(scene){
+  if(scene.scrollMode) return scene.scrollFacets[scene.scrollIndex];
+  // Include the intro in the comparison so rotation there stays on the intro.
+  let nearest=null, distance=Math.abs(wrapAng(freeYawT));
+  for(const facet of scene.facets){
+    if(!facet.g) continue;
+    const delta=Math.abs(wrapAng(scene.yaw0+freeYawT-facet.yaw));
+    if(delta<distance){ distance=delta; nearest=facet; }
+  }
+  return nearest;
+}
+function mobileCurrentEntry(){
+  const st=STOPS[dockIdx];
+  if(st.github) return PORTFOLIO_PROJECTS.findIndex(p=>p.id===projectStageState.id);
+  if(!st.gallery||!stopFacets) return -1;
+  const facet=mobileGalleryFacet(stopFacets);
+  return facet?mobileEntryOrder(st).indexOf(st.gallery.indexOf(facet.g)):-1;
+}
+function mobileOpenSheet(entry){
   if(!MOBILE_UI||uiState!=='journey'||jMode!=='docked') return;
   if(stopFacets) for(const F of stopFacets.facets) if(F.vOn) stopFacetVideo(F);
   mobileShowSheet(dockIdx,true);
+  const card=mobileSheetContent.querySelectorAll('article.ms-card')[entry];
+  if(card) mobileSheetContent.scrollTop=card.getBoundingClientRect().top-mobileSheetContent.getBoundingClientRect().top-12;
   history.pushState({pf:'sheet',stop:dockIdx},'',location.pathname+location.search+'#'+STOPS[dockIdx].id+'-details');
 }
 function mobileHideSheet(restore){
@@ -2525,6 +2661,10 @@ function mobileSync(){
   if(!MOBILE_UI) return;
   const active=uiState==='journey'; mobileNav.classList.toggle('active',active);
   const ready=active&&jMode==='docked';
+  mobileNav.inert=!active;
+  if(ready) mobileBuildPicks(STOPS[dockIdx]);
+  else { mobilePicks.hidden=true; mobileDismissCoach(); }
+  mobileNav.querySelector('.mn-eyebrow').textContent=ready?(dockIdx+1)+' / '+STOPS.length+' · Details':'Please wait';
   const prev=document.getElementById('mobile-prev'),next=document.getElementById('mobile-next'),section=document.getElementById('mobile-section');
   prev.disabled=!ready||dockIdx<=0; next.disabled=!ready||dockIdx>=STOPS.length-1;
   if(ready){
@@ -2541,10 +2681,25 @@ function mobileSync(){
   }
 }
 if(MOBILE_UI){
+  document.querySelector('#mobile-intro h1').textContent=document.title.split('|').pop().trim();
+  document.querySelector('#mobile-intro p').textContent=document.querySelector('meta[name="description"]').content;
+  mobilePicks.addEventListener('click',e=>{
+    const button=e.target.closest('[data-entry]');
+    if(!button||uiState!=='journey'||jMode!=='docked') return;
+    mobileOpenSheet(+button.dataset.entry);
+  });
+  mobileIndexToggle.addEventListener('click',()=>mobileToggleIndex(mobileIndex.hidden));
+  mobileIndex.addEventListener('click',e=>{
+    const stop=e.target.closest('[data-mobile-stop]');
+    if(!stop) return;
+    const k=+stop.dataset.mobileStop;
+    if(k===dockIdx) mobileToggleIndex(false);
+    else mobileDiscardSheet(()=>mobileTravelTo(k));
+  });
   history.replaceState({pf:'overview'},'',location.href);
   document.getElementById('mobile-prev').addEventListener('click',()=>{ if(jMode==='docked') departTo(dockIdx-1); });
   document.getElementById('mobile-next').addEventListener('click',()=>{ if(jMode==='docked') departTo(dockIdx+1); });
-  document.getElementById('mobile-section').addEventListener('click',mobileOpenSheet);
+  document.getElementById('mobile-section').addEventListener('click',()=>mobileOpenSheet(mobileCurrentEntry()));
   mobileNav.addEventListener('click',mobileDismissCoach);
   document.getElementById('mobile-home').addEventListener('click',()=>{
     mobileHideSheet(false);
@@ -2564,7 +2719,6 @@ if(MOBILE_UI){
   mobileSheetContent.addEventListener('pause',()=>setTimeout(mobileSheetVideoState,0),true);
   mobileSheetContent.addEventListener('ended',()=>setTimeout(mobileSheetVideoState,0),true);
   mobileSheetContent.addEventListener('click',e=>{
-    const stop=e.target.closest('[data-mobile-stop]');
     const gallery=e.target.closest('[data-mobile-gallery]');
     const project=e.target.closest('[data-mobile-project]');
     const copy=e.target.closest('[data-mobile-copy]');
@@ -2573,7 +2727,6 @@ if(MOBILE_UI){
       (navigator.clipboard?navigator.clipboard.writeText(value):Promise.reject()).then(()=>{ if(note) note.textContent=value+' copied to clipboard.'; }).catch(()=>{ if(note) note.textContent='Discord: '+value; });
       return;
     }
-    if(stop){ const k=+stop.dataset.mobileStop; mobileDiscardSheet(()=>{ if(k!==dockIdx) mobileTravelTo(k); }); return; }
     if(gallery){ const i=+gallery.dataset.mobileGallery; mobileDiscardSheet(()=>mobileSelectGallery(i)); return; }
     if(project){
       const p=PORTFOLIO_PROJECTS.find(x=>x.id===project.dataset.mobileProject);
@@ -3244,6 +3397,7 @@ function syncButtons(){
   // Enter shows heading to / at the overview; Roam shows heading to / in the journey
   const atOverview=(uiState==='overview'||uiState==='exiting');
   enterBtn.style.display=atOverview?'':'none';
+  if(MOBILE_UI) document.getElementById('mobile-intro').hidden=!atOverview;
   exploreBtn.style.display=atOverview?'none':'';
 }
 
@@ -7519,6 +7673,7 @@ addEventListener('keydown',e=>{
   if(uiState==='overview'&&/^Arrow/.test(e.key)){ enterBtn.focus(); e.preventDefault(); return; }
   if(e.key==='Enter'&&uiState==='overview'){ beginEnter(0); e.preventDefault(); return; }
   if(e.key==='Escape'&&MOBILE_UI&&!mobileSheet.hidden){ mobileCloseSheet(); return; }
+  if(MOBILE_UI&&e.key!=='Escape'&&(!mobileSheet.hidden||mobileNav.contains(e.target)||mobilePicks.contains(e.target))) return;
   if(e.key==='Escape'&&projectLiveOpen){ closeProjectLive(true,true,true); if(MOBILE_UI&&history.state&&history.state.pf==='project') history.back(); return; }
   if(e.key==='Escape'&&projectStageState.id){ closeProjectStage(); return; }
   if(projectLive.contains(e.target)) return;
@@ -7838,6 +7993,7 @@ function frame(){
   if(vignetteEl) vignetteEl.style.opacity=String(processingBlend);
 
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
+  if(MOBILE_UI) mobileSyncPicks();
   updateContactForm();    // embedded contact inputs ride the final camera pose (no-op elsewhere)
   updateChessBoard();     // the in-scene chess embed rides it the same way (no-op elsewhere)
   updateProjectLive();    // the live project develops into Welcome's stationary auxiliary facet
@@ -8319,12 +8475,8 @@ function mobileReassembleDocked(){
   if(projectLiveOpen||cfWrap.contains(document.activeElement)){ mobileNeedsReflow=true; return; }
   mobileNeedsReflow=false;
   const k=dockIdx, old=stopFacets, scrollIndex=old.scrollMode?old.scrollIndex:0;
-  let galleryIndex=-1, activeFacet=old.scrollMode?old.scrollFacets[scrollIndex]:null;
-  if(!old.scrollMode&&STOPS[k].gallery){
-    let best=null,bd=Infinity;
-    for(const F of old.facets) if(F.g){ const d=Math.abs(wrapAng((old.yaw0+freeYaw)-F.yaw)); if(d<bd){bd=d;best=F;} }
-    if(best){ galleryIndex=STOPS[k].gallery.indexOf(best.g); activeFacet=best; }
-  }
+  const activeFacet=STOPS[k].gallery?mobileGalleryFacet(old):null;
+  const galleryIndex=activeFacet?STOPS[k].gallery.indexOf(activeFacet.g):-1;
   const nested=activeFacet?{g:activeFacet.g,vIdx:activeFacet.vIdx||0,cbIdx:activeFacet.cbIdx,
     chessPly:activeFacet.cbOn?cv.ply:0,eIdx:activeFacet.eIdx||0,moreDetail:!!activeFacet.moreDetail}:null;
   const projectSnapshot={id:projectStageState.id,pinned:projectStageState.pinned,previewDismissed:projectStageState.previewDismissed};

@@ -25,6 +25,8 @@ browser zoom to 100% with Ctrl+0 instead of changing the preview hostname.
 
 ## v96 - explicit phone playback and touch-sized controls
 
+The phone track link has a 48 px line height, with 16 px transport icons inside 48 px buttons. Landscape limits the player width beside Enter portfolio and hides the decorative equalizer. The project dialog covers the inactive player.
+
 Desktop retains the established muted-autostart/first-engagement state machine described
 below. Under `html.mobile-ui`, startup prewarms the YouTube IFrame API script but creates
 no player and attempts no audio. When the API is ready, pressing Play or the speaker is

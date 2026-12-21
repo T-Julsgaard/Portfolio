@@ -48,6 +48,8 @@ phone, allowing the wide authored side columns to remain part of the panorama in
 shrinking all copy to a few pixels. The persistent mobile dock and horizontal swipe make
 that wider scene navigable.
 
+On taller portrait screens the project strip opens Details at the chosen article. The intro uses the greeting and portrait description from the shared body. The touch guide replaces its desktop scroll instructions. The full-screen project viewer keeps traffic below the media in portrait and alongside it in landscape.
+
 The Details sheet is generated from the same `JOURNEY`, `PORTFOLIO_PROJECTS`, live
 `GH_STATS`, CV/link targets, and section labels. It provides readable GitHub figures,
 project cards/actions, and the full six-section index with native semantics. Do not add a

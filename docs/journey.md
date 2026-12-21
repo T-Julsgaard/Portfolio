@@ -46,10 +46,10 @@ and row gaps 10 px. Mobile continues to use its separate section controls.
 ## v96: persistent phone journey controls and browser-history unwind
 
 Phones keep the same six stops, Catmull-Rom path, docking state, and canvas flight. A
-safe-area-aware DOM dock adds 48 px Previous, current-section/Details, Next, and Roam
+safe-area-aware DOM dock adds 48 px Previous, current-section/Details, Next, and Exit
 controls so travel no longer depends on projected glyph labels or desktop side rails. The
 current button opens a scroll-local semantic sheet generated from the active shared stop.
-The fixed desktop rails and standing panel are hidden only under `html.mobile-ui`.
+Its Sections control can jump directly to any stop using the same sheet history unwind. Portrait shortcuts open individual articles in this sheet. They hide while a timeline entry, panorama item or project is selected. Exit returns to the portrait. The fixed desktop rails and standing panel are hidden only under `html.mobile-ui`.
 
 The touch controller owns pointer IDs and capture. One finger still looks around; a
 horizontal swipe steps a panorama/timeline, a vertical swipe steps a timeline or faced

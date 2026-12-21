@@ -10,9 +10,7 @@ for all recorded dates, with tiny green graphs under the two columns in the
 Details card and developed project dialog. Both profiles use the same accessible
 SVG line graphs, with no axes or date captions. Null bins leave gaps and recorded
 zeros lie on the baseline. Labels read Total GitHub clones / Total GitHub views.
-The latter uses a compact
-two-column `#pl-traffic` footer inside `.pl-shell`, leaving the media stage as
-the remaining flexible space. It adds no terrain claims and does not cover video
+The project dialog uses a two-column `#pl-traffic` footer in portrait and a narrow side column in landscape. The media stage takes the remaining space. It adds no terrain claims and does not cover video
 controls. Chess Review is the first record using it. Missing data is an explicit
 `--`; no sample or fake counts are shown. Targeted
 393x852 and 844x390 checks verify readable copy, contained media, and no document
@@ -62,11 +60,14 @@ The class is intentionally persistent through rotation. A phone does not become 
 
 ## Mobile shell
 
-`#mobile-shell` contains three pieces:
+On the overview, Enter portfolio sits at the bottom in portrait and alongside the player in landscape. Taller portrait screens also show the name and role from the document title and description. The gradient behind the name keeps the portrait legible under varying browser and safe-area heights.
 
-- `#mobile-nav`: persistent Previous / current-section details / Next / Roam controls. Primary targets are at least 48 CSS px, disabled at the ends of the six-stop journey, and update their accessible labels with the adjacent stop names.
-- `#mobile-sheet`: a focusable, scroll-local dialog generated from the active shared stop object. It contains readable body copy, live GitHub figures, every gallery entry, project actions, methods/outcomes, reports, external links, games, recordings, volunteering entries, contact links, and a complete section index.
-- `#mobile-coach`: a once-per-tab touch guide explaining drag, swipe, pinch, and the bottom controls.
+The main controls inside `#mobile-shell` are
+
+- `#mobile-nav`: persistent Previous / current-section details / Next / Exit controls. The center button shows the current position and opens Details. Primary targets are at least 48 CSS px, disabled at the ends of the six-stop journey, and update their accessible labels with the adjacent stop names.
+- `#mobile-picks` shows horizontally snapping project or gallery shortcuts on portrait screens at least 640 CSS px tall. It clears when leaving the intro, selecting a project, or zooming in. The shared `mobileEntryOrder()` keeps timeline cards in scroll order while passing the original gallery index to the 3D controls. A shortcut opens the matching article in Details. The center button does the same for the selected 3D entry. Rotation and Details both use `mobileGalleryFacet()`, which keeps the intro distinct from its neighboring gallery items. Reset scroll positions after making their containers visible.
+- `#mobile-sheet`: a focusable, scroll-local dialog generated from the active shared stop object. It contains readable body copy, live GitHub figures, every gallery entry, project actions, methods/outcomes, reports, external links, games, recordings, volunteering entries, contact links, and a complete section index. The Sections button in the header toggles the index without adding a separate history entry. Cards reuse the embedded photos and piano posters. The contact sheet lists profiles once and leaves the form in the scene.
+- `#mobile-coach`: a once-per-tab touch guide explaining drag, pinch, and Details.
 
 Opening the sheet pushes a `pf:'sheet'` history entry. Browser/Android Back closes it first. Stop and overview states are also represented in History. A project launched from Details first removes the sheet entry, so its Back path is project → current stop → prior stop → overview; a sheet opened directly unwinds sheet → current stop. Popstate may arrive while entering, exiting, or flying, so pending sheet/project/stop targets are reconciled again at dock. When a sheet action is chosen, the code first removes the sheet history entry, then runs the queued action. Do not replace that with `replaceState`: it creates duplicate stop entries that require two Back presses.
 
@@ -100,7 +101,7 @@ A completed pinch consumes both pointer releases, preventing the last finger fro
 
 ### Projects
 
-The ASCII project focus remains in-scene, but a developed project becomes a safe-area-aware screen-space dialog rather than a 720×405 plane shrunk through a homography. Its 60 px header exposes the project name, primary action, repository, and Close. It traps focus, makes the canvas/chrome inert, returns focus to the stable section control, and unloads an interactive iframe on close so hidden timers/audio/network work cannot continue. Interactive projects use their responsive iframe size; desktop-only 1440 px sampling is disabled on mobile. Static screenshots remain contained without distortion.
+The ASCII project focus remains in-scene, but a developed project becomes a safe-area-aware screen-space dialog rather than a 720×405 plane shrunk through a homography. Its 96 px portrait or 60 px landscape header exposes the project name, primary action, repository, and Close. It traps focus, makes the canvas/chrome inert, returns focus to the stable section control, and unloads an interactive iframe on close so hidden timers/audio/network work cannot continue. Interactive projects use their responsive iframe size; desktop-only 1440 px sampling is disabled on mobile. Static screenshots remain contained without distortion.
 
 Project `video` / `poster` records use the same shared player as desktop. Chess Review
 shows its thumbnail and a semantic stencil PLAY overlay, then native video controls
@@ -114,7 +115,7 @@ The existing 360 px board is centered as a solid-black screen-space surface. Por
 
 ### Contact
 
-The glyph form still assembles behind the UI. Once settled, mobile shows a native fixed form with 16 px inputs, placeholders/autocomplete/input mode, a 108 px message area, 48 px Send, and an `aria-live` validation/submission note. Enter/Next advances through the single-line fields instead of submitting early; validation marks and focuses the first invalid field, and Send exposes its busy state. The form scrolls locally in short landscape viewports. Focusing an input adds `mobile-keyboard`, hides bottom chrome, and offsets the form from both `visualViewport` resize and scroll events; focusing Send does not enter keyboard mode.
+The glyph form still assembles behind the UI. Once settled, mobile shows a native fixed form with 16 px inputs, placeholders/autocomplete/input mode, a 108 px message area, 48 px Send, and an `aria-live` validation/submission note. Enter/Next advances through the single-line fields instead of submitting early; validation marks and focuses the first invalid field, and Send exposes its busy state. Landscape places name, email and subject beside the message and Send. The form scrolls locally when space is tight. Focusing an input adds `mobile-keyboard`, hides bottom chrome, and offsets the form from both `visualViewport` resize and scroll events; focusing Send does not enter keyboard mode.
 
 ### Read-more cards and piano
 
