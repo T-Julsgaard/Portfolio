@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-21T03:58:46.256Z",
+  "generatedAt": "2026-12-21T11:40:03.915Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 0,
-    "month": 380,
-    "year": 3602,
-    "total": 3644,
-    "currentStreak": 0,
+    "today": 6,
+    "month": 386,
+    "year": 3608,
+    "total": 3650,
+    "currentStreak": 1,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3564,
+      "commits": 3570,
       "issues": 1,
       "pullRequests": 9,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 0,
-    "month": 373,
-    "year": 3564,
-    "total": 3602
+    "today": 6,
+    "month": 379,
+    "year": 3570,
+    "total": 3608
   },
   "calendar": [
     {
@@ -2214,8 +2214,8 @@
     },
     {
       "date": "2026-12-21",
-      "count": 0,
-      "level": "NONE",
+      "count": 6,
+      "level": "FIRST_QUARTILE",
       "weekday": 1
     }
   ],
@@ -2225,7 +2225,7 @@
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60028330,
+        "bytes": 60038063,
         "percent": 82.5
       },
       {
@@ -2298,16 +2298,16 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-20T23:46:06Z",
+      "pushedAt": "2026-12-21T11:08:57Z",
       "language": "HTML"
     },
     "featured": [
       {
         "name": "Chess-Review",
-        "description": "Free, open source chess game review. [2000+ daily users]",
+        "description": "Free, open source chess game review. [2000+ daily users & 6000 installs]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-07T08:16:35Z",
+        "pushedAt": "2026-12-21T08:15:13Z",
         "stars": 39,
         "language": "JavaScript"
       },
