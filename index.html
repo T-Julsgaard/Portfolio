@@ -2161,7 +2161,7 @@ function terrainH(x,y){ /* tallest glyph within ~±3 units of (x,y); minZ where 
 
 /* --- the route: ordered waypoints in face-fractions; `stop` marks an exhibit.
    ====================== EDIT YOUR CONTENT HERE ======================
-   Each stop: { id, label (rail), title, body, media:[{src,caption}], links:[{href,label}] }.
+   Each stop: { id, label (rail), title, body, media:[{src,caption}], links:[{href,label,download?}] }.
    body supports line breaks (\n). media images live next to this file, e.g.
    media:[{src:'photos/thesis.jpg', caption:'The rig in the lab'}]; links render
    as small bordered buttons under the text.
@@ -2190,12 +2190,13 @@ const CHESS_GAMES=[
   {w:'Julsgaard',wr:1516,b:'I_Always_Play_Vienna',br:2238,base:180,me:'w', cap:'vs I_Always_Play_Vienna (2238) - Blitz', link:'https://www.chess.com/game/live/184386194054', // 1-0 blitz (3+2), Sep 26 2026 - won as White; supplied PGN has no clock comments
    pgn:'1. d4 e6 2. Bf4 d5 3. e3 c5 4. c3 Bd6 5. Bg3 Bxg3 6. hxg3 Ne7 7. Nf3 cxd4 8. cxd4 O-O 9. Bd3 Qb6 10. Bxh7+ Kh8 11. Bd3+ Kg8 12. Qc2 Nf5 13. g4 Nh6 14. g5 Nf5 15. g4 Ne7 16. Bh7+ Kh8 17. Bg8+ Kxg8 18. Qh7# 1-0'},
 ];
+const CV_LINK={label:'Download CV',href:'pdfs/CV - Thomas Julsgaard.pdf',download:true};
 const JOURNEY=[
   {xf: 0.06, yf: 1.00},
   /* github:true → assemble mode builds this stop with buildWelcomeLayout (title +
      live contribution calendar + commit ticker + the mini-me figure) instead of the
      generic title/body layout. Panel mode still shows the title/body below. */
-  {xf:-0.58, yf: 0.82, stop:{id:'welcome', label:'Welcome', title:'Welcome', github:true, body:'Hi, I\'m Thomas.\nThis landscape is my face — 13,268 ASCII characters of it.\nScroll to travel: the path snakes over the terrain and pauses at six stops, each one a piece of what I do. Drag to look around at any stop.', media:[]}},
+  {xf:-0.58, yf: 0.82, stop:{id:'welcome', label:'Welcome', title:'Welcome', github:true, body:'Hi, I\'m Thomas.\nThis landscape is my face — 13,268 ASCII characters of it.\nScroll to travel: the path snakes over the terrain and pauses at six stops, each one a piece of what I do. Drag to look around at any stop.', media:[], links:[CV_LINK]}},
   {xf:-0.26, yf: 0.80},
   /* Work experience: five roles ring the visitor (same 360° facet machinery as the case
      studies), CHRONOLOGICAL — most recent immediately to the RIGHT of the intro, oldest
@@ -2206,7 +2207,7 @@ const JOURNEY=[
      now ('In short' section); `link` adds a "Visit website" line to that card. The
      Earlier-roles card cycles UNICEF/Artium/Brande through the up/down arrows (v68 —
      `vids` slides without `src`, caption tracklist below). */
-  {xf:-0.44, yf: 0.64, stop:{id:'work', label:'Experience', title:'Work experience', body:'References are available upon request.', media:[{src:'images/Profile 2.jpeg',caption:'Thomas Julsgaard'}], links:[{href:null,label:'Download CV'}], scrollOrder:[0,2,4,3,1],
+  {xf:-0.44, yf: 0.64, stop:{id:'work', label:'Experience', title:'Work experience', body:'References are available upon request.', media:[{src:'images/Profile 2.jpeg',caption:'Thomas Julsgaard'}], links:[CV_LINK], scrollOrder:[0,2,4,3,1],
     gallery:[
       {img:'ow', title:'Orange Wheel Advisory', sub:'Technical Analyst & Co-owner', meta:'Oct 2025 – present',
         link:'https://orange-wheel.com/',
@@ -2346,7 +2347,7 @@ const JOURNEY=[
      the rects every frame). Below it the social marks — GitHub / LinkedIn hyperlinks, Discord
      copies the username (no public profile URLs on Discord). No EMAIL anywhere: the address
      stays private, Formspree relays the mail. */
-  {xf: 0.00, yf:-0.82, stop:{id:'contact', label:'Contact', title:'Say hello', flip:true, body:'', media:[], links:[{href:'https://github.com/T-Julsgaard',label:'GitHub'},{href:'https://www.linkedin.com/in/thomasjulsgaard/',label:'LinkedIn'},{href:null,label:'CV'}],
+  {xf: 0.00, yf:-0.82, stop:{id:'contact', label:'Contact', title:'Say hello', flip:true, body:'', media:[], links:[{href:'https://github.com/T-Julsgaard',label:'GitHub'},{href:'https://www.linkedin.com/in/thomasjulsgaard/',label:'LinkedIn'},CV_LINK],
     contact:{marks:[{img:'gh', href:'https://github.com/T-Julsgaard'},
                     {img:'li', href:'https://www.linkedin.com/in/thomasjulsgaard/'},
                     {img:'discord', copy:'Julsgaard'}]}}},
@@ -2459,10 +2460,10 @@ function mobileSetModalInert(surface,on){
     mobileInerted.set(el,{inert:el.inert,aria:el.getAttribute('aria-hidden')}); el.inert=true; el.setAttribute('aria-hidden','true');
   }
 }
-function mobileAction(href,label,primary){
+function mobileAction(href,label,primary,download){
   if(href===null) return '<a class="ms-action'+(primary?' primary':'')+'" aria-disabled="true">'+mobileEsc(label)+'</a>';
   if(!href) return '';
-  return '<a class="ms-action'+(primary?' primary':'')+'" href="'+mobileEsc(href)+'" target="_blank" rel="noopener">'+mobileEsc(label)+'</a>';
+  return '<a class="ms-action'+(primary?' primary':'')+'" href="'+mobileEsc(href)+'"'+(download?' download':'')+' target="_blank" rel="noopener">'+mobileEsc(label)+'</a>';
 }
 function mobileMediaHTML(media){
   return (media||[]).map(m=>m&&m.src?'<figure><img class="ms-media" loading="lazy" src="'+mobileEsc(m.src)+'" alt="'+mobileEsc(m.caption||'Portfolio image')+'"><figcaption class="ms-caption">'+mobileEsc(m.caption||'')+'</figcaption></figure>':'').join('');
@@ -2538,6 +2539,8 @@ function mobileRenderStop(k){
   // Welcome ends with mouse/scroll instructions. The touch guide supplies phone gestures.
   const body=st.github?st.body.split('\n').slice(0,2).join('\n'):st.body;
   let html=body?'<p class="ms-lede">'+mobileEsc(body)+'</p>':'';
+  const downloads=(st.links||[]).filter(x=>x.href&&x.download);
+  if(downloads.length) html+='<div class="ms-actions">'+downloads.map(x=>mobileAction(x.href,x.label,true,true)).join('')+'</div>';
   html+=mobileMediaHTML(st.media);
   if(st.github){
     const c=GH_STATS&&GH_STATS.contributions,r=GH_STATS&&GH_STATS.repos;
@@ -2554,7 +2557,7 @@ function mobileRenderStop(k){
     html+='<h3 class="ms-heading">Profiles</h3><div class="ms-actions">'+st.contact.marks.map(mobileMarkHTML).join('')+
       '</div><p class="ms-tip" data-mobile-copy-note role="status" aria-live="polite"></p>';
   }
-  const links=(st.links||[]).filter(x=>x.href&&!(st.contact&&st.contact.marks.some(m=>m.href===x.href)));
+  const links=(st.links||[]).filter(x=>x.href&&!x.download&&!(st.contact&&st.contact.marks.some(m=>m.href===x.href)));
   if(links.length) html+='<h3 class="ms-heading">Links and documents</h3><div class="ms-actions">'+links.map(x=>mobileAction(x.href,x.label,false)).join('')+'</div>';
   mobileIndex.innerHTML=STOPS.map((x,i)=>
     '<button type="button" data-mobile-stop="'+i+'"'+(i===k?' aria-current="page"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+mobileEsc(x.label)+'</button>').join('');
@@ -3371,6 +3374,7 @@ function showStop(k){
   for(const lk of (st.links||[])){
     const a=document.createElement('a'); a.textContent=lk.label;
     if(lk.href) a.href=lk.href; else a.setAttribute('aria-disabled','true');
+    if(lk.download) a.download='';
     a.target='_blank'; a.rel='noopener'; pLinks.appendChild(a);
   }
   /* in assemble mode the text lives in the scene as glyphs and NO HTML dock shows at
@@ -4803,7 +4807,7 @@ function buildWelcomeLayout(){
 
   const about=[
     {id:'work'},{id:'edu'},{id:'interests'},{id:'contact'},
-    {t:'DOWNLOAD CV',href:null}
+    {t:CV_LINK.label,href:CV_LINK.href}
   ];
   const portfolio=[
     {id:'cases'}, ...PORTFOLIO_PROJECTS.map(project=>({project}))
@@ -5847,13 +5851,18 @@ function welcomeKeyMove(key){
   welcomeKeyBtn=next; welcomeKeyBtn.hover=true; renderDirty=true; glyphsDirty=true;
   return true;
 }
+function downloadCV(href){
+  const a=document.createElement('a');
+  a.href=href; a.download=''; a.target='_blank'; a.rel='noopener';
+  a.click();
+}
 function welcomeKeyActivate(){
   const b=welcomeKeyBtn, F=welcome.F;
   if(!F||!b||!b.shown) return false;
   if(b.project){
     showProjectStage(b.data,true);
   }
-  else if(b.kind==='wcv') window.open(b.data,'_blank','noopener');
+  else if(b.kind==='wcv') downloadCV(b.data);
   else if(b.nav!==undefined) departTo(b.data);
   else return false;
   return true;
@@ -7590,7 +7599,7 @@ addEventListener('pointerup',e=>{
       else if(hit.b.kind==='project-close') closeProjectStage();
       else if(hit.b.kind==='project-action'||hit.b.kind==='project-repo') window.open(hit.b.data,'_blank','noopener');
       else if(hit.b.project) showProjectStage(hit.b.data,true);
-      else if(hit.b.kind==='wcv') window.open(hit.b.data,'_blank','noopener');
+      else if(hit.b.kind==='wcv') downloadCV(hit.b.data);
       else if(hit.b.kind==='copy'){ // Discord mark: no public profile URLs — copy the username
         const u=hit.b.data;
         (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject())

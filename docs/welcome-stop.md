@@ -6,9 +6,9 @@ The Welcome column and desktop rail show Case Studies followed by Chess Review,
 Entropy Forge, DocuRAG, and Danish Wind Mapper. On phones, Welcome Details uses
 the same four `PORTFOLIO_PROJECTS` records for its project cards.
 
-## 2026-10-28: CV temporarily unavailable
+## 2026-12-21: CV download
 
-The DOWNLOAD CV row remains visible with `href:null`, so it creates no pointer or keyboard action. Experience and Contact use the same null target in their shared links; mobile Details and legacy desktop panels keep inert, aria-disabled labels without an href. The outdated PDF is removed. Restore the three null CV targets when a replacement is supplied.
+The DOWNLOAD CV row in About Me uses CV_LINK and supports clicks, taps and Enter. Replace it by updating `pdfs/CV - Thomas Julsgaard.pdf`. The same file is available in Welcome, Experience and Contact through mobile Details and desktop panels.
 
 ## 2026-10-05: Chess Review repository traffic
 
@@ -455,7 +455,7 @@ Case studies lives on the right as PORTFOLIO. Hovering either side adds one shar
 
 ## v74 - quiet headings, scrollable columns, CV, and banner variants
 
-ABOUT ME and PORTFOLIO are now small typeset labels with dim dotted rules, not stencil buttons, so they read as column headings rather than clickable choices. Each column is a four-row viewport with its own compact ASCII scrollbar. Wheel over a column or click its end characters to scroll; the rail, dot, and bracket designs are selectable in Welcome settings. Rows retain normal terrain ownership and handoff, while off-window rows are invisible/non-interactive. ABOUT ME adds a `DOWNLOAD CV` row opening `pdfs/CV - Thomas Julsgaard.pdf` in a new tab. PORTFOLIO keeps Case studies live and includes named placeholders for future work.
+ABOUT ME and PORTFOLIO are now small typeset labels with dim dotted rules, not stencil buttons, so they read as column headings rather than clickable choices. Each column is a four-row viewport with its own compact ASCII scrollbar. Wheel over a column or click its end characters to scroll; the rail, dot, and bracket designs are selectable in Welcome settings. Rows retain normal terrain ownership and handoff, while off-window rows are invisible/non-interactive. ABOUT ME includes the `DOWNLOAD CV` row described above. PORTFOLIO keeps Case studies live and includes named placeholders for future work.
 
 The commit banner has three selectable motion grammars: **Stream** (the familiar lateral waterfall), **Scan** (centre-out with depth), and **Cascade** (stable row/column scatter from above). The Banner animation setting is persisted and can rebuild the active Welcome presentation immediately.
 

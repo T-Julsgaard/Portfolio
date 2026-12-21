@@ -10,9 +10,9 @@ project stage and glyph art. The five rows still use the four-row scroll window.
 
 The shared Education ITU Software Design card reads "Specializing in artificial intelligence." Desktop facets and mobile Details use this same gallery blurb.
 
-## 2026-10-28: Inactive CV target
+## 2026-12-21: CV download
 
-Welcome rows with a null href remain stencil text without a button record. The temporarily unavailable CV uses this path; shared Experience/Contact links also have null hrefs and render as inert labels in panel/mobile presentations. The old CV PDF is removed pending replacement.
+Welcome builds the DOWNLOAD CV stencil from the shared CV_LINK. Its live href creates a button record for pointer and keyboard activation. Keep the text and glyph count unchanged when replacing the PDF.
 
 Written after v43 (July 2026). This is the playbook for extending or modifying the
 "assemble" stop-info system — adding galleries/covers/buttons to stops other than

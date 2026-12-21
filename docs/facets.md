@@ -10,9 +10,9 @@ Danish Wind Mapper. The shared project-stage reserve considers the same four rec
 
 The shared Education ITU Software Design card reads "Specializing in artificial intelligence." Desktop facets and mobile Details use this same gallery blurb.
 
-## 2026-10-28: Inactive CV target
+## 2026-12-21: CV download
 
-Welcome keeps its DOWNLOAD CV stencil text but has no hit target or keyboard action while its href is null. Experience/Contact shared CV links render without an href in desktop panels and mobile Details. The old PDF has been removed; layout, donor ownership and other document actions are unchanged.
+Welcome’s DOWNLOAD CV stencil calls downloadCV on pointer or keyboard activation. The Welcome, Experience and Contact panels use the same CV_LINK and native download attribute. Other PDF actions still open in a new tab.
 
 ## 2026-10-05: repository traffic row on Chess Review
 
