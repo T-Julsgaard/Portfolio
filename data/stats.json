@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-24T03:14:01.100Z",
+  "generatedAt": "2026-12-24T21:58:01.259Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 16,
-    "month": 415,
-    "year": 3637,
-    "total": 3679,
-    "currentStreak": 3,
+    "today": 21,
+    "month": 420,
+    "year": 3642,
+    "total": 3684,
+    "currentStreak": 4,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3598,
-      "issues": 1,
+      "commits": 3602,
+      "issues": 2,
       "pullRequests": 10,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 16,
-    "month": 407,
-    "year": 3598,
-    "total": 3636
+    "today": 20,
+    "month": 411,
+    "year": 3602,
+    "total": 3640
   },
   "calendar": [
     {
@@ -2232,8 +2232,8 @@
     },
     {
       "date": "2026-12-24",
-      "count": 0,
-      "level": "NONE",
+      "count": 5,
+      "level": "FIRST_QUARTILE",
       "weekday": 4
     }
   ],
@@ -2248,7 +2248,7 @@
       },
       {
         "name": "JavaScript",
-        "bytes": 6786258,
+        "bytes": 6802277,
         "percent": 9.3
       },
       {
@@ -2313,11 +2313,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-23T21:55:28Z",
-      "language": "HTML"
+      "name": "Chess-Review",
+      "description": "Free, open source chess game review. [2000+ daily users]",
+      "url": "https://github.com/T-Julsgaard/Chess-Review",
+      "pushedAt": "2026-12-24T15:47:19Z",
+      "language": "JavaScript"
     },
     "featured": [
       {
@@ -2325,7 +2325,7 @@
         "description": "Free, open source chess game review. [2000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-23T19:35:24Z",
+        "pushedAt": "2026-12-24T15:47:19Z",
         "stars": 41,
         "language": "JavaScript"
       },
