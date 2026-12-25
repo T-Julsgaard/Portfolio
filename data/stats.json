@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T21:58:01.259Z",
+  "generatedAt": "2026-12-25T03:03:15.568Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 21,
+    "today": 5,
     "month": 420,
     "year": 3642,
     "total": 3684,
@@ -16,7 +16,7 @@
     }
   },
   "commits": {
-    "today": 20,
+    "today": 4,
     "month": 411,
     "year": 3602,
     "total": 3640
@@ -2235,6 +2235,12 @@
       "count": 5,
       "level": "FIRST_QUARTILE",
       "weekday": 4
+    },
+    {
+      "date": "2026-12-25",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 5
     }
   ],
   "repos": {
@@ -2313,11 +2319,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Chess-Review",
-      "description": "Free, open source chess game review. [2000+ daily users]",
-      "url": "https://github.com/T-Julsgaard/Chess-Review",
-      "pushedAt": "2026-12-24T15:47:19Z",
-      "language": "JavaScript"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-12-24T21:58:05Z",
+      "language": "HTML"
     },
     "featured": [
       {
