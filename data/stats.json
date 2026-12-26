@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-25T03:03:15.568Z",
+  "generatedAt": "2026-12-26T02:57:18.173Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 5,
+    "today": 0,
     "month": 420,
     "year": 3642,
     "total": 3684,
-    "currentStreak": 4,
+    "currentStreak": 0,
     "longestStreak": 24,
     "breakdown": {
       "commits": 3602,
@@ -16,7 +16,7 @@
     }
   },
   "commits": {
-    "today": 4,
+    "today": 0,
     "month": 411,
     "year": 3602,
     "total": 3640
@@ -2241,6 +2241,12 @@
       "count": 0,
       "level": "NONE",
       "weekday": 5
+    },
+    {
+      "date": "2026-12-26",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 6
     }
   ],
   "repos": {
@@ -2322,7 +2328,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-24T21:58:05Z",
+      "pushedAt": "2026-12-25T11:01:34Z",
       "language": "HTML"
     },
     "featured": [
