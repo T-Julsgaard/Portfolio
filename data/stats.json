@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T02:57:18.173Z",
+  "generatedAt": "2026-12-27T02:32:42.331Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
     "today": 0,
@@ -22,48 +22,6 @@
     "total": 3640
   },
   "calendar": [
-    {
-      "date": "2025-12-21",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 0
-    },
-    {
-      "date": "2025-12-22",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 1
-    },
-    {
-      "date": "2025-12-23",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 2
-    },
-    {
-      "date": "2025-12-24",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 3
-    },
-    {
-      "date": "2025-12-25",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 4
-    },
-    {
-      "date": "2025-12-26",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 5
-    },
-    {
-      "date": "2025-12-27",
-      "count": 0,
-      "level": "NONE",
-      "weekday": 6
-    },
     {
       "date": "2025-12-28",
       "count": 0,
@@ -2247,6 +2205,12 @@
       "count": 0,
       "level": "NONE",
       "weekday": 6
+    },
+    {
+      "date": "2026-12-27",
+      "count": 0,
+      "level": "NONE",
+      "weekday": 0
     }
   ],
   "repos": {
@@ -2328,7 +2292,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-25T11:01:34Z",
+      "pushedAt": "2026-12-26T10:33:44Z",
       "language": "HTML"
     },
     "featured": [
