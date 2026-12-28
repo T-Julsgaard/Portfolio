@@ -59,13 +59,18 @@ Real-data/AST validation measures a 1,679-record maximum project reserve; Welcom
 that reserve leaves 8,152 of 13,268 glyphs spare. See `docs/facets.md` for full counts.
 
 
-## 2026-09-26 addendum: PGNs without clock comments
+## 2026-12-28 addendum: Chess.com replays and clocks
 
-A new Interests chess game can use the existing CHESS_GAMES shape with a base
-matching its time control. The SAN viewer parses the supplied movetext and the
-match-list loop adds its caption automatically. If the PGN lacks clock comments,
-cvClkAt only knows the initial time; later clock chips show --:--. Never infer
-per-move times from the time control alone.
+Append Interests games to `CHESS_GAMES` with the starting seconds in `base` and
+the individual game URL in `link`. The desktop match list, phone picker, Details
+links and active replay link all use these records. Keep the first game in place
+because project previews also read it.
+
+If a pasted PGN lacks clocks, match the numeric game URL in Chess.com's public
+`/pub/player/julsgaard/games/YYYY/MM` archive. Check the moves and result, then
+keep the movetext with one `[%clk]` comment per ply. A partial trail shifts the
+remaining clocks out of sync. If no trail is available, omit the comments so
+the viewer shows `--:--` after the start. Never estimate times from the control.
 
 ## v96 addendum: one facet system, two responsive presentations
 

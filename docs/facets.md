@@ -1,5 +1,18 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-28: Five chess replays with clocks and game links
+
+The fifth game is Julsgaard's one-minute win on time against xoht (2606).
+Chess.com's monthly archives supplied all 159 clock readings and restored the
+35 missing readings for I_Always_Play_Vienna. The clocks show the time after
+each player's last recorded move, including the final position.
+
+`cvLoad` sets the Chess.com link to the selected game's URL. The desktop
+match list and mobile picker both call `facetChessGame`. On phones, Details
+retains the profile and game links, so the projected mark and match list are
+omitted behind the board. The chess facet filled all 1,165 desktop and 666
+mobile glyph requests in the browser check.
+
 ## 2026-11-30: Welcome portfolio rows
 
 The Welcome facet builds five portfolio rows: Case Studies and the four records

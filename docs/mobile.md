@@ -111,7 +111,15 @@ and project-sheet repository links read Open repo, matching the terrain OPEN REP
 
 ### Chess
 
-The existing 360 px board is centered as a solid-black screen-space surface. Portrait scales the board to the region between music and navigation; landscape hides the name bars and places the board beside a compact control grid. The control group is moved outside the scaled board on mobile, so all four move buttons remain real 48 px targets even when the board shrinks. Move buttons and the live move number have explicit accessible names/status.
+The 360 px board sits on a black screen-space surface. Portrait fits the board
+and player bars between music and the 112 px controls. In landscape up to 560 px
+high, the 204 × 220 px controls sit beside the board. The clocks appear above
+and below the move counter in the same orientation as the hidden player bars.
+
+The unscaled controls keep 48 px touch targets for the move buttons, opponent
+picker and Chess.com link. The picker uses `CHESS_GAMES` and switches the
+replay through `facetChessGame`. The link opens the selected game in a new tab.
+Details also lists every game and the profile link.
 
 ### Contact
 

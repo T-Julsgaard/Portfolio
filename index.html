@@ -202,6 +202,7 @@
   #cboard .cb-bar { height:38px; display:flex; align-items:center; justify-content:space-between; } /* v68: taller bars, bigger names/clocks */
   #cboard .cb-bar, #cb-ctl { opacity:0; }
   #cboard .cb-bar .nm { color:#fff; font-size:17px; letter-spacing:0.04em; white-space:nowrap; overflow:hidden; }
+  #cboard .cb-bar .nm.long { font-size:15px; letter-spacing:0; }
   #cboard .cb-bar .nm .rt { color:rgba(255,255,255,0.55); }
   #cboard .cb-bar .ck { font-size:17px; line-height:1; padding:6px 10px; border-radius:3px;
     font-variant-numeric:tabular-nums; opacity:0.4; transition:opacity 0.2s; }
@@ -223,11 +224,12 @@
   #cb-board .sq .co.cf { right:3px; bottom:2px; }
   #cb-board .sq.l .co { color:#739552; }
   #cb-board .sq.d .co { color:#ebecd0; }
-  #cb-ctl { height:32px; margin-top:2px; display:flex; align-items:center; justify-content:center; gap:8px; }
-  #cb-ctl button { pointer-events:auto; background:#000; color:#9a9a9a; border:1px solid #333;
-    width:46px; height:26px; font:inherit; font-size:14px; line-height:1; cursor:pointer; padding:0; }
-  #cb-ctl button:hover { color:#fff; border-color:#777; }
-  #cb-n { color:rgba(255,255,255,0.6); font-size:12px; letter-spacing:0.1em; min-width:56px;
+  #cb-ctl { height:32px; margin-top:2px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  #cb-ctl button, #cb-link { pointer-events:auto; background:#000; color:#bbb; border:1px solid #444;
+    width:38px; height:28px; font:inherit; font-size:14px; line-height:1; cursor:pointer; padding:0; }
+  #cb-link { display:flex; align-items:center; justify-content:center; width:100px; font-size:13px; text-decoration:none; }
+  #cb-ctl button:hover, #cb-link:hover { color:#fff; border-color:#888; }
+  #cb-n { color:rgba(255,255,255,0.7); font-size:12px; min-width:72px;
     text-align:center; font-variant-numeric:tabular-nums; }
 
 
@@ -739,12 +741,16 @@
   }
 
   html.mobile-ui #cboard { z-index:20; background:#000; box-shadow:0 18px 54px rgba(0,0,0,.72); }
-  html.mobile-ui #cb-ctl { position:fixed; left:0; top:0; z-index:21; height:56px; margin:0; gap:8px; padding:4px;
-    display:flex; align-items:center; justify-content:space-around; visibility:hidden; opacity:0!important; pointer-events:none;
+  html.mobile-ui #cb-ctl { position:fixed; left:0; top:0; z-index:21; margin:0; gap:6px; padding:4px;
+    display:grid; grid-template-columns:48px 48px 1fr 48px 48px; grid-template-rows:48px 48px;
+    visibility:hidden; opacity:0!important; pointer-events:none;
     background:rgba(0,0,0,.94); border:1px solid rgba(255,255,255,.3); box-shadow:0 12px 36px rgba(0,0,0,.7); }
   html.mobile-ui #cb-ctl.mobile-on { visibility:visible; opacity:1!important; pointer-events:auto; }
   html.mobile-ui #cb-ctl button { flex:none; width:48px; height:48px; font-size:18px; background:rgba(0,0,0,.88); }
-  html.mobile-ui #cb-n { font-size:13px; }
+  html.mobile-ui #cb-n { min-width:0; font-size:12px; }
+  html.mobile-ui #cb-game { grid-column:1 / 4; grid-row:2; width:100%; min-width:0; height:48px;
+    padding:0 6px; background:#111; color:#fff; border:1px solid #555; font:16px system-ui,sans-serif; text-overflow:ellipsis; }
+  html.mobile-ui #cb-link { grid-column:4 / 6; grid-row:2; width:100%; height:48px; }
 
   html.mobile-ui #cfields { left:calc(var(--safe-left) + 12px); right:calc(var(--safe-right) + 12px);
     top:auto; bottom:calc(var(--safe-bottom) + var(--mobile-nav-h) + 12px); z-index:20; width:auto;
@@ -800,13 +806,20 @@
     html.mobile-ui #cf-note:empty { display:none; }
     html.mobile-ui #cboard .cb-bar { display:none; }
     html.mobile-ui.mobile-chess-open #music { display:none; }
-    html.mobile-ui #cb-ctl.mobile-landscape { width:176px; height:104px; padding:0; display:grid;
-      grid-template-columns:48px 64px 48px; grid-template-rows:48px 48px; gap:8px; }
+    html.mobile-ui #cb-ctl.mobile-landscape { grid-template-columns:48px 1fr 48px; grid-template-rows:repeat(4,48px); }
     html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(1) { grid-column:1; grid-row:1; }
     html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(2) { grid-column:1; grid-row:2; }
-    html.mobile-ui #cb-ctl.mobile-landscape #cb-n { grid-column:2; grid-row:1 / 3; align-self:center; }
+    html.mobile-ui #cb-ctl.mobile-landscape #cb-n { grid-column:2; grid-row:1 / 3; align-self:stretch;
+      display:flex; flex-direction:column; justify-content:space-between; }
+    html.mobile-ui #cb-n::before, html.mobile-ui #cb-n::after {
+      font-size:14px; padding:6px 0; border-radius:3px; background:#262421; color:#eee; }
+    html.mobile-ui #cb-n::before { content:attr(data-top); }
+    html.mobile-ui #cb-n::after { content:attr(data-bottom); }
+    html.mobile-ui #cb-n.flipped::before, html.mobile-ui #cb-n:not(.flipped)::after { background:#eee; color:#111; }
     html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(3) { grid-column:3; grid-row:2; }
     html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(4) { grid-column:3; grid-row:1; }
+    html.mobile-ui #cb-ctl.mobile-landscape #cb-game { grid-column:1 / -1; grid-row:3; }
+    html.mobile-ui #cb-ctl.mobile-landscape #cb-link { grid-column:1 / -1; grid-row:4; }
   }
   @media (prefers-reduced-motion:reduce) {
     *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; }
@@ -2187,8 +2200,10 @@ const CHESS_GAMES=[
    pgn:'1. d3 {[%clk 0:00:59.9]} 1... g6 {[%clk 0:00:59.7]} 2. c3 {[%clk 0:00:59.8]} 2... Bg7 {[%clk 0:00:59.6]} 3. Qc2 {[%clk 0:00:59.6]} 3... Nf6 {[%clk 0:00:59.5]} 4. e4 {[%clk 0:00:59]} 4... d5 {[%clk 0:00:58.6]} 5. Be2 {[%clk 0:00:58.9]} 5... dxe4 {[%clk 0:00:57.6]} 6. dxe4 {[%clk 0:00:58.8]} 6... Be6 {[%clk 0:00:56.6]} 7. Be3 {[%clk 0:00:58.7]} 7... Nc6 {[%clk 0:00:55.6]} 8. Nd2 {[%clk 0:00:58.6]} 8... Qd7 {[%clk 0:00:54.4]} 9. h3 {[%clk 0:00:58.5]} 9... O-O-O {[%clk 0:00:53.9]} 10. a4 {[%clk 0:00:58.3]} 10... Ne5 {[%clk 0:00:52.2]} 11. g4 {[%clk 0:00:58.2]} 11... Nc4 {[%clk 0:00:50.8]} 12. f4 {[%clk 0:00:58.1]} 12... Nxe3 {[%clk 0:00:49.5]} 13. Qb1 {[%clk 0:00:57.1]} 13... Ng2+ {[%clk 0:00:47.9]} 14. Kf2 {[%clk 0:00:56.7]} 14... Nxf4 {[%clk 0:00:47]} 15. Bf1 {[%clk 0:00:56.6]} 15... Nd3+ {[%clk 0:00:45.8]} 16. Kg2 {[%clk 0:00:55.1]} 16... Nc5 {[%clk 0:00:45.2]} 17. Ngf3 {[%clk 0:00:55]} 17... Ncxe4 {[%clk 0:00:44.6]} 18. Nxe4 {[%clk 0:00:54.1]} 18... Nxe4 {[%clk 0:00:44.1]} 19. Qxe4 {[%clk 0:00:54]} 19... h5 {[%clk 0:00:37.7]} 20. g5 {[%clk 0:00:53.1]} 20... Bd5 {[%clk 0:00:34.9]} 21. Qe3 {[%clk 0:00:52.4]} 21... Qf5 {[%clk 0:00:34.1]} 22. Qxa7 {[%clk 0:00:51.1]} 22... Qxf3+ {[%clk 0:00:31.9]} 23. Kg1 {[%clk 0:00:50.6]} 23... Qg3+ {[%clk 0:00:30.5]} 24. Bg2 {[%clk 0:00:49.2]} 24... Qxg2# {[%clk 0:00:29.4]} 0-1'},
   {w:'Julsgaard',wr:1802,b:'DonquixotDoflamingo',br:2202,base:60,me:'w', cap:'vs DonquixotDoflamingo (2202) - Bullet', link:'https://www.chess.com/game/live/147627507266', // 1-0 bullet, Jan 5 2026 - won as White
    pgn:'1. d4 {[%clk 0:00:58.5]} 1... e5 {[%clk 0:00:59.8]} 2. Bf4 {[%clk 0:00:58.1]} 2... exf4 {[%clk 0:00:58.9]} 3. e3 {[%clk 0:00:57.5]} 3... fxe3 {[%clk 0:00:57.1]} 4. fxe3 {[%clk 0:00:57.4]} 4... Nf6 {[%clk 0:00:56.4]} 5. Nf3 {[%clk 0:00:57.3]} 5... Bb4+ {[%clk 0:00:55.1]} 6. c3 {[%clk 0:00:56.5]} 6... Be7 {[%clk 0:00:54.5]} 7. Nbd2 {[%clk 0:00:56.4]} 7... d5 {[%clk 0:00:54]} 8. Nc4 {[%clk 0:00:56.3]} 8... c6 {[%clk 0:00:53.7]} 9. Nce5 {[%clk 0:00:55.4]} 9... Nbd7 {[%clk 0:00:52.3]} 10. Bd3 {[%clk 0:00:53.9]} 10... Nxe5 {[%clk 0:00:51.7]} 11. Nxe5 {[%clk 0:00:53.8]} 11... Be6 {[%clk 0:00:50.3]} 12. Qf3 {[%clk 0:00:52.8]} 12... O-O {[%clk 0:00:48.9]} 13. h3 {[%clk 0:00:50.9]} 13... Nd7 {[%clk 0:00:47.7]} 14. Ng4 {[%clk 0:00:48.3]} 14... f5 {[%clk 0:00:43.8]} 15. Ne5 {[%clk 0:00:47.2]} 15... Nxe5 {[%clk 0:00:43]} 16. dxe5 {[%clk 0:00:47.1]} 16... Bc5 {[%clk 0:00:41.4]} 17. O-O-O {[%clk 0:00:45.3]} 17... a5 {[%clk 0:00:40]} 18. Qh5 {[%clk 0:00:43.6]} 18... h6 {[%clk 0:00:38.8]} 19. Qg6 {[%clk 0:00:41.8]} 19... Qg5 {[%clk 0:00:36.9]} 20. Qxg5 {[%clk 0:00:39.7]} 20... hxg5 {[%clk 0:00:36.8]} 21. g4 {[%clk 0:00:38.1]} 21... Bxe3+ {[%clk 0:00:31.5]} 22. Kc2 {[%clk 0:00:37.6]} 22... f4 {[%clk 0:00:31]} 23. h4 {[%clk 0:00:35.8]} 23... Bxg4 {[%clk 0:00:21.8]} 24. hxg5 {[%clk 0:00:34.7]} 24... Bxd1+ {[%clk 0:00:20.2]} 25. Kxd1 {[%clk 0:00:33.4]} 25... c5 {[%clk 0:00:19.3]} 26. Bg6 {[%clk 0:00:32.6]} 26... d4 {[%clk 0:00:15.8]} 27. Bh7+ {[%clk 0:00:31.1]} 27... Kf7 {[%clk 0:00:14.5]} 28. g6+ {[%clk 0:00:30.7]} 28... Ke7 {[%clk 0:00:13.3]} 29. Rh5 {[%clk 0:00:29.3]} 29... dxc3 {[%clk 0:00:11.6]} 30. bxc3 {[%clk 0:00:28.3]} 30... Rad8+ {[%clk 0:00:11.3]} 31. Ke2 {[%clk 0:00:27.2]} 31... Rd2+ {[%clk 0:00:11.2]} 32. Kf3 {[%clk 0:00:26.5]} 32... Rfd8 {[%clk 0:00:10.5]} 33. Ke4 {[%clk 0:00:26.2]} 33... c4 {[%clk 0:00:08.6]} 34. Bg8 {[%clk 0:00:25.6]} 34... R2d4+ {[%clk 0:00:06.1]} 35. Kf5 {[%clk 0:00:24.5]} 35... R4d7 {[%clk 0:00:04.1]} 36. Bxc4 {[%clk 0:00:23.1]} 36... Rf8+ {[%clk 0:00:02.2]} 37. Ke4 {[%clk 0:00:22.6]} 37... Rc7 {[%clk 0:00:02]} 38. Bb5 {[%clk 0:00:20.9]} 38... Rxc3 {[%clk 0:00:01.9]} 39. Rh7 {[%clk 0:00:19.8]} 39... Rc5 {[%clk 0:00:01.8]} 40. Rxg7+ {[%clk 0:00:19.2]} 40... Ke6 {[%clk 0:00:01]} 41. Bd7# {[%clk 0:00:16.6]} 1-0'},
-  {w:'Julsgaard',wr:1516,b:'I_Always_Play_Vienna',br:2238,base:180,me:'w', cap:'vs I_Always_Play_Vienna (2238) - Blitz', link:'https://www.chess.com/game/live/184386194054', // 1-0 blitz (3+2), Sep 26 2026 - won as White; supplied PGN has no clock comments
-   pgn:'1. d4 e6 2. Bf4 d5 3. e3 c5 4. c3 Bd6 5. Bg3 Bxg3 6. hxg3 Ne7 7. Nf3 cxd4 8. cxd4 O-O 9. Bd3 Qb6 10. Bxh7+ Kh8 11. Bd3+ Kg8 12. Qc2 Nf5 13. g4 Nh6 14. g5 Nf5 15. g4 Ne7 16. Bh7+ Kh8 17. Bg8+ Kxg8 18. Qh7# 1-0'},
+  {w:'Julsgaard',wr:1516,b:'I_Always_Play_Vienna',br:2238,base:180,me:'w', cap:'vs I_Always_Play_Vienna (2238) - Blitz', link:'https://www.chess.com/game/live/184386194054', // 1-0 blitz (3+2), Sep 26 2026 - won as White
+   pgn:'1. d4 {[%clk 0:02:58.6]} 1... e6 {[%clk 0:03:00.7]} 2. Bf4 {[%clk 0:02:59.7]} 2... d5 {[%clk 0:02:59.6]} 3. e3 {[%clk 0:02:58]} 3... c5 {[%clk 0:02:59.1]} 4. c3 {[%clk 0:02:58.7]} 4... Bd6 {[%clk 0:02:53.5]} 5. Bg3 {[%clk 0:02:57.3]} 5... Bxg3 {[%clk 0:02:51]} 6. hxg3 {[%clk 0:02:59.2]} 6... Ne7 {[%clk 0:02:49.5]} 7. Nf3 {[%clk 0:02:57.3]} 7... cxd4 {[%clk 0:02:50.1]} 8. cxd4 {[%clk 0:02:45.2]} 8... O-O {[%clk 0:02:46.8]} 9. Bd3 {[%clk 0:02:45.4]} 9... Qb6 {[%clk 0:01:59.1]} 10. Bxh7+ {[%clk 0:02:29.6]} 10... Kh8 {[%clk 0:01:57.1]} 11. Bd3+ {[%clk 0:02:14.9]} 11... Kg8 {[%clk 0:01:55.2]} 12. Qc2 {[%clk 0:02:01.5]} 12... Nf5 {[%clk 0:01:52.6]} 13. g4 {[%clk 0:01:55.2]} 13... Nh6 {[%clk 0:01:48.4]} 14. g5 {[%clk 0:01:42.1]} 14... Nf5 {[%clk 0:01:48.1]} 15. g4 {[%clk 0:01:40.9]} 15... Ne7 {[%clk 0:01:35.9]} 16. Bh7+ {[%clk 0:01:36.5]} 16... Kh8 {[%clk 0:01:32.9]} 17. Bg8+ {[%clk 0:01:37.3]} 17... Kxg8 {[%clk 0:01:33.8]} 18. Qh7# {[%clk 0:01:38.9]} 1-0'},
+  {w:'Julsgaard',wr:1802,b:'xoht',br:2606,base:60,me:'w', cap:'vs xoht (2606) - Bullet', link:'https://www.chess.com/game/live/191028339648', // 1-0 bullet, Dec 28 2026 - won on time as White
+   pgn:'1. d4 {[%clk 0:00:59.9]} 1... d6 {[%clk 0:00:59.6]} 2. Bf4 {[%clk 0:00:59.5]} 2... e5 {[%clk 0:00:58.8]} 3. Bg3 {[%clk 0:00:59.4]} 3... exd4 {[%clk 0:00:58.2]} 4. Qxd4 {[%clk 0:00:59.2]} 4... Nf6 {[%clk 0:00:57.8]} 5. Qd1 {[%clk 0:00:59.1]} 5... Nc6 {[%clk 0:00:57.3]} 6. Nf3 {[%clk 0:00:58.8]} 6... Be7 {[%clk 0:00:57]} 7. e3 {[%clk 0:00:58.5]} 7... O-O {[%clk 0:00:56.9]} 8. Bb5 {[%clk 0:00:58.2]} 8... Bd7 {[%clk 0:00:56.3]} 9. Bxc6 {[%clk 0:00:57.9]} 9... Bxc6 {[%clk 0:00:56.2]} 10. Nbd2 {[%clk 0:00:57]} 10... Bxf3 {[%clk 0:00:55.8]} 11. Nxf3 {[%clk 0:00:56.1]} 11... c6 {[%clk 0:00:55.3]} 12. O-O {[%clk 0:00:55.8]} 12... d5 {[%clk 0:00:54.8]} 13. c3 {[%clk 0:00:55.3]} 13... Bd6 {[%clk 0:00:54.2]} 14. Bxd6 {[%clk 0:00:53.4]} 14... Qxd6 {[%clk 0:00:54.1]} 15. Qe2 {[%clk 0:00:52.5]} 15... Rfe8 {[%clk 0:00:53.7]} 16. Rfd1 {[%clk 0:00:52.2]} 16... c5 {[%clk 0:00:52.6]} 17. Qb5 {[%clk 0:00:51.2]} 17... b6 {[%clk 0:00:50.9]} 18. b3 {[%clk 0:00:50.5]} 18... a6 {[%clk 0:00:49.7]} 19. Qd3 {[%clk 0:00:48.9]} 19... Rad8 {[%clk 0:00:48.6]} 20. Rd2 {[%clk 0:00:47.8]} 20... Qe6 {[%clk 0:00:48]} 21. Rad1 {[%clk 0:00:46.4]} 21... Re7 {[%clk 0:00:46.2]} 22. c4 {[%clk 0:00:45.8]} 22... Red7 {[%clk 0:00:44.9]} 23. cxd5 {[%clk 0:00:45.2]} 23... Rxd5 {[%clk 0:00:44.8]} 24. Qe2 {[%clk 0:00:43.9]} 24... Rxd2 {[%clk 0:00:43.9]} 25. Rxd2 {[%clk 0:00:43.6]} 25... Rxd2 {[%clk 0:00:43.4]} 26. Qxd2 {[%clk 0:00:43.5]} 26... Qd5 {[%clk 0:00:42.7]} 27. Qxd5 {[%clk 0:00:42.6]} 27... Nxd5 {[%clk 0:00:42.6]} 28. h3 {[%clk 0:00:41.8]} 28... Nc3 {[%clk 0:00:41.9]} 29. a3 {[%clk 0:00:40.8]} 29... Nb5 {[%clk 0:00:41.6]} 30. a4 {[%clk 0:00:39.9]} 30... Nc3 {[%clk 0:00:41.2]} 31. Nd2 {[%clk 0:00:38.3]} 31... b5 {[%clk 0:00:40.1]} 32. axb5 {[%clk 0:00:36.3]} 32... axb5 {[%clk 0:00:40]} 33. Kf1 {[%clk 0:00:35.8]} 33... Na2 {[%clk 0:00:39.2]} 34. Ke1 {[%clk 0:00:34.9]} 34... Nc1 {[%clk 0:00:37.8]} 35. Kd1 {[%clk 0:00:33.6]} 35... Nd3 {[%clk 0:00:37.1]} 36. Ke2 {[%clk 0:00:32.8]} 36... Ne5 {[%clk 0:00:36.2]} 37. f4 {[%clk 0:00:32]} 37... Nc6 {[%clk 0:00:35.2]} 38. g4 {[%clk 0:00:31.5]} 38... f6 {[%clk 0:00:33.9]} 39. Kd3 {[%clk 0:00:31]} 39... h6 {[%clk 0:00:33.3]} 40. h4 {[%clk 0:00:30.6]} 40... Kf7 {[%clk 0:00:32.7]} 41. h5 {[%clk 0:00:30.1]} 41... g6 {[%clk 0:00:32]} 42. hxg6+ {[%clk 0:00:28.4]} 42... Kxg6 {[%clk 0:00:31.9]} 43. Ke4 {[%clk 0:00:26.9]} 43... Ne7 {[%clk 0:00:30.3]} 44. f5+ {[%clk 0:00:23.9]} 44... Kg5 {[%clk 0:00:29.5]} 45. Kf3 {[%clk 0:00:23.5]} 45... Nd5 {[%clk 0:00:27.6]} 46. Ne4+ {[%clk 0:00:21.9]} 46... Kh4 {[%clk 0:00:25.6]} 47. Nxc5 {[%clk 0:00:21.2]} 47... Nb4 {[%clk 0:00:23.3]} 48. Nd7 {[%clk 0:00:20.4]} 48... Nc2 {[%clk 0:00:21]} 49. Nxf6 {[%clk 0:00:19.4]} 49... Na1 {[%clk 0:00:19.5]} 50. b4 {[%clk 0:00:17.7]} 50... Nc2 {[%clk 0:00:19.2]} 51. Nd5 {[%clk 0:00:16.6]} 51... Kg5 {[%clk 0:00:15.3]} 52. e4 {[%clk 0:00:15.6]} 52... h5 {[%clk 0:00:14.4]} 53. gxh5 {[%clk 0:00:14.4]} 53... Kxh5 {[%clk 0:00:14.3]} 54. Kf4 {[%clk 0:00:14]} 54... Kh6 {[%clk 0:00:13.6]} 55. Ke5 {[%clk 0:00:13.5]} 55... Kg7 {[%clk 0:00:13.5]} 56. Ke6 {[%clk 0:00:13.1]} 56... Kf8 {[%clk 0:00:13.4]} 57. f6 {[%clk 0:00:12.7]} 57... Nd4+ {[%clk 0:00:12.7]} 58. Ke5 {[%clk 0:00:11.6]} 58... Nc6+ {[%clk 0:00:11.7]} 59. Kd6 {[%clk 0:00:10.5]} 59... Nd8 {[%clk 0:00:10.6]} 60. e5 {[%clk 0:00:09.8]} 60... Nb7+ {[%clk 0:00:09.7]} 61. Ke6 {[%clk 0:00:09.1]} 61... Nd8+ {[%clk 0:00:09.2]} 62. Kf5 {[%clk 0:00:08.7]} 62... Nf7 {[%clk 0:00:08]} 63. e6 {[%clk 0:00:08.3]} 63... Nd6+ {[%clk 0:00:07.5]} 64. Ke5 {[%clk 0:00:07.7]} 64... Nc4+ {[%clk 0:00:07.2]} 65. Kd4 {[%clk 0:00:06.7]} 65... Nd6 {[%clk 0:00:06.5]} 66. Kc5 {[%clk 0:00:06.2]} 66... Nf5 {[%clk 0:00:05.9]} 67. Kxb5 {[%clk 0:00:05.7]} 67... Kg8 {[%clk 0:00:05.5]} 68. Kc5 {[%clk 0:00:05.6]} 68... Kf8 {[%clk 0:00:05.1]} 69. b5 {[%clk 0:00:05.5]} 69... Ke8 {[%clk 0:00:05]} 70. b6 {[%clk 0:00:05.2]} 70... Nd6 {[%clk 0:00:04.6]} 71. f7+ {[%clk 0:00:04.9]} 71... Kd8 {[%clk 0:00:02.8]} 72. Kc6 {[%clk 0:00:04.3]} 72... Nc8 {[%clk 0:00:01.8]} 73. b7 {[%clk 0:00:03.6]} 73... Ne7+ {[%clk 0:00:01]} 74. Kb6 {[%clk 0:00:03.1]} 74... Nxd5+ {[%clk 0:00:00.5]} 75. Ka7 {[%clk 0:00:02.6]} 75... Ke7 {[%clk 0:00:00.4]} 76. b8=Q {[%clk 0:00:02.1]} 76... Kf6 {[%clk 0:00:00.3]} 77. Qb7 {[%clk 0:00:01.8]} 77... Kf5 {[%clk 0:00:00.2]} 78. Qb8 {[%clk 0:00:01.6]} 78... Ke4 {[%clk 0:00:00.1]} 79. Qf8 {[%clk 0:00:01.1]} 79... Kd3 {[%clk 0:00:00.1]} 80. Qg8 {[%clk 0:00:00.8]} 1-0'},
 ];
 const CV_LINK={label:'Download CV',href:'pdfs/CV - Thomas Julsgaard.pdf',download:true};
 const JOURNEY=[
@@ -4037,8 +4052,10 @@ function buildCoverLayout(g,plainTitle){ // v40: title, subtitle + optional meta
       y-=s+0.30;
     });
   }
-  if(g.games){ // v68: the games as a clickable match list under the board (replaces the digit
-    // stencil buttons) — the CURRENT game's line renders bright (updateFacet recolors)
+  // Phones use the native game picker and the profile link in Details. Projected
+  // controls would be partly hidden behind the screen-space board.
+  const mobileChess=MOBILE_UI&&g.games;
+  if(g.games&&!mobileChess){
     let first=true;
     g.games.forEach((gm,gi)=>{ if(!gm.cap) return;
       if(first){ y-=0.15; first=false; }
@@ -4097,7 +4114,7 @@ function buildCoverLayout(g,plainTitle){ // v40: title, subtitle + optional meta
     y-=0.55;
     const r=layBtnRow(items,btns,bdefs,y,maxW,g.btnCell); y=r.y; maxW=r.maxW;
   }
-  if(g.mark&&g.mark.side){ // v68: the mark hangs BESIDE the grid, gently tilted — a pinned club
+  if(!mobileChess&&g.mark&&g.mark.side){ // v68: the mark hangs BESIDE the grid, gently tilted — a pinned club
     // card next to the board. v70: caption lines (wrapped) on TOP, the pawn beneath and
     // smaller (`mark.s`), no cap2 line; the whole block rotates by
     // `tilt` about its centre (glyphs stay upright — the tilted BASELINE reads as the
@@ -4124,7 +4141,7 @@ function buildCoverLayout(g,plainTitle){ // v40: title, subtitle + optional meta
       it.x=x*ct-yy*st2+cx0; it.y=x*st2+yy*ct+cy0; }
     btns.push({kind:'link', data:g.mark.href, cx:cx0, cy:cy0, hw:rw+0.3, hh:rh+0.3});
     if((cx0+rw)*2>maxW) maxW=(cx0+rw)*2;
-  } else if(g.mark){ // v64: small hyperlink mark + pulsing caption beside it, under the block;
+  } else if(!mobileChess&&g.mark){ // v64: small hyperlink mark + pulsing caption beside it, under the block;
     // the whole row is one 'link' hit rect. Mark cells keep their luminance shading
     // (no btn flag), the caption pulses like the href-cover captions.
     const A2=ASCII_COVERS[g.mark.img], ms=g.mark.s||0.34, mcw=A2.cw*ms, mch=A2.ch*ms;
@@ -5986,7 +6003,7 @@ function hideMore(){ if(!moreOpen) return; moreCard.classList.remove('open'); mo
    as ONE composited transform (translate3d+scale, zero per-frame layout — the v65
    iframe re-laid-out width/height every frame and visibly shimmered). The cover
    auto-develops into the game like a photo cover (PHOTO_DELAY after hold); the
-   digit buttons switch games; ←/→ step moves while the board is up (the journey
+   match list or phone picker switches games; ←/→ step moves while the board is up (the journey
    keydown defers via chessBoardActive). No iframe left to refuse file:// either.
    The games live in CHESS_GAMES (declared above JOURNEY). */
 const CV_N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
@@ -6101,14 +6118,26 @@ cbWrap.innerHTML=
   '<div class="cb-bar"><span class="nm"></span><span class="ck"></span></div>'+
   '<div id="cb-board"></div>'+
   '<div class="cb-bar"><span class="nm"></span><span class="ck"></span></div>'+
-  '<div id="cb-ctl" role="group" aria-label="Chess moves"><button data-a="first" title="Start" aria-label="First move">|&#171;</button><button data-a="prev" title="Previous move" aria-label="Previous move">&#8249;</button>'+
+  '<div id="cb-ctl" role="group" aria-label="Chess replay"><button data-a="first" title="Start" aria-label="First move">|&#171;</button><button data-a="prev" title="Previous move" aria-label="Previous move">&#8249;</button>'+
   '<span id="cb-n" aria-live="polite"></span>'+
-  '<button data-a="next" title="Next move" aria-label="Next move">&#8250;</button><button data-a="last" title="End" aria-label="Last move">&#187;|</button></div>';
+  '<button data-a="next" title="Next move" aria-label="Next move">&#8250;</button><button data-a="last" title="End" aria-label="Last move">&#187;|</button>'+
+  '<a id="cb-link" target="_blank" rel="noopener">Chess.com ↗</a></div>';
 document.body.appendChild(cbWrap);
 const cbBoardEl=cbWrap.querySelector('#cb-board'), cbN=cbWrap.querySelector('#cb-n'), cbCtl=cbWrap.querySelector('#cb-ctl');
 /* On phones the move controls are a separate, unscaled touch surface. The board may
    shrink to fit, but its four primary actions must remain true 48px targets. */
-if(MOBILE_UI) document.body.appendChild(cbCtl);
+const cbLink=cbCtl.querySelector('#cb-link');
+if(MOBILE_UI){
+  const picker=document.createElement('select');
+  picker.id='cb-game'; picker.setAttribute('aria-label','Choose a chess game');
+  CHESS_GAMES.forEach((g,i)=>picker.add(new Option(g.me==='w'?g.b:g.w,i)));
+  picker.addEventListener('change',()=>{
+    const F=activeChessFacet();
+    if(F) facetChessGame(F,picker.selectedIndex);
+  });
+  cbCtl.insertBefore(picker,cbLink);
+  document.body.appendChild(cbCtl);
+}
 const cbBars=cbWrap.querySelectorAll('.cb-bar'), cbTop=cbBars[0], cbBot=cbBars[1];
 const cbSquares=[]; // display order, top-left first; cvOrient maps display slot -> board index
 for(let s=0;s<64;s++){ const d=document.createElement('div');
@@ -6132,6 +6161,7 @@ function cvFmtClk(t){ // 57.5 -> '0:57.5' (bullet keeps the tenths — that's ha
 }
 function cvOrient(flip){ // draw from Thomas's side (like chess.com); coordinates re-labeled to match
   cv.flip=flip; cv.topW=flip; cv.disp=Array(64).fill(null); // null disp = full piece redraw on next cvShow
+  cbN.classList.toggle('flipped',flip);
   for(const el of cbBoardEl.querySelectorAll('.co')) el.remove();
   for(let s=0;s<64;s++){ const r=s>>3, f=s&7, el=cbSquares[s];
     if(f===0){ const c=document.createElement('span'); c.className='co cr'; c.textContent=flip?r+1:8-r; el.appendChild(c); }
@@ -6139,11 +6169,17 @@ function cvOrient(flip){ // draw from Thomas's side (like chess.com); coordinate
   }
 }
 function cvBar(el,name,elo,whiteSide){
-  el.querySelector('.nm').innerHTML=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' <span class="rt">('+elo+')</span>';
+  const label=el.querySelector('.nm');
+  label.classList.toggle('long',name.length>17);
+  label.innerHTML=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' <span class="rt">('+elo+')</span>';
   el.querySelector('.ck').className='ck '+(whiteSide?'w':'b'); // the chip says whose clock it is, chess.com-style
 }
 function cvLoad(gi){
   const g=CHESS_GAMES[gi];
+  cbLink.href=g.link;
+  cbLink.title='Open '+g.w+' vs '+g.b+' on Chess.com';
+  cbLink.setAttribute('aria-label',cbLink.title+' (new tab)');
+  if(MOBILE_UI) document.getElementById('cb-game').selectedIndex=gi;
   cv.gi=gi; cv.ply=0; cv.pos=[cvStart()]; cv.sans=[]; cv.moves=[]; cv.err=null;
   // clock trail: chess.com's {[%clk …]} comments, one per ply in move order
   cv.clks=[...g.pgn.matchAll(/\[%clk ([\d:.]+)\]/g)].map(m=>cvSecs(m[1]));
@@ -6177,8 +6213,12 @@ function cvShow(k){
   cbN.textContent=cv.ply+' / '+cv.sans.length;
   const wc=cvClkAt(cv.ply,true), bc=cvClkAt(cv.ply,false);
   const topClock=cv.topW?wc:bc, botClock=cv.topW?bc:wc;
-  cbTop.querySelector('.ck').textContent=topClock===null?'--:--':cvFmtClk(topClock);
-  cbBot.querySelector('.ck').textContent=botClock===null?'--:--':cvFmtClk(botClock);
+  const topTime=topClock===null?'--:--':cvFmtClk(topClock);
+  const botTime=botClock===null?'--:--':cvFmtClk(botClock);
+  cbTop.querySelector('.ck').textContent=topTime;
+  cbBot.querySelector('.ck').textContent=botTime;
+  // Landscape phones hide the player bars and show both times around the move counter.
+  if(MOBILE_UI){ cbN.dataset.top=topTime; cbN.dataset.bottom=botTime; }
   const over=cv.ply===cv.sans.length&&!cv.err;   // at the final position nobody is "to move"
   cbTop.querySelector('.ck').classList.toggle('on',!over&&st.w===cv.topW);
   cbBot.querySelector('.ck').classList.toggle('on',!over&&st.w!==cv.topW);
@@ -6189,17 +6229,20 @@ cbCtl.addEventListener('click',e=>{
   if(a==='first') cvShow(0); else if(a==='prev') cvStep(-1);
   else if(a==='next') cvStep(1); else cvShow(cv.sans.length);
 });
-function facetChessGame(F,gi){ // a digit stencil button (or the auto-develop): hang that game over the cover
+function facetChessGame(F,gi){ // match selection or auto-develop: hang that game over the cover
   if(!F.games||!F.games[gi]) return;
   if(cv.gi!==gi) cvLoad(gi); // same game keeps its position — a look-away/return resumes where you were
   F.cbIdx=gi; F.cbOn=true;
   if(!F.cbDis){ F.cbDis=performance.now(); F.cbRevealDone=false; // the ASCII cover dissolves while board squares develop individually
     for(const it of F.items) if(it.dev) it.pD=Math.random()*photoStagger()*0.5; }
 }
+function activeChessFacet(){
+  if(uiState!=='journey'||jMode!=='docked'||stopInfoMode!=='assemble'||!stopFacets) return null;
+  return stopFacets.facets.find(c=>c.games&&c.state==='hold');
+}
 function chessBoardActive(){ // the journey arrow keys defer to the board while one is up
-  if(uiState!=='journey'||jMode!=='docked'||stopInfoMode!=='assemble'||!stopFacets) return false;
-  for(const c of stopFacets.facets) if(c.games&&c.cbOn&&c.state==='hold') return true;
-  return false;
+  const F=activeChessFacet();
+  return !!(F&&F.cbOn);
 }
 function facetStepEntry(F,d){ // v68: move the highlight-list selection (volunteering)
   if(!F.elist||F.elist.length<2) return;
@@ -6220,7 +6263,7 @@ let mobileChessLayout='';
 const CB_REVEAL_D=Array.from({length:64},(_,i)=>((i*37)%64)/63); // stable shuffled square order, like photo-tile development
 function cbHide(){ if(cbOnDom){ cbOnDom=false; cbWrap.classList.remove('on');
     cbWrap.setAttribute('aria-hidden','true'); ROOT.classList.remove('mobile-chess-open');
-    cbCtl.classList.remove('mobile-on','mobile-landscape');
+    cbCtl.classList.remove('mobile-on');
     if(!MOBILE_UI) for(const sq of cbSquares){ sq.style.opacity='0'; sq.style.transform='scale(0.84)'; }
     for(const el of cbBars) el.style.opacity='0'; cbCtl.style.opacity='0'; } }
 const _cbP0={x:0,y:0}, _cbP1={x:0,y:0}, _cbP2={x:0,y:0}, _cbP3={x:0,y:0};
@@ -6240,9 +6283,7 @@ function cbQuadTransform(p0,p1,p2,p3,boxW=CB_W,boxH=CB_H){ // CSS matrix3d mappi
   return m.indexOf('NaN')<0?m:null;
 }
 function updateChessBoard(){ // per-frame, camera final: position the board over the cover glyphs
-  let F=null;
-  if(uiState==='journey'&&jMode==='docked'&&stopInfoMode==='assemble'&&stopFacets)
-    for(const c of stopFacets.facets) if(c.games&&c.state==='hold'){ F=c; break; }
+  const F=activeChessFacet();
   if(!F){ cbHide(); return; }
   const now=performance.now();
   if(!F.cbOn){ // auto-develop: the cover opens the (last viewed) game by itself, like a photo cover
@@ -6254,22 +6295,24 @@ function updateChessBoard(){ // per-frame, camera final: position the board over
   // project the cover-grid rect with THIS frame's camera (render hasn't run yet — refresh the inverse ourselves)
   if(MOBILE_UI){
     mobileDismissCoach(); ROOT.classList.add('mobile-chess-open');
-    const landscape=innerWidth>innerHeight;
+    const landscape=innerWidth>innerHeight&&innerHeight<=560;
     const navTop=Math.max(120,mobileNav.getBoundingClientRect().top-8);
     const musicEl=document.getElementById('music');
     const musicBottom=musicEl?musicEl.getBoundingClientRect().bottom:48;
     const top=landscape?8:Math.max(64,musicBottom+8);
     const regionH=Math.max(120,navTop-top);
-    let s,x,y,ctlX,ctlY,ctlW,ctlH;
+    // Two control rows below the board, four beside it. Include padding and borders.
+    const ctlH=landscape?220:112;
+    let s,x,y,ctlX,ctlY,ctlW;
     if(landscape){
-      ctlW=176; ctlH=104;
+      ctlW=204;
       const boardPx=Math.max(120,Math.min(CB_W,regionH,innerWidth-36-ctlW));
       s=boardPx/CB_W;
       const total=boardPx+12+ctlW;
       x=(innerWidth-total)/2; y=top+(regionH-boardPx)/2;
       ctlX=x+boardPx+12; ctlY=top+(regionH-ctlH)/2;
     } else {
-      ctlW=Math.min(CB_W,innerWidth-24); ctlH=56;
+      ctlW=Math.min(CB_W,innerWidth-16);
       ctlX=(innerWidth-ctlW)/2; ctlY=navTop-ctlH;
       const boardBottom=ctlY-8, stackH=CB_W+76;
       s=Math.max(0.32,Math.min(1,(innerWidth-24)/CB_W,(boardBottom-top)/stackH));
