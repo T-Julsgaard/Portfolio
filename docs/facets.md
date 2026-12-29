@@ -7,17 +7,30 @@
 page's own characters at `DEMO_TICK`; cells that are dark at first are laid out as ghosts (`gh`). Each acts
 out its paper: five of seven neighbours recover the secret; all colourings are tried one by one; a line
 finds the whole-number points of a curve; the APN table is checked row by row. They were still before.
+They start the moment the page is up: `start` is the point in the loop where the assembled picture begins
+to change (the same picture as `still`), so there is no wait. A pause before the start was rejected.
 Reduced motion keeps the still. The section has no `body` line any more.
 
-**Chess** (`buildChessLayout`, `drawChess`). Board left, the games as a table right, a link to challenge
-him. The board is a canvas: silhouettes (`PIECE_PATH`) filled with rows of type, White dense, Black an
-outline; captured pieces break up into characters. `chessCover()` samples the same shapes at 12 x 8
-characters a square, which is what the page assembles and the canvas takes over from. A game plays by
-itself (`cvTick`), rests, and the next one follows; stepping stops it. Chess.com's colours and remote
-piece images are gone. Phones keep their own placement and controls and show the same canvas.
+**Chess** (`buildChessLayout`, `drawChess`). Board left, "Favorite wins" as a table right, and an invitation
+set exactly as wide as its CHALLENGE ME button. The board is a canvas in chess.com's look: green and cream
+squares, coordinates, yellow last move, neo pieces from `images.chesscomfiles.com` (`cbLoadPieces`, called when
+the page is built). A board drawn in characters was tried and rejected; keep the colours. `PIECE_PATH`
+silhouettes stand in for a piece that fails to load, and `chessCover()` samples them at 12 x 8 characters a
+square for the version the page assembles. A game plays by itself (`cvTick`), rests, and the next one
+follows; stepping stops it. Phones keep their own placement and controls and show the same canvas.
 
-**Films** (`updateVideoPause`). The picture is a button (`vtap`): click to pause or go on, with two small
-bars of `#` as the sign. The music bar stays quiet during a pause and returns when the film ends or is left.
+**Chess Review's scene** (`DEMOS.chess`) replays the bullet win against Nixkram, seen from Black. Evaluation
+bar left, then the board, then only the names and the last three moves. It uses `cols:48`: a scene
+with `cols` draws in the first columns of the shared grid and fills the same width with larger characters.
+
+**Volunteering** (`buildRolesLayout`, `staticList`). A row per role between thin rules: dates (`when`) in their
+own column, then role (`h`), place (`org`) and task (`d`). Upright phones put the dates on top.
+
+**Films** (`facetPlayVideo`, `updateVideoPause`). The picture is a button (`vtap`). A click pauses and shows two
+bars of `#`, which stay; the next click plays, and a triangle spreads out and fades. Hovering shows no sign.
+The still (or the live scene) stays until the film has delivered a frame (`F.vLive`), then the film fades in on
+top of it: a video texture without a frame is black. The still is never folded away under a film. The music
+bar stays quiet during a pause and returns when the film ends or is left.
 Both piano recordings are stabilised (vid.stab, smoothing 22, Gaussian path, 5% crop); the originals are in
 git before this change.
 

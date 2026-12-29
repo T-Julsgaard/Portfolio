@@ -9,6 +9,8 @@ without a list (Contact, Download CV) act at once. The rule is the same on every
 
 - One row is open at a time across both columns: opening one closes the other; clicking it again folds it. On Welcome everything starts folded.
   After a page change only the row of the page on screen is open.
+- The row whose list was opened by a click stays enlarged while the pointer moves down its entries
+  (`sidePick`). It returns to normal size when the visitor clicks anywhere else, folds it, or changes page.
 - The ABOUT ME heading is a button back to Welcome (`side-home`). It shows the pointer but does not light up.
 - There is no scrollbar and no scrolling window: an open list shows all its entries. Scrolling was brought
   back once and then rejected; do not add it again.

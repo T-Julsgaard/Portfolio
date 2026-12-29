@@ -91,7 +91,7 @@
   /* the in-scene chess board: fixed internal px on a 360-wide stack (names and clocks, the
      board, a control row). updateChessBoard() places it with a single composited transform
      every frame, so it rides the breathing drift and drag-look exactly like the glyphs with
-     zero per-frame layout. The board itself is drawn on a canvas in the site's own characters
+     zero per-frame layout. The board is a canvas in chess.com's green theme with its neo pieces
      (drawChess); only the control buttons take pointer events. */
   #cboard { position:fixed; left:0; top:0; width:360px; z-index:4; pointer-events:none;
     transform-origin:top left; will-change:transform; visibility:hidden; opacity:0; transition:opacity 0.16s; }
@@ -102,9 +102,11 @@
   #cboard .cb-bar .nm.long { font-size:15px; letter-spacing:0; }
   html.pf-invert #cboard .cb-bar .nm { color:#000; } html.pf-invert #cboard .cb-bar .nm .rt { color:rgba(0,0,0,.6); }
   #cboard .cb-bar .nm .rt { color:rgba(255,255,255,0.55); }
-  #cboard .cb-bar .ck { font-size:17px; line-height:1; padding:6px 9px; font-variant-numeric:tabular-nums;
-    color:#8a8a8a; background:transparent; transition:color 0.2s, background-color 0.2s; }
-  #cboard .cb-bar .ck.on { background:#d8d8d8; color:#000; }
+  #cboard .cb-bar .ck { font-size:17px; line-height:1; padding:6px 10px; border-radius:3px;
+    font-variant-numeric:tabular-nums; opacity:0.4; transition:opacity 0.2s; }
+  #cboard .cb-bar .ck.w { background:#f0f0f0; color:#111; }
+  #cboard .cb-bar .ck.b { background:#262421; color:#eee; box-shadow:inset 0 0 0 1px #3a3a3a; }
+  #cboard .cb-bar .ck.on { opacity:1; }
   #cb-board { position:relative; width:360px; height:360px; }
   #cb-board canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
   #cb-ctl { height:32px; margin-top:2px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
@@ -189,12 +191,10 @@
 
   #explore-btn {
     display:none; /* shown by syncButtons, only on the pages */
-    position:fixed; right:18px; top:53px; z-index:6; /* the way back to the whole portrait */
-    background:transparent; border:1px solid rgba(255,255,255,0.4); color:rgba(255,255,255,0.8);
-    font-family:inherit; font-size:10px; letter-spacing:0.16em; text-transform:uppercase;
-    padding:7px 12px; cursor:pointer;
+    position:fixed; right:10px; top:48px; z-index:6; /* the way back to the whole portrait: ENTER's little sister */
+    background:none; border:0; outline:0; padding:8px; cursor:pointer; /* the word itself ends flush with the music bar */
   }
-  #explore-btn:hover { background:#fff; color:#000; }
+  #explore-btn canvas { display:block; width:99px; height:21px; } /* from the bar's separator line to its right edge */
   /* the name in the corner leads to the front page, as names in corners do */
   #home-link { position:fixed; left:18px; top:18px; z-index:6; background:none; border:0; padding:8px 4px; cursor:pointer;
     color:rgba(255,255,255,.62); font:12px 'JetBrains Mono',monospace; letter-spacing:.06em; opacity:0; pointer-events:none; visibility:hidden;
@@ -757,7 +757,7 @@
   <div id="vignette"></div>
   <button id="fs-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen" style="display:none">X</button>
   <button id="enter-btn" class="in-scene">Enter</button>
-  <button id="explore-btn">Roam</button>
+  <button id="explore-btn" type="button" title="Back to the portrait" aria-label="Roam, back to the portrait"><canvas aria-hidden="true"></canvas></button>
   <button id="home-link" type="button" title="To the front page">Thomas Julsgaard</button>
 
   <div id="music">
@@ -2315,8 +2315,7 @@ const JOURNEY=[
      thus the video) bigger than a standard cover. The chess page has its own
      layout (buildChessLayout): the board, and beside it the games as a clickable table; arrow keys step the moves (see CHESS_GAMES / #cboard), and the
      chess.com mark hangs TILTED beside the board (`mark.side`). Volunteering is a
-     quiet static two-entry list: both jobs assemble at equal emphasis with no
-     selector arrows or download control. */
+     small table (buildRolesLayout): when on the left, and role, place and task beside it. */
   {xf: 0.04, yf:-0.08, stop:{id:'interests', label:'Interests', title:'Interests', scrollOrder:[0,1,2], body:'', media:[],
     gallery:[
       {img:'chessboard', title:'Chess', imgScale:0.24, hFit:1.25, // 0.24: phones, where the board covers the page anyway
@@ -2327,8 +2326,8 @@ const JOURNEY=[
               {src:'videos/piano-2.mp4', ascii:'piano2', cap:"Beethoven's Pathétique Sonata - Third Movement (Alternative Interpretation)"}],
         btns:[{t:'PLAY',kind:'vplay'}]},
       {title:'Volunteering', staticList:true,
-        list:[{h:'Vice chairman - Askov Folk High School', d:'Student association board - Aug 2022 - present'},
-              {h:'Tutor - Aalborg University', d:'Welcoming and guiding the new students - Sep - Dec 2023'}]}
+        list:[{h:'Vice chairman', org:'Askov Folk High School', d:'Student association board', when:'Aug 2022 - present'},
+              {h:'Tutor', org:'Aalborg University', d:'Welcoming and guiding the new students', when:'Sep - Dec 2023'}]}
     ]}},
   {xf: 0.32, yf:-0.14},
   {xf: 0.34, yf:-0.30},
@@ -2491,7 +2490,7 @@ function mobileCoverHTML(g){
 function mobileGalleryHTML(g,i,note){
   if(g.project) return mobileProjectHTML(g.project,i);
   const tags=g.tags?'<div class="ms-tags">'+g.tags.split(' / ').map(t=>'<span>'+mobileEsc(t)+'</span>').join('')+'</div>':'';
-  const list=g.list?'<div class="ms-detail">'+g.list.map(x=>'<h4>'+mobileEsc(x.h)+'</h4><p>'+mobileEsc(x.d)+'</p>').join('')+'</div>':'';
+  const list=g.list?'<div class="ms-detail">'+g.list.map(x=>'<h4>'+mobileEsc(x.when||'')+'</h4><p><b>'+mobileEsc(x.h)+'</b>'+(x.org?'<br>'+mobileEsc(x.org):'')+'<br>'+mobileEsc(x.d)+'</p>').join('')+'</div>':'';
   const games=g.games?'<div class="ms-detail"><h4>Featured games</h4>'+g.games.map(x=>'<p><a href="'+mobileEsc(x.link)+'" target="_blank" rel="noopener">'+mobileEsc(x.cap)+'</a></p>').join('')+'</div>':'';
   const vids=g.vids?g.vids.map(v=>v.src?'<video class="ms-video" controls playsinline preload="none" '+(COVER_PHOTOS[v.ascii]?'poster="'+COVER_PHOTOS[v.ascii]+'" ':'')+'src="'+mobileEsc(v.src)+'" aria-label="'+mobileEsc(v.cap||g.title)+'"></video><p>'+mobileEsc(v.cap||'')+'</p>':'<p>'+mobileEsc(v.cap||'')+'</p>').join(''):'';
   return '<article class="ms-card">'+mobileCoverHTML(g)+
@@ -3356,7 +3355,7 @@ const LIVE_ART={};
     const cells=Array.from({length:cols*rows},(_,i)=>cell(i%cols,(i/cols)|0)), g=[];
     const level=(i,t)=>cells[i]?Math.max(0,Math.min(1,at(cells[i],t))):0;
     for(let r=0;r<rows;r++){ let s=''; for(let c=0;c<cols;c++) s+=COVER_RAMP[Math.round(level(r*cols+c,still)*9)]; g.push(s); }
-    ASCII_COVERS[key]={cols,rows,cw:0.255,ch,g}; LIVE_ART[key]={loop,still,level,used:cells.map(q=>!!q)}; };
+    ASCII_COVERS[key]={cols,rows,cw:0.255,ch,g}; LIVE_ART[key]={loop,still,start:still,level,used:cells.map(q=>!!q)}; };
 
   { const R=13.2, STEP=2.8, pos=i=>{ const a=-Math.PI/2+(i-2)*TAU/7; return [Math.cos(a)*R,Math.sin(a)*R]; };
     put('art_ring',46,34,0.3,STEP*7,1.9,(c,r)=>{
@@ -3370,7 +3369,7 @@ const LIVE_ART={};
       if(q.n>=0) return (q.d>1.7?0.40:0.12)+on(q.n)*(q.d>1.7?0.22:0.72*(1-q.d*0.12));
       if(q.m) return q.m*(0.22+0.78*ease((w-1.35)/0.35)*out);
       if(q.s>=0){ const o=on(q.s), run=(w-0.75)/0.65; return o*(0.24+0.66*Math.max(0,1-Math.abs(q.u-run)*5)); } // a share on its way in
-      const a=Math.floor(q.arc), b=(a+1)%7; return 0.18+0.5*Math.min(on(a),on(b)); }); }
+      const a=Math.floor(q.arc), b=(a+1)%7; return 0.18+0.5*Math.min(on(a),on(b)); }); LIVE_ART.art_ring.start=STEP-0.35; } // `start`: the same picture as `still`, at the moment it begins to change
 
   { const LEAF=0.62, EDGE=6.1;
     put('art_tree',50,28,0.3,LEAF*16+2.2,LEAF*6.8,(c,r)=>{
@@ -3399,17 +3398,17 @@ const LIVE_ART={};
       if(q.k==='c') return q.v*(0.40+0.32*past)+0.2*scan;
       if(q.k==='a') return 0.2+0.25*scan;
       if(q.k==='l') return 0.24+0.3*scan;
-      return scan>0.4?0.18:0; }); }
+      return scan>0.4?0.18:0; }); LIVE_ART.art_curve.start=SWEEP+2.6; }
 
   { const mul=(a,b)=>{ let o=0; while(b){ if(b&1) o^=a; a<<=1; if(a&32) a^=37; b>>=1; } return o; }, cube=Array.from({length:32},(_,x)=>mul(x,mul(x,x)));
     const table=Array.from({length:31},(_,i)=>{ const row=new Array(32).fill(0); for(let x=0;x<32;x++) row[cube[x]^cube[x^(i+1)]]++; return row; }), ROW=0.21;
     put('art_apn',32,31,0.255,31*ROW+2.8,31*ROW+0.8,(c,r)=>({r,two:table[r][c]>0,tex:((c*5+r*3)%7)/6}),(q,t)=>{
       const at=t/ROW, away=1-ease((t-31*ROW-1.9)/0.8), here=Math.max(0,1-Math.abs(at-q.r-0.5)/1.6), done=ease(at-q.r)*away;
-      return q.two?0.34+0.10*q.tex+(0.26+0.14*q.tex)*done+0.5*here:0.1+0.14*here; }); }
+      return q.two?0.34+0.10*q.tex+(0.26+0.14*q.tex)*done+0.5*here:0.1+0.14*here; }); LIVE_ART.art_apn.start=31*ROW+1.9; }
 })();
 function updateLiveArt(F,now){ // a research figure moves on the page's own characters, like the project scenes
   const A=F.live; if(!A||REDUCED_MOTION||F.state!=='hold'||now-F.demoT<DEMO_TICK) return; F.demoT=now;
-  const t=(A.still+Math.max(0,(now-F.holdT0)/1000-1.2))%A.loop; // takes off from the picture that was just put together
+  const t=(A.start+(now-F.holdT0)/1000)%A.loop; // moves the moment the page is up, from the picture that was just put together
   for(const it of F.items){ if(it.gr===undefined) continue;
     const m=it.m, v=A.level(it.gr,t), k=Math.round(v*9);
     if(!k){ if(!it.gh){ it.gh=true; m.visible=false; m.material.opacity=0; } continue; }
@@ -3764,8 +3763,7 @@ function buildCoverLayout(g,plainTitle,note){ // v40: title, subtitle + optional
       addLine(one,s,0.30);
     } else for(const line of wrapText(blurb,48)) addLine(line,0.55,0.30);
   }
-  if(g.list){ // selectable highlight list, or a quiet equal-emphasis static list
-    const selectable=!g.staticList;
+  if(g.list){ // selectable highlight list
     y-=0.35; const eTop=y+0.35; let eW=0;
     g.list.forEach((en,ei)=>{
       const rows=[[asciiSafe(en.h),0.62,true]].concat(wrapText(asciiSafe(en.d),48).map(l=>[l,0.5,false]));
@@ -3775,21 +3773,18 @@ function buildCoverLayout(g,plainTitle,note){ // v40: title, subtitle + optional
         if(lw>eW) eW=lw;
         if(lw+1>maxW) maxW=lw+1;
         for(let i=0;i<t.length;i++){ const ch=t[i]; if(ch!==' '){
-          const it={ch, x:-lw/2+xs[i], y:y+chBase(ch)*s, s, L:selectable?null:(hd?null:0.76), tf:1};
-          if(selectable){ it.en=ei; it.eh=hd||undefined; }
+          const it={ch, x:-lw/2+xs[i], y:y+chBase(ch)*s, s, L:null, tf:1, en:ei, eh:hd||undefined};
           items.push(it);
         } }
         y-=s+0.22;
       }
       const yBot=y+0.10;
-      if(selectable) btns.push({kind:'esel', data:ei, cx:0, cy:(yTop+yBot)/2, hw:eW/2+0.6, hh:(yTop-yBot)/2});
-      y-=selectable?1.05:1.35;
+      btns.push({kind:'esel', data:ei, cx:0, cy:(yTop+yBot)/2, hw:eW/2+0.6, hh:(yTop-yBot)/2});
+      y-=1.05;
     });
     y+=0.25;
-    if(selectable){
-      const ax0=eW/2+1.0, w=addUDArrows(items,btns,ax0,(eTop+y)/2,'eprev','enext');
-      if((ax0+w)*2>maxW) maxW=(ax0+w)*2;
-    }
+    const ax0=eW/2+1.0, w=addUDArrows(items,btns,ax0,(eTop+y)/2,'eprev','enext');
+    if((ax0+w)*2>maxW) maxW=(ax0+w)*2;
   }
   /* stencil button row: DOWNLOAD / READ MORE / custom kinds as solid '#' blocks with the
      label as punched-out holes; items carry btn:<kind>, each button records its hit rect */
@@ -4021,7 +4016,8 @@ function buildWelcomeTypeSpec(t,cell,x0,yTop){
 /* ===== PROJECT PAGES ==========================================================
    No frame, no screenshot: the name, one sentence on what it is for, and a small live scene that
    SHOWS it working, written in characters like everything else here. Below it a few facts and the
-   links. A scene is a function of time that writes text into one shared grid (DEMOS); the page
+   links. A scene is a function of time that writes text into one shared grid (DEMOS), or into its first
+   `cols` columns, which then fill the width with larger characters; the page
    owns one terrain character for every cell the scene ever inks, so the first frame is assembled
    out of the landscape and the rest simply plays on those characters. */
 const DEMO_COLS=66, DEMO_ROWS=18, DEMO_TICK=70;
@@ -4041,9 +4037,9 @@ function dBox(x,y,w,h,L){
 const dHash=(a,b,c)=>{ const h=Math.sin(a*127.1+b*311.7+(c||0)*74.7)*43758.5453; return h-Math.floor(h); };
 const dEase=p=>{ p=Math.max(0,Math.min(1,p)); return p*p*(3-2*p); };
 let _demoGame=null;
-function demoGame(){ // one of Thomas's own wins (3+2 blitz), replayed by the site's PGN engine
+function demoGame(){ // one of Thomas's own wins (bullet, as Black), replayed by the site's PGN engine
   if(_demoGame) return _demoGame;
-  const g=CHESS_GAMES.find(x=>x.b==='I_Always_Play_Vienna')||CHESS_GAMES[0], val={P:1,N:3,B:3.2,R:5,Q:9,K:0}; let st=cvStart();
+  const g=CHESS_GAMES.find(x=>x.w==='Nixkram')||CHESS_GAMES[0], val={P:1,N:3,B:3.2,R:5,Q:9,K:0}; let st=cvStart();
   const G={g,pos:[st.b],mv:[],san:[],ev:[0]};
   for(const tok of cvTokens(g.pgn)){
     const m=cvSan(st,tok); if(!m) break;
@@ -4056,21 +4052,18 @@ function demoGame(){ // one of Thomas's own wins (3+2 blitz), replayed by the si
 }
 const PIECE_TOP={K:' + ',Q:'www',R:'nnn',B:' ^ ',N:' ,^',P:' o '};
 const DEMOS={
-  chess:{ still:14, get loop(){ return demoGame().san.length*0.55+5; }, draw(t){
-    const G=demoGame(), n=G.san.length, k=Math.min(n,Math.floor(t/0.55)), b=G.pos[k], last=G.mv[k-1], g=G.g;
-    for(let i=0;i<64;i++){ const r=i>>3, f=i&7, x=f*3, y=1+r*2, p=b[i], hot=last&&(last.from===i||last.to===i);
+  chess:{ cols:48, still:14, get loop(){ return demoGame().san.length*0.5+5; }, draw(t){ // fewer, larger characters: the board is the point
+    const G=demoGame(), n=G.san.length, k=Math.min(n,Math.floor(t/0.5)), b=G.pos[k], last=G.mv[k-1], g=G.g, me=g.me==='w';
+    const ev=Math.max(-9,Math.min(9,G.ev[k]))*(me?1:-1), mine=Math.round(8+ev*0.8);             // the evaluation bar; Thomas's share stands at the bottom, like his pieces
+    for(let r=0;r<16;r++) dText(0,16-r,'##',(r<mine)===me?0.95:0.14);
+    for(let i=0;i<64;i++){ const s=me?i:63-i, r=s>>3, f=s&7, x=3+f*3, y=1+r*2, p=b[i], hot=last&&(last.from===i||last.to===i);
       if((r+f)%2||hot) for(let a=0;a<2;a++) dText(x,y+a,hot?'===':':::',hot?0.42:0.13);
       if(p!==' '){ const w=cvIsW(p), u=p.toUpperCase(), L=w?1:0.52; dText(x,y,PIECE_TOP[u],L); dText(x,y+1,'('+u+')',L); } }
-    const ev=Math.max(-9,Math.min(9,G.ev[k])), wh=Math.round(8+ev*0.8);                       // the evaluation bar
-    for(let r=0;r<16;r++) dText(25,16-r,'##',r<wh?0.95:0.14);
-    const me=g.me==='w'; dText(30,1,(me?g.b+' '+g.br:g.w+' '+g.wr),0.5); dText(30,16,(me?g.w+' '+g.wr:g.b+' '+g.br),1);
-    if(k===n) dText(61,16,me?'1 - 0':'0 - 1',1); // CHESS_GAMES holds only wins
-    const mv=Math.max(0,Math.ceil(k/2)-4);
-    for(let r=0;r<5;r++){ const i=mv+r, a=i*2; if(a>=k) break;
-      dText(30,3+r,String(i+1).padStart(2)+'.',0.34); dText(35,3+r,G.san[a],a===k-1?1:0.55); if(a+1<k) dText(44,3+r,G.san[a+1],a+1===k-1?1:0.55); }
-    for(let c=0;c<36;c++){ const i=Math.round(c/35*n); if(i>k){ dText(30+c,12,'.',0.16); continue; }  // the evaluation graph
-      const h=Math.max(-3,Math.min(3,G.ev[i]*0.55)), top=Math.round(h*2)/2;
-      for(let r=-3;r<=3;r++){ const y=12-r; if(r===0) dText(30+c,y,'-',0.5); else if((r>0&&top>=r-0.25)||(r<0&&top<=r+0.25)) dText(30+c,y,r>0?'#':'=',i===k?1:r>0?0.72:0.36); } }
+    dText(30,1,me?g.b+' '+g.br:g.w+' '+g.wr,0.5); dText(30,16,me?g.w+' '+g.wr:g.b+' '+g.br,1);
+    const mv=Math.max(0,Math.ceil(k/2)-3);
+    for(let r=0;r<3;r++){ const i=mv+r, a=i*2; if(a>=k) break;                                   // the last three moves, quietly
+      dText(30,7+r,String(i+1).padStart(2)+'.',0.25); dText(34,7+r,G.san[a],a===k-1?0.9:0.4); if(a+1<k) dText(40,7+r,G.san[a+1],a+1===k-1?0.9:0.4); }
+    if(k===n) dText(30,14,me?'1 - 0':'0 - 1',1); // CHESS_GAMES holds only wins
   }},
   utilr:{ still:2.2, loop:24, draw(t){
     const T=[['notr','tiny notes that stay on top',['____','=== ','==  ']],['snipr','press, drag, it is on your clipboard',["+' '","    ",". .+"]],['clipr','everything you copied today',[' [] ','====','====']],
@@ -4140,7 +4133,7 @@ function buildProjectLayout(p){
   layStencilLine(items,title,cell,-stCols(title)*cell/2,y); y-=7*cell+1.05;
   const hs=narrow?0.80:0.62; for(const l of wrapText(asciiSafe(p.hook),narrow?36:66)){ line(l,hs,0,0.82); y-=hs+0.32; }
   y-=narrow?0.55:0.75;
-  const cw=W/DEMO_COLS, chh=cw*1.5, s=cw*1.28, top=y, D=DEMOS[p.demo], seen=new Uint8Array(demoCh.length), t0=REDUCED_MOTION?D.still:0;
+  const D=DEMOS[p.demo], cw=W/(D.cols||DEMO_COLS), chh=cw*1.5, s=cw*1.28, top=y, seen=new Uint8Array(demoCh.length), t0=REDUCED_MOTION?D.still:0;
   for(let t=0;t<D.loop;t+=0.14){ demoFrame(p.demo,t); for(let i=0;i<seen.length;i++) if(demoCh[i]!==' ') seen[i]=1; }
   demoFrame(p.demo,t0);
   for(let i=0;i<seen.length;i++){ if(!seen[i]) continue; const ch=demoCh[i], c=i%DEMO_COLS, r=(i/DEMO_COLS)|0;
@@ -4174,18 +4167,34 @@ function buildChessLayout(g){
   const title=stencilSafe(g.title), cell=0.23; layStencilLine(items,title,cell,-stCols(title)*cell/2,0); y=-7*cell-1.0;
   const top=y, A=ASCII_COVERS.chessboard, sq=360*U, cw=sq/A.cols, ch=sq/A.rows, bt=top-38*U;
   for(let r=0;r<A.rows;r++) for(let c=0;c<A.cols;c++){ const a=A.g[r][c]; if(a!==' ') items.push({ch:a,x:x0+(c+0.5)*cw,y:bt-(r+0.5)*ch,s:ch*1.05,L:COVER_RAMP.indexOf(a)/9,gr:r*A.cols+c,dev:true}); }
-  y=bt-0.45; put('Games I won',0.72,xL,y,1); right('rating',0.46,xR,y,0.45); y-=0.75;
+  y=bt-0.45; put('Favorite wins',0.72,xL,y,1); right('rating',0.46,xR,y,0.45); y-=0.75;
   const rule=n=>{ for(let i=0;i<n;i++) items.push({ch:'-',x:xL+0.15+i*(CW-0.3)/(n-1),y,s:0.4,L:0.3}); }; rule(38); y-=1.05;
   g.games.forEach((q,i)=>{ const white=q.me==='w', who=asciiSafe(white?q.b:q.w), elo=String(white?q.br:q.wr), s=Math.min(0.62,(CW-3.6)/layoutLine(who,1).w);
     put('>',0.62,xL-0.95,y,null,{gcap:i,gmark:true}); put(who,s,xL,y,null,{gcap:i}); right(elo,0.62,xR,y,null,{gcap:i});
     put((q.base>=180?'Blitz':'Bullet')+(white?', as White':', as Black'),0.44,xL,y-0.80,demoLum(0.42));
     btns.push({kind:'gsel',data:i,cx:xL+CW/2-0.3,cy:y-0.14,hw:CW/2+0.7,hh:0.92}); y-=2.10; });
   y+=0.72; rule(38); y-=1.55;
-  put(asciiSafe(g.mark.cap),0.62,xL,y,1); y-=0.75;
-  const n0=items.length, b0=btns.length, r=layBtnRow(items,btns,[{t:'CHALLENGE ME',kind:'link',data:g.mark.href}],y,0,0.128), bw=btns[b0].hw-0.4;
+  /* the invitation is set exactly as wide as its button, measured on the ink of the letters */
+  const cap=asciiSafe(g.mark.cap), capY=y, n0=items.length, b0=btns.length, r=layBtnRow(items,btns,[{t:'CHALLENGE ME',kind:'link',data:g.mark.href}],y-0.75,0,0.128), bw=btns[b0].hw-0.4;
   for(let i=n0;i<items.length;i++) items[i].x+=xL+bw; btns[b0].cx+=xL+bw;
+  const inkW=c=>{ const q=glyphGeoT(c); if(!q.boundingBox) q.computeBoundingBox(); return (q.boundingBox.max.x-q.boundingBox.min.x)/2; }, inkL=inkW(cap[0]), capS=2*bw/(layoutLine(cap,1).w+inkL+inkW(cap[cap.length-1]));
+  put(cap,capS,xL+(inkL-0.3)*capS,capY,1);
   const h=-(Math.min(r.y,top-BH)), cy=-h/2; for(const it of items) it.y-=cy; for(const b of btns) b.cy-=cy;
   return {items,btns,w:W+2,h,imgW:BW,imgH:BH,imgCX:x0+BW/2,imgCY:top-BH/2-cy};
+}
+/* Volunteering: one row per role between thin rules. When it was stands in a column of its own, and
+   role, place and task are three lines of falling weight. Upright phones put the dates on top. */
+function buildRolesLayout(g){
+  const narrow=MOBILE_UI&&camera.aspect<1, DW=narrow?0:7.6, W=narrow?15:22, x0=-W/2, items=[]; let y=0;
+  const put=(t,s,x,L)=>{ const a=asciiSafe(t), q=layoutLine(a,s); for(let i=0;i<a.length;i++) if(a[i]!==' ') items.push({ch:a[i],x:x+s*0.3+q.xs[i],y:y+chBase(a[i])*s,s,L,tf:1}); };
+  const rule=()=>{ const n=Math.round(W/0.3); for(let i=0;i<=n;i++) items.push({ch:'-',x:x0+i*W/n,y,s:0.4,L:0.3,tf:1}); };
+  const title=stencilSafe(g.title), cell=Math.min(0.23,W/stCols(title)); layStencilLine(items,title,cell,-stCols(title)*cell/2,0); y=-7*cell-1.5;
+  rule();
+  for(const q of g.list){ y-=narrow?1.25:1.6;
+    put(q.when,0.56,x0,demoLum(0.55)); if(narrow) y-=1.25;
+    put(q.h,1.0,x0+DW,1); y-=1.15; put(q.org,0.68,x0+DW,0.85); y-=0.95; put(q.d,0.56,x0+DW,demoLum(0.55)); y-=1.05; rule(); }
+  const cy=y/2; for(const it of items) it.y-=cy;
+  return {items,btns:[],w:W+1,h:-y};
 }
 function updateDemo(F,now){ // the scene plays on the page's own characters
   const D=F.demo; if(!D||F.state!=='hold') return;
@@ -4194,7 +4203,7 @@ function updateDemo(F,now){ // the scene plays on the page's own characters
   if(now-F.demoT<DEMO_TICK) return; F.demoT=now;
   const d=DEMOS[D.id], T=Math.max(0,(now-F.holdT0)/1000-0.5); D.idle=!F.vOn;
   demoFrame(D.id,REDUCED_MOTION?d.still:T%d.loop,Math.floor(T/d.loop));
-  const s=D.s*F.f, fade=F.vOn;
+  const s=D.s*F.f, fade=F.vOn&&F.vLive;
   for(const it of F.items){ if(it.demo===undefined) continue;
     const m=it.m, i=it.demo, ch=demoCh[i];
     if(fade){ m.material.opacity*=0.72; m.visible=m.material.opacity>0.02; continue; }
@@ -4685,6 +4694,7 @@ function updateWelcomeWave(now){
 /* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
    where it is: nothing on the page moves until an entry is chosen. One row is open at a time, across
    both columns. Turning a page folds everything except the row of the page that opened. */
+let sidePick=-1; // page of the row whose list was opened by a click: its label stays enlarged until the visitor clicks somewhere else
 const sideList={}; // group -> {u:[unfolded 0..1 per row], open:row, seen:entry on screen, dock:page this was last set for}
 function sideState(group){ return sideList[group]||(sideList[group]={u:[],open:-1,seen:-1,dock:-2}); }
 function sideY(col,S,h,sub){ // baseline of row h, or of entry `sub` under it, in layout units
@@ -4701,14 +4711,14 @@ function sideRowClick(k){ // a row with a list opens it in place; a row without 
     const h=sideNav.F.lay.sideCols[group].pages.indexOf(k); if(h<0) continue;
     const S=sideState(group), open=S.open===h?-1:h;
     for(const g in sideNav.F.lay.sideCols) sideState(g).open=-1; // one open list on the whole page, whichever column it is in
-    S.open=open; railFold(); glyphsDirty=renderDirty=true;
+    S.open=open; sidePick=open<0?-1:k; railFold(); glyphsDirty=renderDirty=true;
   }
 }
 function updateSideLists(dt){
   const lay=sideNav.F.lay;
   for(const group in lay.sideCols){
     const col=lay.sideCols[group], S=sideState(group), here=col.pages.indexOf(dockIdx);
-    if(S.dock!==dockIdx){ S.dock=dockIdx; S.open=here>=0&&col.counts[here]?here:-1; railFold(); }
+    if(S.dock!==dockIdx){ S.dock=dockIdx; sidePick=-1; S.open=here>=0&&col.counts[here]?here:-1; railFold(); }
     S.seen=here>=0&&stopFacets&&stopFacets.scrollMode?stopFacets.scrollIndex:-1; S.here=here;
     for(let h=0;h<col.counts.length;h++){
       const a=S.u[h]||0, b=h===S.open?1:0; if(a===b) continue;
@@ -4735,7 +4745,7 @@ function updateSideNav(now,dt){
     sideNav.p=q>=1?sideNav.to:sideNav.from+(sideNav.to-sideNav.from)*easeInOut(q);
   }
   if(!sideNav.closing) updateSideLists(dt);
-  const holding=F.state==='hold', hover=new Set(F.btns.filter(b=>b.hover).map(b=>b.kind));
+  const holding=F.state==='hold', swelling=new Set(F.btns.filter(b=>b.hover||Math.abs((b.sc||1)-1)>0.002).map(b=>b.kind)); // updateFacet places these itself
   for(const b of F.btns){
     const col=F.lay.sideCols[b.ws], S=sideState(b.ws);
     b.cx=b.baseCx+sideShift(b.ws);
@@ -4751,7 +4761,7 @@ function updateSideNav(now,dt){
     if(!holding) continue; // on its way in or out: the flight owns it, and lands where the list is now
     const m=it.m, a=it.ws?sideItemAlpha(it):1;
     m.material.opacity=a; m.visible=a>0.015;
-    if(!hover.has(it.btnKind)||it.btnKind===undefined) m.position.copy(it.to);
+    if(!swelling.has(it.btnKind)) m.position.copy(it.to);
   }
   glyphsDirty=true;
 }
@@ -4866,7 +4876,8 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       // Cases follow their authored P1→P6 order when rotating right from the intro.
       // Other panoramas retain the newest-right / oldest-left alternating placement.
       const dy=scrollMode?0:(st.id==='cases'?-(i+1)*step:((i%2===0)?-1:1)*(Math.floor(i/2)+1)*step);
-      const coverLay=g.project?buildProjectLayout(g.project):g.games&&!MOBILE_UI?buildChessLayout(g):buildCoverLayout(g, st.id==='cases', scrollMode&&!g.noNote?st.body:'');
+      if(g.games) cbLoadPieces();
+      const coverLay=g.project?buildProjectLayout(g.project):g.games&&!MOBILE_UI?buildChessLayout(g):g.staticList?buildRolesLayout(g):buildCoverLayout(g, st.id==='cases', scrollMode&&!g.noNote?st.body:'');
       const detailLay=g.more?buildCaseDetailLayout(g):null;
       defs.push({lay:coverLay, dy:dy*Math.PI/180, sizeMul:g.project&&!MOBILE_UI?1.08:1,
         dist:g.img?ASM_IMG_DIST:ASM_DIST, hFit:g.hFit||1.25, photoKey, pdf:g.pdf||null, g,
@@ -4909,7 +4920,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
                  coneY:Math.atan((d.lay.w*f/2)/dist)+0.06, // the sight cone: the content block's exact angular
                  coneP:Math.atan((d.lay.h*f/2)/dist)+0.06, // footprint (+ a hair), used with a depth test in pass 3
                  photoKey:d.photoKey, tiles:null, pT0:0, pOn:false, pDone:false, pKill:false, pStart:0,
-                 vids:d.vids||null, vIdx:0, vPlane:null, vEl:null, vSrc:null, vOn:false, vT0:0, vEnded:false, vSwap:null,
+                 vids:d.vids||null, vIdx:0, vPlane:null, vEl:null, vSrc:null, vOn:false, vLive:false, vT0:0, vEnded:false, vSwap:null,
                   games:d.games||null, cbOn:false, cbIdx:-1, cbT0:0, cbDis:0, // in-scene chess board (v66)
                  demo:d.lay.demo||null, demoT:0, live:(d.g&&LIVE_ART[d.g.img])||null,
                  elist:(d.g&&d.g.list&&!d.g.staticList)?d.g.list:null, eIdx:0,
@@ -5379,8 +5390,8 @@ function hideMore(){ if(!moreOpen) return; moreCard.classList.remove('open'); mo
 
 /* ---- the in-scene chess board: Thomas's own games, replayed by a small PGN legality engine.
    Names, ratings and the clocks from the {[%clk ...]} comments stand above and below the board
-   (Thomas's side at the bottom), a control row beneath it. The board is a canvas drawn in the
-   site's own characters (drawChess). The whole 360px-wide stack is projected onto the page's
+   (Thomas's side at the bottom), a control row beneath it. The board is a canvas that looks like
+   chess.com's own viewer (drawChess). The whole 360px-wide stack is projected onto the page's
    board area every frame by updateChessBoard() as one composited transform. It develops out of the
    character version of itself, then the game plays by itself (cvTick) until the visitor steps,
    pauses or picks another; left/right step the moves while it is up (chessBoardActive).
@@ -5518,10 +5529,10 @@ if(MOBILE_UI){
   document.body.appendChild(cbCtl);
 }
 const cbBars=cbWrap.querySelectorAll('.cb-bar'), cbTop=cbBars[0], cbBot=cbBars[1];
-/* ---- the board, drawn in characters. A piece is a silhouette (PIECE_PATH, 100 x 100 to a square)
-   filled with rows of type, so the outline stays sharp while the body has the texture of the
-   portrait: White is dense and bright, Black is an outline around thin type. The same shapes give
-   the page its character version (chessCover), which is what the board develops out of. */
+/* ---- the board, as on chess.com: green and cream squares with the coordinates inside, yellow on the
+   last move, and their neo pieces, loaded from their server. PIECE_PATH holds plain silhouettes
+   (100 x 100 to a square): they stand in while a piece is missing, and give the page its character
+   version (chessCover), which is what the board develops out of. */
 const PIECE_PATH={
   p:'M50 13C59 13 65 19 65 27C65 32 62 36 59 39L67 42L67 47L58 47C58 59 63 67 71 75L29 75C37 67 42 59 42 47L33 47L33 42L41 39C38 36 35 32 35 27C35 19 41 13 50 13ZM25 79L75 79L78 91L22 91Z',
   r:'M26 12L37 12L37 20L44 20L44 12L56 12L56 20L63 20L63 12L74 12L74 32L67 38L69 67L75 75L25 75L31 67L33 38L26 32ZM22 79L78 79L81 91L19 91Z',
@@ -5529,48 +5540,46 @@ const PIECE_PATH={
   n:'M36 6L44 15C64 15 79 31 79 57L78 75L30 75C30 60 50 56 50 42C44 48 40 49 35 51C32 55 30 59 25 59C19 59 14 53 16 47C19 42 24 38 26 31C28 24 31 20 34 17ZM22 79L82 79L85 91L19 91Z',
   q:'M50 6C54 6 56 9 56 12C56 15 54 17 52 18L58 45L68 21C66 20 65 18 65 16C65 13 67 11 70 11C73 11 75 13 75 16C75 19 73 21 71 21L72 47L85 30C84 29 83 27 84 25C85 22 87 21 90 22C93 23 94 26 93 28C92 31 89 32 87 31L75 62C72 67 72 71 74 75L26 75C28 71 28 67 25 62L13 31C11 32 8 31 7 28C6 26 7 23 10 22C13 21 15 22 16 25C17 27 16 29 15 30L28 47L29 21C27 21 25 19 25 16C25 13 27 11 30 11C33 11 35 13 35 16C35 18 34 20 32 21L42 45L48 18C46 17 44 15 44 12C44 9 46 6 50 6ZM22 79L78 79L81 91L19 91Z',
   k:'M46 3L54 3L54 10L61 10L61 18L54 18L54 26C57 28 59 31 59 35C64 29 72 27 79 30C88 34 90 45 84 54C79 61 72 66 73 75L27 75C28 66 21 61 16 54C10 45 12 34 21 30C28 27 36 29 41 35C41 31 43 28 46 26L46 18L39 18L39 10L46 10ZM22 79L78 79L81 91L19 91Z'};
-const PIECE_LINE={b:'M51 24L51 42M43 33L59 33',n:'M37 30L41 27',k:'M50 40L50 62M36 48C40 52 42 56 43 62M64 48C60 52 58 56 57 62',q:'M29 62C42 58 58 58 71 62'}; // drawn in the board's black
 const _piecePath={}; const piecePath=k=>_piecePath[k]||(_piecePath[k]=new Path2D(PIECE_PATH[k]));
 const cbCanvas=document.createElement('canvas'), cbx=cbCanvas.getContext('2d'); cbBoardEl.appendChild(cbCanvas);
-let cbQ=0, cbSprites=null; // device pixels per internal pixel
-function cbSetup(q){ // (re)draw the sprites for the size the board is shown at
-  q=Math.max(1,Math.min(4,Math.ceil(q*4)/4)); if(q===cbQ) return; cbQ=q; cbCanvas.width=cbCanvas.height=Math.round(CB_W*q);
-  const S=Math.round(CB_SQ*q), tile=draw=>{ const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); x.scale(S/100,S/100); draw(x); return c; };
-  const type=(x,chars,size,lead,adv,color)=>{ x.fillStyle=color; x.font='700 '+size+'px "IBM Plex Mono",Consolas,monospace'; x.textBaseline='middle'; x.textAlign='center';
-    let i=0; for(let y=lead/2;y<100;y+=lead) for(let c=adv/2;c<100;c+=adv) x.fillText(chars[(i=(i*7+3)%101)%chars.length],c,y); };
-  cbSprites={light:tile(x=>type(x,':',13,12.5,8.34,'#565656')),mark:tile(x=>type(x,'+',13,12.5,8.34,'#8d8d8d')),markD:tile(x=>type(x,'+',13,12.5,8.34,'#474747'))};
-  for(const k of 'pnbrqk') for(const w of [1,0]) cbSprites[k+w]=tile(x=>{
-    const P=piecePath(k); x.lineJoin='round';
-    x.lineWidth=9; x.strokeStyle='#000'; x.stroke(P); x.fillStyle=w?'#8f8f8f':'#000'; x.fill(P);              // a black rim keeps it off the square
-    x.save(); x.clip(P); type(x,w?'#%@#8%':':;:.',w?11.5:12,w?8.4:10.5,w?6.2:8,w?'#ffffff':'#8c8c8c'); x.restore();
-    x.lineWidth=w?2.6:4.2; x.strokeStyle=w?'#ffffff':'#c9c9c9'; x.stroke(P);
-    if(PIECE_LINE[k]){ x.lineWidth=w?4.5:3.2; x.strokeStyle=w?'#111':'#c9c9c9'; x.lineCap='round'; x.stroke(new Path2D(PIECE_LINE[k])); } });
+let cbQ=0; // device pixels per internal pixel
+function cbSetup(q){ // match the canvas to the size the board is shown at
+  q=Math.max(1,Math.min(4,Math.ceil(q*4)/4)); if(q===cbQ) return; cbQ=q; cbCanvas.width=cbCanvas.height=Math.round(CB_W*q); cbDirty=true;
+}
+const cbArt={}; // 'wk' -> Image
+function cbLoadPieces(){ // called when the page is built, so the pieces are there before the board is
+  for(const c of 'wb') for(const k of 'pnbrqk'){ if(cbArt[c+k]) continue;
+    const im=cbArt[c+k]=new Image(); im.onload=()=>{ cbDirty=true; }; im.onerror=()=>{ delete cbArt[c+k]; }; // tried again next time
+    im.src='https://images.chesscomfiles.com/chess-themes/pieces/neo/150/'+c+k+'.png'; }
+}
+function cbPiece(p,x,y,S){
+  const w=cvIsW(p), k=p.toLowerCase(), im=cbArt[(w?'w':'b')+k];
+  if(im&&im.complete&&im.naturalWidth){ cbx.drawImage(im,x,y,S,S); return; }
+  cbx.save(); cbx.translate(x,y); cbx.scale(S/100,S/100); cbx.lineJoin='round'; cbx.lineWidth=4;
+  cbx.fillStyle=w?'#f9f9f9':'#57534f'; cbx.strokeStyle=w?'#8a8682':'#302d2a'; cbx.fill(piecePath(k)); cbx.stroke(piecePath(k)); cbx.restore();
 }
 const CB_REVEAL_D=Array.from({length:64},(_,i)=>((i*37)%64)/63); // stable shuffled square order, like photo-tile development
-const cbAnim={t0:0,ms:0,moves:[],dust:[],gone:[]}; // the move being played: pieces under way, and what is left of a captured one
+const cbAnim={t0:0,ms:0,moves:[]}; // the move being played: pieces under way
 let cbReveal=1, cbDirty=true;
 function drawChess(now){ // one frame of the board; nothing is drawn while nothing changes
-  const A=cbAnim, going=A.moves.length||A.dust.length; if(!cbSprites||!cv.pos.length||(!cbDirty&&!going)) return; cbDirty=false;
+  const A=cbAnim; if(!cbQ||!cv.pos.length||(!cbDirty&&!A.moves.length)) return; cbDirty=false;
   const st=cv.pos[cv.ply], last=cv.ply?cv.moves[cv.ply-1]:null, S=cbCanvas.width/8, at=i=>{ const s=cv.flip?63-i:i; return [(s&7)*S,(s>>3)*S]; };
   const p=A.ms?Math.min(1,(now-A.t0)/A.ms):1, e=easeInOut(p); if(p>=1) A.moves=[];
   const under=new Set(A.moves.map(m=>m.to));
-  cbx.globalAlpha=1; cbx.fillStyle='#000'; cbx.fillRect(0,0,S*8,S*8);
+  cbx.globalAlpha=1; cbx.clearRect(0,0,S*8,S*8); cbx.font='600 '+S*0.22+'px system-ui,sans-serif';
   for(let i=0;i<64;i++){
     const s=cv.flip?63-i:i, a=cbReveal>=1?1:easeInOut(Math.max(0,Math.min(1,cbReveal*1.7-CB_REVEAL_D[s]*0.7))); if(a<=0) continue;
-    const [x,y]=at(i), light=((i>>3)+(i&7))%2===0, hl=last&&(i===last.from||i===last.to); cbx.globalAlpha=a;
-    if(hl) cbx.drawImage(light?cbSprites.mark:cbSprites.markD,x,y,S,S); else if(light) cbx.drawImage(cbSprites.light,x,y,S,S);
-    const q=st.b[i]; if(q!==' '&&!under.has(i)) cbx.drawImage(cbSprites[q.toLowerCase()+(cvIsW(q)?1:0)],x,y,S,S);
+    const [x,y]=at(i), light=((i>>3)+(i&7))%2===0; cbx.globalAlpha=a;
+    cbx.fillStyle=light?'#ebecd0':'#739552'; cbx.fillRect(x,y,S,S);
+    if(last&&(i===last.from||i===last.to)){ cbx.fillStyle='rgba(255,255,51,0.5)'; cbx.fillRect(x,y,S,S); }
+    cbx.fillStyle=light?'#739552':'#ebecd0';
+    if((s&7)===0){ cbx.textAlign='left'; cbx.textBaseline='top'; cbx.fillText(8-(i>>3),x+S*0.06,y+S*0.06); }
+    if(s>>3===7){ cbx.textAlign='right'; cbx.textBaseline='alphabetic'; cbx.fillText('abcdefgh'[i&7],x+S*0.94,y+S*0.94); }
+    if(st.b[i]!==' '&&!under.has(i)) cbPiece(st.b[i],x,y,S);
   }
+  for(const g of A.moves) if(g.cap&&e<0.55){ const [x,y]=at(g.capAt); cbx.globalAlpha=1-e/0.55; cbPiece(g.cap,x,y,S); }
   cbx.globalAlpha=1;
-  for(const g of A.moves) if(g.cap&&e<0.55){ const [x,y]=at(g.capAt); cbx.globalAlpha=1-e/0.55; cbx.drawImage(cbSprites[g.cap.toLowerCase()+(cvIsW(g.cap)?1:0)],x,y,S,S); cbx.globalAlpha=1; }
-  for(const g of A.moves){ const [x0,y0]=at(g.from), [x1,y1]=at(g.to), k=1+0.10*Math.sin(Math.PI*p), w=S*k;
-    cbx.drawImage(cbSprites[g.p.toLowerCase()+(cvIsW(g.p)?1:0)],x0+(x1-x0)*e-(w-S)/2,y0+(y1-y0)*e-(w-S)/2,w,w); }
-  if(A.dust.length){ // a captured piece breaks up into its characters
-    cbx.font='700 '+(S*0.15)+'px "IBM Plex Mono",Consolas,monospace'; cbx.textAlign='center'; cbx.textBaseline='middle'; cbx.fillStyle='#fff';
-    A.dust=A.dust.filter(d=>{ const t=(now-d.t0)/d.ms; if(t<0) return true; if(t>=1) return false; const o=easeOutCubic(t), [x,y]=at(d.at);
-      cbx.globalAlpha=(1-t)*(d.w?1:0.6); cbx.fillText(d.ch,x+S*(d.x+d.vx*o),y+S*(d.y+d.vy*o)); return true; });
-    cbx.globalAlpha=1; if(!A.dust.length) cbDirty=true;
-  }
+  for(const g of A.moves){ const [x0,y0]=at(g.from), [x1,y1]=at(g.to); cbPiece(g.p,x0+(x1-x0)*e,y0+(y1-y0)*e,S); }
 }
 function cbPlayMove(prev,mv,st,now){ // set a single move forward in motion
   const A=cbAnim; A.moves=[]; A.t0=now; A.ms=REDUCED_MOTION?0:240; if(!A.ms) return;
@@ -5578,9 +5587,7 @@ function cbPlayMove(prev,mv,st,now){ // set a single move forward in motion
   for(let i=0;i<64;i++) if(st.b[i]!==' '&&st.b[i]!==prev.b[i]){ // the piece itself, and the rook when castling
     const from=i===mv.to?mv.from:[...Array(64).keys()].find(j=>j!==mv.from&&prev.b[j]===st.b[i]&&st.b[j]!==prev.b[j]);
     if(from!==undefined) A.moves.push({from,to:i,p:prev.b[from]}); }
-  if(cap!==undefined&&A.moves.length){ A.moves[0].cap=prev.b[cap]; A.moves[0].capAt=cap; const P=piecePath(prev.b[cap].toLowerCase()), w=cvIsW(prev.b[cap]);
-    for(let n=0,g=0;n<26&&g<200;g++){ const x=Math.random()*100, y=Math.random()*100; if(!cbx.isPointInPath(P,x,y)) continue; n++;
-      const a=Math.atan2(y-50,x-50)+(Math.random()-0.5), v=0.35+Math.random()*0.75; A.dust.push({at:cap,x:x/100,y:y/100,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.12,ch:'#%*+:='[(Math.random()*6)|0],t0:now+110,ms:380+Math.random()*260,w}); } }
+  if(cap!==undefined&&A.moves.length){ A.moves[0].cap=prev.b[cap]; A.moves[0].capAt=cap; }
 }
 /* The page's character version of the board: the starting position at 12 x 8 characters a square,
    sampled from the same shapes. Assembled out of the portrait, then the canvas takes its place. */
@@ -5602,7 +5609,7 @@ function cvFmtClk(t){ // 57.5 -> '0:57.5' (bullet keeps the tenths — that's ha
   return m+':'+String(w).padStart(2,'0')+'.'+Math.min(9,d);
 }
 function cvOrient(flip){ // draw from Thomas's side, like chess.com
-  cv.flip=flip; cv.topW=flip; cbDirty=true; cbAnim.moves=[]; cbAnim.dust=[];
+  cv.flip=flip; cv.topW=flip; cbDirty=true; cbAnim.moves=[];
   cbN.classList.toggle('flipped',flip);
 }
 function cvBar(el,name,elo,whiteSide){
@@ -6030,9 +6037,9 @@ function updateFacet(F,now,dt){
       const isRot=(b.kind==='rotl'||b.kind==='rotr')&&ARROW_STYLE==='stream';
       // nav labels sit at a steady near-white (5 labels throbbing in sync would be noisy);
       // hover pins full bright — plus the swell below — as the click affordance
-      const rowActive=isNav&&sideNavCurrent(b);
-      const w=b.hover?1:(isNav?(rowActive?1:b.sub!==undefined?0.30:(sideNav.p>0.5?0.42:0.72)):b.plate?0.02+0.10*(0.5+0.5*Math.sin(now*0.0022)):0.45+0.4*(0.5+0.5*Math.sin(now*0.0045))); // button plates rest at a calm grey and turn white under the pointer
-      if(isMenu||isRot) b.sc=(b.sc||1)+(((b.hover&&F.state==='hold')?WNAV_POP:1)-(b.sc||1))*Math.min(1,dt*10); // hover swell, smoothed
+      const rowActive=isNav&&sideNavCurrent(b), picked=isNav&&b.sub===undefined&&b.data===sidePick;
+      const w=b.hover||picked?1:(isNav?(rowActive?1:b.sub!==undefined?0.30:(sideNav.p>0.5?0.42:0.72)):b.plate?0.02+0.10*(0.5+0.5*Math.sin(now*0.0022)):0.45+0.4*(0.5+0.5*Math.sin(now*0.0045))); // button plates rest at a calm grey and turn white under the pointer
+      if(isMenu||isRot) b.sc=(b.sc||1)+(((b.hover||picked)&&F.state==='hold'?WNAV_POP:1)-(b.sc||1))*Math.min(1,dt*10); // hover swell, smoothed
       const swell=(isMenu||isRot)&&Math.abs(b.sc-1)>0.002;
       if(swell) _nC.copy(F.anchor).addScaledVector(F.right,b.cx*F.f).addScaledVector(F.up,b.cy*F.f); // label centre, world
       for(const it of b.items){
@@ -6066,7 +6073,7 @@ function updateFacet(F,now,dt){
   // the develop: shortly after the ASCII settles, the real front page fades in tile
   // by tile while the image glyphs dissolve beneath it (the title stays as glyphs)
   if(F.photoKey){
-    const holding=(F.state==='hold')&&!F.cbOn&&!F.vOn&&!F.vSwap&&!F.moreDetail&&!F.moreSwap;
+    const holding=(F.state==='hold')&&!F.cbOn&&!F.vSwap&&!F.moreDetail&&!F.moreSwap;
     if(holding&&!F.pOn){
       if(!F.pT0) F.pT0=now+PHOTO_DELAY;
       else if(now>=F.pT0){
@@ -6217,42 +6224,54 @@ function buildVideoPlane(F){
   const lay=F.lay;
   const g=new THREE.PlaneGeometry(lay.imgW*F.f, lay.imgH*F.f);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  m.renderOrder=-1; // like the photo tiles: glyphs blend OVER the video
+  m.renderOrder=-0.5; // over the developed still, under the glyphs
   m.position.copy(F.anchor).addScaledVector(F.right,(lay.imgCX||0)*F.f).addScaledVector(F.up,lay.imgCY*F.f).addScaledVector(F.dir,0.35);
   m.setRotationFromMatrix(new THREE.Matrix4().makeBasis(F.right,F.up,new THREE.Vector3().copy(F.dir).negate()));
   m.visible=false;
   scene.add(m); F.vPlane=m;
   bindVideoTex(F);
 }
-function facetPlayVideo(F){ // PLAY: starts the current recording (or toggles pause)
+function facetPlayVideo(F){ // PLAY, or a click on the picture: start, pause, go on
   if(!F.vids) return;
-  if(F.vOn&&F.vEl&&!F.vEl.paused){ F.vEl.pause(); return; } // the music stays quiet: a pause is not the end
   if(location.protocol==='file:'){ window.open(F.vids[F.vIdx].src,'_blank','noopener'); return; } // file:// would taint WebGL — open the raw file instead
+  if(F.vOn&&F.vEl&&!F.vEl.paused){ F.vEl.pause(); return; } // the music stays quiet: a pause is not the end
+  const again=F.vOn&&F.vLive;
   if(!F.vPlane) buildVideoPlane(F);
   else if(F.vSrc!==F.vids[F.vIdx].src) bindVideoTex(F);
   if(F.vEl.ended) F.vEl.currentTime=0;
-  F.vOn=true; F.vEnded=false; F.vT0=performance.now();
-  for(const it of F.items) if(it.dev) it.pD=Math.random()*photoStagger()*0.5; // the still dissolves under the developing video
-  musicHold();
+  F.vOn=true; F.vEnded=false; musicHold();
+  if(again) vPause.go=performance.now();
+  else {
+    /* the still stays until the film has a picture to show: before that its texture is black */
+    const v=F.vEl; F.vLive=false; F.vT0=performance.now();
+    const live=()=>{ if(!F.vOn||F.vLive||F.vEl!==v) return; F.vLive=true; F.vT0=performance.now(); renderDirty=true;
+      if(!F.pOn) for(const it of F.items) if(it.dev) it.pD=Math.random()*photoStagger()*0.5; }; // characters still showing dissolve under it
+    if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(live); else v.addEventListener('timeupdate',live,{once:true});
+  }
   F.vEl.play().catch(()=>{});
 }
-/* The pause sign: two small bars of '#' in the middle of the picture. They stand there while the film
-   is paused, show faintly while the pointer moves over a playing one, and spread out and fade when it
-   goes on. One set of characters serves whichever film is up. */
-const vPause={its:null,o:0,F:null,moved:-1e9};
-addEventListener('pointermove',e=>{ if(e.pointerType!=='touch') vPause.moved=performance.now(); });
+/* The sign on the picture, made of '#', answers a click and nothing else: two bars while the film is
+   paused, and a play triangle that spreads out and fades when it goes on. Moving the pointer over a
+   playing film shows nothing. One set of characters serves whichever film is up. */
+const vPause={its:null,o:0,F:null,go:-1e9,shade:1}, VP_GO_MS=REDUCED_MOTION?260:620;
+const VP_BARS=[], VP_PLAY=[];
+for(const s of [-1,1]) for(let c=0;c<2;c++) for(let r=0;r<6;r++) VP_BARS.push([s*0.72+(c-0.5)*0.36,(2.5-r)*0.42]);
+[1,3,5,6,5,3,1].forEach((n,r)=>{ for(let c=0;c<n;c++) VP_PLAY.push([(c-2)*0.36,(3-r)*0.40]); }); // as many characters as the bars
 function updateVideoPause(now,dt){
-  const V=vPause, F=stopFacets&&uiState==='journey'?pageFacets().find(q=>q.vOn&&q.vPlane&&q.state==='hold'):null, b=F&&F.btns.find(q=>q.kind==='vtap');
-  const paused=!!(F&&F.vEl&&F.vEl.paused&&!F.vEl.ended&&now-F.vT0>400), want=paused?1:b&&b.hover&&now-V.moved<1300?0.55:0;
-  if(!want&&V.o===0){ if(V.its&&!F){ for(const q of V.its) releaseGlyph(q.m); V.its=null; V.F=null; } return; }
+  const V=vPause, F=stopFacets&&uiState==='journey'?pageFacets().find(q=>q.vOn&&q.vPlane&&q.state==='hold'):null;
+  const paused=!!(F&&F.vLive&&F.vEl&&F.vEl.paused&&!F.vEl.ended&&now-F.vT0>400&&now-V.go>200), t=(now-V.go)/VP_GO_MS, going=!!F&&!paused&&t<1;
+  if(!paused&&!going&&V.o===0&&V.shade===1){ if(V.its&&!F){ for(const q of V.its) releaseGlyph(q.m); V.its=null; V.F=null; } return; }
   if(F) V.F=F;
-  if(!V.F||!V.F.vPlane){ V.o=0; if(V.its){ for(const q of V.its) releaseGlyph(q.m); V.its=null; glyphsDirty=true; } return; }
-  if(!V.its){ V.its=[]; for(const s of [-1,1]) for(let c=0;c<2;c++) for(let r=0;r<5;r++){ const m=acquireGlyph('#'); m.material.color.set('#ffffff'); V.its.push({m,x:s*0.46+(c-0.5)*0.24,y:(2-r)*0.31}); } }
-  V.o+=(want-V.o)*Math.min(1,dt*(REDUCED_MOTION?60:12)); if(Math.abs(want-V.o)<0.01) V.o=want;
-  const G=V.F, open=want?1:1+(1-V.o)*0.7;
-  for(const q of V.its){ q.m.position.copy(G.vPlane.position).addScaledVector(G.dir,-0.4).addScaledVector(G.right,q.x*open*G.f).addScaledVector(G.up,q.y*open*G.f);
-    q.m.scale.setScalar(0.46*G.f); q.m.material.opacity=V.o; q.m.visible=V.o>0.02; }
-  const shade=1-0.72*(paused?V.o:0); G.vPlane.material.color.setScalar(shade); // a paused picture steps back a little
+  if(!V.F||!V.F.vPlane){ V.o=0; V.shade=1; if(V.its){ for(const q of V.its) releaseGlyph(q.m); V.its=null; glyphsDirty=true; } return; }
+  if(!V.its) V.its=VP_BARS.map(()=>{ const m=acquireGlyph('#'); m.material.color.set('#ffffff'); return {m}; });
+  const k=Math.min(1,dt*(REDUCED_MOTION?60:12)), to=(v,w)=>Math.abs(w-v)<0.01?w:v+(w-v)*k;
+  V.o=going?1-t*t:to(V.o,paused?1:0); V.shade=to(V.shade,paused?0.4:1); // a paused picture steps back a little
+  if(paused||going) V.shape=paused?VP_BARS:VP_PLAY;
+  const G=V.F, open=going?1+0.45*t:1;
+  V.its.forEach((q,i)=>{ const [x,y]=V.shape[i];
+    q.m.position.copy(G.vPlane.position).addScaledVector(G.dir,-0.4).addScaledVector(G.right,x*open*G.f).addScaledVector(G.up,y*open*G.f);
+    q.m.scale.setScalar(0.68*G.f); q.m.material.opacity=V.o; q.m.visible=V.o>0.02; });
+  G.vPlane.material.color.setScalar(V.shade);
   renderDirty=glyphsDirty=true;
 }
 function stopFacetVideo(F,instant){ // pause + fold the plane (the update loop animates the fold unless instant)
@@ -6318,7 +6337,8 @@ function updateFacetVideo(F,now,dt){ // per-frame: develop-in, fold-out, end-of-
   }
   if(F.vOn&&F.vEl&&F.vEl.ended&&!F.vEnded){ F.vEnded=true; musicRelease(); } // rest on the last frame
   if(F.vPlane){
-    if(holding&&F.vOn){
+    if(holding&&F.vOn&&!F.vLive) renderDirty=true; // still loading: the picture underneath stays
+    else if(holding&&F.vOn){
       renderDirty=true; // a playing video animates every frame — never hold the last render
       const p=Math.min(1,(now-F.vT0)/380);
       F.vPlane.visible=true; F.vPlane.material.opacity=Math.max(F.vPlane.material.opacity,p);
@@ -6746,6 +6766,45 @@ function updateEnter3D(now,dt){
   if(E.state==='in'&&typed>=keys) { E.state='on'; E.t0=now; E.dirty=true; }
   else if(E.state==='out'&&!busy) enterDrop();
 }
+/* ROAM, the way back out, is the same line in small: `< ROAM` and a block cursor, the arrow turned
+   round. It hangs in the corner of the screen, so it is drawn on a canvas instead of in the scene:
+   33 x 7 stencil pixels of 3 css px, each made of 3 x 2 specks where ENTER has characters. */
+const ROAM_COLS=33, ROAM_ROWS=7;
+const roam={g:null,cells:null,keys:0,t0:0,tick:0,on:false,lit:false,flash:-1e9,hov:0};
+function updateRoam(now,dt){
+  const R=roam, on=!MOBILE_UI&&uiState!=='overview'&&uiState!=='exiting';
+  if(!on){ R.on=false; return; }
+  if(!R.cells){
+    const art=[['<',['...#','..#.','.#..','#...','.#..','..#.','...#']],...[...'ROAM'].map(c=>[c,stGlyph(c)]),['_',Array(7).fill('###')]];
+    R.cells=[]; R.keys=art.length; let col=0;
+    art.forEach(([id,g],key)=>{ g.forEach((row,r)=>{ for(let c=0;c<row.length;c++) if(row[c]==='#')
+        R.cells.push({x:col+c,y:r,key,id,v:Array.from({length:6},()=>0.5+Math.random()*0.5)}); });
+      col+=g[0].length+(key?1:2); });
+    R.g=exploreBtn.firstElementChild.getContext('2d');
+  }
+  if(!R.on){ R.on=true; R.t0=now; R.hov=0; }
+  const lit=exploreBtn.matches(':hover,:focus-visible');
+  if(lit&&!R.lit&&!REDUCED_MOTION) R.flash=now; R.lit=lit;
+  R.hov+=((lit?1:0)-R.hov)*Math.min(1,dt*10);
+  if(now-R.tick<ENTER_TICK) return; R.tick=now;
+  const g=R.g, px=Math.max(1,window.devicePixelRatio||1)*3, W=Math.round(ROAM_COLS*px), H=Math.round(ROAM_ROWS*px);
+  if(g.canvas.width!==W||g.canvas.height!==H){ g.canvas.width=W; g.canvas.height=H; } else g.clearRect(0,0,W,H);
+  g.fillStyle='#'+_enterC.set(inverted?'#5c5c5c':'#c3c7cf').lerp(_enterD.set(inverted?GLYPH_DARK:'#ffffff'),R.hov).getHexString();
+  const typed=REDUCED_MOTION?99:Math.floor((now-R.t0-260)/ENTER_KEY_MS), last=R.keys-1, f=(now-R.flash)/38;
+  const blink=lit||REDUCED_MOTION||typed<last||(now-R.t0)%1060<560;
+  if(!REDUCED_MOTION) for(let i=0;i<2;i++) R.cells[(Math.random()*R.cells.length)|0].v[(Math.random()*6)|0]=0.5+Math.random()*0.5;
+  for(const c of R.cells){
+    const cursor=c.id==='_'; let x=c.x, o=c.id==='<'?0.6+0.4*R.hov:1;
+    if(cursor){ if(!blink) continue; if(typed<last) x-=(last-1-Math.max(0,typed))*6; o=0.55+0.45*R.hov; }
+    else if(typed<c.key) continue;
+    const sweep=!cursor&&f>=0&&f<18&&Math.abs((c.x/ROAM_COLS)*18-f)<1.6; // the quick re-type as it lights up
+    for(let i=0;i<6;i++){
+      const a=i%3, b=i<3?0:1, x0=Math.round((x+a/3)*px), x1=Math.round((x+(a+1)/3)*px), y0=Math.round((c.y+b/2)*px), y1=Math.round((c.y+(b+1)/2)*px);
+      g.globalAlpha=o*(sweep?Math.random():c.v[i]+(1-c.v[i])*0.6*R.hov); g.fillRect(x0,y0,x1-x0,y1-y0);
+    }
+  }
+  g.globalAlpha=1;
+}
 let pagesWarm=false;
 function warmPages(){ // compile what the pages are drawn with now, while nothing moves, not in the last metres of the dive
   if(pagesWarm||!rawMode) return; pagesWarm=true;
@@ -7108,6 +7167,7 @@ addEventListener('pointerup',e=>{
   const dragDistance=Math.hypot(e.clientX-downX,e.clientY-downY), tapLimit=MOBILE_UI?14:6;
   if(dragging&&stopInfoMode==='assemble'&&dragDistance<tapLimit){
     const hit=facetButtonHit(e.clientX,e.clientY);
+    if(sidePick>=0&&!(hit&&hit.b.nav!==undefined&&hit.b.data===sidePick)){ sidePick=-1; renderDirty=glyphsDirty=true; } // clicked away from the opened row
     if(hit){
       if(hit.b.kind==='pdf') downloadPDF(hit.F.pdf);
       else if(hit.b.kind==='more') hit.F.caseBaseLay?toggleCaseMore(hit.F,true):showMore(hit.F.g);
@@ -7181,6 +7241,7 @@ addEventListener('pointermove',e=>{
   if(inspectActive()){ if(inspect.dragging) inspectMove(e); return; } // inspector owns the drag while it's on
   if(uiState==='journey'&&stopInfoMode==='assemble'&&stopFacets){
     const hit=dragging?null:facetButtonHit(e.clientX,e.clientY); // hover: pin the button bright + pointer cursor
+    if(hit&&(hit.b.kind==='vplay'||hit.b.kind==='vtap')&&hit.F.vids&&location.protocol!=='file:') getVideoEl(hit.F.vids[hit.F.vIdx].src); // about to be played: fetch its beginning
     for(const F of pageFacets()) for(const b of F.btns) b.hover=!!(hit&&hit.b===b)||!!b.kf;
     renderer.domElement.style.cursor=hit?'pointer':'';
     if(welcome.active){ if(dragging) hideCalTip(); else welcomeCalTip(e.clientX,e.clientY); } // calendar hover tooltip
@@ -7379,6 +7440,7 @@ function frame(){
   if(vignetteEl) vignetteEl.style.opacity=String(processingBlend);
 
   updateEnter3D(now,dt);  // the word beside the face (overview only)
+  updateRoam(now,dt);     // its small counterpart in the corner of the pages
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   if(MOBILE_UI) mobileSyncPicks();
