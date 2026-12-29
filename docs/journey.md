@@ -65,7 +65,7 @@ nose was tried first and rejected.
 (`in-scene`). A press that moves more than 6 px is an orbit, not a click.
 
 ### The ROAM button
-`#explore-btn` is ENTER in small, with the arrow turned round: `< ROAM` and a block cursor (`updateRoam`).
+`#explore-btn` is ENTER in small, with the arrow turned round: `< ROAM` and a block cursor (`updateRoam`). It has no `title`: no box appears on hover.
 Same stencil letters, greys, typing, blink and re-typing sweep on hover or keyboard focus; no flakes, since
 it stays up while people read. It is a DOM button with a canvas, because it hangs on the screen and not in
 the scene. The user set the size: at most from the music bar's separator line to the bar's right edge. That

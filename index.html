@@ -757,7 +757,7 @@
   <div id="vignette"></div>
   <button id="fs-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen" style="display:none">X</button>
   <button id="enter-btn" class="in-scene">Enter</button>
-  <button id="explore-btn" type="button" title="Back to the portrait" aria-label="Roam, back to the portrait"><canvas aria-hidden="true"></canvas></button>
+  <button id="explore-btn" type="button" aria-label="Roam, back to the portrait"><canvas aria-hidden="true"></canvas></button>
   <button id="home-link" type="button" title="To the front page">Thomas Julsgaard</button>
 
   <div id="music">
@@ -3177,42 +3177,17 @@ const MINIME2={cols:26,rows:66,g:[
 '  :::..:.       :-.:::.   ','  =-:::.         :=--:-   ','  --::            -===:   '
 ]};
 /* welcome-figure options (dev panel > Welcome figure). Each: the glyph grid + its display
-   pitch (cw/ch/s, facet units) + optional wave descriptor — a TWO-SEGMENT arm (the whole
-   viewer-left arm waves, not just the hand): 'up' is the upper-arm grid box and 'lo' the
-   forearm+hand boxes ([c0..c1]×[r0..r1] each; col 5 is the '.' torso separator and stays
-   put, as do the lap-edge dots the old hand box used to drag along). The upper segment
-   rotates about the shoulder pivot (sc,sr) by b1·envelope; the lower segment rotates about
-   the elbow (ec,er) — carried along by the shoulder rotation — by (b1+b2)·envelope plus
-   the wiggle. Angles rad, negative = up-and-out to the viewer-left. b1/b2 were validated
-   against the real grid (scratchpad arm_check.py): raised pose keeps the hand clear of the
-   section-nav column (right edge at miX0−2.0) and below the head. 'scene' is the seated
-   figure (default, waves); 'classic' is the original headshot (static, no arm). */
+   pitch (cw/ch/s, facet units) + optional joints, as [col,row] in the grid, viewer-left first:
+   with them he can move his limbs (figRig/figPose); the classic headshot has none and only
+   plays the effects that need none. */
 const WFIG={
   scene:{grid:MINIME2, cw:0.130, ch:0.144, s:0.13,
-         wave:{up:{c0:0,c1:4,r0:19,r1:26},
-               lo:[{c0:0,c1:4,r0:27,r1:33},{c0:0,c1:4,r0:34,r1:40}],
-               sc:3.5,sr:18.2, ec:2.5,er:27, b1:-0.5,b2:-1.9}},
-  classic:{grid:MINIME, cw:0.165, ch:0.185, s:0.16, wave:null}
+         joints:{shoulder:[[3.4,15],[21.9,15]],elbow:[[2.2,27],[23.3,27]],wrist:[[1.6,34],[23.5,34]],
+                 hip:[[8,35],[17,35]],ankle:[[7,61],[17.8,61]],waist:33,neck:[12.8,9.5]}},
+  classic:{grid:MINIME, cw:0.165, ch:0.185, s:0.16, joints:null}
 };
 let welcomeFigure=localStorage.getItem('pf_welcome_figure')||'scene';
-/* Greeting-wave styles (dev panel > Welcome Stop > Wave). Each is a motion profile the
-   two-segment arm follows: rise → (preHold at the top) → side-to-side wiggle → fall →
-   rest, looped. Fields (ms except angles): baseK scales the figure's raised angles
-   (WFIG…wave.b1/b2); back = a small overshoot as the arm snaps up; amp/freq (rad / Hz)
-   set the wave size + speed; decay calms later swings. The amps were tuned for the old
-   wrist-pivot hand wave; the elbow lever is ~2.4× longer, so WAVE_WIGK scales them down
-   globally rather than retuning every style. WAVE_ARMSHARE bleeds a fraction of the
-   (unlagged) wiggle into the upper arm so the whole limb sways; the forearm follows
-   WAVE_LAG ms behind — a slight whip that reads as a loose, natural wave. */
-const WAVE_WIGK=0.55, WAVE_ARMSHARE=0.35, WAVE_LAG=110;
-const WAVE_STYLES={
-  friendly:{rise:340,preHold:90, wig:1500,fall:380,rest:2600, amp:0.26,freq:2.7,baseK:1.00,back:1,decay:0.5},  // warm hand wave (default)
-  gentle:  {rise:520,preHold:140,wig:1200,fall:520,rest:3400, amp:0.15,freq:1.9,baseK:0.85,back:0,decay:0.3},  // subtle, understated
-  eager:   {rise:260,preHold:40, wig:1700,fall:320,rest:1500, amp:0.30,freq:3.2,baseK:1.06,back:1,decay:0.4},  // lively — waves sooner and more
-  arm:     {rise:440,preHold:160,wig:1700,fall:480,rest:2800, amp:0.40,freq:1.3,baseK:1.06,back:1,decay:0.0},  // big slow whole-arm swing
-  flap:    {rise:300,preHold:80, wig:1200,fall:340,rest:2200, amp:0.34,freq:2.0,baseK:1.04,back:1,decay:0.25}  // brisk arm flap
-};
-let welcomeWave=localStorage.getItem('pf_welcome_wave')||'friendly'; // 'off' = static (not in WAVE_STYLES)
+let welcomeWave=localStorage.getItem('pf_welcome_wave')||'friendly'; // a WAVE_STYLES name; 'off' = no greeting
 /* Load both public snapshots once per page. Bot commits do not trigger Pages
    builds, so prefer main on the deployed site and fall back to the bundled JSON. */
 let GH_STATS=null, GH_STAMP='';
@@ -4305,7 +4280,7 @@ function facetItem(F,m,li,i){ // one layout cell bound to one glyph
     to, baseTo:to.clone(),
     s1:li.s*F.f, geoA:li.tf?glyphGeoT(li.ch):glyphGeo(li.ch), L:li.L!==undefined?li.L:null, dev:li.dev||undefined, // tf (v70): typeset text renders in the active UI font
     from:null, ctrl:null, d:0, s0:1, pD:0, swapped:false, done:false, handed:false,
-    wave:li.wave, lx:li.x, ly:li.y, nav:li.nav, wd:li.wd, tw:li.tw, gr:li.gr, vcap:li.vcap,
+    me:li.me, lx:li.x, ly:li.y, nav:li.nav, wd:li.wd, tw:li.tw, gr:li.gr, vcap:li.vcap,
     ws:li.ws, wsr:li.wsr, wsBaseY:li.wsBaseY, wsDY:li.wsBaseY!==undefined?li.y-li.wsBaseY:0,
     wsSign:li.wsSign, btnKind:li.btn, welcomeSide:li.welcomeSide,
     gcap:li.gcap, gmark:li.gmark, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret,
@@ -4356,20 +4331,15 @@ function buildWelcomeLayout(){
   for(const cc of calCells){ cc.cx+=calDX; cc.cy+=calDY; }
   let bannerCY=calBot+calDY-WCAL_CH*0.5-1.45;
 
-  const fig=WFIG[welcomeFigure]||WFIG.scene, G=fig.grid, cwP=fig.cw, chP=fig.ch, sP=fig.s, wv=fig.wave;
+  const fig=WFIG[welcomeFigure]||WFIG.scene, G=fig.grid, cwP=fig.cw, chP=fig.ch, sP=fig.s;
   const miW=(G.cols-1)*cwP, miH=(G.rows-1)*chP, miTop=10.20, miX0=-miW/2;
   const titleText="HI, I'M THOMAS.", tCell=0.20, tW=stCols(titleText)*tCell, titleTop=13.05, tX0=-tW/2;
   let typeTitle=null;
   if(welcomeTitle==='type'&&welcomeTypeThisVisit) typeTitle=buildWelcomeTypeSpec(titleText,tCell,tX0,titleTop);
   else layStencilLine(items,titleText,tCell,tX0,titleTop);
 
-  let waveS=null, waveE=null, waveB1=0, waveB2=0;
-  if(wv){ waveS={x:miX0+wv.sc*cwP, y:miTop-wv.sr*chP}; waveE={x:miX0+wv.ec*cwP, y:miTop-wv.er*chP}; waveB1=wv.b1; waveB2=wv.b2; }
-  const inWv=(b,c,r)=>c>=b.c0&&c<=b.c1&&r>=b.r0&&r<=b.r1;
   for(let r=0;r<G.rows;r++){ const row=G.g[r]; for(let c=0;c<row.length;c++){ const ch=row[c]; if(ch===' ') continue;
-    const it={ch, x:miX0+c*cwP, y:miTop-r*chP, s:sP, L:COVER_RAMP.indexOf(ch)/9};
-    if(wv){ if(inWv(wv.up,c,r)) it.wave=1; else for(const b of wv.lo) if(inWv(b,c,r)){ it.wave=2; break; } }
-    items.push(it); } }
+    items.push({ch, x:miX0+c*cwP, y:miTop-r*chP, s:sP, L:COVER_RAMP.indexOf(ch)/9, me:[c,r]}); } }
 
   /* Side groups: quiet typeset headings, stencil rows, and under a row the entries of its page.
      The rows' own offsets are all a character keeps; where a row stands is worked out live
@@ -4429,12 +4399,11 @@ function buildWelcomeLayout(){
   for(const b of btns){ b.cy-=cy; b.baseCx=b.cx; }
   for(const c of Object.values(sideCols)) c.top-=cy;
   if(typeTitle){ for(const c of typeTitle.cells){ c.x-=cx; c.y-=cy; } typeTitle.cursorX=typeTitle.cursorX.map(x=>x-cx); typeTitle.yTop-=cy; }
-  if(waveS){ waveS.x-=cx; waveS.y-=cy; waveE.x-=cx; waveE.y-=cy; }
   const inSide=it=>!!(it.welcomeSide||it.ws);
   const side={items:items.filter(inSide), w:fullW, h:maxY-minY, btns, sideCols};
   const ret={items:items.filter(it=>!inSide(it)), w:fullW, h:maxY-minY, calCells, calHW:WCAL_CW*0.55, calHH:WCAL_CH*0.55,
-          bannerCX:calShiftX-cx, bannerCY:bannerCY-cy, bannerHalfW:calW/2, bannerS:WBANNER_S, btns:[], typeTitle,
-          waveS, waveE, waveB1, waveB2, side};
+          bannerCX:calShiftX-cx, bannerCY:bannerCY-cy, bannerHalfW:calW/2, bannerS:WBANNER_S, typeTitle, side,
+          btns:[{kind:'me',cx:-cx,cy:miTop-miH/2-cy,hw:miW/2+0.15,hh:miH/2+0.15}]}; // he can be clicked (figClick)
   if(isHtmlCal){
     ret.imgW=ncol*WCAL_CW; ret.imgH=7*WCAL_CH; ret.imgCX=calShiftX-cx; ret.imgCY=(calTop+calBot)/2+calDY-cy;
   }
@@ -4443,7 +4412,7 @@ function buildWelcomeLayout(){
 /* the welcome subsystem: a reserved set of terrain glyphs that stream in from the
    scene, spell a commit stat, then dissolve back — the horizontal waterfall — plus
    the calendar tooltip. Entirely separate from the facet's own item/extra flights. */
-const welcome={active:false, F:null, pool:null, banner:null, calCells:null, calHW:0, calHH:0, waveItems:null, waveT0:null, wavePlayed:false, typeTitle:null};
+const welcome={active:false, F:null, pool:null, banner:null, calCells:null, calHW:0, calHH:0, wavePlayed:false, typeTitle:null};
 const calTip=document.createElement('div'); calTip.id='cal-tip'; document.body.appendChild(calTip);
 /* ── exact GitHub calendar as an in-scene image (welcomeCal==='html') ──────────────────
    Rendered to a canvas → CanvasTexture (no DOM overlay), so the develop machinery can fade
@@ -4639,58 +4608,292 @@ function initBanner(now){
     t0:now, letters:[], prep, s:WBAN_CELL*1.15};
 }
 function restoreBannerGlyphs(){ for(const rec of welcome.pool){ const m=rec.m; m.geometry=rec.geo0; m.position.copy(rec.home); m.scale.setScalar(1); m.material.opacity=1; m.visible=true; m.material.color.set(asmRestColor()); m.userData.asm=false; } }
-/* the greeting wave: once the figure has settled (facet 'hold'), his flagged arm glyphs
-   move as a TWO-SEGMENT limb — the upper arm rotates about the shoulder pivot, the
-   forearm+hand about the elbow (itself carried by the shoulder rotation) — a raise
-   (ease up), a ~1 s wiggle, then a lower, then a few seconds at rest, on repeat. The
-   raise/fall envelope drives both segments (b1 at the shoulder, b1+b2 total at the
-   elbow); the wiggle rides mostly on the forearm, WAVE_LAG ms behind the WAVE_ARMSHARE
-   fraction the upper arm carries, so the limb whips a little instead of turning rigidly.
-   Motion happens in layout space (lx,ly) and is remapped to the facet plane, so at
-   angles 0 every glyph sits exactly on its settled position (it.to). Only settled cells move. */
-function waveBack(t){ const s=1.35; return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2); } // slight overshoot as the arm snaps up (own gentler curve — easeOutBack is already taken)
-function waveWin(t){ const e=0.14; return t<e?easeInOut(t/e) : t>1-e?easeInOut((1-t)/e) : 1; } // near-flat amplitude, smooth 0 at both ends → continuous into rise/fall
-function welcomeWaveEnv(tp,W){ // the raise/fall envelope, 0→1→0 across one cycle (holds 1 through preHold + wiggle)
-  const period=W.rise+(W.preHold||0)+W.wig+W.fall+W.rest, c=tp%period;
-  if(c<W.rise) return W.back?waveBack(c/W.rise):easeInOut(c/W.rise);           // raise the arm
-  const c2=c-W.rise-(W.preHold||0)-W.wig;
-  if(c2<0) return 1;                                                           // up: preHold beat + the wiggle window
-  if(c2<W.fall) return 1-easeInOut(c2/W.fall);                                 // lower the arm
-  return 0;                                                                    // rest until the next cycle
+/* ===== THE FIGURE'S BODY AND WHAT HE DOES WHEN CLICKED ==========================
+   The welcome figure has joints. Every cell of its grid belongs to a body part (figRig) and a pose
+   (figPose) is a handful of numbers, all 0 at rest, so a pose of nothing is exactly the assembled
+   picture. Units are layout units: x from his centre line, y up from the floor, z towards the
+   visitor; angles are radians.
+     whole body  x y, rot (about his middle), yaw (about the vertical), sx sy (stretch from the floor)
+     pelvis      hx hy, hr tilt, hw turn       chest  cx, ct tilt, cw turn       head  ht tilt, hs slide
+     arms L R    r raise outward (0 hanging, PI/2 level, PI up), f elbow the same way round, h wrist,
+                 s / e shorten upper arm / forearm (pointing at the visitor),
+                 o open hand, v two fingers, p one finger, k fist
+     legs L R    k knee sideways (kx), x y foot, w foot turned
+   L and R are the visitor's left and right. Joints bend by a weight that ramps across the joint, so
+   limbs curve and never tear. An effect (FIG_FX) is one function of the seconds since the click that
+   fills the figure's arrays; it starts and ends at rest. */
+const figS=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
+const figWin=(a,b,c,d,x)=>figS(a,b,x)*(1-figS(c,d,x)); // up over a..b, down over c..d
+const FIG_HANDS=(()=>{ // where the 18 finger cells go: [along the hand, inward across it], in cells
+  const o=[[2,-1.1],[2,0],[2,1.1]], v=[[2,-1],[2,0],[2,1],[1.4,0]], p=[[2,-1],[2,0],[2,1],[2.8,-1],[2.8,0],[2.8,1]];
+  for(const a of [-0.42,-0.14,0.14,0.42]) for(let i=0;i<3;i++) o.push([2.9+Math.cos(a)*(i+0.2)*1.05,a*3.1+Math.sin(a)*(i+0.2)*1.05]);
+  for(let i=0;i<3;i++) o.push([0.7+i*0.75,2.3+i*0.65]);
+  for(let i=0;i<7;i++) for(const s of [-1,1]) v.push([2.9+i*0.85,s*(0.55+i*0.36)]);
+  for(let i=0;i<6;i++) for(const s of [-1,1]) p.push([3.6+i*0.85,s*0.4]);
+  return {o,v,p};
+})();
+function figRig(list,W){ // list: [{c,r}] grid cells; W: the WFIG entry
+  const G=W.grid, J=W.joints, ax=(G.cols-1)/2, X=c=>(c-ax)*W.cw, Y=r=>(G.rows-1-r)*W.ch, n=list.length;
+  const R={n,W,top:Y(0),mid:Y(0)/2,cells:null,sides:null,x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),occ:new Uint8Array(96*110),hid:new Float32Array(n)};
+  if(J) R.sides=[0,1].map(k=>({s:k?1:-1,sh:[X(J.shoulder[k][0]),Y(J.shoulder[k][1])],el:[X(J.elbow[k][0]),Y(J.elbow[k][1])],wr:[X(J.wrist[k][0]),Y(J.wrist[k][1])],
+    hip:[X(J.hip[k][0]),Y(J.hip[k][1])],an:[X(J.ankle[k][0]),Y(J.ankle[k][1])]}));
+  if(J){ R.neck=[X(J.neck[0]),Y(J.neck[1])]; R.waist=Y(J.waist); R.eye=Y(4.2); R.pel=Y(J.hip[0][1]); }
+  const fing=[0,0];
+  R.cells=list.map(({c,r})=>{
+    const q={x:X(c),y:Y(r),arm:-1,leg:-1,ws:0,we:0,wh:0,fi:-1,sp:0,pe:0,hd:0,t:0,z:0,r};
+    if(!J) return q;
+    if(r>=13&&r<=40){ if(c<=(r<28||r===38?4:3)) q.arm=0; else if(c>=(r<31||r>35?21:22)) q.arm=1; }
+    if(q.arm>=0){ q.ws=figS(12,17,r); q.we=figS(24.5,29.5,r); q.wh=figS(33,35,r); if(r>=36) q.fi=fing[q.arm]++; q.sp=1; q.z=0.12; return q; }
+    if(r>J.hip[0][1]){ const S=R.sides[q.leg=c<12.5?0:1]; q.t=Math.min(1,(S.hip[1]-q.y)/(S.hip[1]-S.an[1])); q.dx=q.x-(S.hip[0]+(S.an[0]-S.hip[0])*q.t); q.dy=Math.min(0,q.y-S.an[1]); return q; }
+    q.sp=figS(J.waist,19,r); q.pe=figS(21,30,r); q.hd=1-figS(8.5,11,r);
+    const hw=q.hd>0.5?0.62:1.15, u=(q.x-(q.hd>0.5?R.neck[0]:0))/hw; q.z=(q.hd>0.5?0.5:0.55)*Math.sqrt(Math.max(0,1-u*u)); // the rounded front of him, seen when he turns
+    return q;
+  });
+  return R;
 }
-function welcomeWaveWig(tp,W){ // the side-to-side oscillation (rad), 0 outside the wiggle window
-  const period=W.rise+(W.preHold||0)+W.wig+W.fall+W.rest;
-  const c2=(tp%period)-W.rise-(W.preHold||0);
-  if(c2<0||c2>=W.wig) return 0;
-  const t=c2/W.wig;
-  return W.amp*waveWin(t)*(W.decay?Math.exp(-W.decay*t):1)*Math.sin(2*Math.PI*W.freq*c2/1000);
+function figReach(R,out,y,s){ // raise and elbow that put the wrist `out` from the centre line at height y, elbow outward
+  const S=R.sides[1], a=(S.sh[1]-S.el[1])*(1-(s||0)), b=S.el[1]-S.wr[1], vx=out-S.sh[0], vy=y-S.sh[1];
+  const d=Math.max(Math.abs(a-b)+0.02,Math.min(a+b-0.02,Math.hypot(vx,vy))), f=Math.acos((d*d-a*a-b*b)/(2*a*b));
+  let g=Math.atan2(vx,-vy); if(g<-Math.PI/2) g+=2*Math.PI;
+  return {r:g-Math.atan2(b*Math.sin(f),a+b*Math.cos(f)),f};
 }
-function updateWelcomeWave(now){
-  const F=welcome.F;
-  if(!F||F.state!=='hold'||!F.lay.waveS){ welcome.waveT0=null; return; }
-  if(welcome.waveItems==null) welcome.waveItems=F.items.filter(it=>it.wave);
-  if(!welcome.waveItems.length) return;
-  if(welcome.waveT0==null) welcome.waveT0=now+900; // a beat to settle before the first wave
-  let W=welcome.wavePlayed?null:WAVE_STYLES[welcomeWave]; // one greeting wave per page session
-  const L=F.lay, tp=Math.max(0,now-welcome.waveT0);
-  if(W&&tp>=W.rise+(W.preHold||0)+W.wig+W.fall){ welcome.wavePlayed=true; W=null; }
-  const K=W?(W.baseK||1):0;
-  const e=W?welcomeWaveEnv(tp,W):0;
-  const w =W?WAVE_WIGK*welcomeWaveWig(tp,W):0;                    // upper arm's share, in phase
-  const w2=W?WAVE_WIGK*welcomeWaveWig(Math.max(0,tp-WAVE_LAG),W):0; // forearm follows a beat behind
-  const a1=L.waveB1*K*e+WAVE_ARMSHARE*w;   // upper arm about the shoulder
-  const aT=(L.waveB1+L.waveB2)*K*e+w2;     // forearm+hand about the elbow (total layout-space angle)
-  const S=L.waveS, E=L.waveE, f=F.f;
-  const c1=Math.cos(a1), s1=Math.sin(a1), c2=Math.cos(aT), s2=Math.sin(aT);
-  const Ex=S.x+(E.x-S.x)*c1-(E.y-S.y)*s1, Ey=S.y+(E.x-S.x)*s1+(E.y-S.y)*c1; // the elbow, carried by the shoulder rotation
-  for(const it of welcome.waveItems){
-    if(!it.done) continue; // not landed yet — leave the flight in charge
-    let px,py;
-    if(it.wave===2){ const dx=it.lx-E.x, dy=it.ly-E.y; px=Ex+dx*c2-dy*s2; py=Ey+dx*s2+dy*c2; }
-    else           { const dx=it.lx-S.x, dy=it.ly-S.y; px=S.x+dx*c1-dy*s1; py=S.y+dx*s1+dy*c1; }
-    it.m.position.copy(F.anchor).addScaledVector(F.right,px*f).addScaledVector(F.up,py*f);
+function figPose(R,P){ // fills R.x R.y R.z
+  const p=k=>P[k]||0, U=0.137, cs=Math.cos, sn=Math.sin, cells=R.cells, X=R.x, Y=R.y, Z=R.z;
+  const root=!!(p('rot')||p('yaw')||p('sx')||p('sy')||p('x')||p('y')), cr=cs(p('rot')), sr=sn(p('rot')), cy=cs(p('yaw')), sy=sn(p('yaw'));
+  const A=R.sides&&['L','R'].map((k,i)=>{ const S=R.sides[i], q=n=>P[k+n]||0, d=(S.sh[1]-S.el[1])*q('s'), d2=(S.el[1]-S.wr[1])*q('e');
+    return {S,r:q('r')*S.s,f:q('f')*S.s,h:q('h')*S.s,d,d2,o:q('o'),v:q('v'),p:q('p'),k:q('k'),kx:q('kx'),fx:q('x'),fy:q('y'),w:q('w')}; });
+  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw'), cx=p('cx'), ct=p('ct'), cw=p('cw'), ht=p('ht'), hs=p('hs');
+  if(A) for(const a of A){ const c=cs(hr), s=sn(hr), x=a.S.hip[0]; a.H=[x*c*cs(hw)+hx, R.pel+x*s+hy]; a.F=[a.S.an[0]+a.fx, a.S.an[1]+a.fy];
+    a.C=[(a.H[0]+a.F[0])/2+a.kx*2,(a.H[1]+a.F[1])/2]; }
+  for(let i=0;i<R.n;i++){
+    const q=cells[i]; let x=q.x, y=q.y, z=q.z, t, c, s, dx, dy;
+    if(A&&q.leg>=0){ // a leg is one soft curve from hip to ankle through the knee; the foot turns on the floor
+      const a=A[q.leg]; t=q.t; const u=1-t, tx=u*(a.C[0]-a.H[0])+t*(a.F[0]-a.C[0]), ty=u*(a.C[1]-a.H[1])+t*(a.F[1]-a.C[1]);
+      const rest=Math.atan2(a.S.an[0]-a.S.hip[0],a.S.hip[1]-a.S.an[1]), g=(Math.atan2(tx,-ty)-rest)*(1-figS(0.8,1,t));
+      x=u*u*a.H[0]+2*u*t*a.C[0]+t*t*a.F[0]+q.dx*cs(g); y=u*u*a.H[1]+2*u*t*a.C[1]+t*t*a.F[1]+q.dx*sn(g)+q.dy;
+      if(a.w) x+=a.w*(0.25-q.dy)*figS(0.86,1,t);
+    } else if(A){
+      if(q.arm>=0){
+        const a=A[q.arm], S=a.S;
+        if(q.fi>=0){ let ax=x, ay=y; for(const k of ['o','v','p']) if(a[k]){ const h=FIG_HANDS[k][q.fi%18]; ax+=a[k]*(S.wr[0]-S.s*h[1]*U-x); ay+=a[k]*(S.wr[1]-h[0]*U-y); } x=ax; y=ay; }
+        if(a.k&&q.wh>0) y+=a.k*0.5*Math.max(0,S.wr[1]-y);
+        y+=a.d*Math.max(0,Math.min(1,(S.sh[1]-q.y)/(S.sh[1]-S.el[1])))+a.d2*Math.max(0,Math.min(1,(S.el[1]-q.y)/(S.el[1]-S.wr[1])));
+        if(a.h&&q.wh){ const wy=S.wr[1]+a.d+a.d2; c=cs(a.h*q.wh); s=sn(a.h*q.wh); dx=x-S.wr[0]; dy=y-wy; x=S.wr[0]+dx*c-dy*s; y=wy+dx*s+dy*c; }
+        if(a.f&&q.we){ const ey=S.el[1]+a.d; c=cs(a.f*q.we); s=sn(a.f*q.we); dx=x-S.el[0]; dy=y-ey; x=S.el[0]+dx*c-dy*s; y=ey+dx*s+dy*c; }
+        if(a.r&&q.ws){ c=cs(a.r*q.ws); s=sn(a.r*q.ws); dx=x-S.sh[0]; dy=y-S.sh[1]; x=S.sh[0]+dx*c-dy*s; y=S.sh[1]+dx*s+dy*c; }
+      }
+      if(q.hd){ if(ht){ c=cs(ht*q.hd); s=sn(ht*q.hd); dx=x-R.neck[0]; dy=y-R.neck[1]; x=R.neck[0]+dx*c-dy*s; y=R.neck[1]+dx*s+dy*c; } x+=hs*q.hd; }
+      t=hw+(cw-hw)*q.sp; if(t){ dx=x; x=dx*cs(t)+z*sn(t); z=z*cs(t)-dx*sn(t); }
+      if(ct&&q.sp){ c=cs(ct*q.sp); s=sn(ct*q.sp); dy=y-R.waist; dx=x; x=dx*c-dy*s; y=R.waist+dx*s+dy*c; }
+      if(hr&&q.pe){ c=cs(hr*q.pe); s=sn(hr*q.pe); dy=y-R.pel; dx=x; x=dx*c-dy*s; y=R.pel+dx*s+dy*c; }
+      x+=hx+cx*q.sp; y+=hy;
+    }
+    if(root){
+      x*=1+p('sx'); y*=1+p('sy');
+      if(sy||cy!==1){ dx=x; x=dx*cy+z*sy; z=z*cy-dx*sy; }
+      if(sr||cr!==1){ dy=y-R.mid; dx=x; x=dx*cr-dy*sr; y=R.mid+dx*sr+dy*cr; }
+      x+=p('x'); y+=p('y');
+    }
+    X[i]=x; Y[i]=y; Z[i]=z;
   }
+  /* A moving arm passes in front of him: body cells behind it (and a rim one cell wide) step aside,
+     otherwise characters print over each other and a hand at the face cannot be read. */
+  const occ=R.occ; occ.fill(0); R.cover=false;
+  if(A) for(let i=0;i<R.n;i++){ const q=cells[i]; if(q.arm<0||q.r<17) continue; const a=A[q.arm]; if(Math.abs(a.r)+Math.abs(a.f)<0.3) continue;
+    const gx=Math.round(X[i]/0.13)+48, gy=Math.round(Y[i]/0.144)+12; if(gx<1||gx>94||gy<1||gy>108) continue;
+    R.cover=true; const o=gy*96+gx; occ[o]=occ[o-1]=occ[o+1]=occ[o-96]=occ[o+96]=1; }
 }
+function figCovered(R,i){ const q=R.cells[i]; if(!R.cover||q.arm>=0) return false;
+  const gx=Math.round(R.x[i]/0.13)+48, gy=Math.round(R.y[i]/0.144)+12; return gx>=0&&gx<96&&gy>=0&&gy<110&&R.occ[gy*96+gx]===1; }
+/* The greeting. The shoulder leads, the forearm unfolds a moment later and the hand opens last; then
+   the forearm swings from the elbow with the wrist trailing it, while he leans into it and tilts his head.
+   amp swing (rad), hz swings per second, n swings, reach how high, arm how much the whole arm joins in */
+const WAVE_STYLES={
+  friendly:{amp:0.36,hz:1.75,n:4,reach:1.00,arm:0.10}, // default
+  gentle:  {amp:0.22,hz:1.30,n:3,reach:0.88,arm:0.06},
+  eager:   {amp:0.44,hz:2.50,n:7,reach:1.06,arm:0.12},
+  arm:     {amp:0.24,hz:1.05,n:3,reach:1.12,arm:0.75},
+  flap:    {amp:0.55,hz:2.10,n:5,reach:0.95,arm:0.30}
+};
+const figWaveMs=W=>(0.62+W.n/W.hz+0.95)*1000;
+function figWave(P,t,W,k,lead){ // k: 'L' | 'R'; lead: 0 for a second arm, which does not steer the body
+  const a=0.62, b=a+W.n/W.hz, sg=k==='L'?1:-1;
+  const up=figWin(0.05,0.55,b+0.06,b+0.70,t), fore=figWin(0.20,0.72,b,b+0.52,t), hand=figWin(0.34,0.72,b+0.05,b+0.45,t);
+  const dip=-0.10*Math.sin(Math.PI*Math.max(0,Math.min(1,t/0.22))), land=t>b+0.55?0.07*Math.exp(-(t-b-0.55)*7)*Math.sin((t-b-0.55)*17):0;
+  const env=figWin(a-0.12,a+0.12,b-0.22,b+0.12,t)*(1-0.30*figS(a,b,t)), g=2*Math.PI*W.hz, sw=u=>Math.sin(g*(u-a+0.12));
+  P[k+'r']=1.40*W.reach*up+dip+land+env*W.amp*W.arm*sw(t+0.03);
+  P[k+'f']=1.55*W.reach*fore+env*W.amp*sw(t)+land*0.8;
+  P[k+'h']=env*W.amp*0.85*sw(t-0.09)+0.10*fore;
+  P[k+'o']=hand;
+  if(lead!==0){ P.ct=(P.ct||0)-sg*(0.035*up)+sg*0.012*env*sw(t-0.05); P.hx=(P.hx||0)+sg*0.10*up; P.ht=(P.ht||0)+sg*(0.11*up+0.03*env*sw(t-0.14)); P.hr=(P.hr||0)+sg*0.03*up; }
+}
+const FIG_WHITE=0, FIG_RED=1, FIG_CYAN=2;
+/* Every effect: s = length in seconds, joints = needs a jointed figure, go(R,t,o). o holds what it may
+   set besides the pose: o.sc size, o.op opacity, o.tint amount of colour o.col, o.ch character (all per
+   cell, reset every frame), and o.rnd, three random numbers per cell drawn at the click. */
+const FIG_FX={
+  /* the twist contest: twist down and up again, two fingers across the eyes, holding the nose and
+     sinking under water, back up for one last twist */
+  twist:{s:11.6,joints:true,go(R,t,o){
+    const P={}, on=figWin(0,0.5,10.7,11.5,t), g=2*Math.PI*1.25*t, s=Math.sin(g), c=Math.cos(g), TW=figWin(0.05,0.55,4.3,4.9,t)+figWin(9.3,9.8,10.7,11.4,t), V=figWin(4.3,4.9,7.3,7.8,t), N=figWin(7.3,7.9,9.0,9.45,t);
+    const low=figWin(1.7,2.7,3.1,4.1,t), sink=figWin(7.8,8.8,8.95,9.3,t), calm=1-0.45*V-0.5*N;
+    P.hw=0.62*s*on*calm; P.cw=-0.42*s*on*calm; P.hx=0.26*s*on*calm; P.hr=0.09*s*on*calm; P.cx=-0.20*s*on*calm; P.ct=0.05*s*on*calm;
+    P.hy=on*(-0.42-0.10*Math.cos(2*g))-1.15*low-1.35*sink; P.y=0.55*Math.sin(Math.PI*Math.max(0,Math.min(1,(t-9.25)/0.42)));
+    P.ht=-0.10*s*on+0.10*Math.sin(g/2)*on; P.hs=0.10*c*on*calm;
+    for(const [k,sg] of [['L',-1],['R',1]]){
+      const lift=k==='R'?figWin(3.9,4.2,4.4,4.7,t):figWin(10.0,10.2,10.4,10.7,t);
+      P[k+'kx']=on*(0.30*s*calm+sg*(0.10+0.24*low+0.34*sink)); P[k+'w']=-0.75*s*on*calm; P[k+'x']=on*(sg*0.10+0.05*c)+lift*sg*0.45; P[k+'y']=lift*0.75+(P.y>0?P.y*0.25:0);
+      const sw=s*0.42*-sg, r=[0.62+sw,-2.05+0.35*c*sg,0,0.12,0.45]; // twist: elbows by the ribs, fists swinging across
+      let q=(t-4.6)/1.36+(k==='R'?0:0.5); q-=Math.floor(q);      // eyes: out across the face, back round underneath
+      const u=q<0.55?figS(0,0.55,q):1-figS(0.55,1,q), y=q<0.55?R.eye+0.10*Math.sin(Math.PI*u):R.eye-2.1*Math.sin(Math.PI*(q-0.55)/0.45), v=figReach(R,0.42+1.75*u,y,0.12);
+      const nose=k==='L'?figReach(R,0.42,R.eye-0.42,0.2):{r:2.62+0.14*Math.sin(g),f:0.30+0.30*Math.sin(g+0.8)};
+      P[k+'r']=TW*r[0]+V*v.r+N*nose.r; P[k+'f']=TW*r[1]+V*v.f+N*nose.f; P[k+'s']=TW*r[3]+V*0.12+N*(k==='L'?0.2:0); P[k+'e']=TW*r[4];
+      P[k+'h']=V*(4.71-v.r-v.f)+N*(k==='L'?4.55-nose.r-nose.f:0.3*Math.sin(g-0.6)); P[k+'v']=V; P[k+'k']=TW+(k==='L'?N:0); P[k+'o']=k==='R'?N:0;
+    }
+    figPose(R,P); for(let i=0;i<R.n;i++) if(R.cells[i].fi>=0) o.tint[i]=0.8*V; }}, // bright fingers, or the V is lost against the face
+  /* he takes a breath, and another, and one too many */
+  pop:{s:5.6,go(R,t,o){
+    const B=1.75, a=t<B?0.30*figS(0,0.38,t)+0.32*figS(0.55,0.93,t)+0.38*figS(1.08,1.6,t):0, tr=t<B?0.05*figS(1.1,1.7,t):0;
+    const P={Lr:0.75*a,Rr:0.75*a,Lf:0.2*a,Rf:0.2*a,Lo:a,Ro:a,y:0.35*a*a,ht:t>4.7?0.16*Math.exp(-(t-4.7)*3.2)*Math.sin((t-4.7)*21):0,sy:t>4.5?-0.05*Math.exp(-(t-4.5)*5)*Math.cos((t-4.5)*16)*figS(4.5,4.6,t)*(1-figS(5.2,5.6,t)):0};
+    P.ht*=1-figS(5.2,5.6,t); if(t<B) figPose(R,P); else { figPose(R,{Lr:0.75,Rr:0.75,Lf:0.2,Rf:0.2,Lo:1,Ro:1,y:0.35}); }
+    const puff=(i,g)=>{ const x=R.x[i], y=R.y[i], b=Math.exp(-Math.pow((y-5.6)/3.0,2)); R.x[i]=x+1.25*g*b*Math.max(-1.25,Math.min(1.25,x)); R.y[i]=5.6+(y-5.6)*(1+0.10*g); R.z[i]+=1.1*g*b*Math.max(0,1-Math.abs(x)/1.8); };
+    if(t<B){ for(let i=0;i<R.n;i++){ puff(i,a); R.x[i]+=tr*Math.sin(t*95+i); R.y[i]+=tr*Math.cos(t*83+i*2); o.sc[i]=1+0.32*a; o.tint[i]=0.45*a; } return; }
+    const e=t-B, T=B+1.5; // the bang, then he is swept up again from the feet
+    for(let i=0;i<R.n;i++) puff(i,1);
+    const fx=R.x.slice(), fy=R.y.slice(), fz=R.z.slice(); figPose(R,t>4.5?P:{});
+    for(let i=0;i<R.n;i++){
+      const r=o.rnd, r0=r[i*3], r1=r[i*3+1], r2=r[i*3+2], dx=fx[i], dy=fy[i]-5.2, d=Math.hypot(dx,dy)+0.3, sp=(0.7+3.6*r0)*(1.15-0.5*Math.min(1,Math.abs(dx)/4));
+      const bx=dx/d*sp+(r1-0.5)*1.2, by=dy/d*sp*0.75+0.4, vy=1.5+4*r2, G=13, fl=-0.05+0.35*r1, bang=u=>1-Math.exp(-9*u); // thrown out at once, then it only falls
+      const at=u=>{ const h=fy[i]+by-fl, tl=(vy+Math.sqrt(vy*vy+2*G*Math.max(0,h)))/G; let y;
+        if(u<tl) y=Math.max(fl,fy[i]+by*bang(u)+vy*u-G*u*u/2); else { const w=u-tl, v2=(G*tl-vy)*0.32; y=fl+Math.max(0,v2*w-G*w*w/2); } return [fx[i]+bx*(bang(u)+0.22*Math.min(u,tl+0.3)),y,fz[i]*Math.exp(-2*u)+(r2*2.6-0.5)*bang(u)*Math.exp(-0.7*u)]; };
+      const q=at(e), dl=T+0.85*(R.cells[i].y/R.top)+0.22*r2, k=figS(dl,dl+0.72,t), m=Math.sin(Math.PI*k);
+      const hx=R.x[i], hy=R.y[i];
+      R.x[i]=q[0]+(hx-q[0])*k+m*0.9*(r1-0.5); R.y[i]=q[1]+(hy-q[1])*k+m*0.7*r0; R.z[i]=q[2]+(R.z[i]-q[2])*k+m*0.6;
+      o.sc[i]=1+0.32*(1-k)*Math.exp(-e*2.5)+0.35*m; o.tint[i]=Math.max(0.6*Math.exp(-e*2.2)*(1-k),0.5*m);
+    } }},
+  /* hello with one arm, then with everything he has */
+  hello:{s:4.3,joints:true,go(R,t){
+    const P={}, W={amp:0.40,hz:1.9,n:5,reach:1.04,arm:0.16}; figWave(P,t,W,'L');
+    if(t>1.25) figWave(P,t-1.25,{amp:0.40,hz:1.9,n:2.6,reach:1.04,arm:0.16},'R',0);
+    const j=figWin(1.7,1.9,3.1,3.3,t), h=Math.abs(Math.sin(Math.PI*(t-1.7)/0.47)); P.y=0.55*h*j; P.hy=-0.30*(1-h)*j; P.Lkx=-0.16*(1-h)*j; P.Rkx=0.16*(1-h)*j;
+    figPose(R,P); }},
+  /* a somersault, landed */
+  flip:{s:3.4,joints:true,go(R,t){
+    const P={}, p=Math.max(0,Math.min(1,(t-0.5)/0.95)), air=4*p*(1-p), cr=figWin(0,0.38,0.44,0.56,t), tuck=figWin(0.55,0.8,1.12,1.42,t), hit=t>1.45?Math.exp(-(t-1.45)*5.5)*Math.cos((t-1.45)*11):0, tada=figWin(1.75,2.05,2.75,3.3,t);
+    P.y=2.0*air; P.rot=-2*Math.PI*(0.35*p+0.65*figS(0,1,p)); P.hy=-1.25*cr-1.0*hit*(1-figS(2.9,3.4,t)); P.sy=0.07*figWin(0.48,0.56,0.6,0.8,t)-0.10*tuck;
+    for(const [k,sg] of [['L',-1],['R',1]]){ P[k+'r']=-0.35*cr+2.3*figWin(0.42,0.56,0.62,0.85,t)+0.55*tuck+0.9*Math.max(0,hit)+2.28*tada; P[k+'f']=-0.9*tuck+0.25*tada; P[k+'e']=0.3*tuck; P[k+'o']=tada; P[k+'kx']=sg*(0.32*cr+0.30*Math.max(0,hit)+0.35*tuck); P[k+'y']=1.9*tuck; P[k+'x']=sg*0.12*tada; }
+    P.ht=0.10*Math.sin(t*9)*tada; figPose(R,P); }},
+  /* he turns into a beating heart */
+  heart:{s:5.2,go(R,t,o){
+    figPose(R,{}); const H=R.heart||(R.heart=figHeart(R)), n=R.n;
+    const b=u=>u<0||u>0.5?0:Math.sin(Math.PI*u/0.5)*Math.exp(-u*3), beat=0.30*(b(t-1.35)+0.6*b(t-1.62)+b(t-2.35)+0.6*b(t-2.62)+b(t-3.3));
+    for(let i=0;i<n;i++){ const r=o.rnd[i*3], d=0.45*H.o[i], k=figS(d,d+0.85,t)*(1-figS(3.75+d,4.6+d*0.9,t)), m=Math.sin(Math.PI*k), g=1+beat;
+      const x=H.x[i]*g, y=5.0+(H.y[i])*g; R.x[i]+=(x-R.x[i])*k+m*(r-0.5)*0.7; R.y[i]+=(y-R.y[i])*k; R.z[i]=R.z[i]*(1-k)+k*H.z[i]*(1+2*beat)+m*1.1;
+      o.tint[i]=k*(0.80+0.2*H.z[i]); o.col[i]=FIG_RED; o.sc[i]=1+beat*0.7*k; if(k>0.5) o.ch[i]=H.c[i]; } }},
+  /* Saturday night: point at the ceiling, point at the floor, turn, other arm */
+  fever:{s:7.6,joints:true,go(R,t){
+    const P={}, on=figWin(0,0.45,6.9,7.5,t), T=0.62, turn=figS(3.25,3.95,t), W=[figWin(0.1,0.5,3.2,3.6,t),figWin(3.65,4.0,6.8,7.4,t)];
+    P.yaw=turn<1?2*Math.PI*turn:0;
+    const b=(t-0.35)/T, f=b-Math.floor(b), e=figS(0,0.42,f), hi=Math.floor(b)%2===0?e:1-e, bump=Math.sin(Math.PI*Math.min(1,f/0.6)), at=on*(1-figWin(3.2,3.35,3.75,3.95,t));
+    P.hy=-on*(0.34+0.14*bump); P.Lx=-0.42*on; P.Rx=0.42*on;
+    [['R','L',1],['L','R',-1]].forEach(([k,j,sg],i)=>{ const w=W[i], a=hi*w; // k points, j rests on the hip
+      P[k+'r']=(P[k+'r']||0)+w*(-0.62+3.02*hi+0.10*bump*(hi*2-1)); P[k+'f']=(P[k+'f']||0)+w*(-0.45*(1-hi)+0.12*hi); P[k+'p']=(P[k+'p']||0)+w;
+      P[j+'r']=(P[j+'r']||0)+w*0.80; P[j+'f']=(P[j+'f']||0)-w*1.62; P[j+'k']=(P[j+'k']||0)+w*0.8;
+      P.hx=(P.hx||0)+sg*w*(-0.30+0.62*hi)*at; P.hr=(P.hr||0)+sg*w*(0.10-0.20*hi)*at; P.ct=(P.ct||0)+sg*w*(-0.10+0.22*hi)*at; P.ht=(P.ht||0)+sg*w*(0.04-0.20*hi)*at;
+      P[k+'kx']=(P[k+'kx']||0)+sg*(0.04+0.22*hi)*w; P[j+'kx']=(P[j+'kx']||0)-sg*(0.26-0.20*hi)*w; P[j+'y']=(P[j+'y']||0)+0.16*w*hi*bump; });
+    figPose(R,P); }},
+  /* he runs out like sand and grows back out of the heap */
+  sand:{s:5.4,go(R,t,o){
+    figPose(R,{sy:t>4.6?0.045*Math.exp(-(t-4.6)*5)*Math.sin((t-4.6)*15)*(1-figS(5.0,5.4,t)):0});
+    for(let i=0;i<R.n;i++){ const q=R.cells[i], r0=o.rnd[i*3], r1=o.rnd[i*3+1], r2=o.rnd[i*3+2], h=q.y/R.top;
+      const px=q.x*0.55+(r0+r1-1)*2.9, py=-0.05+1.75*Math.exp(-px*px/2.1)*Math.pow(r2,0.8), d=0.15+1.15*(1-h)+0.30*r0, u=Math.max(0,t-d), fall=Math.min(1,u*u*2.6/Math.max(0.35,Math.sqrt(Math.max(0.1,q.y-py))/1.9));
+      const up=2.75+0.95*h+0.16*r1, k=figS(up,up+0.72,t), sw=Math.sin(Math.PI*k), hx=R.x[i], hy=R.y[i];
+      const x=q.x+(px-q.x)*fall*fall+0.05*Math.sin(t*30+i)*fall*(1-fall)*4, y=q.y+(py-q.y)*fall;
+      R.x[i]=x+(hx-x)*k+sw*0.55*Math.sin(k*7+h*9); R.y[i]=y+(hy-y)*k; R.z[i]=R.z[i]*(1-fall)*(1-k)+R.z[i]*k+(1-k)*fall*r1*0.6;
+      o.tint[i]=0.30*sw; } }},
+  /* a swell runs through him from the floor to the hair, three times */
+  ripple:{s:3.8,joints:true,go(R,t,o){
+    const e=figWin(0,0.6,2.9,3.7,t), g=2*Math.PI*1.05*t; figPose(R,{Lr:e*(0.95+0.45*Math.sin(g-3.4)),Rr:e*(0.95-0.45*Math.sin(g-3.4)),Lf:e*0.75*Math.sin(g-4.3),Rf:-e*0.75*Math.sin(g-4.3),Lh:e*0.6*Math.sin(g-5.1),Rh:-e*0.6*Math.sin(g-5.1),Lo:e*0.6,Ro:e*0.6,hy:-0.12*e});
+    for(let i=0;i<R.n;i++){ const y=R.cells[i].arm>=0?7.2:R.y[i], a=e*0.62*figS(0,2.4,y), w=Math.sin(g-y*0.72); R.x[i]+=a*w; R.z[i]+=a*0.8*Math.cos(g-y*0.72); o.tint[i]=0.35*e*Math.pow(Math.max(0,Math.sin(g-R.y[i]*0.72)),3); } }},
+  /* bad reception */
+  glitch:{s:2.9,go(R,t,o){
+    const e=figWin(0,0.15,1.9,2.2,t), st=Math.floor(t*8), H=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
+    figPose(R,{}); const split=figWin(0.9,1.1,1.6,1.9,t), scan=R.top*(1-figS(2.0,2.7,t));
+    for(let i=0;i<R.n;i++){ const q=R.cells[i], band=Math.floor(q.r/(3+Math.floor(H(st,1)*5))), k=H(st,band+7), r=o.rnd[i*3];
+      if(t<2.2){ if(k<0.42) R.x[i]+=e*(k/0.42-0.5)*3.4; if(k<0.42||split>0.5){ o.tint[i]=0.65*e; o.col[i]=(split>0.5?r<0.5:k<0.21)?FIG_RED:FIG_CYAN; }
+        R.x[i]+=split*(r<0.5?-1:1)*1.5; if(H(st,i)<0.10*e) o.ch[i]='01<>/?%#'[Math.floor(H(st+3,i)*8)]; }
+      const line=t>1.95&&t<2.75?Math.exp(-Math.pow((q.y-scan)/0.35,2)):0; if(line>0.05){ o.tint[i]=line; o.col[i]=FIG_WHITE; o.sc[i]=1+0.4*line; } } }}
+};
+const FIG_FIRST=['twist','pop','fever','flip','heart','hello','sand','ripple','glitch']; // the first round; after that shuffled
+function figHeart(R){ // a filled heart with as many places as he has cells, and who goes where
+  const pts=[], inside=(x,y)=>{ const a=x*x+y*y-1; return a*a*a-x*x*y*y*y<0; }; let H=0.142*Math.sqrt(R.n/3.66);
+  for(let tr=0;tr<12;tr++){ pts.length=0; for(let y=1.3*H;y>=-1.1*H;y-=0.144) for(let x=-1.25*H;x<=1.25*H;x+=0.138) if(inside(x/H,y/H)) pts.push([x,y]); if(pts.length>=R.n) break; H*=1.012; }
+  const cx=R.cells.map(q=>q.x), cy=R.cells.map(q=>q.y), a=flowOrder(R.cells,cx,cy), b=flowOrder(pts,pts.map(p=>p[0]),pts.map(p=>p[1]));
+  const o={x:new Float32Array(R.n),y:new Float32Array(R.n),z:new Float32Array(R.n),o:new Float32Array(R.n),c:[]};
+  a.forEach((i,j)=>{ const p=pts[b[Math.floor((j+0.5)*b.length/R.n)]], u=p[0]/H, v=p[1]/H, e=Math.max(0,1-(u*u+(v-0.1)*(v-0.1))/1.35), l=0.45*e+0.55*Math.max(0,1-Math.hypot(u+0.45,v-0.55)/1.3);
+    o.x[i]=p[0]; o.y[i]=p[1]; o.z[i]=e; o.o[i]=Math.min(1,Math.hypot(u,v)/1.3); o.c[i]='-=+*#%@'[Math.min(6,Math.floor(l*7.5))]; });
+  return o;
+}
+/* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
+   characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
+const FIG_COLS=[new THREE.Color('#ffffff'),new THREE.Color('#ff4a63'),new THREE.Color('#55d6ff')], FIG_BLEND=240;
+const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,queue:[],rounds:0,last:''};
+function figBind(F){ // a freshly assembled Welcome page
+  const its=F.items.filter(it=>it.me), n=its.length;
+  Object.assign(figure,{F,holdT0:F.holdT0,its,btn:F.btns.find(b=>b.kind==='me'),fx:null,greet:false,at:F.holdT0+900,from:null,hover:0,moving:false,
+    R:n?figRig(its.map(it=>({c:it.me[0],r:it.me[1]})),WFIG[welcomeFigure]||WFIG.scene):null,cur:new Float32Array(n*5),
+    o:{sc:new Float32Array(n),op:new Float32Array(n),tint:new Float32Array(n),col:new Uint8Array(n),ch:new Array(n),rnd:new Float32Array(n*3)}});
+  if(n){ figure.bx=its[0].lx-figure.R.cells[0].x; figure.by=its[0].ly-figure.R.cells[0].y; }
+}
+function figStart(fx,now){
+  figure.from=figure.moving?figure.cur.slice():null; figure.fx=fx; figure.t0=now; figure.hover=0;
+  const r=figure.o.rnd; for(let i=0;i<r.length;i++) r[i]=Math.random();
+  glyphsDirty=renderDirty=true;
+}
+function figGreeting(){ const W=WAVE_STYLES[welcomeWave]||WAVE_STYLES.friendly; return {s:figWaveMs(W)/1000,go(R,t){ const P={}; figWave(P,t,W,'L'); figPose(R,P); }}; }
+function figClick(){
+  const R=figure.R, now=performance.now(); if(!R||figure.F!==welcome.F||(figure.fx&&now-figure.t0<450)) return;
+  welcome.wavePlayed=true; figure.greet=false; // he has been greeted back
+  if(REDUCED_MOTION){ if(R.sides) figStart(figGreeting(),now); return; }
+  if(!figure.queue.length){
+    const q=FIG_FIRST.filter(k=>R.sides||!FIG_FX[k].joints);
+    if(figure.rounds++) for(let i=q.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [q[i],q[j]]=[q[j],q[i]]; }
+    if(q[0]===figure.last) q.push(q.shift());
+    figure.queue=q;
+  }
+  figStart(FIG_FX[figure.last=figure.queue.shift()],now);
+}
+function figRest(){ // exactly the assembled picture again
+  figure.its.forEach(it=>{ const m=it.m; m.geometry=it.geoA; m.position.copy(it.to); m.scale.setScalar(it.s1); m.material.opacity=1; m.visible=true; setImgColor(m.material.color,it.L); });
+  figure.moving=false; figure.from=null; figure.R.hid.fill(0); glyphsDirty=renderDirty=true;
+}
+function updateFigure(now,dt){
+  const F=welcome.F;
+  if(!F||F.state!=='hold'){ figure.F=null; figure.fx=null; figure.moving=false; return; } // flights own the glyphs; they leave from wherever he had them
+  if(figure.F!==F||figure.holdT0!==F.holdT0) figBind(F);
+  const R=figure.R, o=figure.o; if(!R) return;
+  if(!figure.fx&&!welcome.wavePlayed&&R.sides&&WAVE_STYLES[welcomeWave]&&now>=figure.at){ figStart(figGreeting(),now); figure.greet=true; } // one greeting per page session
+  if(figure.fx&&now-figure.t0>=figure.fx.s*1000){ if(figure.greet){ welcome.wavePlayed=true; figure.greet=false; } figure.fx=null; figRest(); }
+  const want=!figure.fx&&!MOBILE_UI&&!REDUCED_MOTION&&figure.btn&&figure.btn.hover?1:0; // under the pointer he straightens up and tilts his head
+  figure.hover+=(want-figure.hover)*Math.min(1,dt*9); if(Math.abs(want-figure.hover)<0.004) figure.hover=want;
+  if(!figure.fx&&!figure.hover){ if(figure.moving) figRest(); return; }
+  o.sc.fill(1); o.op.fill(1); o.tint.fill(0); o.col.fill(FIG_WHITE); o.ch.fill(null);
+  if(figure.fx) figure.fx.go(R,Math.max(0,now-figure.t0)/1000,o);
+  else { const h=figure.hover; figPose(R,{ht:0.12*h,sy:0.018*h,Lr:0.13*h,Rr:0.13*h}); }
+  const k=figure.from?figS(0,FIG_BLEND,now-figure.t0):1, from=figure.from, cur=figure.cur, hide=Math.min(1,dt*18), f=F.f;
+  for(let i=0;i<R.n;i++){
+    const it=figure.its[i], m=it.m, j=i*5; R.hid[i]+=((figCovered(R,i)?1:0)-R.hid[i])*hide;
+    let x=R.x[i], y=R.y[i], z=R.z[i]-R.cells[i].z, s=o.sc[i], a=o.op[i]*(1-R.hid[i]);
+    if(k<1){ x=from[j]+(x-from[j])*k; y=from[j+1]+(y-from[j+1])*k; z=from[j+2]+(z-from[j+2])*k; s=from[j+3]+(s-from[j+3])*k; a=from[j+4]+(a-from[j+4])*k; }
+    cur[j]=x; cur[j+1]=y; cur[j+2]=z; cur[j+3]=s; cur[j+4]=a;
+    m.geometry=o.ch[i]?glyphGeo(o.ch[i]):it.geoA;
+    m.position.copy(F.anchor).addScaledVector(F.right,(figure.bx+x)*f).addScaledVector(F.up,(figure.by+y)*f).addScaledVector(F.dir,-z*f);
+    m.scale.setScalar(it.s1*s); m.material.opacity=a; m.visible=a>0.02;
+    setImgColor(m.material.color,it.L); if(o.tint[i]>0) m.material.color.lerp(o.col[i]===FIG_WHITE&&inverted?FIG_INK:FIG_COLS[o.col[i]],Math.min(1,o.tint[i]));
+  }
+  figure.moving=true; glyphsDirty=renderDirty=true;
+}
+const FIG_INK=new THREE.Color('#000000');
 /* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
    where it is: nothing on the page moves until an entry is chosen. One row is open at a time, across
    both columns. Turning a page folds everything except the row of the page that opened. */
@@ -4813,14 +5016,14 @@ function updateWelcome(now,dt){
   if(welcome.F.state==='in'||welcome.F.state==='hold'){
     glyphsDirty=true;
     if(!welcome.banner) initBanner(now);
-    updateWelcomeBanner(now); updateWelcomeWave(now); updateWelcomeTitle(now);
+    updateWelcomeBanner(now); updateFigure(now,dt); updateWelcomeTitle(now);
   } else { releaseWelcomeTypeTitle(); if(welcome.banner){ hideBannerGlyphs(); welcome.banner=null; } hideCalTip(); }
 }
 function releaseWelcome(){ if(!welcome.active) return; if(welcome.pool) restoreBannerGlyphs();
   clearWelcomeKeyNav();
   releaseWelcomeTypeTitle();
   welcome.active=false; welcome.F=null; welcome.pool=null; welcome.banner=null; welcome.calCells=null;
-  welcome.waveItems=null; welcome.waveT0=null; hideCalTip(); glyphsDirty=true; }
+  hideCalTip(); glyphsDirty=true; }
 function showCalTip(x,y,cc){
   const n=cc.count, d=new Date(cc.date+'T00:00:00');
   calTip.textContent=(n===0?'No contributions':n+(n===1?' contribution':' contributions'))+' on '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -4938,7 +5141,6 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
   let reserved=null;
   clearWelcomeKeyNav();
   welcome.active=false; welcome.F=null; welcome.pool=null; welcome.banner=null; welcome.calCells=null;
-  welcome.waveItems=null; welcome.waveT0=null;
   if(isWelcome){ const F0=facets[0]; const rb=reserveWelcomeBanner(F0);
     reserved=rb.reserved; welcome.pool=rb.pool; welcome.active=true; welcome.F=F0;
     welcome.calCells=F0.lay.calCells; welcome.calHW=F0.lay.calHW; welcome.calHH=F0.lay.calHH; }
@@ -7169,7 +7371,8 @@ addEventListener('pointerup',e=>{
     const hit=facetButtonHit(e.clientX,e.clientY);
     if(sidePick>=0&&!(hit&&hit.b.nav!==undefined&&hit.b.data===sidePick)){ sidePick=-1; renderDirty=glyphsDirty=true; } // clicked away from the opened row
     if(hit){
-      if(hit.b.kind==='pdf') downloadPDF(hit.F.pdf);
+      if(hit.b.kind==='me') figClick();
+      else if(hit.b.kind==='pdf') downloadPDF(hit.F.pdf);
       else if(hit.b.kind==='more') hit.F.caseBaseLay?toggleCaseMore(hit.F,true):showMore(hit.F.g);
       else if(hit.b.kind==='less') toggleCaseMore(hit.F,false);
       else if(hit.b.kind==='gsel') facetChessGame(hit.F,hit.b.data); // in-scene chess: the match list loads that game (v68)
@@ -7612,9 +7815,9 @@ welHeadingSelect.addEventListener('change',()=>{
 });
 const welWaveSelect=document.getElementById('welWaveSelect');
 welWaveSelect.value=welcomeWave;
-welWaveSelect.addEventListener('change',()=>{ // swap the greeting-wave style; read live each frame by updateWelcomeWave
+welWaveSelect.addEventListener('change',()=>{ // swap the greeting-wave style; read when the greeting starts (figGreeting)
   welcomeWave=welWaveSelect.value; localStorage.setItem('pf_welcome_wave',welcomeWave);
-  welcome.waveT0=null; welcome.wavePlayed=false; }); // a manual style choice previews one fresh greeting
+  figure.at=0; welcome.wavePlayed=false; }); // a manual style choice previews one fresh greeting
 bindRange('welSize','valWelSize',v=>{ WELCOME_SIZE=v; reassembleWelcome(); },v=>v.toFixed(2)); // live-reframes the welcome panorama when docked there
 bindRange('welHalo','valWelHalo',v=>{ WELCOME_HALO=v; reassembleWelcome(); },v=>v.toFixed(2));
 /* v70: UI font switcher (dev tools ▸ Render). Swaps the HTML/UI body font only — the 3D
