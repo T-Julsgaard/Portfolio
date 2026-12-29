@@ -13,8 +13,8 @@
 - Page and entry changes do not pass through the portrait: `flowIn()` hands the old characters' poses to
   the new facet's own glyphs and parks the terrain in view unseen in `extras` (`docs/journey.md`). The
   full-view absorb reaches 0.05 rad past the frustum so no stray characters show at the screen edge.
-- Real-layout totals, measured in the browser with every request filled: Case studies 12,558 (710
-  spare), Software projects about 8,000, Work 7,242, AI research about 7,000, Interests 2,384.
+- Real-layout totals, measured in the browser with every request filled: Case studies 12,150 (1,118
+  spare), Software projects 7,319, Work 7,062, AI research 6,665, Interests 2,376.
 
 ## 2026-11-30: Featured portfolio projects
 

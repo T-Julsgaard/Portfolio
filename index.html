@@ -1808,8 +1808,19 @@ let introMode=ud('introSelect','progressive-soft'); // which load animation play
    ~13k glyphs, and reused by the progressive frames. Glyphs the font lacks fall back to a small dash
    so a missing symbol can never produce NaN geometry. */
 const _geoCache=new Map();
+const BTN_TILE=0xE000; // + bits: which quarters of a button cell are filled (1 top left, 2 top right, 4 bottom left, 8 bottom right); +16 is a full piece two cells wide
+function tileGeo(ch){ // a crisp piece of a button plate, drawn as geometry instead of a letter
+  const bits=ch.charCodeAt(0)-BTN_TILE, pos=[], idx=[];
+  const quad=(x0,y0,x1,y1)=>{ const n=pos.length/3; pos.push(x0,y0,0,x1,y0,0,x1,y1,0,x0,y1,0); idx.push(n,n+1,n+2,n,n+2,n+3); };
+  if(bits===16) quad(-1,-0.5,1,0.5); else if(bits===15) quad(-0.5,-0.5,0.5,0.5); else for(let q=0;q<4;q++) if(bits>>q&1){ const x=(q&1)*0.5-0.5, y=q<2?0:-0.5; quad(x,y,x+0.5,y+0.5); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===2?1:0),3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2));
+  g.setIndex(idx); g.computeBoundingBox(); g.userData.glyphChar=ch; g.userData.cy=0;
+  _geoCache.set(ch,g); return g;
+}
 function glyphGeo(ch){
   if(_geoCache.has(ch)) return _geoCache.get(ch);
+  if(ch.charCodeAt(0)>=BTN_TILE&&ch.charCodeAt(0)<=BTN_TILE+16) return tileGeo(ch);
   let g;
   try{
     /* flat glyphs (v28): the same font outlines the old extruded TextGeometry used
@@ -2302,15 +2313,15 @@ const JOURNEY=[
       {img:'art_ring', nav:'Secret sharing', title:'Secrets in a circle', sub:'Finite share sizes in cyclic secret sharing', meta:'Published on arXiv · December 2026',
         blurb:'Seven people in a circle share a secret, and any 5 neighbours can recover it. We prove that their shares must on average be more than 50/33 times the size of the secret.\nWritten together with Sarvesh Kapre, who works in cybersecurity at OpenAI.',
         btns:[{t:'READ PAPER',kind:'link',data:'https://arxiv.org/abs/2612.42429'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Consecutive-5-7-secret-sharing'}]},
-      {img:'art_tree', nav:'Erdős problem 45', title:'Erdős problem 45', sub:'The two-colour divisor-sum minimum', meta:'Combinatorics · 2026',
+      {img:'art_tree', nav:'Erdős problem 45', title:'Erdős problem 45', sub:'The two-colour minimum Erdős asked for in 1995', meta:'Combinatorics · 2026',
         blurb:'332,640 is the smallest number that always works: colour its proper divisors red and blue any way you like, and some divisors of one colour add up to it. Proved in Lean 4.',
-        btns:[{t:'READ PAPER',kind:'link',data:'https://github.com/T-Julsgaard/Erdos45/blob/main/src/paper/julsgaard-erdos45.pdf'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Erdos45'}]},
+        btns:[{t:'READ PAPER',kind:'link',data:'https://doi.org/10.6084/m9.figshare.35151841'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Erdos45'}]},
       {img:'art_curve', nav:'Erdős problem 677', title:'Erdős problem 677', sub:'Equal least common multiples', meta:'Number theory · 2026',
         blurb:'Two separate blocks of 5 or 6 consecutive whole numbers never have the same least common multiple. The proof comes down to finding every whole-number point on a handful of curves.',
-        btns:[{t:'READ PAPER',kind:'link',data:'https://github.com/T-Julsgaard/Erdos677/blob/HEAD/src/paper/julsgaard-erdos677.pdf'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Erdos677'}]},
+        btns:[{t:'READ PAPER',kind:'link',data:'https://doi.org/10.6084/m9.figshare.35163202'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Erdos677'}]},
       {img:'art_apn', nav:'8-bit APN functions', title:'8-bit APN functions', sub:'Three obstructions to being a permutation', meta:'Discrete mathematics · 2026',
         blurb:'Three conditions that rule out CCZ-equivalence to a permutation, applied in 8 dimensions. APN functions are the ones that resist differential attacks on ciphers best.',
-        btns:[{t:'READ PAPER',kind:'link',data:'https://github.com/T-Julsgaard/APN8-CCZ-permutation-obstructions/blob/main/src/paper/julsgaard-apn8.pdf'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/APN8-CCZ-permutation-obstructions'}]}
+        btns:[{t:'READ PAPER',kind:'link',data:'https://doi.org/10.6084/m9.figshare.35224090'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/APN8-CCZ-permutation-obstructions'}]}
     ]}},
   {xf:-0.24, yf:-0.02},
   /* Interests: chess, ONE piano facet holding both recordings, and Volunteering (v68 —
@@ -3562,12 +3573,11 @@ function addUDArrows(items,btns,x0,cy,upKind,dnKind){ // an up/down pair stacked
   btns.push({kind:dnKind, cx:x0+w/2, cy:cy-gap/2-h/2, hw:w/2+0.45, hh:h/2+0.4});
   return w;
 }
-const BTN_CELL=0.19;                                 // stencil cell size (layout units; v41: 0.26→0.19, slightly smaller buttons)
+const BTN_CELL=MOBILE_UI?0.178:0.165;                // button cell (layout units); phones keep theirs larger for the thumb
 const BTN_DIM=new THREE.Color('#a8a8a8'), BTN_HOT=new THREE.Color('#ffffff'); // idle pulse range; hover pins to HOT
 const VCAP_HOT=new THREE.Color('#ffffff'), VCAP_DIM=new THREE.Color('#5f5f5f'); // caption tracklist (v67): current recording bright, the other dim
 const VCAP_MID=new THREE.Color('#b4b4b4'); // v68: hover lift for the clickable tracklist lines
 const LIST_BODY=new THREE.Color('#d2d2d2'), LIST_DIM2=new THREE.Color('#464646'); // v68: highlight-list detail lines (current / other)
-const BTN_POP_DELAY=1500, BTN_POP_MS=450;            // the download button's attention "pop" after the facet settles
 let stopFacets=null, asmRetired=[];                  // docked stop's facets / facets still flying home after departure
 let freeYaw=0,freeYawT=0,freePitch=0,freePitchT=0;   // selected facet heading, smoothed
 // Drag-look is a bounded spring offset, separate from deliberate panorama navigation.
@@ -3862,10 +3872,11 @@ function mergeCaseLayouts(base,detail){
           imgW:base.imgW,imgH:base.imgH,imgCY:base.imgCY,imgCX:base.imgCX||0,
           btns:base.btns,caseBaseLay:base,caseDetailLay:detail};
 }
+const BTN_PAD=2; // empty columns either side of a label
 function layBtnRow(items,btns,bdefs,y,maxW,cellOpt){ // one stencil-button row (v59: extracted byte-identical
   // from buildCoverLayout so buildContactLayout shares it): solid '#' blocks, label punched out
   const cell=cellOpt||BTN_CELL, H=9, GAPB=1.6; // 7 font rows + 1 row pad top/bottom; cellOpt (v65): the chess GAME digits render on a bigger grid
-  const wOf=t=>{ let w=0; for(const ch of t) w+=BTN_FONT[ch][0].length+1; return w-1+2; }; // +1 col pad each side
+  const wOf=t=>{ let w=0; for(const ch of t) w+=BTN_FONT[ch][0].length+1; return w-1+2*BTN_PAD; };
   const wids=bdefs.map(d=>wOf(d.t)*cell);
   const tot=wids.reduce((a,b)=>a+b,0)+GAPB*(bdefs.length-1);
   if(tot+2>maxW) maxW=tot+2;
@@ -3873,13 +3884,21 @@ function layBtnRow(items,btns,bdefs,y,maxW,cellOpt){ // one stencil-button row (
   bdefs.forEach((d,di)=>{
     const W=Math.round(wids[di]/cell);
     const hole=Array.from({length:H},()=>new Array(W).fill(false));
-    let cx=1; // punch the label out of the fill
+    let cx=BTN_PAD; // punch the label out of the plate
     for(const ch of d.t){ const gph=BTN_FONT[ch];
       for(let r=0;r<7;r++)for(let c=0;c<gph[r].length;c++) if(gph[r][c]==='#') hole[r+1][cx+c]=true;
       cx+=gph[0].length+1; }
-    for(let r=0;r<H;r++)for(let c=0;c<W;c++) if(!hole[r][c])
-      items.push({ch:'#', x:x0+(c+0.5)*cell, y:y-(r+0.5)*cell, s:cell*1.15, L:null, btn:d.kind}); // 1.15: glyphs must not bleed into the 1-cell hole strokes
-    btns.push({kind:d.kind, data:d.data, cx:x0+wids[di]/2, cy:y-H*cell/2, hw:wids[di]/2+0.4, hh:H*cell/2+0.35});
+    /* every cell is cut in quarters, which doubles the resolution at no cost in characters: a quarter
+       in the bend of a stroke changes sides (Scale2x), so diagonals run smooth instead of in steps */
+    const H0=(r,c)=>r>=0&&r<H&&c>=0&&c<W&&hole[r][c];
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+      if((r===0||r===H-1)&&c<W-1){ items.push({ch:String.fromCharCode(BTN_TILE+16), x:x0+(c+1)*cell, y:y-(r+0.5)*cell, s:cell*1.01, L:null, btn:d.kind}); c++; continue; } // the edge rows are solid: half the characters
+      const me=H0(r,c), up=H0(r-1,c), dn=H0(r+1,c), lf=H0(r,c-1), rt=H0(r,c+1);
+      const q=me?[me,me,me,me]:[lf&&up&&!dn&&!rt, up&&rt&&!lf&&!dn, dn&&lf&&!rt&&!up, rt&&dn&&!up&&!lf]; // only bends are filled in: square corners stay square, or a D would read as an O
+      const bits=q.reduce((a,h,i)=>a|(h?0:1<<i),0);
+      if(bits) items.push({ch:String.fromCharCode(BTN_TILE+bits), x:x0+(c+0.5)*cell, y:y-(r+0.5)*cell, s:cell*1.01, L:null, btn:d.kind}); // 1.01: no seams between tiles
+    }
+    btns.push({plate:true, kind:d.kind, data:d.data, cx:x0+wids[di]/2, cy:y-H*cell/2, hw:wids[di]/2+0.4, hh:H*cell/2+0.35});
     x0+=wids[di]+GAPB; });
   return {y:y-H*cell-0.4, maxW};
 }
@@ -4111,7 +4130,7 @@ function buildProjectLayout(p){
   b.push({t:'OPEN REPO',kind:'repo',data:p.repo});
   let maxW=W+0.6; // phones: two to a row, so the letters stay big enough to read and tap
   const rows=narrow?[b.filter(q=>q.kind!=='vplay'),b.filter(q=>q.kind==='vplay')]:[b];
-  for(const q of rows){ if(!q.length) continue; const r=layBtnRow(items,btns,q,y,maxW,0.175); y=r.y-(narrow?0.35:-0.4); if(!narrow) maxW=Math.max(maxW,r.maxW); }
+  for(const q of rows){ if(!q.length) continue; const r=layBtnRow(items,btns,q,y,maxW); y=r.y-(narrow?0.35:-0.4); if(!narrow) maxW=Math.max(maxW,r.maxW); }
   const cy=y/2; for(const it of items) it.y-=cy; for(const q of btns) q.cy-=cy;
   const vh=dh, vw=Math.min(W,vh*16/9); // the introduction film plays where the scene plays
   return {items,btns,w:maxW,h:-y,demo:{id:p.demo,top:top-cy,chh,s},imgW:vw,imgH:vw*9/16,imgCX:0,imgCY:top-cy-dh/2};
@@ -5888,9 +5907,8 @@ function updateFacet(F,now,dt){
   updateCaseMore(F,now);
   updateDemo(F,now);
   // the buttons "light up": a slow amber pulse once their glyphs have swapped in, pinned
-  // to full brightness while hovered (facetButtonHit sets b.hover). The download button
-  // additionally does one little scale "pop" ~1.5s after the facet settles — a nudge
-  // that it's clickable. Scale writes only happen in 'hold' (the flights own it before).
+  // to full brightness while hovered (facetButtonHit sets b.hover).
+  // Scale writes only happen in 'hold' (the flights own it before).
   if(F.btns.length&&(F.state==='in'||F.state==='hold')){
     for(const b of F.btns){
       if(b.gone) continue; // v69: an entry-gated DOWNLOAD that is currently hidden — no pulse, no pop
@@ -5905,12 +5923,7 @@ function updateFacet(F,now,dt){
       // nav labels sit at a steady near-white (5 labels throbbing in sync would be noisy);
       // hover pins full bright — plus the swell below — as the click affordance
       const rowActive=isNav&&sideNavCurrent(b);
-      const w=b.hover?1:(isNav?(rowActive?1:b.sub!==undefined?0.30:(sideNav.p>0.5?0.42:0.72)):0.45+0.4*(0.5+0.5*Math.sin(now*0.0045)));
-      let pf=1;
-      if(b.kind==='pdf'&&F.state==='hold'){
-        const pt=(now-F.holdT0-BTN_POP_DELAY)/BTN_POP_MS;
-        if(pt>0&&pt<1) pf=1+0.3*Math.sin(Math.PI*pt); // solid block: a subtler pop reads as a bold flash
-      }
+      const w=b.hover?1:(isNav?(rowActive?1:b.sub!==undefined?0.30:(sideNav.p>0.5?0.42:0.72)):b.plate?0.02+0.10*(0.5+0.5*Math.sin(now*0.0022)):0.45+0.4*(0.5+0.5*Math.sin(now*0.0045))); // button plates rest at a calm grey and turn white under the pointer
       if(isMenu||isRot) b.sc=(b.sc||1)+(((b.hover&&F.state==='hold')?WNAV_POP:1)-(b.sc||1))*Math.min(1,dt*10); // hover swell, smoothed
       const swell=(isMenu||isRot)&&Math.abs(b.sc-1)>0.002;
       if(swell) _nC.copy(F.anchor).addScaledVector(F.right,b.cx*F.f).addScaledVector(F.up,b.cy*F.f); // label centre, world
@@ -5927,7 +5940,7 @@ function updateFacet(F,now,dt){
             it.m.scale.setScalar(it.s1*b.sc);
             if(swell) it.m.position.copy(it.to).sub(_nC).multiplyScalar(b.sc).add(_nC);
             else it.m.position.copy(it.to);
-          } else it.m.scale.setScalar(it.s1*pf);
+          } else it.m.scale.setScalar(it.s1);
         }
       }
     }

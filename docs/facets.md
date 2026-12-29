@@ -1,5 +1,19 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-29: button plates, paper links
+
+`layBtnRow()` no longer fills buttons with `#`: at 4 px a cell those labels were hard to read. A cell is
+now a solid tile (`tileGeo`, private-use characters from `BTN_TILE`), so it is still one glyph that flies
+and is counted like any other. The low four bits say which quarters are filled; that doubles the
+resolution, used to fill in the bends of a letter. Only bends: cutting square corners made D read as O.
+`BTN_TILE+16` is two cells wide and builds the solid top and bottom rows at half the glyphs. Cells are
+0.165 (phones 0.178), with `BTN_PAD` 2 empty columns at the sides. Plates (`b.plate`) rest at a calm grey
+and turn white under the pointer; the old scale "pop" on DOWNLOAD is gone, since scaling tiles thins the
+letters. Titles still use `#` stencils.
+
+READ PAPER leads to the published paper, never to the PDF in a repository: Figshare (by DOI, so a new
+version or title keeps working) for Erdos 45, Erdos 677 and 8-bit APN; arXiv for secret sharing.
+
 ## 2026-12-29: direct hand-over, faster images
 
 Pages and entries now turn into each other through `flowIn()` (see "Page change" in `journey.md`).
