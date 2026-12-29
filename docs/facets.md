@@ -70,6 +70,9 @@ entry of an ordinary list page (`gallery` entries with a `project`). `projectSta
 `#project-live`, the dossiers, project screenshots/iframes and `projectStageArt()` are gone; every
 section below that describes them is history.
 
+Case studies run from Disciplinary Divide through Wegovy, AI in Radiology, Which VR-sion of You?,
+Autonomous Transport and Plant-Based Meat. The gallery and report links both follow this order.
+
 **Project page** (`buildProjectLayout(p)`): stencil title, one sentence (`hook`), a live scene, facts
 (value over label, GitHub totals with a small bar chart of their history), then the buttons. No frame
 around anything: the user strongly disliked the boxed dossier.

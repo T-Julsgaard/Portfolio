@@ -2239,50 +2239,50 @@ const JOURNEY=[
       {img:'askov', title:'Askov Højskole', sub:'Film Production', meta:'2021'}
     ]}}, // (v68: the Volunteering facet moved to the Interests stop — the tutor certificate went with it)
   {xf: 0.04, yf: 0.20},
-  {xf:-0.34, yf: 0.22, stop:{id:'cases', label:'Case studies', title:'Case studies', scrollOrder:[0,1,2,3,4,5], body:'', media:[], links:[{href:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',label:'Plant-Based Meat'},{href:'pdfs/Så kører bussen, selv.pdf',label:'Autonomous Transport'},{href:'pdfs/Hvilken VR-sion af dig.pdf',label:'VRChat'},{href:'pdfs/Den sorte boks i den hvide verden.pdf',label:'Radiology'},{href:'pdfs/Wegovy a matter of fact.pdf',label:'Wegovy'},{href:'pdfs/Transcending the disciplinary divide.pdf',label:'Networks'}],
-    /* the up/down gallery, in authored P1→P6 order.
+  {xf:-0.34, yf: 0.22, stop:{id:'cases', label:'Case studies', title:'Case studies', scrollOrder:[0,1,2,3,4,5], body:'', media:[], links:[{href:'pdfs/Transcending the disciplinary divide.pdf',label:'Networks'},{href:'pdfs/Wegovy a matter of fact.pdf',label:'Wegovy'},{href:'pdfs/Den sorte boks i den hvide verden.pdf',label:'Radiology'},{href:'pdfs/Hvilken VR-sion af dig.pdf',label:'VRChat'},{href:'pdfs/Så kører bussen, selv.pdf',label:'Autonomous Transport'},{href:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',label:'Plant-Based Meat'}],
+    /* the up/down gallery, newest first (P6 to P1).
        `img` names the ASCII_COVERS grid AND the COVER_PHOTOS texture it develops into;
        `ascii` optionally assembles a different grid first (the bus's pre-made ascii-art);
        `pdf` adds the [ DOWNLOAD REPORT ] glyph button; `tags`/`sub`/`blurb` build the
        assembled header (tags+title+subtitle above the cover) and description below it;
        `more` {context,methods,outcomes} builds the alternate assembled READ MORE state. */
     gallery:[
-      {img:'food', title:'Making Sense of Plant-Based Meat', nav:'Plant-based meat', pdf:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',
-        tags:'Food Studies / Mixed Methods / Stigma', sub:'Understanding Stigmatisation',
-        blurb:'Investigating the social stigma surrounding\nplant-based meat among Danish consumers.',
-        more:{context:'Despite climate goals, Danes struggle to change their dietary habits. We investigated the social friction associated with buying plant-based “meat” products.',
-              methods:'A mixed-methods approach combining a quantitative survey of 954 respondents with qualitative, semi-structured interviews.',
-              outcomes:'Found a correlation between diet type and experiences of stigmatisation.'}},
-      {img:'buses', ascii:'buses_art', title:'Building Trust in Autonomous Transport', nav:'Autonomous transport', pdf:'pdfs/Så kører bussen, selv.pdf',
-        tags:'Autonomous Vehicles / Citizen Summit / PTA', sub:'Participatory Technology Assessment of Self-Driving Buses',
-        blurb:'A democratic assessment of self-driving buses, focusing on trust, safety, and social accessibility.',
-        more:{context:'Autonomous buses could make public transport more flexible and accessible, but removing the driver raises questions about safety, trust, cybersecurity and the passenger experience. The project examined which factors would make the technology attractive to citizens.',
-              methods:'Analysed 455 public Facebook posts using sentiment analysis and topic extraction, conducted three expert interviews and applied participatory technology assessment. A three-hour citizen summit with 13 participants explored traffic safety, passenger security and accessibility.',
-              outcomes:'Produced a prioritised set of design and implementation recommendations. These included flexible services, continuous cybersecurity, accessible emergency calling, interiors that encourage social interaction, and gradual deployment to build familiarity and trust—particularly in rural communities.'}},
-      {img:'vrchat', title:'Which VR-sion of You?', nav:'Which VR-sion of you?', pdf:'pdfs/Hvilken VR-sion af dig.pdf',
-        tags:'Social VR / Identity / Postphenomenology', sub:'A Virtual Ethnography',
-        blurb:'How socially marginalised users form and perform new identity traits through avatars in VRChat.',
-        more:{context:'Social VR is not merely a game, but a space for identity formation—particularly for socially marginalised individuals.',
-              methods:'Avatar-based ethnography and interviews conducted within VRChat, analysed through Verbeek’s postphenomenological framework.',
-              outcomes:'Documented the phenomenon of “Phantom Touch” and how users leverage virtual anonymity to perform—and eventually integrate—new identity traits.'}},
-      {img:'radiology', title:'Making Sense of AI in Radiology', nav:'AI in radiology', pdf:'pdfs/Den sorte boks i den hvide verden.pdf',
-        tags:'Praxiography / Clinical AI / Healthcare', sub:'AI in Radiology: A Praxiographic Analysis',
-        blurb:'Exploring how AI is understood and practised across radiology, and translating its complexity for professionals and the public.',
-        more:{context:'AI is often positioned as a response to pressure on healthcare, yet in radiology it encompasses diverse technologies, expectations and professional practices. Developed in collaboration with RAIT, the project examined how this complexity affects communication across the field.',
-              methods:'Conducted seven semi-structured interviews with clinicians, researchers, developers and decision-makers, supplemented by two expert podcasts. Applied inductive coding, Mol’s praxiography and participatory prototyping with RAIT to map AI practices and translate the findings.',
-              outcomes:'Revealed that communication challenges arise not only from differences between AI systems, but also from the situated ways in which actors practise the same technology. Produced eight digital infographics and a practice map supporting professional reflection, coordination and public communication.'}},
+      {img:'networks', title:'Transcending the Disciplinary Divide', nav:'Disciplinary divide', pdf:'pdfs/Transcending the disciplinary divide.pdf',
+        tags:'Network Analysis / Scopus / Epistemology', sub:'Digital Methods & Interactional Expertise',
+        blurb:'Investigating how digital methods can guide ‘interactional expertise’ to bridge gaps between distinct scientific disciplines.',
+        more:{context:'Interdisciplinary collaboration is crucial in post-normal science, yet experts often lack a shared language. We explored how to identify blind spots between disciplines.',
+              methods:'Co-occurrence network analysis of 1,500 Scopus articles on Bitcoin mining, combined with qualitative expert group interviews with energy engineers.',
+              outcomes:'Developed a method to visualise disciplinary heterogeneity, enabling techno-anthropologists to target strategically where bridges need to be built between experts.'}},
       {img:'wegovy', title:'Wegovy: A Matter of Fa(c)t?', nav:'Wegovy', pdf:'pdfs/Wegovy a matter of fact.pdf',
         tags:'Digital Methods / Controversy Mapping / ANT', sub:'A Digital Ethnography',
         blurb:'Tracing Wegovy’s socio-technical controversies\nacross six different social platforms.',
         more:{context:'Wegovy is more than a weight-loss medication. Its widespread adoption has generated controversies involving health, body image, treatment access, economics, insurance and public policy.',
               methods:'Collected and processed more than 150,000 posts, comments, reviews and publications from Reddit, X, YouTube, Mumsnet, news media, review platforms and Scopus. Applied digital ethnography, controversy mapping and network visualisation, guided by Latour’s distinction between “matters of fact” and “matters of concern”.',
               outcomes:'Produced seven platform-specific network maps demonstrating how Wegovy is understood differently across digital contexts—from price and insurance debates on Reddit to everyday treatment practices on Mumsnet and specialised research on Scopus. The findings position Wegovy as a heterogeneous sociotechnical network whose effects extend far beyond individual weight loss.'}},
-      {img:'networks', title:'Transcending the Disciplinary Divide', nav:'Disciplinary divide', pdf:'pdfs/Transcending the disciplinary divide.pdf',
-        tags:'Network Analysis / Scopus / Epistemology', sub:'Digital Methods & Interactional Expertise',
-        blurb:'Investigating how digital methods can guide ‘interactional expertise’ to bridge gaps between distinct scientific disciplines.',
-        more:{context:'Interdisciplinary collaboration is crucial in post-normal science, yet experts often lack a shared language. We explored how to identify blind spots between disciplines.',
-              methods:'Co-occurrence network analysis of 1,500 Scopus articles on Bitcoin mining, combined with qualitative expert group interviews with energy engineers.',
-              outcomes:'Developed a method to visualise disciplinary heterogeneity, enabling techno-anthropologists to target strategically where bridges need to be built between experts.'}}
+      {img:'radiology', title:'Making Sense of AI in Radiology', nav:'AI in radiology', pdf:'pdfs/Den sorte boks i den hvide verden.pdf',
+        tags:'Praxiography / Clinical AI / Healthcare', sub:'AI in Radiology: A Praxiographic Analysis',
+        blurb:'Exploring how AI is understood and practised across radiology, and translating its complexity for professionals and the public.',
+        more:{context:'AI is often positioned as a response to pressure on healthcare, yet in radiology it encompasses diverse technologies, expectations and professional practices. Developed in collaboration with RAIT, the project examined how this complexity affects communication across the field.',
+              methods:'Conducted seven semi-structured interviews with clinicians, researchers, developers and decision-makers, supplemented by two expert podcasts. Applied inductive coding, Mol’s praxiography and participatory prototyping with RAIT to map AI practices and translate the findings.',
+              outcomes:'Revealed that communication challenges arise not only from differences between AI systems, but also from the situated ways in which actors practise the same technology. Produced eight digital infographics and a practice map supporting professional reflection, coordination and public communication.'}},
+      {img:'vrchat', title:'Which VR-sion of You?', nav:'Which VR-sion of you?', pdf:'pdfs/Hvilken VR-sion af dig.pdf',
+        tags:'Social VR / Identity / Postphenomenology', sub:'A Virtual Ethnography',
+        blurb:'How socially marginalised users form and perform new identity traits through avatars in VRChat.',
+        more:{context:'Social VR is not merely a game, but a space for identity formation—particularly for socially marginalised individuals.',
+              methods:'Avatar-based ethnography and interviews conducted within VRChat, analysed through Verbeek’s postphenomenological framework.',
+              outcomes:'Documented the phenomenon of “Phantom Touch” and how users leverage virtual anonymity to perform—and eventually integrate—new identity traits.'}},
+      {img:'buses', ascii:'buses_art', title:'Building Trust in Autonomous Transport', nav:'Autonomous transport', pdf:'pdfs/Så kører bussen, selv.pdf',
+        tags:'Autonomous Vehicles / Citizen Summit / PTA', sub:'Participatory Technology Assessment of Self-Driving Buses',
+        blurb:'A democratic assessment of self-driving buses, focusing on trust, safety, and social accessibility.',
+        more:{context:'Autonomous buses could make public transport more flexible and accessible, but removing the driver raises questions about safety, trust, cybersecurity and the passenger experience. The project examined which factors would make the technology attractive to citizens.',
+              methods:'Analysed 455 public Facebook posts using sentiment analysis and topic extraction, conducted three expert interviews and applied participatory technology assessment. A three-hour citizen summit with 13 participants explored traffic safety, passenger security and accessibility.',
+              outcomes:'Produced a prioritised set of design and implementation recommendations. These included flexible services, continuous cybersecurity, accessible emergency calling, interiors that encourage social interaction, and gradual deployment to build familiarity and trust—particularly in rural communities.'}},
+      {img:'food', title:'Making Sense of Plant-Based Meat', nav:'Plant-based meat', pdf:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',
+        tags:'Food Studies / Mixed Methods / Stigma', sub:'Understanding Stigmatisation',
+        blurb:'Investigating the social stigma surrounding\nplant-based meat among Danish consumers.',
+        more:{context:'Despite climate goals, Danes struggle to change their dietary habits. We investigated the social friction associated with buying plant-based “meat” products.',
+              methods:'A mixed-methods approach combining a quantitative survey of 954 respondents with qualitative, semi-structured interviews.',
+              outcomes:'Found a correlation between diet type and experiences of stigmatisation.'}}
     ]}},
   /* AI-driven research: ONE curated page rather than four more rows in the PORTFOLIO column.
      Ordered so a visitor who stops after the first entry has seen the most approachable result
@@ -5586,7 +5586,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       const photoKey=g.project?null:g.vids?(COVER_PHOTOS[g.vids[0].ascii]?g.vids[0].ascii:null)
                     :(g.img&&COVER_PHOTOS[g.img]&&!g.games)?g.img:null;
       if(photoKey) getPhotoTex(photoKey); // warm the texture decode before the first develop
-      // Cases follow their authored P1→P6 order when rotating right from the intro.
+      // Cases follow gallery order when rotating right from the intro.
       // Other panoramas retain the newest-right / oldest-left alternating placement.
       const dy=scrollMode?0:(st.id==='cases'?-(i+1)*step:((i%2===0)?-1:1)*(Math.floor(i/2)+1)*step);
       if(g.games) cbLoadPieces();
