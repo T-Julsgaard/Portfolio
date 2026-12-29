@@ -4876,16 +4876,18 @@ const FIG_FX={
     } }},
   /* the greeting once more; not one of his click dances, the small Thomas says hello with it */
   hello:{s:figWaveMs(WAVE_STYLES.friendly)/1000,joints:true,go(R,t){ const P={}; figWave(P,t,WAVE_STYLES.friendly,'L'); figPose(R,P); }},
-  /* a somersault, both hands up, then a stage bow with an extra little nod */
+  /* a somersault, both hands up, then a bow and a little nod to each side */
   flip:(()=>{
     const tuck={Lkx:-0.75,Rkx:0.75,Ly:1.7,Ry:1.7,Lr:0.5,Rr:0.5,Lf:-1.5,Rf:-1.5}, tada={Lr:2.25,Rr:2.25,Lf:0.2,Rf:0.2,Lx:-0.25,Rx:0.25,hy:-0.06};
     const flourish={Lx:-0.25,Rx:0.25,hy:-0.06,Lr:1.25,Lf:0.25,Rr:-0.12,Rf:-1.72,cw:0.52,hw:0.2};
     const bow={...flourish,hx:-0.22,hy:-0.28,ct:-1.02,ht:-0.28,Lr:0.78};
     const K=[[0,0.16,{hy:-0.55,Lr:0.3,Rr:0.3}],[0.24,0.14,{}],[0.42,0.18,{hy:-1.2,Lr:-0.25,Rr:-0.25,Lf:-0.3,Rf:-0.3}],[0.72,0.10,{Lr:2.7,Rr:2.7}],[0.86,0.16,tuck],[1.38,0.14,{Lr:1.2,Rr:1.2}],
-      [1.58,0.10,{hy:-1.1,Lr:0.9,Rr:0.9,Lf:-0.5,Rf:-0.5}],[1.86,0.18,tada],[2.20,0.12,{...tada,ht:0.18}],[2.46,0.12,{...tada,ht:-0.18}],
-      [2.78,0.18,flourish],[2.98,0.22,bow],[3.29,0.10,{...bow,ct:-1.14,ht:-0.65}],
-      [3.52,0.22,{...flourish,ht:0.16}],[3.86,0.22,{}]];
-    return {s:4.15,joints:true,go(R,t){
+      [1.58,0.10,{hy:-1.1,Lr:0.9,Rr:0.9,Lf:-0.5,Rf:-0.5}],[1.86,0.18,tada],[2.20,0.12,{...tada,ht:0.18}],[2.46,0.12,{...tada,ht:-0.18}]];
+    const salute=[[0,0.18,flourish],[0.20,0.22,bow],[0.51,0.10,{...bow,ct:-1.14,ht:-0.65}],[0.74,0.22,{...flourish,ht:0.16}]];
+    for(const [t,d,pose] of salute) K.push([2.78+t,d,pose]);
+    for(const [t,d,pose] of salute) K.push([3.86+t,d,figMir(pose)]);
+    K.push([4.94,0.22,{}]);
+    return {s:5.23,joints:true,go(R,t){
       const P=figKeys(K,t), p=(t-0.74)/0.86;
       if(p>0&&p<1){ P.y=2.0*4*p*(1-p); P.rot=-2*Math.PI*p; }
       figPose(R,P); let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; }}; })(), // never through the floor
