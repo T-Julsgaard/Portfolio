@@ -6,6 +6,13 @@ and stats work; double-clicking the file blocks both).
 
 ---
 
+## Visitor counter
+
+The opening view shows a total visitor count from Abacus, a free counter service that needs no
+account. Details, limits and how to preview it: `docs/visitor-counter.md`.
+
+---
+
 ## GitHub stats on the welcome stop
 
 The welcome stop shows live GitHub numbers: a commit ticker, the contribution

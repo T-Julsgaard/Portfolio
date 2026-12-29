@@ -1,5 +1,19 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-29: AI research page, Utilr and Cairn
+
+`PORTFOLIO_ORDER` sets the PORTFOLIO column (project ids and stop ids mixed): Chess Review, Utilr,
+AI research, Cairn, DocuRAG, Entropy Forge, Case studies. Danish Wind Mapper and its preview code are
+removed. AI research is one stop with four entries instead of four more rows; each has one plain
+sentence on the result plus paper and repository links (also shown in mobile Details).
+
+Its figures come from `RESEARCH_ART`, which computes them and registers them in `ASCII_COVERS`:
+a ring of seven with five neighbours lit, a decision tree, an elliptic curve, and the real
+difference table of x^3 over GF(2^5) (entries 0 and 2 only, which is what APN means). They have no
+`COVER_PHOTOS` entry, so they never develop. Cairn has no screenshot and shows `cairnArt()`.
+
+See the 2026-12-29 sections of `FACET-ASSEMBLY-MANUAL.md` and `journey.md` for the page mechanics.
+
 ## 2026-12-28: Five chess replays with clocks and game links
 
 The fifth game is Julsgaard's one-minute win on time against xoht (2606).

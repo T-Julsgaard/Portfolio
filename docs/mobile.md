@@ -3,6 +3,13 @@
 The mobile portfolio is a responsive presentation of the same `index.html`, scene, journey state, and content objects as desktop. There is deliberately no `mobile.html` and no duplicate copy deck. `JOURNEY`, each stop's `gallery`, `PORTFOLIO_PROJECTS`, GitHub stats, links, PDFs, games, and recordings remain the source of truth for both profiles.
 
 
+## 2026-12-29: page changes, projects and the ENTER word on phones
+
+Pages change through the face as on desktop, with half the characters. A project page shows its own
+name in the bottom bar, and Prev returns to Welcome. Portrait keeps the DOM Enter bar, disabled until
+the face has finished; landscape shows the in-scene ENTER word. Landscape side columns slide 1.45x
+further out to clear the up/down list. Details cards include `kind:'link'` gallery buttons.
+
 ## 2026-10-05: shared project traffic display
 
 Projects with a shared `traffic` record render only cumulative clone/view totals

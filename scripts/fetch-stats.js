@@ -33,7 +33,8 @@ const FEATURED_REPOS = [
   'Chess-Review',
   'entropy-forge',
   'DocuRAG',
-  'danish-wind-mapper',
+  'Utilr',
+  'cairn-protocol',
   'bitcoin-mining-miningame',
 ];
 

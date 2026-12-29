@@ -2,7 +2,7 @@
 
 A single-file, no-build Three.js prototype: an interactive ASCII-art portrait (13,268 glyphs) the visitor can fly through. No framework, no bundler — everything lives in one HTML file (`index.html`).
 
-Orientation in one paragraph: the portrait (a Grainrad ASCII export embedded as `asciiData`) is rendered as per-character `InstancedMesh` pools and treated as terrain. A camera journey along a Catmull-Rom path visits **6 stops** (welcome, work experience, education, case studies, interests, contact); at each stop, content — stencil-typography titles, ASCII covers that "develop" into photos, buttons, cards — **assembles out of the terrain glyphs themselves** ("facets") and flies home on departure. A YouTube-backed music bar streams a 78-track playlist. The welcome stop shows live GitHub data written ahead of time by a GitHub Actions workflow.
+Orientation in one paragraph: the portrait (a Grainrad ASCII export embedded as `asciiData`) is rendered as per-character `InstancedMesh` pools and treated as terrain. The visitor enters through an in-scene ENTER word and then reads **7 stops** (welcome, work experience, education, case studies, AI research, interests, contact) and the project pages from one fixed camera station: every page change takes the page apart, rebuilds the face, and builds the next page out of it. On each page, content — stencil-typography titles, ASCII covers that "develop" into photos, buttons, cards — **assembles out of the terrain glyphs themselves** ("facets") and returns to the face on departure. A YouTube-backed music bar opens on a random song from a 79-track list. The welcome stop shows live GitHub data written ahead of time by a GitHub Actions workflow.
 
 ## Deep documentation — READ BEFORE TOUCHING a subsystem
 
@@ -12,10 +12,11 @@ This file is a lean index; the detailed subsystem documentation (architecture, v
 |---|---|
 | Assembled stops, facets, covers, stencil buttons, clearing/absorb/handoff, overlay cards, in-scene video, contact stop, stop content (`JOURNEY`/`gallery`) | `FACET-ASSEMBLY-MANUAL.md` (root) **then** `docs/facets.md` |
 | Glyph rendering, instanced pools, `syncPools`, glyph geometry/materials, text baseline, load animations, bloom/FOV automation, dev panel | `docs/rendering.md` |
-| The journey path, UI state machine, docking/departing, travel styles, auto tour, fullscreen toggle | `docs/journey.md` |
+| The journey path, UI state machine, page changes, the ENTER word, auto tour, fullscreen toggle | `docs/journey.md` |
 | The welcome stop (GitHub calendar, commit banner, mini-me figure, section nav, stats pipeline) | `docs/welcome-stop.md` |
 | Repository traffic collection, archive/history, Actions token, or project clone counts | `docs/repository-traffic.md` |
-| The music bar, YouTube player, muted autostart, playlist modal | `docs/music-bar.md` |
+| The music bar, YouTube player, muted autostart, song list, playlist modal | `docs/music-bar.md` |
+| The visitor counter | `docs/visitor-counter.md` |
 | Mobile layout, touch gestures, safe areas, mobile navigation/sheets, rotation, keyboard handling, or mobile performance | `docs/mobile.md` **then** the affected subsystem doc above |
 
 When a subsystem changes, update its `docs/` file (and `FACET-ASSEMBLY-MANUAL.md` if it's the facet system) — keep THIS file a lean index. Add new subsystems as new `docs/` files with a row in the table above.
@@ -23,7 +24,7 @@ When a subsystem changes, update its `docs/` file (and `FACET-ASSEMBLY-MANUAL.md
 ## Hard rules
 
 - **`index.html` contains four single-line embedded data blobs — never pull them into context.** As of v69: `asciiData` ~625 KB (≈ line 1128), `PROGRESSIVE_FRAMES` ~341 KB (≈ line 1130), `ASCII_COVERS` ~23 KB (≈ line 1983), `COVER_PHOTOS` ~604 KB of base64 JPEGs (≈ line 1988). Line numbers drift as the file changes — re-locate with a line-length scan, never by reading around. Never Read a range that spans them (use offset/limit to stop short); never grep with content output for identifiers that occur inside them (`asciiData`, `PROGRESSIVE_FRAMES`, `ASCII_COVERS`, `COVER_PHOTOS`, `data:image`) — use files-with-matches/count modes, or anchor the pattern to the declaration (e.g. `^const asciiData`). One careless match on the 625 KB line floods the entire context window.
-- **The glyph pool is TIGHT at the case-studies stop**: ~13,121 of the 13,268-glyph pool used (~147 spare as of v69 — the shorter English titles bought back a little of the margin the v62 compact rotation arrows ate). Any content edit there (longer title/blurb/sub, new stencil text) can silently overflow and short the last-claimed cover. Validate glyph counts with a quick Python script against the real `ASCII_COVERS`/`BTN_FONT` before shipping content edits (methodology in `FACET-ASSEMBLY-MANUAL.md` and `docs/facets.md`).
+- **The glyph pool is TIGHT at the case-studies stop**: 12,899 of the 13,268-glyph pool used (369 spare as of 2026-12-29). Any content edit there (longer title/blurb/sub, new stencil text) can silently overflow and short the last-claimed cover. Validate glyph counts with a quick Python script against the real `ASCII_COVERS`/`BTN_FONT` before shipping content edits (methodology in `FACET-ASSEMBLY-MANUAL.md` and `docs/facets.md`).
 - **Never attribute commits to an AI tool** (user requirement, applies to every commit in this repo): no `Co-Authored-By`, no "Generated with" lines.
 - **Always validate camera-math/data-dependent changes** (distances, fog thresholds, grid spacing, terrain clearance, flood-fill reachability) against the real embedded `asciiData` with a quick script before shipping. Node is NOT installed on this machine; Python 3.11 is available as `python`. JS syntax can be checked with the `esprima` pip package.
 - **Keep `AGENTS.md` in sync**: it is read by other agents (Codex/ChatGPT) and must stay byte-identical to this file. After ANY edit to `CLAUDE.md`, copy it over `AGENTS.md` in the same commit — and vice versa if an edit lands in `AGENTS.md` first. The `docs/` files are shared by both and need no mirroring.

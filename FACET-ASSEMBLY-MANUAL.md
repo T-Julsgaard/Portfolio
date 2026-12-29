@@ -1,5 +1,22 @@
 # Facet Assembly Manual — how stops assemble content from the portrait's glyphs
 
+## 2026-12-29: pages from the face, columns with their own glyphs
+
+- Work, Education, Case studies, AI research and Interests are all `scrollOrder` lists read up and
+  down. `scrollOrder` on a stop is what selects the list; `nav` on a gallery entry is an optional
+  short label for it. The 360-degree ring survives only as a dev-panel option.
+- ABOUT ME and PORTFOLIO are `sideNav`: one persistent facet built from acquired glyphs, never from
+  terrain. It slides out on every page but Welcome (`slideSideNav`). Hit tests and hover use
+  `pageFacets()`, which includes it. All rows are visible, so the four-row window is unused.
+- A project is a page: `assembleStop(STATION_IDX)` builds the dossier when `projectStageState.id` is
+  set. The old donor pool and `projectStage` reserve are gone, and with them the reserve counts below.
+- Terrain outside the view is taken in by a page change (`extras` with `far:true`) and passed silently
+  to the next entry in `facetOut`. The same goes for letters cast from outside the view: sending them
+  home left stray characters on the bottom edge of the screen.
+- Real-layout totals, measured in the browser with every request filled: Case studies 12,899 (369
+  spare), Work 7,622, AI research 6,939, Education 2,854, Interests 2,614, Contact 2,003. Largest
+  project page 1,614.
+
 ## 2026-11-30: Featured portfolio projects
 
 Welcome's portfolio column draws Case Studies and four featured projects from the

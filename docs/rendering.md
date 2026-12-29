@@ -1,5 +1,11 @@
 # Rendering, load animations, bloom and dev tools
 
+## 2026-12-29: glyphs beyond the portrait
+
+The side columns and the ENTER word use extra proxies from `acquireGlyph(ch)`, released with
+`releaseGlyph(g)`. They share the pools but are not in `textMeshes`, so code that loops over
+`textMeshes` (theme, raw, `terrainHome`) does not touch them.
+
 ## 2026-10-05: initial scale and browser zoom
 
 The existing `width=device-width, initial-scale=1.0` viewport starts the page at

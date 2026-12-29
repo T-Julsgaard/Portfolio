@@ -2272,12 +2272,12 @@
     "language": "Python"
    },
    {
-    "name": "danish-wind-mapper",
-    "description": "Interactive wind infrastructure and ownership map.",
-    "url": "https://github.com/T-Julsgaard/danish-wind-mapper",
-    "homepageUrl": null,
+    "name": "Utilr",
+    "description": "Small desktop tools behind one shortcut.",
+    "url": "https://github.com/T-Julsgaard/Utilr",
+    "homepageUrl": "https://t-julsgaard.github.io/Utilr/",
     "stars": 0,
-    "language": "HTML"
+    "language": "TypeScript"
    },
    {
     "name": "bitcoin-mining-miningame",

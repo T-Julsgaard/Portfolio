@@ -1,5 +1,13 @@
 # Welcome stop (live GitHub data, mini-me, section nav, commit banner)
 
+## 2026-12-29: columns are the site navigation
+
+The two columns stay on screen on every page (see `sideNav` in `FACET-ASSEMBLY-MANUAL.md`). Off
+Welcome, a BACK TO WELCOME row fades in under ABOUT ME and both headings also lead home. The commit
+banner starts from wherever its glyphs are after a page change. `fetch-stats.js` now features Utilr
+and cairn-protocol instead of danish-wind-mapper. Sections below about the four-row window, column
+scrollbars and the project donor pool are history.
+
 ## 2026-11-30: Featured portfolio projects
 
 The Welcome column and desktop rail show Case Studies followed by Chess Review,

@@ -1,5 +1,16 @@
 # Music bar (YouTube streaming player)
 
+## 2026-12-29: random opener and the song list
+
+Each load draws a random start track, excluding the previous visit's (`pf_music_last`). Next and
+previous still walk `TRACKS`. The list has 79 songs.
+
+The equalizer `#m-eq` is now a button that opens `#m-list`: search (accent-insensitive), arrow keys,
+Enter plays the first match, Esc or an outside click closes. Rows are rebuilt on open so a custom
+order shows. Picking a song unmutes and plays. `.open` must be set before `focus()`, since a hidden
+field cannot take focus. On narrow and landscape phones Previous is hidden so the equalizer keeps
+its 48 px target.
+
 ## 2026-10-05 - quiet startup
 
 `START_VOLUME=10` is the default on desktop and mobile. Each page load caps any
