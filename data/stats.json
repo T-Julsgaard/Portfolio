@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-29T13:29:12.614Z",
+  "generatedAt": "2026-12-29T22:42:03.951Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 2,
-    "month": 422,
-    "year": 3644,
-    "total": 3686,
+    "today": 81,
+    "month": 562,
+    "year": 3784,
+    "total": 3826,
     "currentStreak": 2,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3604,
+      "commits": 3744,
       "issues": 2,
       "pullRequests": 10,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 2,
-    "month": 413,
-    "year": 3604,
-    "total": 3642
+    "today": 81,
+    "month": 553,
+    "year": 3744,
+    "total": 3782
   },
   "calendar": [
     {
@@ -2112,8 +2112,8 @@
     },
     {
       "date": "2026-12-11",
-      "count": 58,
-      "level": "FIRST_QUARTILE",
+      "count": 75,
+      "level": "SECOND_QUARTILE",
       "weekday": 5
     },
     {
@@ -2124,8 +2124,8 @@
     },
     {
       "date": "2026-12-13",
-      "count": 0,
-      "level": "NONE",
+      "count": 44,
+      "level": "FIRST_QUARTILE",
       "weekday": 0
     },
     {
@@ -2220,8 +2220,8 @@
     },
     {
       "date": "2026-12-29",
-      "count": 1,
-      "level": "FIRST_QUARTILE",
+      "count": 80,
+      "level": "SECOND_QUARTILE",
       "weekday": 2
     }
   ],
@@ -2231,13 +2231,13 @@
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60045023,
-        "percent": 82.3
+        "bytes": 60081092,
+        "percent": 82
       },
       {
         "name": "JavaScript",
-        "bytes": 6802277,
-        "percent": 9.3
+        "bytes": 7081210,
+        "percent": 9.7
       },
       {
         "name": "Python",
@@ -2251,7 +2251,7 @@
       },
       {
         "name": "CSS",
-        "bytes": 735435,
+        "bytes": 746003,
         "percent": 1
       },
       {
@@ -2304,16 +2304,16 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-29T11:34:20Z",
+      "pushedAt": "2026-12-29T22:26:46Z",
       "language": "HTML"
     },
     "featured": [
       {
         "name": "Chess-Review",
-        "description": "Free, open source chess game review. [2000+ daily users]",
+        "description": "Free, open source chess game review. [3000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-28T23:28:50Z",
+        "pushedAt": "2026-12-29T22:11:48Z",
         "stars": 44,
         "language": "JavaScript"
       },
@@ -2336,13 +2336,22 @@
         "language": "Python"
       },
       {
-        "name": "danish-wind-mapper",
-        "description": "A Python application for visualizing Denmark's wind energy infrastructure on an interactive HTML map, including turbine locations, ownership data, and related metadata.",
-        "url": "https://github.com/T-Julsgaard/danish-wind-mapper",
-        "homepageUrl": "https://t-julsgaard.github.io/danish-wind-mapper/wind-asset-map/Interactive_wind_map_preview.html",
-        "pushedAt": "2026-08-13T19:58:36Z",
+        "name": "Utilr",
+        "description": "if you want better tools, try utilr",
+        "url": "https://github.com/T-Julsgaard/Utilr",
+        "homepageUrl": "https://t-julsgaard.github.io/Utilr/",
+        "pushedAt": "2026-11-16T18:32:17Z",
         "stars": 0,
-        "language": "HTML"
+        "language": "JavaScript"
+      },
+      {
+        "name": "cairn-protocol",
+        "description": "An open protocol for sharing AI-assisted mathematics research: a record format (CRRP) for problems, attempts, dead ends and evidence, plus a reference registry with an MCP server for agents.",
+        "url": "https://github.com/T-Julsgaard/cairn-protocol",
+        "homepageUrl": null,
+        "pushedAt": "2026-12-08T21:29:01Z",
+        "stars": 0,
+        "language": "JavaScript"
       }
     ]
   },
