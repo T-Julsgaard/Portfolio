@@ -2,6 +2,17 @@
 
 Deep reference for the camera journey over the portrait-as-terrain. Read this before touching the path, docking/departing, flight styles, the auto tour, or the fullscreen toggle.
 
+## Zooming in on Thomas
+
+On Welcome, `welcomeZoomFrame(F)` finds the angles to the top and bottom of the figure's padded click
+area. At maximum zoom the camera aims halfway between them. The 2.8× limit drops only when needed
+to fit that area within 94% of the usable height, leaving room for idle drift.
+
+`frame()` smooths `dockZoom` before aiming. Pitch follows the fraction of the field of view removed
+by zooming, from zero at 1× to the full correction at the limit. Drag and cursor sway remain separate
+offsets. The correction belongs to `welcome.F`, so it disappears with the Welcome page. The station,
+flight path and other pages keep their existing framing.
+
 ## 2026-12-29: one station, pages that turn into each other
 
 This supersedes every description of flights, travel styles, stop-to-stop poses and the visible

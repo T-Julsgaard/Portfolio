@@ -3606,6 +3606,21 @@ function resetDockLook(instant=false){
    dockZoom divides the docked FOV; smoothed toward dockZoomT each frame,
    eased back to 1 on every departure/exit so flights always fly at the tuned FOV. */
 let dockZoom=1,dockZoomT=1; const DOCK_ZOOM_MAX=2.8;
+function welcomeZoomFrame(F){
+  // The figure's hit box includes a little padding. Centre its angular extent at full zoom.
+  const me=F.btns.find(b=>b.kind==='me');
+  const top=Math.atan2((me.cy+me.hh)*F.f,F.dist), bottom=Math.atan2((me.cy-me.hh)*F.f,F.dist);
+  let usable=0.94; // leave room for camera drift
+  if(MOBILE_UI){
+    // offsetTop ignores the navigation bar's slide-in transform and includes the safe area.
+    const music=document.getElementById('music');
+    const inset=Math.max(music.offsetTop+music.offsetHeight,innerHeight-mobileNav.offsetTop);
+    usable*=Math.max(0.1,1-2*inset/innerHeight);
+  }
+  const halfFov=Math.atan(Math.tan((top-bottom)/2)/usable);
+  const fit=THREE.MathUtils.degToRad(JOURNEY_FOV/2)/halfFov;
+  return {pitch:(top+bottom)/2,max:Math.max(1,Math.min(DOCK_ZOOM_MAX,fit))};
+}
 const wrapAng=a=>{ while(a>Math.PI)a-=2*Math.PI; while(a<-Math.PI)a+=2*Math.PI; return a; };
 function asciiSafe(s){ // transliterate what the helvetiker 3D font lacks; the HTML panel keeps the original text
   return s.replace(/[—–]/g,'-').replace(/·/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"')
@@ -6076,6 +6091,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
   clearWelcomeKeyNav();
   welcome.active=false; welcome.F=null; welcome.pool=null; welcome.banner=null; welcome.calCells=null;
   if(isWelcome){ const F0=facets[0]; const rb=reserveWelcomeBanner(F0);
+    F0.zoomFrame=welcomeZoomFrame(F0);
     reserved=rb.reserved; welcome.pool=rb.pool; welcome.active=true; welcome.F=F0;
     welcome.calCells=F0.lay.calCells; welcome.calHW=F0.lay.calHW; welcome.calHH=F0.lay.calHH; }
   /* partition pass 2: each facet claims its letter glyphs exclusively (nearest to its anchor) */
@@ -8464,6 +8480,11 @@ function frame(){
   const dt=Math.min(0.05,clock.getDelta()), now=performance.now();
   updateIntroReveal(now);
 
+  // Update once before aiming so pitch and FOV follow the same smoothed wheel/pinch zoom.
+  const zoomFrame=welcome.F&&welcome.F.zoomFrame;
+  if(zoomFrame) dockZoomT=Math.min(dockZoomT,zoomFrame.max);
+  dockZoom+=(dockZoomT-dockZoom)*Math.min(1,dt*7);
+  if(Math.abs(dockZoom-dockZoomT)<1e-4) dockZoom=dockZoomT; // settle exactly for idle-skip
 
   if(uiState==='overview'){
     if(progActive){
@@ -8530,7 +8551,9 @@ function frame(){
         const yawOffset=Math.max(-DOCK_LOOK_YAW,Math.min(DOCK_LOOK_YAW,dockLookYaw-(cursorSway?lookTX*0.05:0)));
         const pitchOffset=Math.max(-DOCK_LOOK_PITCH,Math.min(DOCK_LOOK_PITCH,dockLookPitch-(cursorSway?lookTY*0.04:0)));
         const cy=stopFacets.yaw0+freeYaw+yawOffset;
-        const cp=Math.max(-1.25,Math.min(1.25,stopFacets.pitch0+freePitch+pitchOffset));
+        const zoomPitch=zoomFrame&&zoomFrame.max>1
+          ?zoomFrame.pitch*Math.min(1,(1-1/dockZoom)/(1-1/zoomFrame.max)):0;
+        const cp=Math.max(-1.25,Math.min(1.25,stopFacets.pitch0+freePitch+zoomPitch+pitchOffset));
         const ccp=Math.cos(cp);
         _fwd.set(ccp*Math.cos(cy),ccp*Math.sin(cy),Math.sin(cp));
         _pd.position.copy(camera.position); _pd.up.set(0,0,1);
@@ -8559,8 +8582,6 @@ function frame(){
      above set from its own eased transition progress — so they move in lockstep with the camera.
      The docked scroll-zoom (v63) divides in on top: its target snaps back to 1 on every
      departure/exit, so the ease-out rides the same frames as the flight. */
-  dockZoom+=(dockZoomT-dockZoom)*Math.min(1,dt*7);
-  if(Math.abs(dockZoom-dockZoomT)<1e-4) dockZoom=dockZoomT; // settle exactly (idle-skip needs a stable FOV)
   camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; camera.updateProjectionMatrix();
   bloom.strength=baseBloom.strength*(1-journeyT)*(processingAuto?Math.max(0,journeyT):processingBlend);
   bloom.radius=baseBloom.radius*(1-journeyT);
@@ -9053,6 +9074,7 @@ function resizePortfolio(forceReflow=false){
     return;
   }
   camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(MOBILE_UI&&welcome.F) welcome.F.zoomFrame=welcomeZoomFrame(welcome.F);
   frontPos2.z=midZ+overviewDistance(camera.aspect);
   if(enter3D.cells){ placeEnter(); enter3D.dirty=true; if(!enter3D.fits&&enter3D.its) enterDrop(); syncEnterButton(); }
   _dummy.position.copy(frontPos2); _dummy.up.set(0,1,0); _dummy.lookAt(faceCenter); _dummy.updateMatrixWorld(); exploreQuat.copy(_dummy.quaternion);

@@ -85,6 +85,10 @@ Opening the sheet pushes a `pf:'sheet'` history entry. Browser/Android Back clos
 
 ## Scene framing
 
+Pinching on Welcome moves the camera's aim up to Thomas as the view narrows. `welcomeZoomFrame()`
+reserves equal space above and below him using the larger of the music and navigation insets.
+Recalculate this limit on height changes too, even when the layout itself stays in place.
+
 Desktop keeps its authored fit exactly. Mobile uses a separate scale path inside `assembleStop()`:
 
 - Welcome and non-timeline gallery covers fit height first. Their wide composition may extend beyond the screen and is explored by drag/swipe; the sheet supplies the complete readable/semantic version.

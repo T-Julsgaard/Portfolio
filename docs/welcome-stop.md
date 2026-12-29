@@ -1,5 +1,8 @@
 # Welcome stop (live GitHub data, mini-me, section nav, commit banner)
 
+The figure's `kind:'me'` click area also defines where wheel and pinch zoom finish. Keep it centred
+on the resting figure. The camera uses those fixed bounds through every dance (see `journey.md`).
+
 ## 2026-12-29: the figure has a body, and does things when clicked
 
 The figure (`WFIG.scene`) has joints, and all of its movement goes through them. The old
