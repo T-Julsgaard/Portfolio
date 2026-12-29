@@ -17,8 +17,9 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   towards the visitor). Nothing stretches, squashes or bends like rubber. His hands keep their shape: open hands,
   fingers and a V at the eyes were all rejected.
 - **Poses.** `figPose(R,P)` turns a few named numbers (listed above the function) into positions. All are 0
-  at rest, so an empty pose is exactly the assembled picture. Arms go in front: body cells behind a moving arm, and a
-  rim of one cell, fade out (`figCovered`).
+  at rest, so an empty pose is exactly the assembled picture. For both dances and cursor poses, `figArmRows` indexes
+  the final arm positions by height. `figArmShade` dims only body glyphs within one cell of arm ink, keeping at least
+  18% opacity. Erasing neighbouring cells or masking an entire arm bone left a black outline across the shirt.
 - **Moves are key poses.** `figKeys(K,t)` plays `[second, seconds the move takes, pose]`: he snaps into a pose
   (0.1 to 0.2 s, a hair too far, `figSnap`) and holds it. `figMir()` gives the same pose on the other side. Do not go
   back to sine-driven bodies; the holds are what gives him character.
@@ -50,8 +51,7 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 - **He leaves and comes back himself.** When the page turns, his characters become the small Thomas instead of new text, and
   on the way back `figure.wait` keeps his place empty until the small one has landed in it (clicks do nothing until then).
   Both must stay the same picture: a change to `WFIG.scene`, its grid or `figRig` also changes the small one. See `small-thomas.md`.
-- **Pop** switches `figCovered` off (`R.cover=false`): with it, the rim hidden around his lifted arms looked like dents in
-  his armpits. The swelling reaches up to the shoulders for the same reason.
+- **Pop** switches arm shading off (`R.cover=false`) while the cells move independently.
 - **Checking a dance.** Evaluate the block from `figS` to `FIG_FIRST` on an empty page and draw 40 moments of it
   side by side on a canvas; poses that do not read as a still do not read in motion.
 - **Adding one.** An entry `{s, joints, go(R,t,o)}` in `FIG_FX` plus its name in `FIG_FIRST`. It must start and end at
@@ -84,6 +84,10 @@ more resistance (twice), a hand that goes out for the cursor, no turning head, s
   up with his hands on his hips (`flop`). Only at cursors within 7.5 units of the middle, so he does not dive into the columns. In the air his height
   and roll are set exactly, not eased; `catTrunk` undoes the roll, so `catArm` works lying down too. To see it every time while testing,
   make `catDares` return true.
+- **Direction.** Crossing him during the backstep, crouch or wind-up makes him choose the other hand and aim again.
+  At takeoff `catPlan` uses the current cursor position and limits his travel to the space between him and the target.
+  If there is no room he returns to ready. The hands reach towards that target from takeoff and can follow a nearby
+  pointer ahead of him. Once launched he can miss. Prediction is reserved for the short snatch and cannot reverse sides.
 - **The real cursor cannot be moved or held by a page.** It is only hidden (`html.cat-held`), and `#cat-cur` is drawn in his
   fist. The mouse keeps moving the real one. Pointer lock would hold it for real, but needs a click first and shows the browser's
   "press Esc" notice, so it is not used. The drawn arrow is the standard Windows one (black on a Mac); a visitor's own
