@@ -4403,7 +4403,7 @@ function buildWelcomeLayout(){
   const inSide=it=>!!(it.welcomeSide||it.ws);
   const side={items:items.filter(inSide), w:fullW, h:maxY-minY, btns, sideCols};
   const ret={items:items.filter(it=>!inSide(it)), w:fullW, h:maxY-minY, calCells, calHW:WCAL_CW*0.55, calHH:WCAL_CH*0.55,
-          bannerCX:calShiftX-cx, bannerCY:bannerCY-cy, bannerHalfW:calW/2, bannerS:WBANNER_S, typeTitle, side,
+          bannerCX:calShiftX-cx, bannerCY:bannerCY-cy, bannerHalfW:calW/2, bannerS:WBANNER_S, discoX:-cx, discoTop:titleTop-cy, typeTitle, side,
           btns:[{kind:'me',cx:-cx,cy:miTop-miH/2-cy,hw:miW/2+0.15,hh:miH/2+0.15}]}; // he can be clicked (figClick)
   if(isHtmlCal){
     ret.imgW=ncol*WCAL_CW; ret.imgH=7*WCAL_CH; ret.imgCX=calShiftX-cx; ret.imgCY=(calTop+calBot)/2+calDY-cy;
@@ -4609,6 +4609,113 @@ function initBanner(now){
     t0:now, letters:[], prep, s:WBAN_CELL*1.15};
 }
 function restoreBannerGlyphs(){ for(const rec of welcome.pool){ const m=rec.m; m.geometry=rec.geo0; m.position.copy(rec.home); m.scale.setScalar(1); m.material.opacity=1; m.visible=true; m.material.color.set(asmRestColor()); m.userData.asm=false; } }
+/* ===== THE DISCO BALL ============================================================
+   Comes with the pointing dance (FIG_FX.fever). It drops in on a chain from above the top edge of the
+   screen, is caught by the chain, bounces, swings out, starts to turn, and when it is up to speed the
+   lights go on; at the end it is reeled in again. Units are Welcome's layout units.
+   The top edge and the resting place are worked out from the camera every frame (discoPlace), so it hangs
+   right in any window: above the greeting when there is room there, otherwise beside him, past the end of
+   the greeting. The ball is a weight on a chain of length L: gravity, and when the chain is taut the part of
+   its speed that pulls on it comes back at DISCO_BOUNCE. Only the picture of the slack chain is drawn, not simulated.
+   One lattice of beams (discoBeam) turns with the ball: it places the spots of light and tells which of his
+   characters and of the greeting's one is passing over. All characters are its own (acquireGlyph) and are given back. */
+const DISCO_G=46, DISCO_BOUNCE=0.40, DISCO_WALL=9, DISCO_STEP=0.235, DISCO_WAIT=2.05, DISCO_GAPS=0.42; // WAIT: seconds before he starts to dance
+const DISCO_COLS=['#ff4f9a','#ffc93c','#4fd8ff','#a06bff','#6dff9a','#ffffff'].map(c=>new THREE.Color(c));
+const disco={mode:'off',F:null,t0:0,x:0,y:0,vx:0,vy:0,L:1,R:1.7,px:0,py:0,rx:0,ry:0,hit:0,spin:0,w:0,on:0,op:1,up:0,tiles:null,links:null,spots:null,lit:null};
+const DISCO_DOTS=[]; for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++){ const d=Math.hypot(r,c); if(d<2.3) DISCO_DOTS.push([c,r,d<0.5?1:d<1.5?0.88:0.55]); } // a spot of light is a small round halftone: across, up, size of the dot
+const discoHash=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
+const discoRing=r=>Math.max(1,Math.round(2*Math.PI*Math.cos(r*DISCO_STEP)/DISCO_STEP)); // beams in ring r
+const _dV=new THREE.Vector3(), _dC=new THREE.Color();
+function discoTopAt(F,x,px){ // layout height at which screen row px lies, straight above x
+  _dV.copy(F.anchor).addScaledVector(F.right,x*F.f).addScaledVector(F.up,10*F.f).project(camera);
+  const nx=_dV.x; _dV.set(nx,1-2*px/innerHeight,0.5).unproject(camera).sub(camera.position);
+  const k=_dV.dot(F.dir); if(k<1e-4) return 30;
+  const t=(F.anchor.x-camera.position.x)*F.dir.x+(F.anchor.y-camera.position.y)*F.dir.y+(F.anchor.z-camera.position.z)*F.dir.z;
+  _dV.multiplyScalar(t/k).add(camera.position).sub(F.anchor); return _dV.dot(F.up)/F.f;
+}
+function discoHalf(F){ // half the width of the screen at his height
+  const d=(F.anchor.x-camera.position.x)*F.dir.x+(F.anchor.y-camera.position.y)*F.dir.y+(F.anchor.z-camera.position.z)*F.dir.z;
+  return Math.tan(camera.fov*Math.PI/360)*camera.aspect*d/F.f;
+}
+function discoPlace(D){
+  const F=D.F, bar=MOBILE_UI?document.getElementById('music'):null, edge=discoTopAt(F,0,0), free=bar?discoTopAt(F,0,Math.max(0,bar.getBoundingClientRect().bottom)):edge;
+  const room=free-F.lay.discoTop, half=discoHalf(F);
+  if(D.side===undefined) D.side=room<3.4&&half>10.6; // settled once per visit, or zooming would throw it across the page
+  if(!D.side){ D.R=Math.max(0.9,Math.min(1.75,(room-0.9)/2.2)); D.rx=F.lay.discoX; D.ry=Math.max(F.lay.discoTop+0.55+D.R,Math.min(F.lay.discoTop+0.9+D.R+Math.max(0,room-5)*0.12,free-D.R-0.5)); }
+  else { D.R=1.5; D.rx=F.lay.discoX+8.7; D.ry=Math.min(F.lay.discoTop-2.05,free-D.R-0.6); }
+  D.px=D.rx; D.py=discoTopAt(F,D.rx,0)+0.7;
+}
+function discoStart(F,now){
+  const D=disco; if(D.mode==='off'){
+    Object.assign(D,{F,vx:1.5,vy:0,hit:0,spin:Math.random()*6,w:0,on:0,op:1,side:undefined}); discoPlace(D); D.x=D.px-0.1; D.y=D.py+D.R;
+    const T=String.fromCharCode(BTN_TILE+15), hide=m=>{ m.visible=false; m.material.opacity=0; return m; };
+    D.tiles=[]; const N=15; for(let r=0;r<N;r++){ const a=((r+0.5)/N-0.5)*Math.PI, n=Math.max(3,Math.round(2*N*Math.cos(a))); // rows of small mirrors
+      for(let k=0;k<n;k++) D.tiles.push({m:hide(acquireGlyph(T)),a:a+(discoHash(r,k)-0.5)*0.10,l:(k+(r&1)*0.5)/n*2*Math.PI,h:discoHash(k,r+40),y:Math.sin(a),q:Math.cos(a)}); }
+    D.links=[]; D.spots=[];
+    for(let r=-5;r<=2;r++){ const n=discoRing(r); for(let k=0;k<n;k++) if(discoHash(r,k)>DISCO_GAPS) D.spots.push({dots:DISCO_DOTS.map(()=>hide(acquireGlyph(T))),seen:false,r,k,n,c:Math.floor(discoHash(k,r)*6)}); }
+    D.lit=F.items.filter(it=>!it.me&&it.L==null&&!it.btnKind&&!it.ws).map(it=>({c:it.m.material.color,x:it.lx,y:it.ly,it})); // greeting and labels
+  }
+  D.mode='down'; D.t0=now;
+}
+function discoDrop(){ const D=disco; if(D.mode==='off') return;
+  for(const o of [...D.tiles.map(q=>q.m),...D.links,...D.spots.flatMap(q=>q.dots)]) releaseGlyph(o);
+  if(D.F.state==='hold') for(const q of D.lit) setImgColor(q.c,q.it.L);
+  D.mode='off'; D.F=D.tiles=D.links=D.spots=D.lit=null; D.on=0; glyphsDirty=renderDirty=true; }
+/* the beam nearest to the point (x,y): how much of it falls there, 0..1; its colour in discoBeam.c */
+function discoBeam(x,y){
+  const D=disco, l=Math.atan2(x-D.x,DISCO_WALL), r=Math.round(Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP); if(r<-5||r>2) return 0;
+  const n=discoRing(r), u=(l-D.spin)/(2*Math.PI)*n, k=Math.round(u), i=((k%n)+n)%n; if(discoHash(r,i)<=DISCO_GAPS) return 0;
+  const dx=(u-k), dy=Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP-r, d=Math.hypot(dx,dy); discoBeam.c=Math.floor(discoHash(i,r)*6);
+  return D.on*(1-figS(0.20,0.46,d));
+}
+function discoTint(c,x,y,k){ const b=discoBeam(x,y); if(b>0.02){ _dC.copy(DISCO_COLS[discoBeam.c]); if(inverted) _dC.multiplyScalar(0.7); c.lerp(_dC,b*k); } }
+function updateDisco(now,dt){
+  const D=disco, F=welcome.F, dancing=figure.fx===FIG_FX.fever&&figure.F===F&&!!F&&F.state==='hold'&&uiState==='journey';
+  const want=dancing&&now-figure.t0<(DISCO_WAIT+7.2)*1000;
+  if(want&&D.mode!=='down') discoStart(F,now);
+  if(D.mode==='off') return;
+  if(!want&&D.mode==='down'){ D.mode='up'; D.up=0; D.L0=D.L; }
+  const gone=D.F!==welcome.F||D.F.state!=='hold'||uiState!=='journey'; // the page is turning: be quick about it
+  if(gone) D.op-=dt/0.28; else discoPlace(D);
+  dt=Math.min(dt,0.06);
+  /* the weight on its chain */
+  const L=Math.max(0.1,D.py-D.ry); if(D.mode==='down') D.L=L; else { D.up+=dt; D.L=D.L0+0.45*Math.sin(Math.PI*Math.min(1,D.up/0.24))-20*Math.pow(Math.max(0,D.up-0.24),2); }
+  if(D.op<=0||(D.mode==='up'&&D.L<-D.R)){ discoDrop(); return; }
+  if(D.mode==='up'&&D.L<0.3){ D.y=D.py-D.L; D.x+=(D.px-D.x)*0.3; }
+  else for(let n=Math.max(1,Math.ceil(dt*240)),h=dt/n,i=0;i<n;i++){
+    D.vy-=DISCO_G*h; D.vx*=1-0.42*h; D.x+=D.vx*h; D.y+=D.vy*h;
+    const ex=D.x-D.px, ey=D.y-D.py, d=Math.hypot(ex,ey)||1e-6; if(d<=D.L) continue;
+    const ux=ex/d, uy=ey/d, v=D.vx*ux+D.vy*uy; D.x=D.px+ux*D.L; D.y=D.py+uy*D.L;
+    if(v>0){ if(!D.hit&&D.mode==='down') D.hit=now; const b=D.mode==='down'&&v>3?1+DISCO_BOUNCE:1; D.vx-=b*v*ux; D.vy-=b*v*uy; }
+  }
+  /* turning, and then the lights: they flicker on once it is up to speed */
+  const e=D.hit?(now-D.hit)/1000:0, slow=D.mode==='up'?0.4:1; D.w+=((D.hit?0.95*slow:0)-D.w)*Math.min(1,dt*2.2); D.spin+=D.w*dt;
+  const target=D.mode==='down'&&e>0.75?(e<1.0?(Math.floor(e*24)%3?0.9:0.1):1):0; D.on+=(target-D.on)*Math.min(1,dt*(target?26:9));
+  const beat=0.86+0.14*Math.cos(2*Math.PI*(now-figure.t0-DISCO_WAIT*1000-50)/420);
+  const f=D.F.f, put=(m,x,y,z)=>m.position.copy(D.F.anchor).addScaledVector(D.F.right,x*f).addScaledVector(D.F.up,y*f).addScaledVector(D.F.dir,-z*f), dim=inverted?0.72:1;
+  for(const q of D.tiles){
+    const l=q.l+D.spin, z=q.q*Math.cos(l), m=q.m; if(z<0.02){ m.visible=false; continue; }
+    const x=q.q*Math.sin(l), y=q.y; let b=0.10+0.30*Math.max(0,-0.45*x+0.6*y+0.66*z)+0.16*(q.h-0.5); // a dull grey sphere until the lamps are on
+    const a=q.a, n=z*2, rx=n*x, ry=n*Math.sin(a), rz=n*z-1; // where this mirror sends the visitor's gaze: a flash when it meets a lamp
+    let g=0, c=5; for(let i=0;i<5;i++){ const t=i*1.2566+0.5, k=0.62*Math.sin(t)*rx+0.62*Math.cos(t)*ry+0.6*rz+0.3*(q.h-0.5), w=Math.max(0,(k-0.52)/0.48); if(w>g){ g=w; c=i; } }
+    b=Math.min(1,b*(1+0.7*D.on)+0.35*g*(1-D.on)); m.material.color.setRGB(b,b,b); if(D.on>0.01&&g>0){ _dC.copy(DISCO_COLS[c]).lerp(DISCO_COLS[5],Math.max(0,g*1.5-0.7)); m.material.color.lerp(_dC,Math.min(1,g*2.4)*D.on); }
+    if(inverted) m.material.color.multiplyScalar(0.75);
+    put(m,D.x+x*D.R,D.y+y*D.R,0.6+z*0.4); m.scale.setScalar(D.R*0.185*(0.45+0.55*Math.sqrt(z))*f); m.material.opacity=D.op; m.visible=true;
+  }
+  /* the chain, link by link from the ball up: straight when taut, slung to one side when slack */
+  const dp=Math.max(0.01,Math.hypot(D.px-D.x,D.py-D.y)), tx=D.x+(D.px-D.x)/dp*D.R, ty=D.y+(D.py-D.y)/dp*D.R, cx=D.px-tx, cy=D.py-ty, len=Math.max(0.01,Math.hypot(cx,cy)), sag=D.hit&&D.mode==='down'?Math.min(1.6,0.62*Math.sqrt(Math.max(0,Math.pow(Math.max(0,D.L-D.R-0.01),2)-len*len))):0;
+  const N=cy>0?Math.min(160,Math.ceil(len/0.34)):0; while(D.links.length<N) D.links.push(acquireGlyph(D.links.length&1?'|':'o'));
+  D.links.forEach((m,i)=>{ m.visible=i<N; if(i>=N) return; const u=(i+0.3)*0.34/len; if(u>1){ m.visible=false; return; }
+    put(m,tx+cx*u+sag*Math.sin(Math.PI*u)*(D.vx>0?-1:1),ty+cy*u,0.6); m.scale.setScalar((i&1?0.34:0.42)*f); const g=(i&1?0.62:0.80)*dim; m.material.color.setRGB(g,g,g); m.material.opacity=D.op; });
+  /* spots of light on the wall behind him, faster and larger the further out they are */
+  const half=discoHalf(D.F)+2;
+  for(const q of D.spots){ const l=q.k/q.n*2*Math.PI+D.spin, cl=Math.cos(l), x=D.x+DISCO_WALL*Math.tan(l), y=D.y+DISCO_WALL*Math.tan(q.r*DISCO_STEP)/cl;
+    if(D.on<0.01||cl<0.17||Math.abs(x)>half){ if(q.seen) for(const m of q.dots) m.visible=false; q.seen=false; continue; }
+    const g=Math.min(1.9,1/cl), w=0.165*g, a=0.46*D.on*beat*D.op*figS(0.17,0.4,cl), c=DISCO_COLS[q.c]; q.seen=true;
+    q.dots.forEach((m,i)=>{ const d=DISCO_DOTS[i]; put(m,x+d[0]*w*(0.9+0.1*g),y+d[1]*w,-0.5); m.scale.setScalar(w*0.62*d[2]*f); m.material.color.copy(c).multiplyScalar(dim); m.material.opacity=a*d[2]; m.visible=a>0.01; }); }
+  if(!gone) for(const q of D.lit){ setImgColor(q.c,q.it.L); discoTint(q.c,q.x,q.y,0.85); }
+  glyphsDirty=renderDirty=true;
+}
 /* ===== THE FIGURE'S BODY AND WHAT HE DOES WHEN CLICKED ==========================
    The welcome figure has joints. Every cell of its grid belongs to a body part (figRig) and a pose
    (figPose) is a handful of numbers, all 0 at rest, so a pose of nothing is exactly the assembled
@@ -4778,15 +4885,19 @@ const FIG_FX={
     for(let i=0;i<n;i++){ const r=o.rnd[i*3], d=0.45*H.o[i], k=figS(d,d+0.85,t)*(1-figS(3.75+d,4.6+d*0.9,t)), m=Math.sin(Math.PI*k), g=1+beat;
       const x=H.x[i]*g, y=5.0+(H.y[i])*g; R.x[i]+=(x-R.x[i])*k+m*(r-0.5)*0.7; R.y[i]+=(y-R.y[i])*k; R.z[i]=R.z[i]*(1-k)+k*H.z[i]*(1+2*beat)+m*1.1;
       o.tint[i]=k*(0.80+0.2*H.z[i]); o.col[i]=FIG_RED; o.sc[i]=1+beat*0.7*k; if(k>0.5) o.ch[i]=H.c[i]; } }},
-  /* Saturday night: point at the ceiling, point at the floor, look around whether anyone saw it, turn, other arm */
+  /* A disco ball drops in (DISCO BALL above); he starts, waits with his hands on his hips until it shines, and then:
+     Saturday night: point at the ceiling, point at the floor, look around whether anyone saw it, turn, other arm */
   fever:(()=>{
     const K=[], TAU=2*Math.PI, hip={Lr:0.8,Lf:-1.62}, base={...hip,hy:-0.36,Lx:-0.42,Rx:0.42};
     const U={...base,Rr:2.5,hx:0.34,hr:-0.10,ct:0.10,ht:-0.20,Lkx:-0.2,Rkx:0.9}, D={...base,Rr:-0.50,Rf:-0.35,hx:-0.34,hr:0.10,ct:-0.08,ht:0.16,Lkx:-0.9,Rkx:0.2};
     const side=(t0,y,m)=>{ const at=(t,P,d)=>K.push([t0+t,d||0.15,{...(m?figMir(P):P),yaw:y}]);
       at(0,U); at(0.42,D); at(0.84,U); at(1.26,D); at(1.47,{...D,hy:-0.62},0.1); at(1.68,U); // the last one lands and stays
       at(2.10,{...U,ht:0.22},0.1); at(2.40,{...U,ht:-0.20},0.1); at(2.62,{...U,hx:0.02,hr:0},0.1); at(2.80,U,0.1); };
-    side(0.05,0,false); K.push([3.20,0.14,{hy:-0.3}],[3.40,0.20,{hy:-0.12,yaw:TAU/2}],[3.68,0.20,{hy:-0.12,yaw:TAU}]); side(3.98,TAU,true); K.push([7.25,0.22,{yaw:TAU}]);
-    return {s:7.55,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })(),
+    const W=DISCO_WAIT, wait={...hip,Rr:0.8,Rf:-1.62};
+    K.push([0.62,0.10,{hy:-0.5,Lr:0.75,Rr:0.75,Lf:0.5,Rf:0.5,ht:0.14}],[1.05,0.16,wait],[1.40,0.10,{...wait,ht:0.18}],[1.72,0.10,{...wait,ht:-0.14}]);
+    side(W,0,false); K.push([W+3.15,0.14,{hy:-0.3}],[W+3.35,0.20,{hy:-0.12,yaw:TAU/2}],[W+3.63,0.20,{hy:-0.12,yaw:TAU}]); side(W+3.93,TAU,true); K.push([W+7.2,0.22,{yaw:TAU}]);
+    return {s:W+7.5,lead:W,joints:true,go(R,t,o){ figPose(R,figKeys(K,t));
+      if(disco.on>0.01) for(let i=0;i<R.n;i++){ const b=discoBeam(R.x[i]+figure.bx,R.y[i]+figure.by); if(b>0.02){ o.tint[i]=0.9*b; o.col[i]=2+discoBeam.c; } } }}; })(),
   /* he runs out like sand and grows back out of the heap */
   sand:{s:4.7,go(R,t,o){
     figPose(R,{});
@@ -4817,7 +4928,7 @@ function figHeart(R){ // a filled heart with as many places as he has cells, and
 }
 /* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
    characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
-const FIG_COLS=[new THREE.Color('#ffffff'),new THREE.Color('#ff4a63')], FIG_BLEND=240;
+const FIG_COLS=[new THREE.Color('#ffffff'),new THREE.Color('#ff4a63'),...DISCO_COLS], FIG_BLEND=240;
 const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,queue:[],rounds:0,last:''};
 function figBind(F){ // a freshly assembled Welcome page
   const its=F.items.filter(it=>it.me), n=its.length;
@@ -5081,10 +5192,10 @@ const BUD_CLIPS={
       const px=x+d*0.4*c, seat=y+1.35*c, kx=i=>d?px+d*(3.9-0.5*i)*c:px+(i?1.25:-1.25)*c, ky=seat-(d?0.15:0.9)*c;
       budPose({x:px,y:seat-BUD_L.stand*c,lean:-d*0.10+0.03*k,hd:d*0.18+h,hL:[px-(d?1.6*d+0.6:2.7)*c,seat-0.6*c],hR:[px+(d?-1.6*d+0.6:2.7)*c,seat-0.6*c],kL:[kx(0),ky],kR:[kx(1),ky],lL:[0,d*0.06+0.20*Math.sin(t*2.3)],lR:[0,d*0.06+0.20*Math.sin(t*2.3+2.2)]});
       for(let i=0;i<22;i++) B.T[i]=A[i]+(B.T[i]-A[i])*m; }}; },
-  /* the dances of the big figure (FIG_FX), read off his joints: `rig` is a figure of joints only */
-  dance:(name,cut)=>{ const B=BUD, fx=FIG_FX[name], s=cut||fx.s; if(!budRig.R){ budRig.R=figRig([[12.5,35],[12.5,12],[12.5,4.2],[3.4,17],[2.2,27],[1.6,34],[21.9,17],[23.3,27],[23.5,34],[7,61],[17.8,61]].map(([c,r])=>({c,r})),WFIG.scene);
+  /* the dances of the big figure (FIG_FX), read off his joints: `rig` is a figure of joints only. He skips `lead`, the wait for the disco ball */
+  dance:(name,cut)=>{ const B=BUD, fx=FIG_FX[name], t0=fx.lead||0, s=cut||fx.s-t0; if(!budRig.R){ budRig.R=figRig([[12.5,35],[12.5,12],[12.5,4.2],[3.4,17],[2.2,27],[1.6,34],[21.9,17],[23.3,27],[23.5,34],[7,61],[17.8,61]].map(([c,r])=>({c,r})),WFIG.scene);
       budRig.o={sc:new Float32Array(11),op:new Float32Array(11),tint:new Float32Array(11),col:new Uint8Array(11),ch:[],rnd:new Float32Array(33)}; }
-    return {s,go(t){ const R=budRig.R, m=22/9.36, c=B.c; fx.go(R,t,budRig.o); const X=R.x, Y=R.y, ang=(a,b)=>Math.atan2(X[b]-X[a],Y[b]-Y[a]), wrap=v=>Math.atan2(Math.sin(v),Math.cos(v)), lean=ang(0,1), tn=Math.max(-1,Math.min(1,(R.z[3]-R.z[6])/2.3)); B.y=budStand(); B.turn=B.turnT=Math.abs(tn)<0.12?0:tn;
+    return {s,go(t){ const R=budRig.R, m=22/9.36, c=B.c; fx.go(R,t+t0,budRig.o); const X=R.x, Y=R.y, ang=(a,b)=>Math.atan2(X[b]-X[a],Y[b]-Y[a]), wrap=v=>Math.atan2(Math.sin(v),Math.cos(v)), lean=ang(0,1), tn=Math.max(-1,Math.min(1,(R.z[3]-R.z[6])/2.3)); B.y=budStand(); B.turn=B.turnT=Math.abs(tn)<0.12?0:tn;
       const arm=(sg,e)=>{ const cs=Math.cos(lean), sn=Math.sin(lean), w=1-0.68*Math.abs(tn), sx=X[1]+sg*1.18*w*cs-0.43*sn, sy=Y[1]-sg*1.18*w*sn-0.43*cs, a=Math.atan2(X[e]-sx,sy-Y[e]), b=Math.atan2(X[e+1]-X[e],Y[e]-Y[e+1]); return [a,wrap(b-a)]; };
       budPose({px:X[0]*m*0.9,py:(Y[0]-4.32)*m*0.94,lean,hd:wrap(ang(1,2)-lean)*0.9,aL:arm(-1,4),aR:arm(1,7),fL:[B.x+X[9]*m*0.8*c,B.y+(Y[9]-0.576)*m*c],fR:[B.x+X[10]*m*0.8*c,B.y+(Y[10]-0.576)*m*c]}); }}; },
   /* the small things he does while nothing happens. Each starts and ends standing */
@@ -5322,7 +5433,7 @@ function initWelcomeTypeTitle(){
   const cells=spec.cells.map(c=>{ const m=acquireGlyph('#');
     const to=new THREE.Vector3().copy(F.anchor).addScaledVector(F.right,c.x*F.f).addScaledVector(F.up,c.y*F.f);
     m.position.copy(to); m.scale.setScalar(0.01); m.material.opacity=0; m.material.color.set(inverted?GLYPH_DARK:'#ffffff'); m.visible=false;
-    return {m,to,s:c.s*F.f,key:c.key}; });
+    return {m,to,s:c.s*F.f,key:c.key,x:c.x,y:c.y}; });
   const cursor=[];
   for(let r=0;r<7;r++){ const m=acquireGlyph('#'); m.scale.setScalar(0.01); m.material.opacity=0; m.visible=false; cursor.push({m,r}); }
   welcome.typeTitle={F,holdT0:F.holdT0,spec,cells,cursor}; glyphsDirty=true;
@@ -5344,7 +5455,7 @@ function updateWelcomeTitle(now){
   for(const r of T.cells){
     const p=Math.max(0,Math.min(1,(elapsed-welcomeKeyAt(r.key))/WTW_POP)), m=r.m;
     if(p<=0){ m.visible=false; m.material.opacity=0; continue; }
-    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); m.material.opacity=p;
+    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); if(disco.on>0.01) discoTint(m.material.color,r.x,r.y,0.85); m.material.opacity=p;
     m.scale.setScalar(r.s*(0.72+0.28*easeOutCubic(p)+0.14*Math.sin(Math.PI*p)));
   }
   const lastAt=welcomeKeyAt(spec.text.length-1)+WTW_POP, cursorOn=elapsed>=0&&elapsed<lastAt+650&&((elapsed/230)|0)%2===0;
@@ -6935,6 +7046,7 @@ function updateAssembly(now,dt){
   if(stopFacets) for(const F of stopFacets.facets) updateFacet(F,now,dt);
   updateSideNav(now,dt); updateVideoPause(now,dt);
   updateWelcome(now,dt); // the commit banner waterfall (welcome stop only)
+  updateDisco(now,dt);
   for(let i=asmRetired.length-1;i>=0;i--){
     const F=asmRetired[i]; updateFacet(F,now,dt);
     if(F.state==='home'){ disposeFacetTiles(F); asmRetired.splice(i,1); }

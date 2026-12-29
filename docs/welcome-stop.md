@@ -29,6 +29,16 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   afterwards). A swell running through his body (`ripple`) was rejected. The first round follows `FIG_FIRST`; later rounds are
   shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending
   from the current pose over `FIG_BLEND` ms (clicks within 450 ms are ignored).
+- **The disco ball** (`disco`, `updateDisco`) belongs to `fever`. It falls in from above the screen on a chain, is caught,
+  bounces, swings, starts to turn; the lights flicker on and he dances (`DISCO_WAIT`, 2.05 s; he starts when it lands
+  and then waits, hands on hips; the small Thomas skips that wait through `lead`). When the dance ends, is clicked away or the page turns, it is reeled in.
+  - Works in any window: `discoTopAt()` finds the top edge of the screen through the camera each frame, and `discoPlace()`
+    hangs it above the greeting, or beside him when there is no room there (zoomed in). The side is settled once per visit.
+  - The ball is a weight on a chain of length `L` (gravity, bounce when taut); the slack chain is only drawn, not simulated.
+  - `discoBeam(x,y)` is one lattice of beams turning with the ball. It places the spots on the wall and tints his
+    characters and the greeting where a beam passes, so light and ball always agree. Spots are small halftones;
+    loose letters were tried and looked like confetti.
+  - About 2,400 own characters while it hangs (`acquireGlyph`), all given back by `discoDrop()`; none from the portrait.
 - **Checking a dance.** Evaluate the block from `figS` to `FIG_FIRST` on an empty page and draw 40 moments of it
   side by side on a canvas; poses that do not read as a still do not read in motion.
 - **Adding one.** An entry `{s, joints, go(R,t,o)}` in `FIG_FX` plus its name in `FIG_FIRST`. It must start and end at
