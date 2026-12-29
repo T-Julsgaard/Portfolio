@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-28T02:50:48.307Z",
+  "generatedAt": "2026-12-29T13:29:12.614Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 0,
-    "month": 420,
-    "year": 3642,
-    "total": 3684,
-    "currentStreak": 0,
+    "today": 2,
+    "month": 422,
+    "year": 3644,
+    "total": 3686,
+    "currentStreak": 2,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3602,
+      "commits": 3604,
       "issues": 2,
       "pullRequests": 10,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 0,
-    "month": 411,
-    "year": 3602,
-    "total": 3640
+    "today": 2,
+    "month": 413,
+    "year": 3604,
+    "total": 3642
   },
   "calendar": [
     {
@@ -2214,18 +2214,24 @@
     },
     {
       "date": "2026-12-28",
-      "count": 0,
-      "level": "NONE",
+      "count": 1,
+      "level": "FIRST_QUARTILE",
       "weekday": 1
+    },
+    {
+      "date": "2026-12-29",
+      "count": 1,
+      "level": "FIRST_QUARTILE",
+      "weekday": 2
     }
   ],
   "repos": {
     "publicCount": 18,
-    "totalStars": 43,
+    "totalStars": 44,
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60037478,
+        "bytes": 60045023,
         "percent": 82.3
       },
       {
@@ -2298,7 +2304,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-27T21:26:49Z",
+      "pushedAt": "2026-12-29T11:34:20Z",
       "language": "HTML"
     },
     "featured": [
@@ -2307,8 +2313,8 @@
         "description": "Free, open source chess game review. [2000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-24T15:47:19Z",
-        "stars": 43,
+        "pushedAt": "2026-12-28T23:28:50Z",
+        "stars": 44,
         "language": "JavaScript"
       },
       {
