@@ -144,6 +144,15 @@
   #cf-note { position:absolute; left:0; top:0; transform-origin:top left; text-align:center; color:rgba(255,255,255,0.7); letter-spacing:0.14em;
     text-transform:uppercase; pointer-events:none; white-space:nowrap; overflow:visible; }
 
+  /* the cursor while the figure on Welcome has it in his fist (HE CATCHES THE CURSOR): the real one is hidden */
+  #cat-cur { position:fixed; left:0; top:0; width:13px; height:20px; z-index:9; display:none; pointer-events:none; transform-origin:7px 13px; will-change:transform; }
+  #cat-cur path { fill:#fff; stroke:#000; stroke-width:1; stroke-linejoin:round; }
+  #cat-cur.mac > svg > path { fill:#000; stroke:#fff; }
+  #cat-cur svg { overflow:visible; display:block; }
+  #cat-cur g { transform-origin:7px 13px; } /* his fingers around it */
+  #cat-cur g path { fill:none; stroke:#000; stroke-width:2.1; }
+  #cat-cur g path + path { stroke:#b4b4b4; stroke-width:0.95; }
+  html.cat-held canvas { cursor:none !important; }
   /* contribution-calendar hover tooltip (welcome stop, v53) — GitHub-style
      "N contributions on July 12th." following the pointer over the glyph grid */
   #cal-tip { position:fixed; z-index:8; display:none; pointer-events:none;
@@ -4723,7 +4732,7 @@ function updateDisco(now,dt){
    picture. Units are layout units: x from his centre line, y up from the floor, z towards the
    visitor; angles are radians.
      whole body  x y, rot (about his middle), yaw (about the vertical), sx sy (stretch from the floor)
-     pelvis      hx hy, hr tilt, hw turn       chest  cx, ct tilt, cw turn       head  ht tilt
+     pelvis      hx hy, hr tilt, hw turn       chest  cx, ct tilt, cw turn       head  ht tilt, hl hu look aside, up
      arms L R    r raise outward (0 hanging, PI/2 level, PI up), f elbow the same way round
      legs L R    x y foot, w foot turned, kx which way a bent knee points (-1 left, 0 at the visitor, 1 right)
    L and R are the visitor's left and right. He is a RIGID figure: every part is a stiff block that turns
@@ -4740,7 +4749,7 @@ function figKeys(K,t){ // K: [[second, seconds the move takes, pose], ...]; betw
   for(const n in a) P[n]=a[n]*(1-k); for(const n in b) P[n]=(P[n]||0)+b[n]*k; return P;
 }
 function figMir(P){ const Q={}; // the same pose, other side
-  for(const n in P) Q[n[0]==='L'?'R'+n.slice(1):n[0]==='R'?'L'+n.slice(1):n]=/^(x|hx|hr|hw|cx|ct|cw|ht|rot|yaw|[LR](x|w|kx))$/.test(n)?-P[n]:P[n]; return Q; }
+  for(const n in P) Q[n[0]==='L'?'R'+n.slice(1):n[0]==='R'?'L'+n.slice(1):n]=/^(x|hx|hr|hw|cx|ct|cw|ht|hl|rot|yaw|[LR](x|w|kx))$/.test(n)?-P[n]:P[n]; return Q; }
 function figRig(list,W){ // list: [{c,r}] grid cells; W: the WFIG entry
   const G=W.grid, J=W.joints, ax=(G.cols-1)/2, X=c=>(c-ax)*W.cw, Y=r=>(G.rows-1-r)*W.ch, n=list.length;
   const R={n,W,top:Y(0),mid:Y(0)/2,cells:null,sides:null,x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),occ:new Uint8Array(96*110),hid:new Float32Array(n)};
@@ -4764,7 +4773,7 @@ function figPose(R,P){ // fills R.x R.y R.z
   const root=!!(p('rot')||p('yaw')||p('sx')||p('sy')||p('x')||p('y')), cr=cs(p('rot')), sr=sn(p('rot')), cy=cs(p('yaw')), sy=sn(p('yaw'));
   const A=R.sides&&['L','R'].map((k,i)=>{ const S=R.sides[i], q=n=>P[k+n]||0, kx=P[k+'kx'];
     return {S,r:q('r')*S.s,f:q('f')*S.s,kx:Math.max(-1,Math.min(1,kx===undefined?0.45*S.s:kx)),fx:q('x'),fy:q('y'),w:q('w')}; });
-  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw'), cx=p('cx'), ct=p('ct'), cw=p('cw'), ht=p('ht');
+  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw'), cx=p('cx'), ct=p('ct'), cw=p('cw'), ht=p('ht'), hl=p('hl'), hu=p('hu');
   if(A) for(const a of A){ const c=cs(hr), s=sn(hr), x=a.S.hip[0]; a.H=[x*c*cs(hw)+hx, R.pel+x*s+hy]; a.F=[a.S.an[0]+a.fx, a.S.an[1]+a.fy];
     const l=Math.hypot(a.S.hip[0]-a.S.an[0],a.S.hip[1]-a.S.an[1]); let dx=a.F[0]-a.H[0], dy=a.F[1]-a.H[1], d=Math.hypot(dx,dy)||0.01;
     if(d>l){ dx*=l/d; dy*=l/d; d=l; a.F=[a.H[0]+dx,a.H[1]+dy]; } // a leg is as long as it is
@@ -4782,7 +4791,8 @@ function figPose(R,P){ // fills R.x R.y R.z
         if(a.f&&q.we){ const ey=S.el[1]; c=cs(a.f*q.we); s=sn(a.f*q.we); dx=x-S.el[0]; dy=y-ey; x=S.el[0]+dx*c-dy*s; y=ey+dx*s+dy*c; }
         if(a.r&&q.ws){ c=cs(a.r*q.ws); s=sn(a.r*q.ws); dx=x-S.sh[0]; dy=y-S.sh[1]; x=S.sh[0]+dx*c-dy*s; y=S.sh[1]+dx*s+dy*c; }
       }
-      if(q.hd){ if(ht){ c=cs(ht*q.hd); s=sn(ht*q.hd); dx=x-R.neck[0]; dy=y-R.neck[1]; x=R.neck[0]+dx*c-dy*s; y=R.neck[1]+dx*s+dy*c; } }
+      if(q.hd){ if(hl||hu){ x+=((x-R.neck[0])*(cs(hl)-1)+z*sn(hl))*q.hd; y+=0.8*z*sn(hu)*q.hd; }
+        if(ht){ c=cs(ht*q.hd); s=sn(ht*q.hd); dx=x-R.neck[0]; dy=y-R.neck[1]; x=R.neck[0]+dx*c-dy*s; y=R.neck[1]+dx*s+dy*c; } }
       t=(hw+(cw-hw)*q.sp)*(1-0.8*q.hd); if(t){ dx=x; x=dx*cs(t)+z*sn(t); z=z*cs(t)-dx*sn(t); }
       if(ct&&q.sp){ c=cs(ct*q.sp); s=sn(ct*q.sp); dy=y-R.waist; dx=x; x=dx*c-dy*s; y=R.waist+dx*s+dy*c; }
       if(hr&&q.pe){ c=cs(hr*q.pe); s=sn(hr*q.pe); dy=y-R.pel; dx=x; x=dx*c-dy*s; y=R.pel+dx*s+dy*c; }
@@ -4897,13 +4907,14 @@ const FIG_LIGHT=new THREE.Color('#ffffff'), FIG_BLEND=240;
 const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,queue:[],rounds:0,last:''};
 function figBind(F){ // a freshly assembled Welcome page
   const its=F.items.filter(it=>it.me), n=its.length;
-  Object.assign(figure,{F,holdT0:F.holdT0,its,btn:F.btns.find(b=>b.kind==='me'),fx:null,greet:false,at:F.holdT0+900,from:null,hover:0,moving:false,
+  Object.assign(figure,{F,holdT0:F.holdT0,its,btn:F.btns.find(b=>b.kind==='me'),fx:null,greet:false,at:F.holdT0+900,from:null,moving:false,
     R:n?figRig(its.map(it=>({c:it.me[0],r:it.me[1]})),WFIG[welcomeFigure]||WFIG.scene):null,cur:new Float32Array(n*5),
     o:{sc:new Float32Array(n),op:new Float32Array(n),tint:new Float32Array(n),rnd:new Float32Array(n*3)}});
   if(n){ figure.bx=its[0].lx-figure.R.cells[0].x; figure.by=its[0].ly-figure.R.cells[0].y; }
 }
 function figStart(fx,now){
-  figure.from=figure.moving?figure.cur.slice():null; figure.fx=fx; figure.t0=now; figure.hover=0;
+  figure.from=figure.moving?figure.cur.slice():null; figure.fx=fx; figure.t0=now;
+  cat.P={}; catGo('calm',now); cat.next=now+fx.s*1000+1500; // a dance comes before the cursor
   const r=figure.o.rnd; for(let i=0;i<r.length;i++) r[i]=Math.random();
   glyphsDirty=renderDirty=true;
 }
@@ -4931,12 +4942,11 @@ function updateFigure(now,dt){
   const R=figure.R, o=figure.o; if(!R) return;
   if(!figure.fx&&!welcome.wavePlayed&&R.sides&&WAVE_STYLES[welcomeWave]&&now>=figure.at){ figStart(figGreeting(),now); figure.greet=true; } // one greeting per page session
   if(figure.fx&&now-figure.t0>=figure.fx.s*1000){ if(figure.greet){ welcome.wavePlayed=true; figure.greet=false; } figure.fx=null; figRest(); }
-  const want=!figure.fx&&!MOBILE_UI&&!REDUCED_MOTION&&figure.btn&&figure.btn.hover?1:0; // under the pointer he tilts his head and lifts his arms a little
-  figure.hover+=(want-figure.hover)*Math.min(1,dt*9); if(Math.abs(want-figure.hover)<0.004) figure.hover=want;
-  if(!figure.fx&&!figure.hover){ if(figure.moving) figRest(); return; }
+  const P=figure.fx?null:catPose(now,dt); // no dance: he minds the cursor
+  if(!figure.fx&&!P){ if(figure.moving) figRest(); return; }
   o.sc.fill(1); o.op.fill(1); o.tint.fill(0);
   if(figure.fx) figure.fx.go(R,Math.max(0,now-figure.t0)/1000,o);
-  else { const h=figure.hover; figPose(R,{ht:0.12*h,Lr:0.13*h,Rr:0.13*h}); }
+  else { figPose(R,P); if(cat.st==='fall'){ let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; } } // never through the floor
   const k=figure.from?figS(0,FIG_BLEND,now-figure.t0):1, from=figure.from, cur=figure.cur, hide=Math.min(1,dt*18), f=F.f;
   for(let i=0;i<R.n;i++){
     const it=figure.its[i], m=it.m, j=i*5; R.hid[i]+=((figCovered(R,i)?1:0)-R.hid[i])*hide;
@@ -4951,6 +4961,139 @@ function updateFigure(now,dt){
   figure.moving=true; glyphsDirty=renderDirty=true;
 }
 const FIG_INK=new THREE.Color('#000000');
+/* ===== HE CATCHES THE CURSOR ====================================================
+   On Welcome he follows the cursor with his eyes, and when it comes within reach he snatches at it. A page
+   cannot move or hold the real cursor. So while he has it the real one is hidden (html.cat-held) and a drawn
+   one (#cat-cur) sits in his fist; the mouse still moves the real one, and how far it has got from the
+   place of the catch (cat.gx, cat.gy) is the pull: he leans against it, skids along, and loses it when the pull
+   passes CAT_PULL pixels or his grip has worn out. The drawn cursor then shoots to where the real one is.
+   Never a trap: he hands it back by himself after CAT_BORED seconds, a click frees it at once (and is a click on
+   him), and leaving the scene, the window or the page does too (catDrop).
+   States (cat.st): calm, ready, wind, snatch, miss, huff, held, give, loose, fall. Mouse only. */
+const CAT_REACH=3.05, CAT_PULL=240, CAT_BORED=3.3, CAT_STEM=[7,13]; // reach: shoulder to fist, layout units; stem: where he holds it, px from its tip
+const catEl=document.createElement('div'); catEl.id='cat-cur'; catEl.setAttribute('aria-hidden','true');
+catEl.innerHTML='<svg width="13" height="20" viewBox="0 0 13 20"><path d="M.5.5v16.2l3.8-3.6 2.4 5.7 2.5-1.1-2.4-5.5h5.3z"/><g><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/></g></svg>'; document.body.appendChild(catEl); const catFingers=catEl.querySelector('g');
+if(/Mac/.test(navigator.platform)) catEl.classList.add('mac');
+const cat={on:false,x:0,y:0,vx:0,vy:0,mt:0, st:'calm',t0:0,next:0,wait:0.45,miss:0,caught:0, k:1,el:[0,0],P:{},Q:{},aim:null,aimT:0,
+  cur:'',gx:0,gy:0,grip:1,ox:0,oy:0,sx:0,sy:0,rot:0,flyT:0,fx:0,fy:0,dir:1,pull:0,dog:0,hands:null,R:null};
+const CAT_HIPS={Lr:0.8,Lf:-1.62,Rr:0.8,Rf:-1.62};
+/* it slipped out: he staggers back (to the left; figMir for the other side), looks at his empty hands, shrugs */
+const CAT_LOOSE=[[0,0.12,{hx:-0.55,ct:0.24,ht:0.2,hy:-0.2,Lr:1.7,Rr:1.9,Lf:0.5,Rf:0.5,Rx:0.3,Ry:0.7,Lx:-0.7}],[0.26,0.14,{hx:-0.3,ct:-0.10,hy:-0.3,Lr:1.1,Rr:1.2,Lf:0.4,Rf:0.4,Lx:-0.7}],
+  [0.55,0.16,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,hu:-0.8}],[0.85,0.10,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,hu:-0.8,ht:0.16}],[1.10,0.14,{Lr:0.55,Rr:0.55,Lf:1.15,Rf:1.15,ht:-0.14,hy:-0.08}],[1.62,0.2,{}]];
+/* it was torn away: he goes over like a plank, lies there, hops up, hands on his hips */
+const CAT_FALL=[[0,0.12,{Lr:1.2,Rr:2.6,Lf:0.9,Rf:0.5,Rx:0.9,Ry:0.35,ht:0.2}],[0.20,0.14,{Lr:0.1,Rr:2.4,Rf:0.4,Rx:0.5,Lx:0.1}],[0.56,0.10,{Rr:0.15}],[1.00,0.12,{Rr:0.15,ht:-0.3}],
+  [1.42,0.14,{Ly:0.9,Ry:0.9,Lkx:-0.7,Rkx:0.7}],[1.74,0.12,{hy:-0.8,Lr:0.8,Rr:0.8}],[1.95,0.16,CAT_HIPS],[2.20,0.10,{...CAT_HIPS,ht:0.18}],[2.40,0.10,{...CAT_HIPS,ht:-0.18}],[2.75,0.2,{}]];
+const catGo=(st,now)=>{ cat.st=st; cat.t0=now; };
+function catPoint(x,y){ // a place on the screen in his own units: x from his centre line, y up from the floor
+  const F=figure.F; _hRay.set((x/innerWidth)*2-1,-(y/innerHeight)*2+1,0.5).unproject(camera).sub(camera.position).normalize();
+  const d=_hRay.dot(F.dir); if(d<1e-4) return null; const t=_hP.copy(F.anchor).sub(camera.position).dot(F.dir)/d; if(t<=0) return null;
+  _hP.copy(camera.position).addScaledVector(_hRay,t).sub(F.anchor); return [_hP.dot(F.right)/F.f-figure.bx,_hP.dot(F.up)/F.f-figure.by]; }
+function catScreen(x,y){ const F=figure.F; _hP.copy(F.anchor).addScaledVector(F.right,(figure.bx+x)*F.f).addScaledVector(F.up,(figure.by+y)*F.f).project(camera);
+  return [(_hP.x+1)/2*innerWidth,(1-_hP.y)/2*innerHeight]; }
+function catFist(k){ let x=0,y=0; const H=cat.hands[k], R=figure.R; for(const i of H){ x+=R.x[i]; y+=R.y[i]; } return [x/H.length,y/H.length]; }
+function catTrunk(R,P,x,y,back){ // where the pose P carries a point of his chest, or (back) which point it carried here
+  const c=Math.cos(P.ct||0), s=Math.sin(P.ct||0)*(back?-1:1), ox=(P.x||0)+(P.hx||0)+(P.cx||0), oy=(P.y||0)+(P.hy||0);
+  if(back){ x-=ox; y-=oy; } const dy=y-R.waist, r=[x*c-dy*s,R.waist+x*s+dy*c]; if(!back){ r[0]+=ox; r[1]+=oy; } return r; }
+function catArm(R,P,k,tx,ty){ // turns shoulder and elbow of arm k (0 L, 1 R) so that his fist is at tx,ty
+  const S=R.sides[k], n=k?'R':'L', [x,y]=catTrunk(R,P,tx,ty,true), dx=x-S.sh[0], dy=y-S.sh[1], H=cat.rest[k], wrap=(a,lo)=>{ while(a<lo) a+=2*Math.PI; while(a>=lo+2*Math.PI) a-=2*Math.PI; return a; };
+  const ux=S.el[0]-S.sh[0], uy=S.el[1]-S.sh[1], vx=H[0]-S.el[0], vy=H[1]-S.el[1], a=Math.hypot(ux,uy), b=Math.hypot(vx,vy), d=Math.max(Math.abs(a-b)+0.3,Math.min(a+b-0.01,Math.hypot(dx,dy)));
+  const D=Math.acos(Math.max(-1,Math.min(1,(d*d-a*a-b*b)/(2*a*b)))); let best=-1e9;
+  for(const e of [-1,1]){ // the elbow hangs down and away from him, and does not flip for nothing
+    const f=e*D+Math.atan2(uy,ux)-Math.atan2(vy,vx), c=Math.cos(f), s=Math.sin(f), r=Math.atan2(dy,dx)-Math.atan2(uy+vx*s+vy*c,ux+vx*c-vy*s);
+    const ex=ux*Math.cos(r)-uy*Math.sin(r), ey=ux*Math.sin(r)+uy*Math.cos(r), score=-ey+0.5*S.s*ex+(cat.el[k]===e?0.4:0);
+    if(score>best){ best=score; P[n+'r']=wrap(r*S.s,-2.2); P[n+'f']=wrap(f*S.s,-Math.PI); cat.pick=e; } }
+  cat.el[k]=cat.pick; return P; }
+function catLean(ux,uy,n,hop){ // a lunge towards (ux,uy), n = 0..1
+  const P={hx:0.55*ux*n,cx:0.15*ux*n,ct:-0.30*ux*n,ht:-0.10*ux*n,hy:(uy<0?1.9*uy:0)*n-0.18*n,Lkx:-0.8,Rkx:0.8}; P[ux>0?'Rx':'Lx']=0.9*ux*n; if(hop&&uy>0) P.y=0.9*uy*n; return P; }
+function catReach(R,k,tx,ty,hop){ // the smallest lunge that gets fist k there; off: what is still missing
+  const S=R.sides[k], dx=tx-S.sh[0], dy=ty-S.sh[1], d=Math.hypot(dx,dy)||1;
+  for(let n=0;;n+=0.125){ const P=catLean(dx/d,dy/d,n,hop), s=catTrunk(R,P,...S.sh), off=Math.hypot(tx-s[0],ty-s[1])-CAT_REACH; if(off<=0||n>=1) return {P,n,off:Math.max(0,off),ux:dx/d,uy:dy/d}; } }
+function catPose(now,dt){ // what he does about the cursor while no dance plays; null: he just stands there
+  const R=figure.R; if(MOBILE_UI||REDUCED_MOTION||!R.sides) return null;
+  if(cat.R!==R){ cat.R=R; cat.P={}; cat.hands=[0,1].map(k=>R.cells.map((q,i)=>q.arm===k&&q.r>=35?i:-1).filter(i=>i>=0)); // his fists
+    cat.rest=cat.hands.map(H=>H.reduce((s,i)=>[s[0]+R.cells[i].x/H.length,s[1]+R.cells[i].y/H.length],[0,0])); catGo('calm',now); }
+  if(now-cat.mt>50){ const e=Math.exp(-dt*22); cat.vx*=e; cat.vy*=e; }
+  const free=cat.on&&!dragging&&!moreOpen&&!autoTour&&!inspectActive()&&(welcome.wavePlayed||!WAVE_STYLES[welcomeWave]); camera.updateMatrixWorld();
+  const p=free?catPoint(cat.x+CAT_STEM[0],cat.y+CAT_STEM[1]):null, speed=Math.hypot(cat.vx,cat.vy), sm=figS;
+  let t=(now-cat.t0)/1000, Q={}, rate=14, eye=p, shake=0; const go=st=>{ catGo(st,now); t=0; };
+  if(cat.cur==='held'&&!p) catDrop();
+  if(!p&&/ready|wind|snatch|miss|huff/.test(cat.st)) go('calm');
+  if(p&&/calm|ready/.test(cat.st)&&Math.abs(p[0])>0.35) cat.k=p[0]>0?1:0;
+  const near=p?catReach(R,cat.k,p[0],p[1],true):null;
+  if(cat.st==='calm'&&near&&near.off<0.7&&now>=cat.next){ go('ready'); cat.wait=0.45; cat.miss=0; cat.aim=null; }
+  if(cat.st==='ready'){
+    if(near.off>1.6){ go('calm'); cat.aim=null; }
+    else {
+      if(!cat.aim||now-cat.aimT>110){ cat.aim=p; cat.aimT=now; } // he corrects his aim in little jerks
+      const q=catReach(R,cat.k,cat.aim[0],cat.aim[1],false), S=R.sides[cat.k]; Q=catLean(q.ux,q.uy,0.45*q.n,false);
+      const s=catTrunk(R,Q,...S.sh), d=Math.hypot(cat.aim[0]-s[0],cat.aim[1]-s[1]), l=Math.min(2.3,Math.max(1.2,d*0.62))/(d||1);
+      catArm(R,Q,cat.k,s[0]+(cat.aim[0]-s[0])*l,s[1]+(cat.aim[1]-s[1])*l); Q[cat.k?'Lr':'Rr']=0.38; Q[cat.k?'Lf':'Rf']=0.35; rate=24;
+      if(t>=cat.wait&&near.off<=0.05) go('wind');
+    } }
+  if(cat.st==='wind'){ const s=R.sides[cat.k].sh; Q={ct:0.10*near.ux,hx:-0.15*near.ux,hy:-0.4,Lkx:-0.8,Rkx:0.8}; catArm(R,Q,cat.k,s[0]+near.ux*1.0,s[1]+near.uy*1.0-0.5); rate=30; if(t>=0.12) go('snatch'); }
+  if(cat.st==='snatch'){
+    if(t<0.10||!cat.aim) cat.aim=catPoint(cat.x+CAT_STEM[0]+Math.max(-60,Math.min(60,cat.vx*0.07)),cat.y+CAT_STEM[1]+Math.max(-60,Math.min(60,cat.vy*0.07)))||p; // where it will be
+    const q=catReach(R,cat.k,cat.aim[0],cat.aim[1],true); Q=q.P; catArm(R,Q,cat.k,cat.aim[0],cat.aim[1]); Q[cat.k?'Lr':'Rr']=0.75; Q[cat.k?'Lf':'Rf']=0.3; rate=42; cat.Q=Q;
+    if(t>=0.12){ const h=catScreen(...catFist(cat.k)), off=Math.hypot(h[0]-cat.x-CAT_STEM[0],h[1]-cat.y-CAT_STEM[1]), u=catScreen(0,1)[1]-catScreen(0,2)[1];
+      if(off<Math.max(15,0.8*u)) catTake(now,h); else if(t>=0.2){ go('miss'); cat.miss++; } } }
+  if(cat.st==='miss'){ Q={...cat.Q,y:0}; rate=26; if(t>=0.26){ go(cat.miss>=3?'huff':'ready'); cat.wait=0.3+0.5*Math.random(); if(cat.miss>=3) cat.miss=0; } }
+  if(cat.st==='huff'){ Q={...CAT_HIPS,ht:t>0.3?0.16*figTick((t-0.3)*9):0}; rate=26; if(t>=1.1) go('ready'); }
+  if(cat.st==='held'&&cat.cur==='held'){
+    t=(now-cat.t0)/1000; const dx=cat.x-cat.gx, dy=cat.gy-cat.y, d=Math.hypot(dx,dy), s=d/CAT_PULL, c=Math.min(1,s), ux=d>4?dx/d:0, uy=d>4?dy/d:0, w=sm(0.06,0.24,s), sg=cat.k?1:-1;
+    cat.pull=s; if(Math.abs(ux)>0.25) cat.dir=ux>0?1:-1;
+    cat.grip-=dt*(0.12+1.6*s*s+0.0005*speed); // tugging steadily, yanking and shaking all help
+    const skid=sm(0.5,1,c), P={ct:0.26*ux*c,hx:-0.38*ux*c,hy:-0.45*c+(uy<0?0.6*uy*c:0),ht:0.20*ux*c,x:ux*1.1*skid,y:uy>0?1.0*uy*skid:0,Lkx:-0.8,Rkx:0.8}; // against the pull, then dragged along by it
+    P.Rx=ux>0?0.8*c:0.35*c; P.Lx=ux>0?-0.35*c:-0.8*c; if(P.y>0.15){ P.Ly=0.35+0.3*Math.sin(now*0.021); P.Ry=0.35-0.3*Math.sin(now*0.021); }
+    const pull=0.5+2.0*Math.tanh(1.5*s), hx=(2.35*sg)*(1-w)+(1.15*sg+ux*pull)*w, hy=8.1*(1-w)+(6.5+uy*pull)*w; // nobody pulls: he holds it up and looks at it
+    Q=P; catArm(R,Q,cat.k,hx,hy); if(w>0.5) catArm(R,Q,1-cat.k,hx-0.25*sg,hy-0.45); else if(!w&&t>0.7) Q.ht=-0.14*sg*Math.sign(Math.sin(t*4.2)); // the other hand helps
+    rate=20; shake=0.045*c*w; eye=[hx,hy];
+    if((s>=1&&t>0.3)||s>2||cat.grip<=0) catLoose(now,speed>700||s>1.25); else if(t>CAT_BORED&&s<0.22) go('give');
+    t=(now-cat.t0)/1000;
+  }
+  if(cat.st==='give'){ const sg=cat.k?1:-1; Q={ct:-0.10*sg,ht:t>0.3?-0.18*sg:0}; catArm(R,Q,cat.k,sg*4.1,7.0); rate=22; eye=p; // there you go
+    if(t>=0.28&&cat.cur==='held') catFly(now); if(t>=0.95){ go('calm'); catRest(now,7000); } }
+  if(cat.st==='loose'||cat.st==='fall'){
+    const fall=cat.st==='fall', K=fall?CAT_FALL:CAT_LOOSE; Q=figKeys(K,t); rate=45; eye=null;
+    if(fall){ const low=1.62-R.mid; // the same fall as the somersault's
+      if(t<1.44){ const f=Math.max(0,Math.min(1,(t-0.08)/0.46)), b=(t-0.54)/0.26, b2=(t-0.80)/0.16; Q.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); Q.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
+      else { const u=Math.min(1,(t-1.44)/0.32); Q.rot=Math.PI/2*(1-u); Q.y=low*(1-u)+5.2*u*(1-u); } }
+    if(cat.dir<0) Q=figMir(Q); if(t>=K[K.length-1][0]+0.25){ go('calm'); catRest(now,3500); } }
+  if(eye){ const dx=eye[0], dy=eye[1]-8.3, w=1-sm(7,16,Math.hypot(dx,dy)); Q.hl=0.85*w*Math.tanh(dx/3); Q.hu=0.7*w*Math.tanh(dy/3); if(cat.st==='calm') Q.ht=-0.07*w*Math.tanh(dx/3); } // he looks at it
+  const P=cat.P, k=1-Math.exp(-dt*rate); let alive=cat.st!=='calm';
+  for(const n in Q) if(P[n]===undefined) P[n]=0;
+  for(const n in P){ P[n]+=((Q[n]||0)-P[n])*k; if(Math.abs(P[n])>0.004) alive=true; else if(!Q[n]) delete P[n]; }
+  if(!alive) return null;
+  return shake?{...P,ct:(P.ct||0)+shake*Math.sin(now*0.13),hx:(P.hx||0)+0.6*shake*Math.sin(now*0.17+1)}:P;
+}
+function catRest(now,ms){ cat.next=now+ms*Math.min(3,1+0.35*cat.caught); } // the more often he had it, the longer he leaves it alone
+function catTake(now,h){
+  catGo('held',now); cat.cur='held'; cat.caught++; cat.gx=cat.x; cat.gy=cat.y; cat.grip=1; cat.pull=0; cat.ox=cat.x-h[0]; cat.oy=cat.y-h[1]; cat.rot=0; cat.dir=cat.k?1:-1;
+  document.documentElement.classList.add('cat-held'); hideCalTip(); if(stopFacets) for(const F of pageFacets()) for(const b of F.btns) b.hover=!!b.kf;
+  clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,9000); // whatever happens to the drawing, the cursor comes back
+}
+function catFly(now){ catFingers.style.display='none'; cat.cur='fly'; cat.flyT=now; cat.fx=cat.sx; cat.fy=cat.sy; }
+function catLoose(now,torn){ catGo(torn?'fall':'loose',now); catFly(now); }
+function catDrop(){ // the real cursor is back, this instant
+  clearTimeout(cat.dog); if(!cat.cur) return; cat.cur=''; if(cat.st==='held'||cat.st==='give'){ catGo('calm',performance.now()); catRest(performance.now(),3500); }
+  document.documentElement.classList.remove('cat-held'); catEl.style.display='none'; }
+function updateCat(now,dt){ // after the figure has moved: the drawn cursor sits in his fist, or flies back to the real one
+  if(!cat.cur) return;
+  if(uiState!=='journey'||!welcome.active||!figure.F||figure.F!==welcome.F||welcome.F.state!=='hold'||!cat.on){ catDrop(); return; }
+  if(cat.cur==='held'){
+    const h=catScreen(...catFist(cat.k)), u=(catScreen(0,1)[1]-catScreen(0,2)[1])/20, e=Math.min(1,dt*9), c=Math.min(1,cat.pull); cat.ox+=(-CAT_STEM[0]-cat.ox)*e; cat.oy+=(-CAT_STEM[1]-cat.oy)*e;
+    cat.sx=h[0]+cat.ox; cat.sy=h[1]+cat.oy; cat.rot+=((cat.x-cat.gx)/CAT_PULL*20*c-cat.rot)*e;
+    catFingers.style.display=''; catFingers.style.transform='scale('+u.toFixed(2)+')'; // as big as the rest of him
+  } else { const k=Math.min(1,(now-cat.flyT)/150), q=1-Math.pow(1-k,3); if(k>=1){ catDrop(); return; } cat.sx=cat.fx+(cat.x-cat.fx)*q; cat.sy=cat.fy+(cat.y-cat.fy)*q; cat.rot*=1-q; }
+  catEl.style.display='block'; catEl.style.transform='translate('+cat.sx.toFixed(1)+'px,'+cat.sy.toFixed(1)+'px) rotate('+cat.rot.toFixed(1)+'deg)';
+}
+function catMove(e){ // true: he has the cursor, so nothing under the real one may react
+  const now=performance.now(), d=Math.max(4,now-cat.mt)/1000, on=e.pointerType==='mouse'&&!!e.target&&e.target.tagName==='CANVAS';
+  if(on&&cat.on&&d<0.12){ cat.vx+=((e.clientX-cat.x)/d-cat.vx)*0.5; cat.vy+=((e.clientY-cat.y)/d-cat.vy)*0.5; } else cat.vx=cat.vy=0;
+  cat.on=on; cat.x=e.clientX; cat.y=e.clientY; cat.mt=now; if(cat.cur&&!on) catDrop(); return !!cat.cur; }
+function catDown(e){ // true: this press was a click on him
+  if(cat.cur!=='held') return false; catFly(performance.now()); catGo('calm',performance.now()); if(e.button===0) figClick(); return true; }
+function catGone(){ cat.on=false; catDrop(); }
+document.documentElement.addEventListener('pointerleave',catGone); addEventListener('blur',catGone); document.addEventListener('visibilitychange',()=>{ if(document.hidden) catGone(); });
 /* ===== THE SMALL THOMAS =========================================================
    On every page but Welcome the figure is a small character who treats the page's letters as solid.
    Leaving Welcome he shrinks out of the big figure and leaps onto the new title; going back he leaps
@@ -7849,6 +7992,7 @@ let mobileMainPointer=-1,mobilePinchDist=0,mobilePinchZoom=1,mobileDragYaw=0,mob
 addEventListener('pointerdown',e=>{
   if(e.target&&e.target.tagName!=='CANVAS') return; // don't hijack clicks on the rail/panels
   if(inspectActive()){ inspectDown(e); return; } // inspector: drag paints a selection box, not a look-around
+  if(catDown(e)) return; // the figure has the cursor: the press is a click on him
   if(BUD.press) return; // a second finger while he is held
   if(budDown(e)){ if(e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId); return; }
   if(MOBILE_UI&&e.pointerType==='touch'&&uiState==='journey'){
@@ -7948,6 +8092,7 @@ addEventListener('pointercancel',mobileCancelPointers);
 addEventListener('lostpointercapture',e=>{ if(MOBILE_UI&&e.pointerType==='touch') mobileCancelPointers(); });
 addEventListener('pointermove',e=>{
   lookTX=(e.clientX/innerWidth)*2-1; lookTY=(e.clientY/innerHeight)*2-1;
+  if(catMove(e)) return;
   if(budMove(e)) return;
   if(MOBILE_UI&&e.pointerType==='touch'&&mobilePointers.has(e.pointerId)){
     mobilePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -8162,6 +8307,7 @@ function frame(){
   updateRoam(now,dt);     // its small counterpart in the corner of the pages
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
+  updateCat(now,dt);      // the cursor in the figure's fist (Welcome)
   updateBuddy(now);       // the small Thomas on the letters (every page but Welcome)
   if(MOBILE_UI) mobileSyncPicks();
   updateContactForm();    // embedded contact inputs ride the final camera pose (no-op elsewhere)
