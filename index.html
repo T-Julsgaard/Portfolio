@@ -4619,8 +4619,7 @@ function restoreBannerGlyphs(){ for(const rec of welcome.pool){ const m=rec.m; m
    its speed that pulls on it comes back at DISCO_BOUNCE. Only the picture of the slack chain is drawn, not simulated.
    One lattice of beams (discoBeam) turns with the ball: it places the spots of light and tells which of his
    characters and of the greeting's one is passing over. All characters are its own (acquireGlyph) and are given back. */
-const DISCO_G=46, DISCO_BOUNCE=0.40, DISCO_WALL=9, DISCO_STEP=0.235, DISCO_WAIT=2.05, DISCO_GAPS=0.42; // WAIT: seconds before he starts to dance
-const DISCO_COLS=['#ff4f9a','#ffc93c','#4fd8ff','#a06bff','#6dff9a','#ffffff'].map(c=>new THREE.Color(c));
+const DISCO_G=46, DISCO_BOUNCE=0.40, DISCO_WALL=9, DISCO_STEP=0.235, DISCO_WAIT=2.05, DISCO_GAPS=0.42, DISCO_LINK=0.62; // WAIT: seconds before he starts to dance
 const disco={mode:'off',F:null,t0:0,x:0,y:0,vx:0,vy:0,L:1,R:1.7,px:0,py:0,rx:0,ry:0,hit:0,spin:0,w:0,on:0,op:1,up:0,tiles:null,links:null,spots:null,lit:null};
 const DISCO_DOTS=[]; for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++){ const d=Math.hypot(r,c); if(d<2.3) DISCO_DOTS.push([c,r,d<0.5?1:d<1.5?0.88:0.55]); } // a spot of light is a small round halftone: across, up, size of the dot
 const discoHash=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
@@ -4652,7 +4651,7 @@ function discoStart(F,now){
     D.tiles=[]; const N=15; for(let r=0;r<N;r++){ const a=((r+0.5)/N-0.5)*Math.PI, n=Math.max(3,Math.round(2*N*Math.cos(a))); // rows of small mirrors
       for(let k=0;k<n;k++) D.tiles.push({m:hide(acquireGlyph(T)),a:a+(discoHash(r,k)-0.5)*0.10,l:(k+(r&1)*0.5)/n*2*Math.PI,h:discoHash(k,r+40),y:Math.sin(a),q:Math.cos(a)}); }
     D.links=[]; D.spots=[];
-    for(let r=-5;r<=2;r++){ const n=discoRing(r); for(let k=0;k<n;k++) if(discoHash(r,k)>DISCO_GAPS) D.spots.push({dots:DISCO_DOTS.map(()=>hide(acquireGlyph(T))),seen:false,r,k,n,c:Math.floor(discoHash(k,r)*6)}); }
+    for(let r=-5;r<=2;r++){ const n=discoRing(r); for(let k=0;k<n;k++) if(discoHash(r,k)>DISCO_GAPS) D.spots.push({dots:DISCO_DOTS.map(()=>hide(acquireGlyph(T))),seen:false,r,k,n,b:0.65+0.35*discoHash(k,r)}); }
     D.lit=F.items.filter(it=>!it.me&&it.L==null&&!it.btnKind&&!it.ws).map(it=>({c:it.m.material.color,x:it.lx,y:it.ly,it})); // greeting and labels
   }
   D.mode='down'; D.t0=now;
@@ -4661,14 +4660,15 @@ function discoDrop(){ const D=disco; if(D.mode==='off') return;
   for(const o of [...D.tiles.map(q=>q.m),...D.links,...D.spots.flatMap(q=>q.dots)]) releaseGlyph(o);
   if(D.F.state==='hold') for(const q of D.lit) setImgColor(q.c,q.it.L);
   D.mode='off'; D.F=D.tiles=D.links=D.spots=D.lit=null; D.on=0; glyphsDirty=renderDirty=true; }
-/* the beam nearest to the point (x,y): how much of it falls there, 0..1; its colour in discoBeam.c */
+/* the beam nearest to the point (x,y): how much of it falls there, 0..1 */
 function discoBeam(x,y){
   const D=disco, l=Math.atan2(x-D.x,DISCO_WALL), r=Math.round(Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP); if(r<-5||r>2) return 0;
   const n=discoRing(r), u=(l-D.spin)/(2*Math.PI)*n, k=Math.round(u), i=((k%n)+n)%n; if(discoHash(r,i)<=DISCO_GAPS) return 0;
-  const dx=(u-k), dy=Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP-r, d=Math.hypot(dx,dy); discoBeam.c=Math.floor(discoHash(i,r)*6);
+  const dx=(u-k), dy=Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP-r, d=Math.hypot(dx,dy);
   return D.on*(1-figS(0.20,0.46,d));
 }
-function discoTint(c,x,y,k){ const b=discoBeam(x,y); if(b>0.02){ _dC.copy(DISCO_COLS[discoBeam.c]); if(inverted) _dC.multiplyScalar(0.7); c.lerp(_dC,b*k); } }
+function discoLight(c,x,y){ // the lamps go down a little, and a passing beam brings the letters back to white
+  const k=0.5*disco.on; _dC.set(inverted?BG_LIGHT:BG_DARK); c.lerp(_dC,k); const b=discoBeam(x,y); if(b>0.02) c.lerp(_dC.set(inverted?GLYPH_DARK:'#ffffff'),b); }
 function updateDisco(now,dt){
   const D=disco, F=welcome.F, dancing=figure.fx===FIG_FX.fever&&figure.F===F&&!!F&&F.state==='hold'&&uiState==='journey';
   const want=dancing&&now-figure.t0<(DISCO_WAIT+7.2)*1000;
@@ -4697,23 +4697,24 @@ function updateDisco(now,dt){
     const l=q.l+D.spin, z=q.q*Math.cos(l), m=q.m; if(z<0.02){ m.visible=false; continue; }
     const x=q.q*Math.sin(l), y=q.y; let b=0.10+0.30*Math.max(0,-0.45*x+0.6*y+0.66*z)+0.16*(q.h-0.5); // a dull grey sphere until the lamps are on
     const a=q.a, n=z*2, rx=n*x, ry=n*Math.sin(a), rz=n*z-1; // where this mirror sends the visitor's gaze: a flash when it meets a lamp
-    let g=0, c=5; for(let i=0;i<5;i++){ const t=i*1.2566+0.5, k=0.62*Math.sin(t)*rx+0.62*Math.cos(t)*ry+0.6*rz+0.3*(q.h-0.5), w=Math.max(0,(k-0.52)/0.48); if(w>g){ g=w; c=i; } }
-    b=Math.min(1,b*(1+0.7*D.on)+0.35*g*(1-D.on)); m.material.color.setRGB(b,b,b); if(D.on>0.01&&g>0){ _dC.copy(DISCO_COLS[c]).lerp(DISCO_COLS[5],Math.max(0,g*1.5-0.7)); m.material.color.lerp(_dC,Math.min(1,g*2.4)*D.on); }
+    let g=0; for(let i=0;i<5;i++){ const t=i*1.2566+0.5, k=0.62*Math.sin(t)*rx+0.62*Math.cos(t)*ry+0.6*rz+0.75*(q.h-0.5); g=Math.max(g,(k-0.58)/0.42); }
+    b=Math.min(1,b*(1-0.42*D.on)+0.35*g*(1-D.on)); b+=(1-b)*Math.min(1,g*2.2)*D.on; m.material.color.setRGB(b,b,b);
     if(inverted) m.material.color.multiplyScalar(0.75);
     put(m,D.x+x*D.R,D.y+y*D.R,0.6+z*0.4); m.scale.setScalar(D.R*0.185*(0.45+0.55*Math.sqrt(z))*f); m.material.opacity=D.op; m.visible=true;
   }
   /* the chain, link by link from the ball up: straight when taut, slung to one side when slack */
   const dp=Math.max(0.01,Math.hypot(D.px-D.x,D.py-D.y)), tx=D.x+(D.px-D.x)/dp*D.R, ty=D.y+(D.py-D.y)/dp*D.R, cx=D.px-tx, cy=D.py-ty, len=Math.max(0.01,Math.hypot(cx,cy)), sag=D.hit&&D.mode==='down'?Math.min(1.6,0.62*Math.sqrt(Math.max(0,Math.pow(Math.max(0,D.L-D.R-0.01),2)-len*len))):0;
-  const N=cy>0?Math.min(160,Math.ceil(len/0.34)):0; while(D.links.length<N) D.links.push(acquireGlyph(D.links.length&1?'|':'o'));
-  D.links.forEach((m,i)=>{ m.visible=i<N; if(i>=N) return; const u=(i+0.3)*0.34/len; if(u>1){ m.visible=false; return; }
-    put(m,tx+cx*u+sag*Math.sin(Math.PI*u)*(D.vx>0?-1:1),ty+cy*u,0.6); m.scale.setScalar((i&1?0.34:0.42)*f); const g=(i&1?0.62:0.80)*dim; m.material.color.setRGB(g,g,g); m.material.opacity=D.op; });
+  const nx=-cy/len, ny=cx/len, N=cy>0?Math.min(120,Math.ceil(len/DISCO_LINK)):0; while(D.links.length<N*2) D.links.push(acquireGlyph('(')); // links seen from the front, ( ), and from the side, |, in turn
+  D.links.forEach((m,i)=>{ const j=i>>1, u=(j+0.45)*DISCO_LINK/len, side=j&1; m.visible=j<N&&u<1&&!(side&&i&1); if(!m.visible) return;
+    const G=glyphGeo(side?'|':i&1?')':'('), o=side?0:i&1?-DISCO_LINK*0.27:DISCO_LINK*0.27, w=sag*Math.sin(Math.PI*u)*(D.vx>0?-1:1); if(m.geometry!==G) m.geometry=G;
+    put(m,tx+cx*u+w+nx*o,ty+cy*u+ny*o,0.6+(side?0.05:0)); m.scale.setScalar(DISCO_LINK*(side?1.15:1.25)*f); const g=(side?0.55:0.92)*dim; m.material.color.setRGB(g,g,g); m.material.opacity=D.op; });
   /* spots of light on the wall behind him, faster and larger the further out they are */
   const half=discoHalf(D.F)+2;
   for(const q of D.spots){ const l=q.k/q.n*2*Math.PI+D.spin, cl=Math.cos(l), x=D.x+DISCO_WALL*Math.tan(l), y=D.y+DISCO_WALL*Math.tan(q.r*DISCO_STEP)/cl;
     if(D.on<0.01||cl<0.17||Math.abs(x)>half){ if(q.seen) for(const m of q.dots) m.visible=false; q.seen=false; continue; }
-    const g=Math.min(1.9,1/cl), w=0.165*g, a=0.46*D.on*beat*D.op*figS(0.17,0.4,cl), c=DISCO_COLS[q.c]; q.seen=true;
-    q.dots.forEach((m,i)=>{ const d=DISCO_DOTS[i]; put(m,x+d[0]*w*(0.9+0.1*g),y+d[1]*w,-0.5); m.scale.setScalar(w*0.62*d[2]*f); m.material.color.copy(c).multiplyScalar(dim); m.material.opacity=a*d[2]; m.visible=a>0.01; }); }
-  if(!gone) for(const q of D.lit){ setImgColor(q.c,q.it.L); discoTint(q.c,q.x,q.y,0.85); }
+    const g=Math.min(1.9,1/cl), w=0.165*g, a=0.46*q.b*D.on*beat*D.op*figS(0.17,0.4,cl); q.seen=true;
+    q.dots.forEach((m,i)=>{ const d=DISCO_DOTS[i]; put(m,x+d[0]*w*(0.9+0.1*g),y+d[1]*w,-0.5); m.scale.setScalar(w*0.62*d[2]*f); m.material.color.set(inverted?GLYPH_DARK:'#ffffff'); m.material.opacity=a*d[2]; m.visible=a>0.01; }); }
+  if(!gone) for(const q of D.lit){ setImgColor(q.c,q.it.L); discoLight(q.c,q.x,q.y); }
   glyphsDirty=renderDirty=true;
 }
 /* ===== THE FIGURE'S BODY AND WHAT HE DOES WHEN CLICKED ==========================
@@ -4749,7 +4750,7 @@ function figRig(list,W){ // list: [{c,r}] grid cells; W: the WFIG entry
   R.cells=list.map(({c,r})=>{
     const q={x:X(c),y:Y(r),arm:-1,leg:-1,ws:0,we:0,sp:0,pe:0,hd:0,t:0,z:0,r};
     if(!J) return q;
-    if(r>=13&&r<=40){ if(c<=(r<28||r===38?4:3)) q.arm=0; else if(c>=(r<31||r>35?21:22)) q.arm=1; }
+    if(r>=13&&r<=40){ if(c<=(r<31||r===38?4:3)) q.arm=0; else if(c>=(r<31||r>34?21:22)) q.arm=1; }
     if(q.arm>=0){ q.ws=figS(12,14,r); q.we=figS(25.8,28.2,r); q.sp=1; q.z=0.12; return q; }
     if(r>J.hip[0][1]){ const S=R.sides[q.leg=c<12.5?0:1]; q.t=Math.min(1,(S.hip[1]-q.y)/(S.hip[1]-S.an[1])); q.dx=q.x-(S.hip[0]+(S.an[0]-S.hip[0])*q.t); q.dy=Math.min(0,q.y-S.an[1]); return q; }
     q.sp=figS(J.waist,30,r); q.pe=figS(29,33,r); q.hd=1-figS(8.6,10.4,r);
@@ -4821,9 +4822,8 @@ function figWave(P,t,W,k,lead){ // k: 'L' | 'R'; lead: 0 for a second arm, which
   P[k+'r']=1.40*W.reach*up+W.amp*W.arm*sw; P[k+'f']=1.55*W.reach*fore+W.amp*sw;
   if(lead!==0){ P.ct=(P.ct||0)-sg*0.05*up; P.ht=(P.ht||0)+sg*0.15*up; }
 }
-const FIG_WHITE=0, FIG_RED=1;
 /* Every effect: s = length in seconds, joints = needs a jointed figure, go(R,t,o). o holds what it may
-   set besides the pose: o.sc size, o.op opacity, o.tint amount of colour o.col, o.ch character (all per
+   set besides the pose: o.sc size, o.op opacity, o.tint how much light falls on it (all per
    cell, reset every frame), and o.rnd, three random numbers per cell drawn at the click. */
 const FIG_FX={
   /* the twist contest: twist down in steps and up again, thumb a lift both ways, then sink with
@@ -4843,11 +4843,13 @@ const FIG_FX={
     const B=1.75, a=t<B?0.30*figS(0,0.38,t)+0.32*figS(0.55,0.93,t)+0.38*figS(1.08,1.6,t):0, tr=t<B?0.05*figS(1.1,1.7,t):0;
     const P={Lr:0.75*a,Rr:0.75*a,Lf:0.2*a,Rf:0.2*a,y:0.35*a*a,ht:t>4.7?0.16*Math.exp(-(t-4.7)*3.2)*Math.sin((t-4.7)*21):0};
     P.ht*=1-figS(4.85,5.1,t); if(t<B) figPose(R,P); else { figPose(R,{Lr:0.75,Rr:0.75,Lf:0.2,Rf:0.2,y:0.35}); }
-    const puff=(i,g)=>{ const x=R.x[i], y=R.y[i], b=Math.exp(-Math.pow((y-5.6)/3.0,2)); R.x[i]=x+1.25*g*b*Math.max(-1.25,Math.min(1.25,x)); R.y[i]=5.6+(y-5.6)*(1+0.10*g); R.z[i]+=1.1*g*b*Math.max(0,1-Math.abs(x)/1.8); };
+    R.cover=false; // his arms only lift to the side: hiding what is behind them (figCovered) bit dents into his armpits
+    const puff=(i,g)=>{ const x=R.x[i], y=R.y[i], b=Math.exp(-Math.pow((y-5.6)/(y>5.6?4.2:3.0),2)); // up to the shoulders, so his armpits swell along
+      R.x[i]=x+1.25*g*b*Math.max(-1.25,Math.min(1.25,x)); R.y[i]=5.6+(y-5.6)*(1+0.10*g); R.z[i]+=1.1*g*b*Math.max(0,1-Math.abs(x)/1.8); };
     if(t<B){ for(let i=0;i<R.n;i++){ puff(i,a); R.x[i]+=tr*Math.sin(t*95+i); R.y[i]+=tr*Math.cos(t*83+i*2); o.sc[i]=1+0.32*a; o.tint[i]=0.45*a; } return; }
     const e=t-B, T=B+1.5; // the bang, then he is swept up again from the feet
     for(let i=0;i<R.n;i++) puff(i,1);
-    const fx=R.x.slice(), fy=R.y.slice(), fz=R.z.slice(); figPose(R,t>4.5?P:{});
+    const fx=R.x.slice(), fy=R.y.slice(), fz=R.z.slice(); figPose(R,t>4.5?P:{}); R.cover=false;
     for(let i=0;i<R.n;i++){
       const r=o.rnd, r0=r[i*3], r1=r[i*3+1], r2=r[i*3+2], dx=fx[i], dy=fy[i]-5.2, d=Math.hypot(dx,dy)+0.3, sp=(0.7+3.6*r0)*(1.15-0.5*Math.min(1,Math.abs(dx)/4));
       const bx=dx/d*sp+(r1-0.5)*1.2, by=dy/d*sp*0.75+0.4, vy=1.5+4*r2, G=13, fl=-0.05+0.35*r1, bang=u=>1-Math.exp(-9*u); // thrown out at once, then it only falls
@@ -4858,12 +4860,8 @@ const FIG_FX={
       R.x[i]=q[0]+(hx-q[0])*k+m*0.9*(r1-0.5); R.y[i]=q[1]+(hy-q[1])*k+m*0.7*r0; R.z[i]=q[2]+(R.z[i]-q[2])*k+m*0.6;
       o.sc[i]=1+0.32*(1-k)*Math.exp(-e*2.5)+0.35*m; o.tint[i]=Math.max(0.6*Math.exp(-e*2.2)*(1-k),0.5*m);
     } }},
-  /* hello with one arm, then with everything he has */
-  hello:{s:3.55,joints:true,go(R,t){
-    const P={}, W={amp:0.40,hz:1.9,n:5,reach:1.04,arm:0.16}; figWave(P,t,W,'L');
-    if(t>1.25) figWave(P,t-1.25,{amp:0.40,hz:1.9,n:2.6,reach:1.04,arm:0.16},'R',0);
-    const j=t>1.7&&t<3.11, h=j?Math.abs(Math.sin(Math.PI*(t-1.7)/0.47)):0; P.y=0.55*h; if(j) P.hy=-0.35*Math.max(0,1-2.5*h);
-    figPose(R,P); }},
+  /* the greeting once more; not one of his click dances, the small Thomas says hello with it */
+  hello:{s:figWaveMs(WAVE_STYLES.friendly)/1000,joints:true,go(R,t){ const P={}; figWave(P,t,WAVE_STYLES.friendly,'L'); figPose(R,P); }},
   /* a somersault, landed, celebrated a moment too long: his feet slip away and he lies there. He is fine */
   flip:(()=>{
     const tuck={Lkx:-0.75,Rkx:0.75,Ly:1.7,Ry:1.7,Lr:0.5,Rr:0.5,Lf:-1.5,Rf:-1.5}, tada={Lr:2.25,Rr:2.25,Lf:0.2,Rf:0.2,Lx:-0.25,Rx:0.25,hy:-0.06};
@@ -4878,13 +4876,6 @@ const FIG_FX={
       if(t>2.84){ const f=Math.min(1,(t-2.84)/0.46), b=(t-3.30)/0.26, b2=(t-3.56)/0.16; P.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); P.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
       if(t>5.42){ const u=Math.min(1,(t-5.42)/0.32); P.rot=Math.PI/2*(1-u); P.y=low*(1-u)+4*1.3*u*(1-u); }
       figPose(R,P); let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; }}; })(), // never through the floor
-  /* he turns into a beating heart */
-  heart:{s:5.2,go(R,t,o){
-    figPose(R,{}); const H=R.heart||(R.heart=figHeart(R)), n=R.n;
-    const b=u=>u<0||u>0.5?0:Math.sin(Math.PI*u/0.5)*Math.exp(-u*3), beat=0.30*(b(t-1.35)+0.6*b(t-1.62)+b(t-2.35)+0.6*b(t-2.62)+b(t-3.3));
-    for(let i=0;i<n;i++){ const r=o.rnd[i*3], d=0.45*H.o[i], k=figS(d,d+0.85,t)*(1-figS(3.75+d,4.6+d*0.9,t)), m=Math.sin(Math.PI*k), g=1+beat;
-      const x=H.x[i]*g, y=5.0+(H.y[i])*g; R.x[i]+=(x-R.x[i])*k+m*(r-0.5)*0.7; R.y[i]+=(y-R.y[i])*k; R.z[i]=R.z[i]*(1-k)+k*H.z[i]*(1+2*beat)+m*1.1;
-      o.tint[i]=k*(0.80+0.2*H.z[i]); o.col[i]=FIG_RED; o.sc[i]=1+beat*0.7*k; if(k>0.5) o.ch[i]=H.c[i]; } }},
   /* A disco ball drops in (DISCO BALL above); he starts, waits with his hands on his hips until it shines, and then:
      Saturday night: point at the ceiling, point at the floor, look around whether anyone saw it, turn, other arm */
   fever:(()=>{
@@ -4897,44 +4888,18 @@ const FIG_FX={
     K.push([0.62,0.10,{hy:-0.5,Lr:0.75,Rr:0.75,Lf:0.5,Rf:0.5,ht:0.14}],[1.05,0.16,wait],[1.40,0.10,{...wait,ht:0.18}],[1.72,0.10,{...wait,ht:-0.14}]);
     side(W,0,false); K.push([W+3.15,0.14,{hy:-0.3}],[W+3.35,0.20,{hy:-0.12,yaw:TAU/2}],[W+3.63,0.20,{hy:-0.12,yaw:TAU}]); side(W+3.93,TAU,true); K.push([W+7.2,0.22,{yaw:TAU}]);
     return {s:W+7.5,lead:W,joints:true,go(R,t,o){ figPose(R,figKeys(K,t));
-      if(disco.on>0.01) for(let i=0;i<R.n;i++){ const b=discoBeam(R.x[i]+figure.bx,R.y[i]+figure.by); if(b>0.02){ o.tint[i]=0.9*b; o.col[i]=2+discoBeam.c; } } }}; })(),
-  /* he runs out like sand and grows back out of the heap */
-  sand:{s:4.7,go(R,t,o){
-    figPose(R,{});
-    for(let i=0;i<R.n;i++){ const q=R.cells[i], r0=o.rnd[i*3], r1=o.rnd[i*3+1], r2=o.rnd[i*3+2], h=q.y/R.top;
-      const px=q.x*0.55+(r0+r1-1)*2.9, py=-0.05+1.75*Math.exp(-px*px/2.1)*Math.pow(r2,0.8), d=0.15+1.15*(1-h)+0.30*r0, u=Math.max(0,t-d), fall=Math.min(1,u*u*2.6/Math.max(0.35,Math.sqrt(Math.max(0.1,q.y-py))/1.9));
-      const up=2.75+0.95*h+0.16*r1, k=figS(up,up+0.72,t), sw=Math.sin(Math.PI*k), hx=R.x[i], hy=R.y[i];
-      const x=q.x+(px-q.x)*fall*fall+0.05*Math.sin(t*30+i)*fall*(1-fall)*4, y=q.y+(py-q.y)*fall;
-      R.x[i]=x+(hx-x)*k+sw*0.55*Math.sin(k*7+h*9); R.y[i]=y+(hy-y)*k; R.z[i]=R.z[i]*(1-fall)*(1-k)+R.z[i]*k+(1-k)*fall*r1*0.6;
-      o.tint[i]=0.30*sw; } }},
-  /* bad reception: slices of him jump sideways, he stands there twice, and the picture catches itself */
-  glitch:{s:2.35,go(R,t,o){
-    const st=Math.floor(t*8), H=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); }, e=t<1.7?1:t<2.2?0.35:0, two=t>0.9&&t<1.6;
-    figPose(R,{}); if(!e) return;
-    for(let i=0;i<R.n;i++){ const q=R.cells[i], band=Math.floor(q.r/(4+Math.floor(H(st,1)*5))), k=H(st,band+7);
-      if(k<0.42) R.x[i]+=0.13*Math.round(e*(k/0.42-0.5)*24);
-      if(two) R.x[i]+=(q.r+Math.round(q.x/0.13+12.5))%2?-1.95:1.95;
-      if(H(st,i)<0.08*e) o.ch[i]='01<>/?%#'[Math.floor(H(st+3,i)*8)]; } }}
+      if(disco.on>0.01) for(let i=0;i<R.n;i++){ const b=discoBeam(R.x[i]+figure.bx,R.y[i]+figure.by); if(b>0.02) o.tint[i]=0.9*b; } }}; })()
 };
-const FIG_FIRST=['twist','pop','fever','flip','heart','hello','sand','glitch']; // the first round; after that shuffled
-function figHeart(R){ // a filled heart with as many places as he has cells, and who goes where
-  const pts=[], inside=(x,y)=>{ const a=x*x+y*y-1; return a*a*a-x*x*y*y*y<0; }; let H=0.142*Math.sqrt(R.n/3.66);
-  for(let tr=0;tr<12;tr++){ pts.length=0; for(let y=1.3*H;y>=-1.1*H;y-=0.144) for(let x=-1.25*H;x<=1.25*H;x+=0.138) if(inside(x/H,y/H)) pts.push([x,y]); if(pts.length>=R.n) break; H*=1.012; }
-  const cx=R.cells.map(q=>q.x), cy=R.cells.map(q=>q.y), a=flowOrder(R.cells,cx,cy), b=flowOrder(pts,pts.map(p=>p[0]),pts.map(p=>p[1]));
-  const o={x:new Float32Array(R.n),y:new Float32Array(R.n),z:new Float32Array(R.n),o:new Float32Array(R.n),c:[]};
-  a.forEach((i,j)=>{ const p=pts[b[Math.floor((j+0.5)*b.length/R.n)]], u=p[0]/H, v=p[1]/H, e=Math.max(0,1-(u*u+(v-0.1)*(v-0.1))/1.35), l=0.45*e+0.55*Math.max(0,1-Math.hypot(u+0.45,v-0.55)/1.3);
-    o.x[i]=p[0]; o.y[i]=p[1]; o.z[i]=e; o.o[i]=Math.min(1,Math.hypot(u,v)/1.3); o.c[i]='-=+*#%@'[Math.min(6,Math.floor(l*7.5))]; });
-  return o;
-}
+const FIG_FIRST=['twist','pop','fever','flip']; // the first round, always starting with the twist; after that shuffled
 /* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
    characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
-const FIG_COLS=[new THREE.Color('#ffffff'),new THREE.Color('#ff4a63'),...DISCO_COLS], FIG_BLEND=240;
+const FIG_LIGHT=new THREE.Color('#ffffff'), FIG_BLEND=240;
 const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,queue:[],rounds:0,last:''};
 function figBind(F){ // a freshly assembled Welcome page
   const its=F.items.filter(it=>it.me), n=its.length;
   Object.assign(figure,{F,holdT0:F.holdT0,its,btn:F.btns.find(b=>b.kind==='me'),fx:null,greet:false,at:F.holdT0+900,from:null,hover:0,moving:false,
     R:n?figRig(its.map(it=>({c:it.me[0],r:it.me[1]})),WFIG[welcomeFigure]||WFIG.scene):null,cur:new Float32Array(n*5),
-    o:{sc:new Float32Array(n),op:new Float32Array(n),tint:new Float32Array(n),col:new Uint8Array(n),ch:new Array(n),rnd:new Float32Array(n*3)}});
+    o:{sc:new Float32Array(n),op:new Float32Array(n),tint:new Float32Array(n),rnd:new Float32Array(n*3)}});
   if(n){ figure.bx=its[0].lx-figure.R.cells[0].x; figure.by=its[0].ly-figure.R.cells[0].y; }
 }
 function figStart(fx,now){
@@ -4969,7 +4934,7 @@ function updateFigure(now,dt){
   const want=!figure.fx&&!MOBILE_UI&&!REDUCED_MOTION&&figure.btn&&figure.btn.hover?1:0; // under the pointer he tilts his head and lifts his arms a little
   figure.hover+=(want-figure.hover)*Math.min(1,dt*9); if(Math.abs(want-figure.hover)<0.004) figure.hover=want;
   if(!figure.fx&&!figure.hover){ if(figure.moving) figRest(); return; }
-  o.sc.fill(1); o.op.fill(1); o.tint.fill(0); o.col.fill(FIG_WHITE); o.ch.fill(null);
+  o.sc.fill(1); o.op.fill(1); o.tint.fill(0);
   if(figure.fx) figure.fx.go(R,Math.max(0,now-figure.t0)/1000,o);
   else { const h=figure.hover; figPose(R,{ht:0.12*h,Lr:0.13*h,Rr:0.13*h}); }
   const k=figure.from?figS(0,FIG_BLEND,now-figure.t0):1, from=figure.from, cur=figure.cur, hide=Math.min(1,dt*18), f=F.f;
@@ -4978,10 +4943,10 @@ function updateFigure(now,dt){
     let x=R.x[i], y=R.y[i], z=R.z[i]-R.cells[i].z, s=o.sc[i], a=o.op[i]*(1-R.hid[i]);
     if(k<1){ x=from[j]+(x-from[j])*k; y=from[j+1]+(y-from[j+1])*k; z=from[j+2]+(z-from[j+2])*k; s=from[j+3]+(s-from[j+3])*k; a=from[j+4]+(a-from[j+4])*k; }
     cur[j]=x; cur[j+1]=y; cur[j+2]=z; cur[j+3]=s; cur[j+4]=a;
-    m.geometry=o.ch[i]?glyphGeo(o.ch[i]):it.geoA;
+    m.geometry=it.geoA;
     m.position.copy(F.anchor).addScaledVector(F.right,(figure.bx+x)*f).addScaledVector(F.up,(figure.by+y)*f).addScaledVector(F.dir,-z*f);
     m.scale.setScalar(it.s1*s); m.material.opacity=a; m.visible=a>0.02;
-    setImgColor(m.material.color,it.L); if(o.tint[i]>0) m.material.color.lerp(o.col[i]===FIG_WHITE&&inverted?FIG_INK:FIG_COLS[o.col[i]],Math.min(1,o.tint[i]));
+    setImgColor(m.material.color,it.L); if(o.tint[i]>0) m.material.color.lerp(inverted?FIG_INK:FIG_LIGHT,Math.min(1,o.tint[i]));
   }
   figure.moving=true; glyphsDirty=renderDirty=true;
 }
@@ -5211,7 +5176,7 @@ const BUD_CLIPS={
       for(let i=0;i<22;i++) B.T[i]=A[i]+(B.T[i]-A[i])*m; }}; },
   /* the dances of the big figure (FIG_FX), read off his joints: `rig` is a figure of joints only. He skips `lead`, the wait for the disco ball */
   dance:(name,cut)=>{ const B=BUD, fx=FIG_FX[name], t0=fx.lead||0, s=cut||fx.s-t0; if(!budRig.R){ budRig.R=figRig([[12.5,35],[12.5,12],[12.5,4.2],[3.4,17],[2.2,27],[1.6,34],[21.9,17],[23.3,27],[23.5,34],[7,61],[17.8,61]].map(([c,r])=>({c,r})),WFIG.scene);
-      budRig.o={sc:new Float32Array(11),op:new Float32Array(11),tint:new Float32Array(11),col:new Uint8Array(11),ch:[],rnd:new Float32Array(33)}; }
+      budRig.o={sc:new Float32Array(11),op:new Float32Array(11),tint:new Float32Array(11),rnd:new Float32Array(33)}; }
     return {s,go(t){ const R=budRig.R, m=22/9.36, c=B.c; fx.go(R,t+t0,budRig.o); const X=R.x, Y=R.y, ang=(a,b)=>Math.atan2(X[b]-X[a],Y[b]-Y[a]), wrap=v=>Math.atan2(Math.sin(v),Math.cos(v)), lean=ang(0,1), tn=Math.max(-1,Math.min(1,(R.z[3]-R.z[6])/2.3)); B.y=budStand(); B.turn=B.turnT=Math.abs(tn)<0.12?0:tn;
       const arm=(sg,e)=>{ const cs=Math.cos(lean), sn=Math.sin(lean), w=1-0.68*Math.abs(tn), sx=X[1]+sg*1.18*w*cs-0.43*sn, sy=Y[1]-sg*1.18*w*sn-0.43*cs, a=Math.atan2(X[e]-sx,sy-Y[e]), b=Math.atan2(X[e+1]-X[e],Y[e]-Y[e+1]); return [a,wrap(b-a)]; };
       budPose({px:X[0]*m*0.9,py:(Y[0]-4.32)*m*0.94,lean,hd:wrap(ang(1,2)-lean)*0.9,aL:arm(-1,4),aR:arm(1,7),fL:[B.x+X[9]*m*0.8*c,B.y+(Y[9]-0.576)*m*c],fR:[B.x+X[10]*m*0.8*c,B.y+(Y[10]-0.576)*m*c]}); }}; },
@@ -5547,7 +5512,7 @@ function updateWelcomeTitle(now){
   for(const r of T.cells){
     const p=Math.max(0,Math.min(1,(elapsed-welcomeKeyAt(r.key))/WTW_POP)), m=r.m;
     if(p<=0){ m.visible=false; m.material.opacity=0; continue; }
-    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); if(disco.on>0.01) discoTint(m.material.color,r.x,r.y,0.85); m.material.opacity=p;
+    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); if(disco.on>0.01) discoLight(m.material.color,r.x,r.y); m.material.opacity=p;
     m.scale.setScalar(r.s*(0.72+0.28*easeOutCubic(p)+0.14*Math.sin(Math.PI*p)));
   }
   const lastAt=welcomeKeyAt(spec.text.length-1)+WTW_POP, cursorOn=elapsed>=0&&elapsed<lastAt+650&&((elapsed/230)|0)%2===0;

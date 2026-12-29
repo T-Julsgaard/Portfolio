@@ -22,12 +22,13 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 - **Greeting.** `figWave()`: arm up, forearm up, then the forearm ticks from side to side (`figTick`) with his head tipped
   over. `WAVE_STYLES` holds swing, speed, number of swings, height. Still once per page session
   (`welcome.wavePlayed`); clicking him also counts as greeted.
-- **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds eight effects:
-  twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye), pop, fever (disco
-  pointing, a glance to either side, a turn in two jerks), flip (somersault, celebrates, slips and falls flat, waves from
-  the floor, hops up), heart, hello, sand, glitch (slices jump, he stands there twice; no colour and no glow
-  afterwards). A swell running through his body (`ripple`) was rejected. The first round follows `FIG_FIRST`; later rounds are
-  shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending
+- **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds four click dances:
+  twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye), pop (he blows up and
+  bursts), fever (disco pointing, a glance to either side, a turn in two jerks) and flip (somersault, celebrates, slips and
+  falls flat, waves from the floor, hops up). `hello` is the plain one-armed greeting, kept only for the small Thomas.
+  Rejected by the user and removed: a swell through his body, slices jumping sideways / standing there twice, a wave with
+  both arms, turning into a heart, running out like sand. The first click after a load is always the twist (`FIG_FIRST`); after
+  the first round the order is shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending
   from the current pose over `FIG_BLEND` ms (clicks within 450 ms are ignored).
 - **The disco ball** (`disco`, `updateDisco`) belongs to `fever`. It falls in from above the screen on a chain, is caught,
   bounces, swings, starts to turn; the lights flicker on and he dances (`DISCO_WAIT`, 2.05 s; he starts when it lands
@@ -35,10 +36,14 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   - Works in any window: `discoTopAt()` finds the top edge of the screen through the camera each frame, and `discoPlace()`
     hangs it above the greeting, or beside him when there is no room there (zoomed in). The side is settled once per visit.
   - The ball is a weight on a chain of length `L` (gravity, bounce when taut); the slack chain is only drawn, not simulated.
-  - `discoBeam(x,y)` is one lattice of beams turning with the ball. It places the spots on the wall and tints his
-    characters and the greeting where a beam passes, so light and ball always agree. Spots are small halftones;
-    loose letters were tried and looked like confetti.
+  - `discoBeam(x,y)` is one lattice of beams turning with the ball. It places the spots on the wall and lights his
+    characters where a beam passes; the greeting dims a little and is brought back to white by it (`discoLight`), so light and
+    ball always agree. All light is white: coloured light was rejected. Spots are small halftones; loose letters were
+    tried and looked like confetti.
+  - The chain is typed: links seen from the front `( )` and from the side `|`, in turn (`DISCO_LINK` is the pitch).
   - About 2,400 own characters while it hangs (`acquireGlyph`), all given back by `discoDrop()`; none from the portrait.
+- **Pop** switches `figCovered` off (`R.cover=false`): with it, the rim hidden around his lifted arms looked like dents in
+  his armpits. The swelling reaches up to the shoulders for the same reason.
 - **Checking a dance.** Evaluate the block from `figS` to `FIG_FIRST` on an empty page and draw 40 moments of it
   side by side on a canvas; poses that do not read as a still do not read in motion.
 - **Adding one.** An entry `{s, joints, go(R,t,o)}` in `FIG_FX` plus its name in `FIG_FIRST`. It must start and end at
@@ -46,7 +51,7 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   characters, so the glyph budget is untouched.
 - **Limits.** There are about 1.4 layout units between his head and the greeting and about 7 to either column.
 - Hover (desktop only): the pointer changes, he tilts his head and lifts his arms a little. No tooltip. With reduced motion
-  a click only plays the greeting. The classic headshot has no joints and plays only pop, heart, sand and glitch.
+  a click only plays the greeting. The classic headshot has no joints and plays only pop.
 - On every other page he lives on as a small character (`small-thomas.md`), who borrows the dances marked `joints:true`:
   a new one of those works there as well, and `lead` is the waiting time he skips.
 - Leaving the page mid-effect is safe: `updateFigure()` lets go as soon as the facet is not in `hold`, and the page
