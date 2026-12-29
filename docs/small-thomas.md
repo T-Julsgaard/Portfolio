@@ -15,10 +15,16 @@ is documented in `welcome-stop.md`.
 - **A click on him goes home** (`goHome()`). Pointing at him, and his very first landing, shows HOME (`budSign`): H on one
   side of his head, ME on the other, his head is the O. Only his face brightens a little; his body keeps its tone. If he
   was lying down he sits up. He does **not** raise an arm (the user asked for that to go). **A drag picks him up**. A button under him always wins.
-- **What he does by himself** (`budIdle()`): he takes it easy. `budRest` (38–84 s, a minute on average) → he gets up,
+- **What he does by himself** (`budIdle()`): he takes it easy. `budRest` (20–50 s) → he gets up,
   stretches or looks about → now and then a little play (`leap`, `bounce`, `letters`, `slip`, `flip`; twist and disco only
   while the site's music plays) → `budGo` to another place → rest again. The user's wish: his purpose must **not** be to
   get back to the top; he sits until he feels like something else. So nothing sends him to the title by itself.
+- **Running free** (`budGo`, 78 % of the time): `budRoute()` picks 2–4 stops far from each other, `budDash()` takes him one
+  leg on and is asked again on arrival, `budAlong()` puts cartwheels, flips and dives into a long run, `budFly()` takes him off a
+  line. A fall ends in a `roll` where there is room for it, the last stretch often in a `slide` to the edge, where he stays
+  sitting (`B.sat`). Speed carries over between clips: a clip that ends at a run calls `budCarry(v)`, the next one asks
+  `budMoving(dir)`. `budSet()` puts a tumbling pose on the ground by its lowest point; `B.curl` rounds his back.
+  Otherwise he walks there calmly (`budWay`, `budHop`).
 - **Resting** has three forms: `sit` facing you on the edge, `sit` at the end of a line with his legs over the side, `lie`
   on his back (`budBed` finds the room for it: 4.1 units with nothing above). On small type (`ln.h<1.2`) he never sits
   facing you, his legs would hide the words. `keep:budQuiet` lets a rest go on for as long as somebody types or watches.
@@ -87,7 +93,7 @@ is documented in `welcome-stop.md`.
 - Let go slowly just above a line: he lands on his feet. Otherwise he tumbles, lies for a moment, sits up, shakes his
   head, or pulls himself up if he ended below the edge. He stays where he fell, unless he is in the way there (over text, on a
   link): then he goes somewhere else (`budGo`).
-- Off the screen: mode `gone`, 50–70 s (the user's wish, it was 4–5), then `budSky()` drops him onto the title of whatever page is open by then.
+- Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long), then `budSky()` drops him onto the title of whatever page is open by then.
 
 ## Modes
 
