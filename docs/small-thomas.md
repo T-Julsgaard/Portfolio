@@ -13,16 +13,23 @@ is documented in `welcome-stop.md`.
   the picture (clips `jump` with `grow`, then `rest`). His flight lasts exactly as long as the page's own flow
   (`morph.T.fly+morph.T.stag`). Between pages he jumps from the old title to the new one, in varying ways.
 - **A click on him goes home** (`goHome()`). Pointing at him, and his very first landing, shows HOME (`budSign`): H on one
-  side of his head, ME on the other, his head is the O. His body dims, his face brightens, he looks straight ahead. He
-  does **not** raise an arm (the user asked for that to go). **A drag picks him up**. A button under him always wins.
-- **What he does by himself.** `budIdle()`: 1.8–5.2 s of standing (5–12 s on phones), then the next card of a shuffled deck
-  that alternates something with movement (`run`, `leap`, `bounce`, `letters`, `explore`, `slip`…) and something quiet
-  (`look`, `knock`, `rest`…). `BUD_ACTS` turns a name into steps. Twist and disco only while the site's music plays.
+  side of his head, ME on the other, his head is the O. Only his face brightens a little; his body keeps its tone. If he
+  was lying down he sits up. He does **not** raise an arm (the user asked for that to go). **A drag picks him up**. A button under him always wins.
+- **What he does by himself** (`budIdle()`): he takes it easy. `budRest` (38–84 s, a minute on average) → he gets up,
+  stretches or looks about → now and then a little play (`leap`, `bounce`, `letters`, `slip`, `flip`; twist and disco only
+  while the site's music plays) → `budGo` to another place → rest again. The user's wish: his purpose must **not** be to
+  get back to the top; he sits until he feels like something else. So nothing sends him to the title by itself.
+- **Resting** has three forms: `sit` facing you on the edge, `sit` at the end of a line with his legs over the side, `lie`
+  on his back (`budBed` finds the room for it: 4.1 units with nothing above). On small type (`ln.h<1.2`) he never sits
+  facing you, his legs would hide the words. `keep:budQuiet` lets a rest go on for as long as somebody types or watches.
+- **Places** (`budCan`): the title (`BUD.title`), a wide enough line, picture or logo further down (`budSpot`, where he
+  hides little text), and the headings [ ABOUT ME ] and [ PORTFOLIO ] (`BUD.side`, made by `budSides()`, used only
+  where they are on the screen: not on upright phones). `budWay(ln,x)` takes him there one leap at a time, over the lines
+  in between if that makes the leaps shorter; what is too high he catches by the edge (`budHop`).
 - **He is not always good at it.** `leap` crosses the gap between two words; a third of the time he is too short, catches the
-  edge and pulls himself up. `budClimb` sometimes needs two jumps. Some arrivals on a new title are too short as well.
-- **Sitting** lasts 12–42 s, random (`rest`, `watch`).
-- **He keeps still** (`budQuiet()`) while somebody types, a film plays or READ MORE is open. He sits through the whole
-  film (`sit(…,budFilm)`); on the Piano page he sways.
+  edge and pulls himself up. `budHop` sometimes needs two jumps. Some arrivals on a new title are too short as well.
+- **He keeps still** (`budQuiet()`) while somebody types, a film plays or READ MORE is open. He sits down where
+  he is and stays there through the whole film; on the Piano page he sways.
 - **Page-specific:** `BUD_HERE` (title pattern → first-visit act, favourite act) with `BUD_STOP` as fallback per page.
   Special moments: `budWon()` (the chess scene on Chess Review ends) and `budCheer()` (contact form sent).
 - On Welcome there is only the big figure. He never returns from the sky there.
@@ -33,8 +40,10 @@ is documented in `welcome-stop.md`.
   it, one per 2×2 cells. All come from `acquireGlyph`, never the portrait's pool: he costs no page any of its glyph
   budget. The tiles hide the text behind him through the depth buffer.
 - **Readable when small.** At 4.2 units (the big one: 9.36) his dots are smaller than a pixel and would vanish. `BUD_LOOK`
-  makes the characters larger and brighter and lets the tiles carry the picture's tone, growing with `far` (0 at full size,
-  1 small), so nothing jumps while he shrinks. Phones have no edge smoothing and dark ink on a light page reads weaker:
+  makes the characters larger (`size`) and lets the tiles carry the picture's tone (`tone`, `base`), growing with `far` (0 at
+  full size, 1 small), so nothing jumps while he shrinks. Larger characters give more light, and he used to look about
+  four times as bright as the big figure; `dim` takes that out again. Aim: as dark as the big one, only just light enough
+  to be read at this size (average grey of the body on dark: big 24, small about 40). Phones have no edge smoothing and dark ink on a light page reads weaker:
   both have their own values (`BUD_LOOK_INV` for the light palette). Compare side by side on the real page when tuning.
 - **Skin on bones.** `BUD_CELLS` stores each character as an offset from its bone; `budSkin()` puts them back for any
   pose. In the rest pose the result is the picture itself, to a third of a pixel. That is what makes the change
@@ -49,7 +58,9 @@ is documented in `welcome-stop.md`.
 - **Ground.** `budLines(F)` turns the page's items into strips with a height profile (`BUD.lines`, top to bottom;
   `BUD.title` is the first wide one). Stencil lines carry `ln` (`layStencilLine`), typeset lines are grouped by size
   and baseline, covers and buttons are flat. Live scenes (`it.demo`) are not solid. `budTop(ln,x)` is the ground under
-  a foot; `budDip()` lets letters give when he lands.
+  a foot; `budDip()` lets letters give when he lands. `budTops(ln)` are the
+  stretches at full height and `budSeat(ln,d)` puts his hips on one: the top row of an R stops short of the letter's width, so
+  `ln.x1` is **not** where he can sit. `budWords(ln)` joins segments into words.
 - **The big figure's dances** (`joints:true` in `FIG_FX`: twist, hello, flip, fever) run on his characters directly, cell
   by cell; a second figure made of joints only (`budRig`) tells the clips where his joints are meanwhile. Effects without
   `joints` (pop) cannot be used here. `fx.lead` skips the wait for the disco ball, which exists on Welcome only.
@@ -71,33 +82,40 @@ is documented in `welcome-stop.md`.
 
 - Lines are **one-way**: solid only from above (compared with the position at the start of the step), so he can be
   dragged up through text. The ragdoll uses the flat `ln.top`, not the profile: letters of different height would let
-  limbs fall through. The side columns are added by `budSolids()` (desktop only), as they stand at that moment.
+  limbs fall through. The side columns are added by `budSolids()`: the two headings, and on desktop every link as well (`ln.row`).
+  Links move when the lists open and close; `budRide()` moves him along, and he hops off when his link folds away.
 - Let go slowly just above a line: he lands on his feet. Otherwise he tumbles, lies for a moment, sits up, shakes his
-  head and climbs back (`budClimb`), or pulls himself up if he ended below the edge.
-- Off the screen: mode `gone`, 4–5 s, then `budSky()` drops him onto the title of whatever page is open by then.
+  head, or pulls himself up if he ended below the edge. He stays where he fell, unless he is in the way there (over text, on a
+  link): then he goes somewhere else (`budGo`).
+- Off the screen: mode `gone`, 50–70 s (the user's wish, it was 4–5), then `budSky()` drops him onto the title of whatever page is open by then.
 
 ## Modes
 
 `off` (Welcome, Roam: no characters allocated) · `on` · `held` · `rag` · `gone` · `home` (growing back) · `leave`
 (Roam: his characters fly into the portrait). Every page change goes through `budPage(F)` whatever the mode.
+The columns outlive the page: if he sits in one he stays there. Otherwise he jumps to the new title, sometimes to another
+place (`budNew`); out of the big figure always to the title.
 
 ## Invariants and traps
 
 - `BUD.ln===null` or `BUD.air` means no ground under him. Clips that assume ground must not start then: the hover and
   quiet shortcuts in `budNext()` check both, otherwise he teleports up from a line he is hanging from.
 - He has his own clock and `dt` (cap 0.12 s): `frame()` caps lower, and he would land after the text.
+- `BUD.lines` and `BUD.side` are rebuilt (new page, resize), `BUD.ln` must then point at a new strip: `budSides()` does that
+  for the columns.
+- The pointer can rest while he moves away (page change by keyboard): `updateBuddy` drops `B.hover` when it is no longer on him.
 - Changes that move the text without turning the page (READ MORE) need `budRelay(F)`.
 - Reduced motion: he stands still near the end of the title, a click goes home, he cannot be dragged.
 - Light palette: he is drawn in ink like the big figure (`setImgColor`), without a flip of his shading.
 - The tiles behind H and ME must stop at the gap around his head, otherwise they cover half his face.
 - He cannot reach the ground with his hands (short arms, as in the picture): no push-ups, no knocking by hand.
-- Phones: bigger touch area, 14 px before a press becomes a drag, no side columns to land on, and while he only
-  stands or sits he is redrawn ~20 times a second (`calm` clips). A swipe that starts on him lifts him and does not turn the page.
+- Phones: bigger touch area, 14 px before a press becomes a drag, no links to land on (sideways the two column headings are
+  places for him, upright they are off the screen), and while he only stands, sits or lies he is redrawn ~20 times a second (`calm` clips). A swipe that starts on him lifts him and does not turn the page.
 
 ## Checking changes
 
 Feel and frame rate can only be judged in a real browser. For everything else, step the clock instead of
 watching: freeze `performance.now`/`requestAnimationFrame`, advance in 17–50 ms steps and look at `BUD.mode`, `BUD.ln`
 and the joints `BUD.J` (no NaN, never `on` without ground, never off screen). Test every entry in the list: a new title
-is new ground. Try page change, HOME and ROAM while he is held, falling and gone, HOME cut short by another page, and
+is new ground. Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling and gone, HOME cut short by another page, and
 leaving Welcome in the middle of a dance. Look at the change of size as a strip of frames in both palettes.

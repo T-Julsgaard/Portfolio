@@ -26,7 +26,7 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
 - **Homes are recorded once** (`userData.home` / `userData.geo`, set in `finishBuild`) and read through
   `homeOf()`. Copying homes from current positions made wrong homes permanent.
 - **Reduced motion** skips the flight and the wave: the page simply builds.
-- **The small Thomas travels along.** Every new page (`budPage`) sends him from the old title to the new one, timed by
+- **The small Thomas travels along.** Every new page (`budPage`) sends him from where he is to the new title (now and then another place; in a side column he stays), timed by
   `morph.T`; see `small-thomas.md`. `snapshotPage(k)` takes the coming page because the big figure's characters are not part
   of the flow when Welcome is left (`budTake`); on the way back `flowIn` leaves the items marked `me` unseen in place (`figure.wait`). If the flow's timing changes he follows, but a page without a title line has no place for him.
 - **Entering** is gated by `introRunning()`: the face must finish drawing first (click, key and touch).
