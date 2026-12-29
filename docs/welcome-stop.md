@@ -47,6 +47,8 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 - **Limits.** There are about 1.4 layout units between his head and the greeting and about 7 to either column.
 - Hover (desktop only): the pointer changes, he tilts his head and lifts his arms a little. No tooltip. With reduced motion
   a click only plays the greeting. The classic headshot has no joints and plays only pop, heart, sand and glitch.
+- On every other page he lives on as a small character (`small-thomas.md`), who borrows the dances marked `joints:true`:
+  a new one of those works there as well, and `lead` is the waiting time he skips.
 - Leaving the page mid-effect is safe: `updateFigure()` lets go as soon as the facet is not in `hold`, and the page
   change starts from wherever his characters are.
 
