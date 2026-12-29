@@ -64,26 +64,40 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 ## 2026-12-29: he catches the cursor
 
 Desktop with a mouse only; off with reduced motion and for the classic headshot. Code: `HE CATCHES THE CURSOR` in
-`index.html` (`cat*` / `CAT_*`), right after the figure. It replaced the old hover pose.
+`index.html` (`cat*` / `CAT_*`), right after the figure. It replaced the old hover pose. Reworked the same day after feedback:
+more resistance, a hand that goes out for the cursor, no turning head, smoother.
 
-- **What happens.** He follows the cursor with his eyes (`hl`, `hu`: his head turns). Within reach he raises the nearer
-  hand, winds up and snatches at where the cursor is about to be. Quick passes are misses; after three in a row he puts his hands
-  on his hips. Caught, he holds it up and looks at it. Pull and he leans against it, takes the other hand to it, and is dragged
-  along. Worn out he staggers back, looks at his empty hands and shrugs; with a hard yank he falls flat.
+- **What happens.** He tips his head to the cursor (a small rigid shift, `nx` `ny`; the turning head was disliked, do not bring it
+  back). Too far away he now and then stretches a hand out and grasps at it, and takes a few steps after it (`reach`). Within
+  reach he winds up and snatches at where it is about to be. Quick passes are misses; after three in a row he puts his hands on his hips.
+  Caught, he holds it up and looks at it. Pull and he leans back, takes the other hand to it, is dragged skidding across the floor and heaves
+  it back about once a second; pull up and he is lifted off his feet. Worn out he staggers back, looks at his empty hands and
+  shrugs; after a hard pull he falls flat.
 - **The real cursor cannot be moved or held by a page.** It is only hidden (`html.cat-held`), and `#cat-cur` is drawn in his
-  fist. The mouse keeps moving the real one; its distance in px from the place of the catch is the pull. Pointer lock
-  would hold it for real, but needs a click first and shows the browser's "press Esc" notice, so it is not used. The drawn arrow
-  is the standard Windows one (black on a Mac); a visitor's own cursor theme or size cannot be read.
-- **Tuning.** `CAT_PULL` (px until it tears loose), `CAT_BORED` (s until he hands it back by himself), the `cat.grip` line (how
-  fast he tires: time, pull squared, shaking), `CAT_REACH` (layout units). `catRest()` is the pause before he tries again; it grows with every catch.
-- **Never a trap.** `catDrop()` gives the real cursor back at once: page change, pointer on an HTML control (music bar, dialogs) or
-  out of the window, window loses focus, and a 9 s timer in case drawing stops. Keep every new way out of Welcome covered by it.
-- **While he has it** `catMove()` swallows pointer moves, so no row lights up under the hidden cursor, and `catDown()` turns any
-  left press into a click on him: he lets go and dances. Dances and the greeting always come first (`figStart` resets him).
-- **Poses.** `catArm()` solves shoulder and elbow for a point (it undoes the trunk pose first, so set the trunk before the arms;
-  it does not undo `cw`, `hw`, `yaw` or `rot`). Everything passes through one smoother (`cat.P`), whose rate sets how snappy a state is.
-- **Checking.** Dispatch `pointermove` events with `pointerType:'mouse'` on the canvas and step the clock. How the pull feels can
-  only be judged with a real mouse.
+  fist. The mouse keeps moving the real one. Pointer lock would hold it for real, but needs a click first and shows the browser's
+  "press Esc" notice, so it is not used. The drawn arrow is the standard Windows one (black on a Mac); a visitor's own
+  cursor theme or size cannot be read.
+- **The pull is an elastic** from `cat.gx, cat.gy` to the real cursor. That point creeps after the cursor (1.3 s), so only a
+  hand that keeps moving keeps pulling. `catPull()` is the length at which he gives it all: a fifth of the window's width, less where the
+  window ends soon in that direction. Measured at 1440x810: it takes about 670-770 px of mouse travel sideways (the first version
+  tore at 240), 500 down and 300 up (there the window's edge ends it), while the drawn cursor itself moves only 40-110 px.
+- **Tuning.** The `cat.grip` line is how fast he tires (pull, shaking, the mouse at the window's edge, more than 7 s); the `over` line how
+  easily and how fast he is dragged; `CAT_ROOM` how far; `cat.peak>1.25` when it ends in a fall; `CAT_BORED` (s) when he hands it
+  back by himself; `CAT_W` how quick he is per state. `catRest()` is the pause before he tries again; it grows with every catch.
+- **Never a trap.** `catDrop()` gives the real cursor back at once: page change, the pointer out of the window, the window
+  loses focus, and a 14 s timer in case drawing stops. Keep every new way out of Welcome covered by it.
+- **While he has it** nothing under the hidden cursor reacts: `catMove()` swallows the moves and the CSS takes pointer events off
+  everything but the canvas, so crossing the music bar neither lights it up nor frees the cursor. `catDown()` turns a press into
+  a click on him: he lets go and, with the left button, dances. Dances and the greeting always come first (`figStart` resets him).
+- **Movement.** `catPose()` only says where each number of the pose should go; `catEase()` (a critically damped spring) takes it there.
+  Set targets, never `cat.P` itself, or he jumps. His place on the floor is `cat.bx` (the click area moves with it); his feet stay
+  planted and step or skid after him (`catFeet`).
+- **Arms are places, not angles** (`Lhx Lhy` the fist, `Le` the elbow's side; `catArm`, `catElbow`, drawn by `figAlong`). With shoulder and
+  elbow angles the fist was flung up to 5 units in one frame whenever the elbow changed sides; now it is 0.6 at most, and that is the snatch itself.
+  Key poses may still use `r` and `f`; `catTurned` converts them. `catArm` undoes the trunk pose first, so set the trunk before the arms.
+- **Checking.** Dispatch `pointermove` events with `pointerType:'mouse'` on the canvas and step the clock. After any change compare
+  how far the fists move between two frames, and check that he returns exactly to his resting place, or the page never stops
+  drawing him. How the pull feels can only be judged with a real mouse.
 
 ## 2026-12-29: columns are the site navigation
 
