@@ -24,8 +24,9 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   (`welcome.wavePlayed`); clicking him also counts as greeted.
 - **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds four click dances:
   twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye), pop (he blows up and
-  bursts), fever (disco pointing, a glance to either side, a turn in two jerks) and flip (somersault, celebrates, slips and
-  falls flat, waves from the floor, hops up). `hello` is the plain one-armed greeting, kept only for the small Thomas.
+  bursts), fever (disco pointing, a glance to either side, a turn in two jerks) and flip (somersault, both hands up,
+  two head tilts, then a quick stage bow with a little extra nod). The flip lasts 4.15 s. Only the jump rotates the
+  whole figure. He bends at the waist for the bow. `hello` is the plain one-armed greeting, kept only for the small Thomas.
   Rejected by the user and removed: a swell through his body, slices jumping sideways / standing there twice, a wave with
   both arms, turning into a heart, running out like sand. The first click after a load is always the twist (`FIG_FIRST`); after
   the first round the order is shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending

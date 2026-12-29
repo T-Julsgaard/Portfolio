@@ -4862,19 +4862,18 @@ const FIG_FX={
     } }},
   /* the greeting once more; not one of his click dances, the small Thomas says hello with it */
   hello:{s:figWaveMs(WAVE_STYLES.friendly)/1000,joints:true,go(R,t){ const P={}; figWave(P,t,WAVE_STYLES.friendly,'L'); figPose(R,P); }},
-  /* a somersault, landed, celebrated a moment too long: his feet slip away and he lies there. He is fine */
+  /* a somersault, both hands up, then a stage bow with an extra little nod */
   flip:(()=>{
     const tuck={Lkx:-0.75,Rkx:0.75,Ly:1.7,Ry:1.7,Lr:0.5,Rr:0.5,Lf:-1.5,Rf:-1.5}, tada={Lr:2.25,Rr:2.25,Lf:0.2,Rf:0.2,Lx:-0.25,Rx:0.25,hy:-0.06};
+    const flourish={Lx:-0.25,Rx:0.25,hy:-0.06,Lr:1.25,Lf:0.25,Rr:-0.12,Rf:-1.72,cw:0.52,hw:0.2};
+    const bow={...flourish,hx:-0.22,hy:-0.28,ct:-1.02,ht:-0.28,Lr:0.78};
     const K=[[0,0.16,{hy:-0.55,Lr:0.3,Rr:0.3}],[0.24,0.14,{}],[0.42,0.18,{hy:-1.2,Lr:-0.25,Rr:-0.25,Lf:-0.3,Rf:-0.3}],[0.72,0.10,{Lr:2.7,Rr:2.7}],[0.86,0.16,tuck],[1.38,0.14,{Lr:1.2,Rr:1.2}],
       [1.58,0.10,{hy:-1.1,Lr:0.9,Rr:0.9,Lf:-0.5,Rf:-0.5}],[1.86,0.18,tada],[2.20,0.12,{...tada,ht:0.18}],[2.46,0.12,{...tada,ht:-0.18}],
-      [2.78,0.12,{Lr:1.2,Rr:2.6,Lf:0.9,Rf:0.5,Rx:0.9,Ry:0.35,ht:0.2}],[2.96,0.14,{Lr:0.1,Rr:2.4,Rf:0.4,Rx:0.5,Lx:0.1}],[3.32,0.10,{Rr:0.15}],
-      [4.05,0.16,{Rr:1.5}],[4.27,0.12,{Rr:1.5,Rf:0.5}],[4.45,0.12,{Rr:1.5,Rf:-0.5}],[4.63,0.12,{Rr:1.5,Rf:0.5}],[4.81,0.12,{Rr:1.5,Rf:-0.5}],[5.02,0.14,{}],
-      [5.40,0.14,{Ly:0.9,Ry:0.9,Lkx:-0.7,Rkx:0.7}],[5.72,0.12,{hy:-0.8,Lr:0.8,Rr:0.8}],[5.95,0.16,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62}],[6.25,0.12,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62,ht:0.18}],[6.45,0.12,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62,ht:-0.12}],[6.8,0.22,{}]];
-    return {s:7.1,joints:true,go(R,t){
-      const P=figKeys(K,t), p=Math.max(0,Math.min(1,(t-0.74)/0.86)), low=1.62-R.mid; // low: his middle when he lies on his side
-      P.y=2.0*4*p*(1-p); P.rot=-2*Math.PI*p;
-      if(t>2.84){ const f=Math.min(1,(t-2.84)/0.46), b=(t-3.30)/0.26, b2=(t-3.56)/0.16; P.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); P.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
-      if(t>5.42){ const u=Math.min(1,(t-5.42)/0.32); P.rot=Math.PI/2*(1-u); P.y=low*(1-u)+4*1.3*u*(1-u); }
+      [2.78,0.18,flourish],[2.98,0.22,bow],[3.29,0.10,{...bow,ct:-1.14,ht:-0.65}],
+      [3.52,0.22,{...flourish,ht:0.16}],[3.86,0.22,{}]];
+    return {s:4.15,joints:true,go(R,t){
+      const P=figKeys(K,t), p=(t-0.74)/0.86;
+      if(p>0&&p<1){ P.y=2.0*4*p*(1-p); P.rot=-2*Math.PI*p; }
       figPose(R,P); let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; }}; })(), // never through the floor
   /* A disco ball drops in (DISCO BALL above); he starts, waits with his hands on his hips until it shines, and then:
      Saturday night: point at the ceiling, point at the floor, look around whether anyone saw it, turn, other arm */
