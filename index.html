@@ -5016,7 +5016,7 @@ const BUD_CELLS=(()=>{ // p: part, i: 0 viewer's left, 1 right; t: along the bon
 })();
 const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0,
   T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, S:new Float32Array(8),
-  its:null, clip:null, q:[], lines:[], title:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
+  its:null, clip:null, press:null, signUntil:0, more:false, thrown:false, q:[], lines:[], title:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
 const budSm=figS, budWin=figWin;
 /* --- the page as ground: every line of text becomes a strip with the height of its letters --- */
 function budLines(F){
@@ -5149,8 +5149,8 @@ const BUD_CLIPS={
     budPose({px:w,py:-0.10+0.07*br,lean:-w*0.03,hd:B.look*0.10+w*0.05+sd*h*0.08,aL:[-0.13-0.02*br-1.75*L,0.10+0.02*br-0.35*L],aR:[0.13+0.02*br+1.75*R,-0.10-0.02*br+0.35*R]}); }}),
   /* a ballistic jump to x on line ln. o: T seconds in the air, h height above the higher end, grow [from,to], spin turns */
   jump:(ln,x,o={})=>{ const B=BUD, x0=B.x, y0=B.y, y1=o.y1===undefined?budTop(ln,x):o.y1, cr=o.crouch===undefined?0.13:o.crouch, ld=o.land===undefined?0.30:o.land;
-    let hi=Math.max(y0,y1)+(o.h||1.1); hi=Math.max(Math.max(y0,y1)+0.25,Math.min(hi,Math.max(B.vt-1.6,y1+0.5)));
-    const a=Math.sqrt(hi-y0), b=Math.sqrt(hi-y1), T=o.T||0.30*(a+b), up=a/(a+b), dir=Math.abs(x-x0)>0.7?Math.sign(x-x0):0, spin=o.spin||0; let hit=false;
+    let hi=Math.max(y0,y1)+(o.h||1.1); hi=o.h===0?Math.max(y0,y1)+0.02:Math.max(Math.max(y0,y1)+0.25,Math.min(hi,Math.max(B.vt-1.6,y1+0.5)));
+    const a=Math.sqrt(hi-y0), b=Math.sqrt(hi-y1), T=o.T||Math.max(0.30*(a+b),Math.abs(x-x0)/15), up=a/(a+b), dir=Math.abs(x-x0)>0.7?Math.sign(x-x0):0, spin=o.spin||0; let hit=false;
     return {s:cr+T+ld,air:false,go(t){
       if(t<cr){ const k=budSm(0,cr,t); B.turnT=dir*0.8; budPose({py:-3.0*k,lean:dir*0.16*k,aL:[-0.2-0.5*k-dir*0.5*k,0.3*k],aR:[0.2+0.5*k-dir*0.5*k,-0.3*k]}); return; }
       const u=Math.min(1,(t-cr)/T);
@@ -5187,7 +5187,7 @@ const BUD_CLIPS={
       if(t<W){ const q=t/W, s=Math.sin(t*10.5); B.turnT=d*0.45; budPose({px:d*q*1.2*s,lean:d*q*0.34*s,hd:-d*q*0.2*s,py:-0.8*q,aL:[-1.5*q-0.9*q*Math.sin(t*15),-0.3],aR:[1.5*q+0.9*q*Math.sin(t*15+1),0.3],fR:[x+(1.2+0.8*q*Math.max(0,s))*c,budTop(ln,x+1.2*c)+2.2*q*Math.max(0,s)*c]}); return; }
       const w=t-W; B.air=true; B.turnT=0; B.y=top-16*w*w; budPose({lean:0.1*Math.sin(w*12),aL:[-2.75,-0.15],aR:[2.75,0.15],lL:[-0.35,0.3],lR:[0.35,-0.3]}); },end(){ B.ln=null; B.q.unshift(()=>BUD_CLIPS.hang(ln,x,1.5,0.28*d),()=>BUD_CLIPS.pull(ln,x)); }}; },
   /* sits down; d: -1/1 on the end of the line with his legs over the side, 0 facing you */
-  sit:(s,d=0)=>{ const B=BUD, A=new Float32Array(22); return {s,go(t){ const c=B.c, w=budWin(0,0.55,s-0.5,s,t), x=B.x, y=B.y=budStand(), k=Math.sin(t*1.7), h=B.look*0.12; B.turnT=d*0.72*w;
+  sit:(s,d=0,dazed)=>{ const B=BUD, A=new Float32Array(22); return {s,go(t){ const c=B.c, w=dazed?1-budSm(s-0.65,s,t):budWin(0,0.55,s-0.5,s,t), x=B.x, y=B.y=budStand(), k=Math.sin(t*1.7), h=dazed?0.26*Math.sin(t*5.5)*Math.exp(-t*0.9):B.look*0.12; B.turnT=d*0.72*w;
       budPose({py:-5.6*w,lean:d*0.15*w,aL:[-0.3*w-0.1,0],aR:[0.3*w+0.1,0]}); if(w<=0.35) return; A.set(B.T); const m=budSm(0.35,1,w);
       const px=x+d*0.4*c, seat=y+1.35*c, kx=i=>d?px+d*(3.9-0.5*i)*c:px+(i?1.25:-1.25)*c, ky=seat-(d?0.15:0.9)*c;
       budPose({x:px,y:seat-BUD_L.stand*c,lean:-d*0.10+0.03*k,hd:d*0.18+h,hL:[px-(d?1.6*d+0.6:2.7)*c,seat-0.6*c],hR:[px+(d?-1.6*d+0.6:2.7)*c,seat-0.6*c],kL:[kx(0),ky],kR:[kx(1),ky],lL:[0,d*0.06+0.20*Math.sin(t*2.3)],lR:[0,d*0.06+0.20*Math.sin(t*2.3+2.2)]});
@@ -5298,7 +5298,7 @@ function budArrive(){ // first thing on a new page
 }
 function budSky(){ // back from nowhere
   const B=BUD, t=B.title; B.mode='on'; B.ln=null; budScale(1); B.x=budIn(t,(Math.random()-0.5)*(t.x1-t.x0)*0.6,1); B.y=B.vt+5; B.o=1; B.turn=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
-  budPlay(BUD_CLIPS.jump(t,B.x,{h:0.3,crouch:0,land:0.5})); budQueue(()=>budArrive());
+  budPlay(BUD_CLIPS.jump(t,B.x,{T:1.0,h:0.3,crouch:0,land:0.5})); budQueue(()=>B.thrown?BUD_CLIPS.small('shake'):null,()=>{ B.thrown=false; return budArrive(); });
 }
 function updateBuddy(now){
   const B=BUD, dt=Math.min(0.12,(now-(B.now||now))/1000); B.now=now; B.clock+=dt; // its own step: frame() caps dt lower, and he has to land with the text
@@ -5308,12 +5308,78 @@ function updateBuddy(now){
   if(B.F!==F||B.mode==='off') return;
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   if(B.mode==='gone'){ if(B.clock>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else return; }
+  if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
   const cl=B.clip; if(!cl) return; let t=B.clock-B.t0;
   if(t>=cl.s){ if(cl.end){ cl.end(); if(!B.its) return; } if(B.clip===cl&&B.mode==='on') budNext(); t=B.clock-B.t0; }
   B.turn+=(B.turnT-B.turn)*Math.min(1,dt*13); B.look+=(budGaze()-B.look)*Math.min(1,dt*4);
   B.clip.go(Math.min(t,B.clip.s));
   const e=B.offS?Math.max(0,1-(B.clock-B.offT)/(B.offS*2)):0, k=e*e*(3-2*e); B.J0.set(B.J); for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; B.dt=dt;
   budDips(); budDraw(now); budSign(now,dt);
+}
+/* --- picked up and thrown: the same 11 joints as loose points on strings (Verlet, 120 steps a second).
+   The page is solid from above only, so he can be pulled up through a line and then falls onto it; the
+   rows of the side columns catch him as well. Joint numbers here are half those in J. */
+const BUD_RAG={P:new Float64Array(22),Q:new Float64Array(22),A:new Float64Array(22),vy:new Float64Array(11),pin:-1,ox:0,oy:0,gx:0,gy:0,cx:0,cy:0,acc:0,t:0,still:0,hit:0,ln:null,core:false,solid:[],dipT:-9,tr:[]};
+const BUD_THICK=[1.5,1.5,1.9,0.8,0.8,0.8,0.8,0.8,0.95,0.8,0.95], BUD_LIGHT=[0.45,0.45,0.8,1,1.3,1,1.3,0.9,1.2,0.9,1.2]; // radius in c; how easily each is moved
+function budSolids(){ // the page, and the side columns as they stand now
+  const N=sideNav.F, out=BUD.lines.slice(); if(!N||MOBILE_UI) return out;
+  for(const b of N.btns){ if(b.home||b.wsDY===undefined||(b.sub!==undefined&&!b.shown)) continue; const w=b.hw-0.45, top=b.sub===undefined?b.cy-b.wsDY:b.cy+b.wsDY; if(w>0.3) out.push(budFlat(b.cx-w,b.cx+w,top,0.8,'side')); }
+  return out;
+}
+function budOver(ln,x,tol){ for(const s of ln.segs) if(x>s[0]-tol&&x<s[1]+tol) return true; return false; }
+function budGrab(){
+  const B=BUD, R=BUD_RAG; let best=1e9; R.P.set(B.J); for(let i=0;i<22;i++) R.Q[i]=B.J[i]-(B.J[i]-B.J0[i])*0.3;
+  for(let i=0;i<11;i++){ const d=Math.hypot(R.P[i*2]-budPX,R.P[i*2+1]-budPY); if(d<best){ best=d; R.pin=i; } }
+  R.ox=R.P[R.pin*2]-budPX; R.oy=R.P[R.pin*2+1]-budPY; R.gx=budPX; R.gy=budPY; R.acc=R.t=0; R.hit=0; R.ln=null; R.tr.length=0;
+  B.mode='held'; B.clip=null; B.q.length=0; B.ln=null; B.air=true; B.hover=false; B.signUntil=0; B.goneT=0;
+}
+function budThrow(){ // let go: put down where there is ground right under his feet, otherwise he flies
+  const B=BUD, R=BUD_RAG, P=R.P, now=performance.now(), tr=R.tr.filter(s=>now-s[0]<110), c=B.c; let vx=0, vy=0; R.pin=-1; R.t=0; R.hit=0; R.still=0; R.ln=null; R.vy.fill(0);
+  if(tr.length>1){ const a=tr[0], b=tr[tr.length-1], d=Math.max(16,b[0]-a[0])/1000; vx=(b[1]-a[1])/d; vy=(b[2]-a[2])/d; }
+  const v=Math.hypot(vx,vy), k=v>44?44/v:1, y=P[1]-BUD_L.stand*c; vx*=k; vy*=k;
+  if(v<6&&P[3]>P[1]+3*c){ const ln=budSolids().find(l=>l.top<y+1.0&&l.top>y-2.6&&budOver(l,P[0],0.4)); if(ln){ B.mode='on'; B.x=P[0]; B.y=y; B.ln=null; budPlay(BUD_CLIPS.jump(ln,budIn(ln,P[0],0.3),{h:0,crouch:0,land:0.34})); return; } }
+  B.mode='rag'; for(let i=0;i<11;i++) for(const [j,w] of [[i*2,vx],[i*2+1,vy]]) R.Q[j]=P[j]-((P[j]-R.Q[j])*0.35+w/120*0.65);
+}
+function budRagStep(h){
+  const B=BUD, R=BUD_RAG, P=R.P, Q=R.Q, A=R.A, c=B.c, L=BUD_L, S=B.S, held=R.pin>=0, damp=held?0.990:R.hit?0.994:0.9988, g=30*h*h, vmax=46*h;
+  const fuss=(held?0.25+0.75*Math.exp(-R.t*0.6):R.hit?0:0.45)*64*h*h, iw=i=>i===R.pin?0:BUD_LIGHT[i]; R.t+=h; A.set(P);
+  for(let i=0;i<11;i++){ const k=i*2; let vx=(P[k]-Q[k])*damp, vy=(P[k+1]-Q[k+1])*damp; const v=Math.hypot(vx,vy); if(v>vmax){ vx*=vmax/v; vy*=vmax/v; }
+    Q[k]=P[k]; Q[k+1]=P[k+1]; if(i===R.pin){ P[k]=R.gx+R.ox; P[k+1]=R.gy+R.oy; continue; }
+    const e=i===4||i===6||i===8||i===10?fuss*Math.sin(R.t*(i>7?12:9.5)+i*1.9):0; P[k]+=vx+e; P[k+1]+=vy-g; }
+  const pull=(ax,ay,b,len,wa,min)=>{ const k=b*2, wb=iw(b), dx=P[k]-ax, dy=P[k+1]-ay, d=Math.hypot(dx,dy)||1e-6; if(min&&d>=len||wa+wb===0) return null; const f=(d-len)/d/(wa+wb); P[k]-=dx*f*wb; P[k+1]-=dy*f*wb; return [dx*f*wa,dy*f*wa]; };
+  const stick=(a,b,len,min)=>{ const q=pull(P[a*2],P[a*2+1],b,len,iw(a),min); if(q){ P[a*2]+=q[0]; P[a*2+1]+=q[1]; } };
+  const joint=(s,a,b,len,min)=>{ const q=pull(S[s],S[s+1],b,len,iw(a),min); if(q){ P[a*2]+=q[0]; P[a*2+1]+=q[1]; } }; // shoulders ride on the neck, hips on the pelvis
+  const touch=new Array(11).fill(null);
+  for(let n=0;n<7;n++){
+    stick(0,1,L.spine*c); stick(1,2,L.head*c); stick(0,2,(L.spine+L.head)*0.93*c,true); budSockets(P,0,c,S);
+    joint(0,1,3,L.ua*c); joint(2,1,5,L.ua*c); joint(4,0,7,L.th*c); joint(6,0,9,L.th*c); stick(3,4,L.fa*c); stick(5,6,L.fa*c); stick(7,8,L.sn*c); stick(9,10,L.sn*c);
+    joint(0,1,4,3.2*c,true); joint(2,1,6,3.2*c,true); joint(4,0,8,4.6*c,true); joint(6,0,10,4.6*c,true); stick(7,9,1.7*c,true); stick(8,10,1.8*c,true); stick(4,0,2.6*c,true); stick(6,0,2.6*c,true); stick(1,7,6.8*c,true); stick(1,9,6.8*c,true); stick(2,7,6.5*c,true); stick(2,9,6.5*c,true);
+    if(!held) for(let i=0;i<11;i++){ const k=i*2, r=BUD_THICK[i]*c; for(const ln of R.solid) if(P[k+1]-r<ln.top&&A[k+1]-r>=ln.top-0.02&&budOver(ln,P[k],i<3?0.55:0.2)){ P[k+1]=ln.top+r; touch[i]=ln; break; } }
+  }
+  if(held) return; let core=null, limb=null, sp=0;
+  for(let i=0;i<11;i++){ const k=i*2, ln=touch[i]; sp+=Math.hypot(P[k]-A[k],P[k+1]-A[k+1]); if(!ln) continue;
+    const v=R.vy[i]; Q[k]=P[k]-(P[k]-A[k])*0.86; Q[k+1]=P[k+1]-(v>5*h?v*(i<3?0.26:0.16):0); // rubs along, bounces a little
+    if(v>6*h&&B.clock-R.dipT>0.16){ R.dipT=B.clock; budDip(ln,P[k],Math.min(0.42,0.05+v/h*0.016)); }
+    if(i<2||i===2&&!core) core=ln; else if(!limb) limb=ln; }
+  for(let i=0;i<11;i++) R.vy[i]=touch[i]?0:Math.max(0,A[i*2+1]-P[i*2+1]);
+  if(core||limb){ if(!R.hit) R.hit=R.t; R.ln=core||limb; R.core=!!core; } R.still=(core||limb)&&sp/11/h<1.1?R.still+h:0;
+}
+function budRagdoll(now,dt){
+  const B=BUD, R=BUD_RAG, P=R.P, h=1/120; B.turnT=0; B.turn-=B.turn*Math.min(1,dt*14); B.dt=dt;
+  if(B.mode==='held'){ const p=budPoint(R.cx,R.cy); if(p){ budPX=p[0]; budPY=p[1]; } } else R.solid=budSolids();
+  const x0=R.gx, y0=R.gy, n=Math.floor((R.acc+dt)/h); R.acc+=dt-n*h; R.ox*=Math.exp(-dt*8); R.oy*=Math.exp(-dt*8);
+  for(let i=1;i<=n;i++){ if(R.pin>=0){ R.gx=x0+(budPX-x0)*i/n; R.gy=y0+(budPY-y0)*i/n; } budRagStep(h); }
+  B.J0.set(B.J); B.J.set(P); B.x=P[0]; B.y=P[1]-BUD_L.stand*B.c;
+  if(B.mode==='rag'){
+    if(P[1]<-B.vt-BUD_H||Math.abs(P[0])>B.vw+BUD_H){ B.mode='gone'; B.goneT=B.clock+4+Math.random(); B.thrown=true; for(const it of B.its) it.m.visible=it.b.visible=false; glyphsDirty=renderDirty=true; budDips(); return; }
+    if(R.ln&&(R.still>0.28||R.t-R.hit>2.6&&R.hit)) budRagEnd();
+  }
+  budDips(); budDraw(now); budSign(now,dt);
+}
+function budRagEnd(){ // he comes to: sits up, or finds himself hanging from a line
+  const B=BUD, R=BUD_RAG, ln=R.ln, C=BUD_CLIPS, x=budIn(ln,R.P[0],0.35), after=[()=>C.small('shake'),()=>B.ln===B.title?null:budClimb()]; B.mode='on'; B.x=x; B.turn=B.turnT=0; B.q.length=0;
+  if(R.P[1]>ln.top-0.2){ B.ln=ln; B.air=false; B.y=budStand(); B.q.push(...after); budPlay(C.sit(2.3,0,true),0.36); }
+  else { B.ln=null; B.air=true; B.q.push(()=>C.pull(ln,x),...after); budPlay(C.hang(ln,x,0.9,0.2),0.30); }
 }
 let budPX=0, budPY=0, budPT=-1e9; // the pointer, on his plane
 function budGaze(){ return performance.now()-budPT<4000&&!MOBILE_UI?Math.max(-1,Math.min(1,(budPX-BUD.x)/9)):0; }
@@ -5325,7 +5391,7 @@ function budPoint(cx,cy){ // screen -> page units
 function budHit(cx,cy){
   const B=BUD; if(B.mode!=='on'&&B.mode!=='rag'||!B.its||B.o<0.5||!sideNav.F) return false; const p=budPoint(cx,cy); if(!p) return false;
   const J=B.J, r=MOBILE_UI?1.25:0.62, near=(a,b)=>{ const ax=J[a],ay=J[a+1],dx=J[b]-ax,dy=J[b+1]-ay,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-ax)*dx+(p[1]-ay)*dy)/l)); return Math.hypot(p[0]-ax-dx*t,p[1]-ay-dy*t)<r; };
-  if(near(0,4)||near(0,16)||near(0,20)) return true;
+  if(near(0,4)||near(0,16)||near(0,20)||near(2,6)||near(6,8)||near(2,10)||near(10,12)) return true;
   const S=B.sign; return !!S&&S.o>0.5&&p[0]>S.x0-0.3&&p[0]<S.x0+S.w+0.3&&p[1]<S.y0+0.35&&p[1]>S.y0-S.h-0.35;
 }
 function budLeave(now){ // Roam: his characters go back into the portrait with the rest of the page
@@ -5340,13 +5406,19 @@ function budDown(e){ // true: this press belongs to him, not to the look-around
 }
 function budMove(e){ // true: he is being handled
   const B=BUD; budPT=performance.now(); if(B.its&&sideNav.F){ const p=budPoint(e.clientX,e.clientY); if(p){ budPX=p[0]; budPY=p[1]; } }
-  return !!(B.press&&B.press.id===e.pointerId);
+  const P=B.press, R=BUD_RAG; if(!P||P.id!==e.pointerId) return false;
+  if(!P.held&&!REDUCED_MOTION&&(B.mode==='on'||B.mode==='rag')&&B.its&&uiState==='journey'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>=(MOBILE_UI?14:6)){ P.held=true; budGrab(); renderer.domElement.style.cursor='grabbing'; }
+  if(P.held){ R.cx=e.clientX; R.cy=e.clientY; R.tr.push([budPT,budPX,budPY]); if(R.tr.length>24) R.tr.shift(); }
+  return true;
 }
 function budUp(e){
   const B=BUD, P=B.press; if(!P||P.id!==e.pointerId) return false; B.press=null;
+  if(P.held){ renderer.domElement.style.cursor=''; if(B.mode==='held') budThrow(); return true; }
   if(uiState==='journey'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<(MOBILE_UI?14:6)) goHome();
   return true;
 }
+function budCancel(e){ const B=BUD, P=B.press; if(!P||P.id!==e.pointerId) return; B.press=null; renderer.domElement.style.cursor=''; if(P.held&&B.mode==='held'){ BUD_RAG.tr.length=0; budThrow(); } }
+addEventListener('pointercancel',budCancel); addEventListener('lostpointercapture',budCancel);
 function budHover(e,hit){ const B=BUD; B.hover=!hit&&!MOBILE_UI&&budHit(e.clientX,e.clientY); return B.hover; }
 /* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
    where it is: nothing on the page moves until an entry is chosen. One row is open at a time, across
