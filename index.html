@@ -189,12 +189,10 @@
 
   #explore-btn {
     display:none; /* shown by syncButtons, only on the pages */
-    position:fixed; right:18px; top:53px; z-index:6; /* the way back to the whole portrait */
-    background:transparent; border:1px solid rgba(255,255,255,0.4); color:rgba(255,255,255,0.8);
-    font-family:inherit; font-size:10px; letter-spacing:0.16em; text-transform:uppercase;
-    padding:7px 12px; cursor:pointer;
+    position:fixed; right:10px; top:48px; z-index:6; /* the way back to the whole portrait: ENTER's little sister */
+    background:none; border:0; outline:0; padding:8px; cursor:pointer; /* the word itself ends flush with the music bar */
   }
-  #explore-btn:hover { background:#fff; color:#000; }
+  #explore-btn canvas { display:block; width:99px; height:21px; } /* from the bar's separator line to its right edge */
   /* the name in the corner leads to the front page, as names in corners do */
   #home-link { position:fixed; left:18px; top:18px; z-index:6; background:none; border:0; padding:8px 4px; cursor:pointer;
     color:rgba(255,255,255,.62); font:12px 'JetBrains Mono',monospace; letter-spacing:.06em; opacity:0; pointer-events:none; visibility:hidden;
@@ -757,7 +755,7 @@
   <div id="vignette"></div>
   <button id="fs-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen" style="display:none">X</button>
   <button id="enter-btn" class="in-scene">Enter</button>
-  <button id="explore-btn">Roam</button>
+  <button id="explore-btn" type="button" title="Back to the portrait" aria-label="Roam, back to the portrait"><canvas aria-hidden="true"></canvas></button>
   <button id="home-link" type="button" title="To the front page">Thomas Julsgaard</button>
 
   <div id="music">
@@ -6746,6 +6744,45 @@ function updateEnter3D(now,dt){
   if(E.state==='in'&&typed>=keys) { E.state='on'; E.t0=now; E.dirty=true; }
   else if(E.state==='out'&&!busy) enterDrop();
 }
+/* ROAM, the way back out, is the same line in small: `< ROAM` and a block cursor, the arrow turned
+   round. It hangs in the corner of the screen, so it is drawn on a canvas instead of in the scene:
+   33 x 7 stencil pixels of 3 css px, each made of 3 x 2 specks where ENTER has characters. */
+const ROAM_COLS=33, ROAM_ROWS=7;
+const roam={g:null,cells:null,keys:0,t0:0,tick:0,on:false,lit:false,flash:-1e9,hov:0};
+function updateRoam(now,dt){
+  const R=roam, on=!MOBILE_UI&&uiState!=='overview'&&uiState!=='exiting';
+  if(!on){ R.on=false; return; }
+  if(!R.cells){
+    const art=[['<',['...#','..#.','.#..','#...','.#..','..#.','...#']],...[...'ROAM'].map(c=>[c,stGlyph(c)]),['_',Array(7).fill('###')]];
+    R.cells=[]; R.keys=art.length; let col=0;
+    art.forEach(([id,g],key)=>{ g.forEach((row,r)=>{ for(let c=0;c<row.length;c++) if(row[c]==='#')
+        R.cells.push({x:col+c,y:r,key,id,v:Array.from({length:6},()=>0.5+Math.random()*0.5)}); });
+      col+=g[0].length+(key?1:2); });
+    R.g=exploreBtn.firstElementChild.getContext('2d');
+  }
+  if(!R.on){ R.on=true; R.t0=now; R.hov=0; }
+  const lit=exploreBtn.matches(':hover,:focus-visible');
+  if(lit&&!R.lit&&!REDUCED_MOTION) R.flash=now; R.lit=lit;
+  R.hov+=((lit?1:0)-R.hov)*Math.min(1,dt*10);
+  if(now-R.tick<ENTER_TICK) return; R.tick=now;
+  const g=R.g, px=Math.max(1,window.devicePixelRatio||1)*3, W=Math.round(ROAM_COLS*px), H=Math.round(ROAM_ROWS*px);
+  if(g.canvas.width!==W||g.canvas.height!==H){ g.canvas.width=W; g.canvas.height=H; } else g.clearRect(0,0,W,H);
+  g.fillStyle='#'+_enterC.set(inverted?'#5c5c5c':'#c3c7cf').lerp(_enterD.set(inverted?GLYPH_DARK:'#ffffff'),R.hov).getHexString();
+  const typed=REDUCED_MOTION?99:Math.floor((now-R.t0-260)/ENTER_KEY_MS), last=R.keys-1, f=(now-R.flash)/38;
+  const blink=lit||REDUCED_MOTION||typed<last||(now-R.t0)%1060<560;
+  if(!REDUCED_MOTION) for(let i=0;i<2;i++) R.cells[(Math.random()*R.cells.length)|0].v[(Math.random()*6)|0]=0.5+Math.random()*0.5;
+  for(const c of R.cells){
+    const cursor=c.id==='_'; let x=c.x, o=c.id==='<'?0.6+0.4*R.hov:1;
+    if(cursor){ if(!blink) continue; if(typed<last) x-=(last-1-Math.max(0,typed))*6; o=0.55+0.45*R.hov; }
+    else if(typed<c.key) continue;
+    const sweep=!cursor&&f>=0&&f<18&&Math.abs((c.x/ROAM_COLS)*18-f)<1.6; // the quick re-type as it lights up
+    for(let i=0;i<6;i++){
+      const a=i%3, b=i<3?0:1, x0=Math.round((x+a/3)*px), x1=Math.round((x+(a+1)/3)*px), y0=Math.round((c.y+b/2)*px), y1=Math.round((c.y+(b+1)/2)*px);
+      g.globalAlpha=o*(sweep?Math.random():c.v[i]+(1-c.v[i])*0.6*R.hov); g.fillRect(x0,y0,x1-x0,y1-y0);
+    }
+  }
+  g.globalAlpha=1;
+}
 let pagesWarm=false;
 function warmPages(){ // compile what the pages are drawn with now, while nothing moves, not in the last metres of the dive
   if(pagesWarm||!rawMode) return; pagesWarm=true;
@@ -7379,6 +7416,7 @@ function frame(){
   if(vignetteEl) vignetteEl.style.opacity=String(processingBlend);
 
   updateEnter3D(now,dt);  // the word beside the face (overview only)
+  updateRoam(now,dt);     // its small counterpart in the corner of the pages
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   if(MOBILE_UI) mobileSyncPicks();

@@ -64,6 +64,14 @@ nose was tried first and rejected.
 `#enter-btn` shows at the bottom centre instead. Otherwise that button is only the keyboard twin
 (`in-scene`). A press that moves more than 6 px is an orbit, not a click.
 
+### The ROAM button
+`#explore-btn` is ENTER in small, with the arrow turned round: `< ROAM` and a block cursor (`updateRoam`).
+Same stencil letters, greys, typing, blink and re-typing sweep on hover or keyboard focus; no flakes, since
+it stays up while people read. It is a DOM button with a canvas, because it hangs on the screen and not in
+the scene. The user set the size: at most from the music bar's separator line to the bar's right edge. That
+is 99 px, 33 stencil columns of 3 px, so changing the word or the bar's controls means redoing this sum.
+Phones do not show it; Exit in the bottom bar does the same.
+
 ## 2026-10-05: restored viewing with resisted drag-look
 
 The static-view change is reverted: overview orbit/pan/zoom, docked breathing,
