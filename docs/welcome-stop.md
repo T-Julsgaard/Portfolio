@@ -43,6 +43,9 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
     tried and looked like confetti.
   - The chain is typed: links seen from the front `( )` and from the side `|`, in turn (`DISCO_LINK` is the pitch).
   - About 2,400 own characters while it hangs (`acquireGlyph`), all given back by `discoDrop()`; none from the portrait.
+- **He leaves and comes back himself.** When the page turns, his characters become the small Thomas instead of new text, and
+  on the way back `figure.wait` keeps his place empty until the small one has landed in it (clicks do nothing until then).
+  Both must stay the same picture: a change to `WFIG.scene`, its grid or `figRig` also changes the small one. See `small-thomas.md`.
 - **Pop** switches `figCovered` off (`R.cover=false`): with it, the rim hidden around his lifted arms looked like dents in
   his armpits. The swelling reaches up to the shoulders for the same reason.
 - **Checking a dance.** Evaluate the block from `figS` to `FIG_FIRST` on an empty page and draw 40 moments of it

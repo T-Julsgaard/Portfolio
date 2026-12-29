@@ -27,7 +27,8 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
   `homeOf()`. Copying homes from current positions made wrong homes permanent.
 - **Reduced motion** skips the flight and the wave: the page simply builds.
 - **The small Thomas travels along.** Every new page (`budPage`) sends him from the old title to the new one, timed by
-  `morph.T`; see `small-thomas.md`. If the flow's timing changes he follows, but a page without a title line has no place for him.
+  `morph.T`; see `small-thomas.md`. `snapshotPage(k)` takes the coming page because the big figure's characters are not part
+  of the flow when Welcome is left (`budTake`); on the way back `flowIn` leaves the items marked `me` unseen in place (`figure.wait`). If the flow's timing changes he follows, but a page without a title line has no place for him.
 - **Entering** is gated by `introRunning()`: the face must finish drawing first (click, key and touch).
   `introBegun` covers phones, which build the portrait over several frames after the font arrives.
 
