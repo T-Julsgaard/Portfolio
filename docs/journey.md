@@ -37,23 +37,29 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
   Roam or Esc leads to the portrait. Top right holds Roam only, never an Enter button.
 
 ### The way in
-`beginEnter()` starts one even crane shot of about three and a half seconds. The word is drawn into a
-stream that sinks into the nose, and nothing else happens to the face: a dimming and a ring of light
-were tried and rejected, as were a banked curve and an FOV kick ("too wild"). Keep it calm. The station
-looks from the forehead towards the chin, so the camera has to turn about 155 degrees; `enterBase()`
-spreads that evenly while the gaze lifts from straight down to the horizon, and `enterPose()` places the
-camera behind a point that slides from the face to the station's view, closing in by a constant share.
-`enterRest` is whatever the visitor's own orbit adds; it fades out on the way. Measured: at least 6 units
-above the relief from every start. `dock()` runs at 94%, practically at rest. The first page then swirls
-together (`facetIn(F,now,true)`, `swirlCtrl`). `warmPages()` compiles the page shaders while the finished
-face stands still; without it the end of the dive stalls for about a third of a second. Asking for
-another page during the dive only changes the destination; Esc puts every glyph back.
+`beginEnter()` starts one movement of 2.5 seconds, after a sketch by the user: the camera swings round the
+face until it lies on the horizon like a landscape, then glides in low across it. `enterRoute(u)` is the
+shape: orientation is a single slerp from the visitor's own view to the station's, done at 68% of the
+route, while the distance keeps closing. Timing is separate. `enterPath()` walks the route with some 200
+of the portrait's characters and adds up how far they move on screen (`enterTab`); `enterPose()` spends
+that evenly under `enterEase()`. Do not time it by metres or by a formula for height: the earlier version
+closed in by a constant share and visibly sped up just before landing (typical movement on screen went
+from 0.25 to 0.34 screen heights a second), and two guessed weights did the same. Now the nearest
+characters hold 0.75 and then settle, from any starting angle. Clearance is 7 units above the relief.
+Rejected earlier: a dimming, a ring of light, a banked curve, an FOV kick. `dock()` runs at 90% of the
+time, practically at rest. The first page then swirls together (`facetIn(F,now,true)`, `swirlCtrl`).
+`warmPages()` compiles the page shaders while the finished face stands still; without it the end stalls
+for about a third of a second. Another page asked for on the way only changes the destination; Esc puts
+every glyph back.
 
 ### The ENTER word
 `enter3D` types `> ENTER` and a block cursor in small stencil letters, left of the face and above its
 middle, from its own acquired glyphs. At rest it only blinks its cursor and lets a few tiny characters
 (`ENTER_FLAKES`, 8 at most) fall and fade. Hover: white letters, steady cursor, one short re-typing
 sweep, slightly more flakes. Keep it that quiet; a large relief-lit version was rejected as overdone.
+Pressed, it opens up over the portrait: each character has a twin somewhere in the face (paired in reading
+order, so the word unfolds instead of crossing itself), flies there and becomes it. One stream into the
+nose was tried first and rejected.
 `placeEnter()` fits it beside the face; when it does not fit (narrow windows, portrait phones) the DOM
 `#enter-btn` shows at the bottom centre instead. Otherwise that button is only the keyboard twin
 (`in-scene`). A press that moves more than 6 px is an orbit, not a click.

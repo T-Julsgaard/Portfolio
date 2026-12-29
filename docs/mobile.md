@@ -128,8 +128,8 @@ and player bars between music and the 112 px controls. In landscape up to 560 px
 high, the 204 × 220 px controls sit beside the board. The clocks appear above
 and below the move counter in the same orientation as the hidden player bars.
 
-The unscaled controls keep 48 px touch targets for the move buttons, opponent
-picker and Chess.com link. The picker uses `CHESS_GAMES` and switches the
+The unscaled controls keep 48 px touch targets for the move buttons, play/pause
+(the middle one, which also counts the moves), opponent picker and Chess.com link. The picker uses `CHESS_GAMES` and switches the
 replay through `facetChessGame`. The link opens the selected game in a new tab.
 Details also lists every game and the profile link.
 

@@ -88,15 +88,11 @@
     border:none; color:rgba(255,255,255,0.6); font-family:inherit; font-size:16px; line-height:1; cursor:pointer; }
   #more-close:hover { color:#fff; }
 
-  /* the in-scene chess board (v66 — the site's own chess.com-style viewer; the v65
-     emboard iframe could show neither ratings nor clocks and couldn't be driven from
-     outside, so it's gone). Fixed internal px on a 360-wide stack — name+rating bars,
-     the board, a step-control row; updateChessBoard() places it with a single
-     composited transform every frame, so it rides the breathing drift and drag-look
-     exactly like the glyphs with zero per-frame layout (the iframe used to shimmer).
-     Board colors + inside coordinates + last-move highlight match chess.com's green
-     theme; only the control buttons take pointer events (drag-look works over the
-     board itself). */
+  /* the in-scene chess board: fixed internal px on a 360-wide stack (names and clocks, the
+     board, a control row). updateChessBoard() places it with a single composited transform
+     every frame, so it rides the breathing drift and drag-look exactly like the glyphs with
+     zero per-frame layout. The board itself is drawn on a canvas in the site's own characters
+     (drawChess); only the control buttons take pointer events. */
   #cboard { position:fixed; left:0; top:0; width:360px; z-index:4; pointer-events:none;
     transform-origin:top left; will-change:transform; visibility:hidden; opacity:0; transition:opacity 0.16s; }
   #cboard.on { visibility:visible; opacity:1; }
@@ -104,34 +100,20 @@
   #cboard .cb-bar, #cb-ctl { opacity:0; }
   #cboard .cb-bar .nm { color:#fff; font-size:17px; letter-spacing:0.04em; white-space:nowrap; overflow:hidden; }
   #cboard .cb-bar .nm.long { font-size:15px; letter-spacing:0; }
+  html.pf-invert #cboard .cb-bar .nm { color:#000; } html.pf-invert #cboard .cb-bar .nm .rt { color:rgba(0,0,0,.6); }
   #cboard .cb-bar .nm .rt { color:rgba(255,255,255,0.55); }
-  #cboard .cb-bar .ck { font-size:17px; line-height:1; padding:6px 10px; border-radius:3px;
-    font-variant-numeric:tabular-nums; opacity:0.4; transition:opacity 0.2s; }
-  #cboard .cb-bar .ck.w { background:#f0f0f0; color:#111; }
-  #cboard .cb-bar .ck.b { background:#262421; color:#eee; box-shadow:inset 0 0 0 1px #3a3a3a; }
-  #cboard .cb-bar .ck.on { opacity:1; }
+  #cboard .cb-bar .ck { font-size:17px; line-height:1; padding:6px 9px; font-variant-numeric:tabular-nums;
+    color:#8a8a8a; background:transparent; transition:color 0.2s, background-color 0.2s; }
+  #cboard .cb-bar .ck.on { background:#d8d8d8; color:#000; }
   #cb-board { position:relative; width:360px; height:360px; }
-  #cb-board .sq { position:absolute; width:45px; height:45px; overflow:hidden; opacity:0; transform:scale(0.84); }
-  #cb-board .sq.l { background:#ebecd0; }
-  #cb-board .sq.d { background:#739552; }
-  #cb-board .sq.hl::after { content:''; position:absolute; inset:0; background:rgba(255,255,51,0.5); }
-  #cb-board .sq img, #cb-board .sq .up { position:absolute; inset:0; z-index:1; }
-  #cb-board .sq img { width:100%; height:100%; }
-  #cb-board .sq .up { display:flex; align-items:center; justify-content:center; font-size:34px; line-height:1; }
-  #cb-board .sq .up.uw { color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.7); }
-  #cb-board .sq .up.ub { color:#1b1b1b; }
-  #cb-board .sq .co { position:absolute; font-size:10px; line-height:1; }
-  #cb-board .sq .co.cr { left:3px; top:3px; }
-  #cb-board .sq .co.cf { right:3px; bottom:2px; }
-  #cb-board .sq.l .co { color:#739552; }
-  #cb-board .sq.d .co { color:#ebecd0; }
+  #cb-board canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
   #cb-ctl { height:32px; margin-top:2px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
-  #cb-ctl button, #cb-link { pointer-events:auto; background:#000; color:#bbb; border:1px solid #444;
-    width:38px; height:28px; font:inherit; font-size:14px; line-height:1; cursor:pointer; padding:0; }
-  #cb-link { display:flex; align-items:center; justify-content:center; width:100px; font-size:13px; text-decoration:none; }
+  #cb-ctl button, #cb-link { pointer-events:auto; background:#000; color:#bbb; border:1px solid #333;
+    width:36px; height:28px; font:inherit; font-size:14px; line-height:1; cursor:pointer; padding:0; }
+  #cb-link { display:flex; align-items:center; justify-content:center; width:92px; font-size:12px; text-decoration:none; }
   #cb-ctl button:hover, #cb-link:hover { color:#fff; border-color:#888; }
-  #cb-n { color:rgba(255,255,255,0.7); font-size:12px; min-width:72px;
-    text-align:center; font-variant-numeric:tabular-nums; }
+  #cb-ctl #cb-n { flex:1; width:auto; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #cb-ctl button:focus-visible, #cb-link:focus-visible { outline:1px solid #fff; outline-offset:1px; }
 
 
   /* the embedded contact form (v64): transparent HTML inputs floated over the assembled
@@ -681,7 +663,7 @@
     background:rgba(0,0,0,.94); border:1px solid rgba(255,255,255,.3); box-shadow:0 12px 36px rgba(0,0,0,.7); }
   html.mobile-ui #cb-ctl.mobile-on { visibility:visible; opacity:1!important; pointer-events:auto; }
   html.mobile-ui #cb-ctl button { flex:none; width:48px; height:48px; font-size:18px; background:rgba(0,0,0,.88); }
-  html.mobile-ui #cb-n { min-width:0; font-size:12px; }
+  html.mobile-ui #cb-ctl #cb-n { min-width:0; width:100%; font-size:13px; }
   html.mobile-ui #cb-game { grid-column:1 / 4; grid-row:2; width:100%; min-width:0; height:48px;
     padding:0 6px; background:#111; color:#fff; border:1px solid #555; font:16px system-ui,sans-serif; text-overflow:ellipsis; }
   html.mobile-ui #cb-link { grid-column:4 / 6; grid-row:2; width:100%; height:48px; }
@@ -742,17 +724,17 @@
     html.mobile-ui #cboard .cb-bar { display:none; }
     html.mobile-ui.mobile-chess-open #music { display:none; }
     html.mobile-ui #cb-ctl.mobile-landscape { grid-template-columns:48px 1fr 48px; grid-template-rows:repeat(4,48px); }
-    html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(1) { grid-column:1; grid-row:1; }
-    html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(2) { grid-column:1; grid-row:2; }
-    html.mobile-ui #cb-ctl.mobile-landscape #cb-n { grid-column:2; grid-row:1 / 3; align-self:stretch;
+    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="first"] { grid-column:1; grid-row:1; }
+    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="prev"] { grid-column:1; grid-row:2; }
+    html.mobile-ui #cb-ctl.mobile-landscape #cb-n { grid-column:2; grid-row:1 / 3; align-self:stretch; height:auto;
       display:flex; flex-direction:column; justify-content:space-between; }
     html.mobile-ui #cb-n::before, html.mobile-ui #cb-n::after {
       font-size:14px; padding:6px 0; border-radius:3px; background:#262421; color:#eee; }
     html.mobile-ui #cb-n::before { content:attr(data-top); }
     html.mobile-ui #cb-n::after { content:attr(data-bottom); }
     html.mobile-ui #cb-n.flipped::before, html.mobile-ui #cb-n:not(.flipped)::after { background:#eee; color:#111; }
-    html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(3) { grid-column:3; grid-row:2; }
-    html.mobile-ui #cb-ctl.mobile-landscape button:nth-of-type(4) { grid-column:3; grid-row:1; }
+    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="next"] { grid-column:3; grid-row:2; }
+    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="last"] { grid-column:3; grid-row:1; }
     html.mobile-ui #cb-ctl.mobile-landscape #cb-game { grid-column:1 / -1; grid-row:3; }
     html.mobile-ui #cb-ctl.mobile-landscape #cb-link { grid-column:1 / -1; grid-row:4; }
   }
@@ -2308,7 +2290,7 @@ const JOURNEY=[
      Every entry is one plain sentence on what is now known, plus the paper and the repository.
      `img` names a figure drawn from the mathematics itself (RESEARCH_ART), not a photo. */
   {xf:-0.50, yf: 0.06, stop:{id:'research', label:'AI research', title:'AI research', scrollOrder:[0,1,2,3],
-    body:'Open mathematics problems, worked on together with AI agents. Every result comes with a paper and checks that anyone can run.', media:[], links:[],
+    body:'', media:[], links:[],
     gallery:[
       {img:'art_ring', nav:'Secret sharing', title:'Secrets in a circle', sub:'Finite share sizes in cyclic secret sharing', meta:'Published on arXiv · December 2026',
         blurb:'Seven people in a circle share a secret, and any 5 neighbours can recover it. We prove that their shares must on average be more than 50/33 times the size of the secret.\nWritten together with Sarvesh Kapre, who works in cybersecurity at OpenAI.',
@@ -2330,18 +2312,16 @@ const JOURNEY=[
      and the clickable tracklist re-assembles the still into the other recording; `vids`
      lists the recordings ('cap' = its caption line — clickable since v68:
      the current one renders bright, the other dim), `imgScale` renders the still (and
-     thus the video) bigger than a standard cover. The chess cover auto-develops into
-     the site's OWN chess.com-style board (v66 — names, ratings and the bullet clocks):
-     the games are a clickable match list under the board (v68 — replaced the digit
-     buttons), arrow keys step the moves (see CHESS_GAMES / #cboard), and the
+     thus the video) bigger than a standard cover. The chess page has its own
+     layout (buildChessLayout): the board, and beside it the games as a clickable table; arrow keys step the moves (see CHESS_GAMES / #cboard), and the
      chess.com mark hangs TILTED beside the board (`mark.side`). Volunteering is a
      quiet static two-entry list: both jobs assemble at equal emphasis with no
      selector arrows or download control. */
   {xf: 0.04, yf:-0.08, stop:{id:'interests', label:'Interests', title:'Interests', scrollOrder:[0,1,2], body:'', media:[],
     gallery:[
-      {img:'chessboard', title:'Chess', imgScale:1.95, hFit:1.5,
+      {img:'chessboard', title:'Chess', imgScale:0.24, hFit:1.25, // 0.24: phones, where the board covers the page anyway
         games:CHESS_GAMES,
-        mark:{img:'chessdotcom', href:'https://www.chess.com/member/julsgaard', cap:"Let's play a game :)", s:0.24, side:true, tilt:-0.16}},
+        mark:{img:'chessdotcom', href:'https://www.chess.com/member/julsgaard', cap:"Let's play a game :)"}},
       {img:'piano1', title:'Piano', sub:'Current practice repertoire', imgScale:2.1, hFit:1.4, switchArrows:false,
         vids:[{src:'videos/piano-1.mp4', ascii:'piano1', cap:"Beethoven's Moonlight Sonata - Third Movement (Alternative Interpretation)"},
               {src:'videos/piano-2.mp4', ascii:'piano2', cap:"Beethoven's Pathétique Sonata - Third Movement (Alternative Interpretation)"}],
@@ -3360,41 +3340,83 @@ let coverDevelopSpeed=ud('coverSpeed',1.5);           // 1.5x factory default: r
 const photoStagger=()=>PHOTO_STAGGER_BASE/coverDevelopSpeed;
 const photoTileMs=()=>PHOTO_TILE_MS_BASE/coverDevelopSpeed;
 const COVER_RAMP=' .:-=+*#%@';                       // luminance ramp used by the offline cover generator
-/* Figures for the AI research page, computed rather than drawn: the ring of 7 participants with
-   5 neighbours lit, a decision tree, an elliptic curve, and the real difference table of x^3
-   over GF(2^5), whose entries are only 0 and 2. That last property is the definition of APN. */
+/* Figures for the AI research page, computed rather than drawn, and quietly alive (LIVE_ART): each
+   one is a brightness for every cell at time t, and acts out the idea of its paper.
+   ring   five neighbours out of seven each hand in their share, and the secret in the middle lights up
+   tree   every way of colouring, tried one after the other from left to right
+   curve  a line sweeps an elliptic curve (y^2 = x^3 - 4x + 1) and finds its whole-number points
+   apn    the real difference table of x^3 over GF(2^5), checked row by row; its entries are only 0
+          and 2, which is the definition of APN */
+const LIVE_ART={};
 (function RESEARCH_ART(){
-  const put=(key,cols,rows,ch,ink)=>{ const g=[];
-    for(let r=0;r<rows;r++){ let s=''; for(let c=0;c<cols;c++) s+=COVER_RAMP[Math.max(0,Math.min(9,Math.round(ink(c,r)*9)))]; g.push(s); }
-    ASCII_COVERS[key]={cols,rows,cw:0.255,ch,g}; };
-  const AX=0.255/0.3, seg=(x,y,x0,y0,x1,y1)=>{ const dx=x1-x0, dy=y1-y0, t=Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy))); return Math.hypot(x-x0-dx*t,y-y0-dy*t); };
-  put('art_ring',46,34,0.3,(c,r)=>{
-    const x=(c-22.5)*AX, y=r-16.5, R=13.2; let v=0;
-    for(let i=0;i<7;i++){ const a=-Math.PI/2+(i-2)*2*Math.PI/7, nx=Math.cos(a)*R, ny=Math.sin(a)*R, on=i<5, d=Math.hypot(x-nx,y-ny);
-      if(d<2.9) v=Math.max(v,on?0.62+0.38*(1-d/2.9):(d>1.7?0.42:0.12));
-      if(on) { const q=seg(x,y,nx*0.76,ny*0.76,nx*0.27,ny*0.27); if(q<0.5) v=Math.max(v,0.24); } }
-    const d=Math.hypot(x,y), a=Math.atan2(y,x), rel=(((a+Math.PI/2+2*2*Math.PI/7)%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
-    if(Math.abs(d-R)<0.55) v=Math.max(v,rel<4*2*Math.PI/7?0.7:0.18);
-    if(d<2.6) v=Math.max(v,1-d*0.16);
-    return v; });
-  put('art_tree',50,28,0.3,(c,r)=>{
-    const x=(c-24.5)*AX, y=r; let v=0;
-    const walk=(px,py,lvl,w,side)=>{ const d=Math.hypot(x-px,y-py), rad=lvl?1.15-lvl*0.08:1.7;
-      if(d<rad) v=Math.max(v,side?1:0.5);
-      if(lvl===4) return;
-      for(const s of [-1,1]){ const cx=px+s*w, cy=py+6.1; if(seg(x,y,px,py+rad,cx,cy-1)<0.42) v=Math.max(v,s<0?0.42:0.2); walk(cx,cy,lvl+1,w/2,s<0); } };
-    walk(0,1.7,0,10.4,true); return v; });
-  put('art_curve',46,32,0.3,(c,r)=>{
-    const f=(X,Y)=>Y*Y-(X*X*X-2.2*X+1), X=(c-19)*0.108, Y=(15.5-r)*0.172; let v=0;
-    if(Math.abs(X)<0.055) v=0.2; if(Math.abs(Y)<0.087) v=0.2;
-    const gx=-3*X*X+2.2, gy=2*Y, near=Math.abs(f(X,Y))/Math.max(0.5,Math.hypot(gx,gy));
-    if(near<0.13) v=Math.max(v,0.95-near*3.4);
-    for(const [px,py] of [[0,1],[0,-1]]) if(Math.hypot((X-px)/0.108*AX,(Y-py)/0.172)<1.7) v=1;
-    return v; });
-  const mul=(a,b)=>{ let o=0; while(b){ if(b&1) o^=a; a<<=1; if(a&32) a^=37; b>>=1; } return o; }, cube=Array.from({length:32},(_,x)=>mul(x,mul(x,x)));
-  const table=Array.from({length:31},(_,i)=>{ const row=new Array(32).fill(0); for(let x=0;x<32;x++) row[cube[x]^cube[x^(i+1)]]++; return row; });
-  put('art_apn',32,31,0.255,(c,r)=>table[r][c]?0.62+0.38*((c*5+r*3)%7)/6:0.1);
+  const AX=0.255/0.3, TAU=2*Math.PI, clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>{ x=clamp(x); return x*x*(3-2*x); };
+  const seg=(x,y,x0,y0,x1,y1)=>{ const dx=x1-x0, dy=y1-y0, t=clamp(((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy)); return [Math.hypot(x-x0-dx*t,y-y0-dy*t),t]; };
+  /* cell(c,r) works out once what a cell shows; at(cell,t) gives its brightness 0..1 */
+  const put=(key,cols,rows,ch,loop,still,cell,at)=>{
+    const cells=Array.from({length:cols*rows},(_,i)=>cell(i%cols,(i/cols)|0)), g=[];
+    const level=(i,t)=>cells[i]?Math.max(0,Math.min(1,at(cells[i],t))):0;
+    for(let r=0;r<rows;r++){ let s=''; for(let c=0;c<cols;c++) s+=COVER_RAMP[Math.round(level(r*cols+c,still)*9)]; g.push(s); }
+    ASCII_COVERS[key]={cols,rows,cw:0.255,ch,g}; LIVE_ART[key]={loop,still,level,used:cells.map(q=>!!q)}; };
+
+  { const R=13.2, STEP=2.8, pos=i=>{ const a=-Math.PI/2+(i-2)*TAU/7; return [Math.cos(a)*R,Math.sin(a)*R]; };
+    put('art_ring',46,34,0.3,STEP*7,1.9,(c,r)=>{
+      const x=(c-22.5)*AX, y=r-16.5, q={n:-1,d:0,s:-1,u:0,m:0,arc:-1}; let any=false;
+      for(let i=0;i<7;i++){ const [nx,ny]=pos(i), d=Math.hypot(x-nx,y-ny); if(d<2.9){ q.n=i; q.d=d; any=true; }
+        const [e,u]=seg(x,y,nx*0.76,ny*0.76,nx*0.27,ny*0.27); if(e<0.5){ q.s=i; q.u=u; any=true; } }
+      const d=Math.hypot(x,y); if(Math.abs(d-R)<0.55&&q.n<0){ q.arc=((Math.atan2(y,x)+Math.PI/2+2*TAU/7)%TAU+TAU)%TAU/(TAU/7); any=true; }
+      if(d<2.6){ q.m=1-d*0.16; any=true; }
+      return any?q:null; },(q,t)=>{
+      const k=Math.floor(t/STEP)*3%7, w=t%STEP, out=1-ease((w-STEP+0.35)/0.35), on=i=>ease((w-((i-k+7)%7)*0.13)/0.3)*((i-k+7)%7<5?1:0)*out;
+      if(q.n>=0) return (q.d>1.7?0.40:0.12)+on(q.n)*(q.d>1.7?0.22:0.72*(1-q.d*0.12));
+      if(q.m) return q.m*(0.22+0.78*ease((w-1.35)/0.35)*out);
+      if(q.s>=0){ const o=on(q.s), run=(w-0.75)/0.65; return o*(0.24+0.66*Math.max(0,1-Math.abs(q.u-run)*5)); } // a share on its way in
+      const a=Math.floor(q.arc), b=(a+1)%7; return 0.18+0.5*Math.min(on(a),on(b)); }); }
+
+  { const LEAF=0.62, EDGE=6.1;
+    put('art_tree',50,28,0.3,LEAF*16+2.2,LEAF*6.8,(c,r)=>{
+      const x=(c-24.5)*AX, y=r; let best=null, v=0;
+      const walk=(px,py,lvl,w,idx)=>{ const d=Math.hypot(x-px,y-py), rad=lvl?1.15-lvl*0.08:1.7; // idx: position among the nodes of its level
+        if(d<rad){ best={l:lvl,i:idx,node:true}; v=9; } if(lvl===4) return;
+        for(const s of [0,1]){ const cx=px+(s?w:-w), cy=py+EDGE, e=seg(x,y,px,py+rad,cx,cy-1); if(e[0]<0.42&&v<1){ best={l:lvl+1,i:idx*2+s,u:e[1]}; v=1; } walk(cx,cy,lvl+1,w/2,idx*2+s); } };
+      walk(0,1.7,0,10.4,0); return best; },(q,t)=>{
+      const n=Math.min(15,Math.floor(t/LEAF)), w=t-n*LEAF, end=t>LEAF*16, span=1<<(4-q.l), first=q.i*span, last=first+span-1; // the leaves below this cell
+      const fade=end?1-ease((t-LEAF*16-1.3)/0.8):1, done=end||last<n, base=q.node?0.34:0.16;
+      let v=base; if(done) v=base+(q.node?0.34:0.20)*fade;
+      if(!end&&n>=first&&n<=last){ const was=n>0&&n-1>=first&&n-1<=last?1:0, lit=was||ease((w-(q.l-(q.node?0:1)+(q.u||0))*0.05)/0.12); v=Math.max(v,base+(q.node?1-base:0.62)*lit); }
+      return v; }); }
+
+  { const X0=20, SX=0.13, SY=0.215, SWEEP=5.2, f=(X,Y)=>Y*Y-(X*X*X-4*X+1), PTS=[[-2,1],[-2,-1],[0,1],[0,-1],[2,1],[2,-1]];
+    put('art_curve',46,32,0.3,SWEEP+3.4,SWEEP+1,(c,r)=>{
+      const X=(c-X0)*SX, Y=(15.5-r)*SY, q={X,k:'',v:0};
+      const near=Math.abs(f(X,Y))/Math.max(0.5,Math.hypot((-3*X*X+4)*SX/AX,2*Y*SY));
+      if(near<0.75){ q.k='c'; q.v=1-near*0.55; }
+      for(const [px,py] of PTS) if(Math.hypot((X-px)/SX*AX,(Y-py)/SY)<1.55){ q.k='p'; q.X=px; }
+      if(!q.k) q.k=Math.abs(Y)<SY*0.51||Math.abs(X)<SX*0.51?'a':Math.abs(X-Math.round(X))<SX*0.51&&Math.abs(Y-Math.round(Y))<SY*0.51?'l':r%2?'s':''; // axes, whole-number crossings, the sweeping line
+      if(!q.k) return null;
+      return q; },(q,t)=>{
+      const x=(t/SWEEP*46-X0)*SX, away=1-ease((t-SWEEP-2.6)/0.8), past=ease((x-q.X)/0.12)*away, scan=t<SWEEP?Math.max(0,1-Math.abs(x-q.X)/(SX*0.9)):0;
+      if(q.k==='p') return 0.5+0.5*past;
+      if(q.k==='c') return q.v*(0.40+0.32*past)+0.2*scan;
+      if(q.k==='a') return 0.2+0.25*scan;
+      if(q.k==='l') return 0.24+0.3*scan;
+      return scan>0.4?0.18:0; }); }
+
+  { const mul=(a,b)=>{ let o=0; while(b){ if(b&1) o^=a; a<<=1; if(a&32) a^=37; b>>=1; } return o; }, cube=Array.from({length:32},(_,x)=>mul(x,mul(x,x)));
+    const table=Array.from({length:31},(_,i)=>{ const row=new Array(32).fill(0); for(let x=0;x<32;x++) row[cube[x]^cube[x^(i+1)]]++; return row; }), ROW=0.21;
+    put('art_apn',32,31,0.255,31*ROW+2.8,31*ROW+0.8,(c,r)=>({r,two:table[r][c]>0,tex:((c*5+r*3)%7)/6}),(q,t)=>{
+      const at=t/ROW, away=1-ease((t-31*ROW-1.9)/0.8), here=Math.max(0,1-Math.abs(at-q.r-0.5)/1.6), done=ease(at-q.r)*away;
+      return q.two?0.34+0.10*q.tex+(0.26+0.14*q.tex)*done+0.5*here:0.1+0.14*here; }); }
 })();
+function updateLiveArt(F,now){ // a research figure moves on the page's own characters, like the project scenes
+  const A=F.live; if(!A||REDUCED_MOTION||F.state!=='hold'||now-F.demoT<DEMO_TICK) return; F.demoT=now;
+  const t=(A.still+Math.max(0,(now-F.holdT0)/1000-1.2))%A.loop; // takes off from the picture that was just put together
+  for(const it of F.items){ if(it.gr===undefined) continue;
+    const m=it.m, v=A.level(it.gr,t), k=Math.round(v*9);
+    if(!k){ if(!it.gh){ it.gh=true; m.visible=false; m.material.opacity=0; } continue; }
+    const ch=COVER_RAMP[k]; if(it.dch!==ch){ it.dch=ch; it.geoA=glyphGeo(ch); m.geometry=it.geoA; }
+    it.gh=undefined; it.L=v; setImgColor(m.material.color,v); m.userData.asmL=v; m.material.opacity=1; m.visible=true;
+  }
+}
 /* v40 buttons: solid ASCII stencil blocks — a rectangle of white '#' glyphs with the
    label punched out as HOLES, so the black letters are the background showing through.
    Built from BTN_FONT (5x7 bitmap caps, v41 — finer raster than the v40 4x5, on a
@@ -3575,6 +3597,7 @@ function addUDArrows(items,btns,x0,cy,upKind,dnKind){ // an up/down pair stacked
 }
 const BTN_CELL=MOBILE_UI?0.178:0.165;                // button cell (layout units); phones keep theirs larger for the thumb
 const BTN_DIM=new THREE.Color('#a8a8a8'), BTN_HOT=new THREE.Color('#ffffff'); // idle pulse range; hover pins to HOT
+const VCAP_LIST=new THREE.Color('#8a8a8a');
 const VCAP_HOT=new THREE.Color('#ffffff'), VCAP_DIM=new THREE.Color('#5f5f5f'); // caption tracklist (v67): current recording bright, the other dim
 const VCAP_MID=new THREE.Color('#b4b4b4'); // v68: hover lift for the clickable tracklist lines
 const LIST_BODY=new THREE.Color('#d2d2d2'), LIST_DIM2=new THREE.Color('#464646'); // v68: highlight-list detail lines (current / other)
@@ -3687,6 +3710,7 @@ function buildCoverLayout(g,plainTitle,note){ // v40: title, subtitle + optional
       let a=A.g[r][c], gh;
       if(a===' '){
         if(alts) for(const B of alts){ if(B.g[r][c]!==' '){ a=B.g[r][c]; gh=true; break; } }
+        if(a===' '&&LIVE_ART[g.img]&&LIVE_ART[g.img].used[r*A.cols+c]){ a='.'; gh=true; } // dark now, lit later in its loop
         if(a===' ') continue;
       }
       items.push({ch:a, x:(c+0.5)*Acw-iw/2, y:imgTop-(r+0.5)*Ach, s:Ach*1.05, L:COVER_RAMP.indexOf(a)/9, gr:r*A.cols+c, dev:g.href?undefined:true, gh}); // dev: dissolves into the developing photo (hyperlink marks never develop); gr: grid index (video cover swap)
@@ -3727,6 +3751,7 @@ function buildCoverLayout(g,plainTitle,note){ // v40: title, subtitle + optional
       y-=s+0.30;
     });
   }
+  if(g.vids&&g.vids.some(v=>v.src)) btns.push({kind:'vtap', data:0, cx:0, cy:imgCY0, hw:iw/2, hh:ih/2}); // the picture itself plays and pauses
   if(g.href){ // the mark IS the link: caption pulses, the whole grid+caption is the hit rect
     if(g.cap) addLine(asciiSafe(g.cap),0.5,0.35,'link');
     btns.push({kind:'link', data:g.href, cx:0, cy:(imgTop+y)/2, hw:Math.max(iw/2,(g.cap?layoutLine(asciiSafe(g.cap),0.5).w:0)/2)+0.4, hh:(imgTop-y)/2+0.2});
@@ -3872,6 +3897,10 @@ function mergeCaseLayouts(base,detail){
           imgW:base.imgW,imgH:base.imgH,imgCY:base.imgCY,imgCX:base.imgCX||0,
           btns:base.btns,caseBaseLay:base,caseDetailLay:detail};
 }
+function buttonOf(btns,lay,li){ // the live button a layout character lights up with (F.btns copies lay.btns in order)
+  const i=li.bref&&lay.btns?lay.btns.indexOf(li.bref):-1;
+  return i>=0?btns[i]:btns.find(b=>b.kind===li.btn);
+}
 const BTN_PAD=2; // empty columns either side of a label
 function layBtnRow(items,btns,bdefs,y,maxW,cellOpt){ // one stencil-button row (v59: extracted byte-identical
   // from buildCoverLayout so buildContactLayout shares it): solid '#' blocks, label punched out
@@ -3882,7 +3911,7 @@ function layBtnRow(items,btns,bdefs,y,maxW,cellOpt){ // one stencil-button row (
   if(tot+2>maxW) maxW=tot+2;
   let x0=-tot/2;
   bdefs.forEach((d,di)=>{
-    const W=Math.round(wids[di]/cell);
+    const W=Math.round(wids[di]/cell), bref={}; // the button these characters belong to: two links on one page share a kind
     const hole=Array.from({length:H},()=>new Array(W).fill(false));
     let cx=BTN_PAD; // punch the label out of the plate
     for(const ch of d.t){ const gph=BTN_FONT[ch];
@@ -3892,13 +3921,13 @@ function layBtnRow(items,btns,bdefs,y,maxW,cellOpt){ // one stencil-button row (
        in the bend of a stroke changes sides (Scale2x), so diagonals run smooth instead of in steps */
     const H0=(r,c)=>r>=0&&r<H&&c>=0&&c<W&&hole[r][c];
     for(let r=0;r<H;r++)for(let c=0;c<W;c++){
-      if((r===0||r===H-1)&&c<W-1){ items.push({ch:String.fromCharCode(BTN_TILE+16), x:x0+(c+1)*cell, y:y-(r+0.5)*cell, s:cell*1.01, L:null, btn:d.kind}); c++; continue; } // the edge rows are solid: half the characters
+      if((r===0||r===H-1)&&c<W-1){ items.push({ch:String.fromCharCode(BTN_TILE+16), x:x0+(c+1)*cell, y:y-(r+0.5)*cell, s:cell*1.01, L:null, btn:d.kind, bref}); c++; continue; } // the edge rows are solid: half the characters
       const me=H0(r,c), up=H0(r-1,c), dn=H0(r+1,c), lf=H0(r,c-1), rt=H0(r,c+1);
       const q=me?[me,me,me,me]:[lf&&up&&!dn&&!rt, up&&rt&&!lf&&!dn, dn&&lf&&!rt&&!up, rt&&dn&&!up&&!lf]; // only bends are filled in: square corners stay square, or a D would read as an O
       const bits=q.reduce((a,h,i)=>a|(h?0:1<<i),0);
-      if(bits) items.push({ch:String.fromCharCode(BTN_TILE+bits), x:x0+(c+0.5)*cell, y:y-(r+0.5)*cell, s:cell*1.01, L:null, btn:d.kind}); // 1.01: no seams between tiles
+      if(bits) items.push({ch:String.fromCharCode(BTN_TILE+bits), x:x0+(c+0.5)*cell, y:y-(r+0.5)*cell, s:cell*1.01, L:null, btn:d.kind, bref}); // 1.01: no seams between tiles
     }
-    btns.push({plate:true, kind:d.kind, data:d.data, cx:x0+wids[di]/2, cy:y-H*cell/2, hw:wids[di]/2+0.4, hh:H*cell/2+0.35});
+    btns.push(Object.assign(bref,{plate:true, kind:d.kind, data:d.data, cx:x0+wids[di]/2, cy:y-H*cell/2, hw:wids[di]/2+0.4, hh:H*cell/2+0.35}));
     x0+=wids[di]+GAPB; });
   return {y:y-H*cell-0.4, maxW};
 }
@@ -4131,9 +4160,32 @@ function buildProjectLayout(p){
   let maxW=W+0.6; // phones: two to a row, so the letters stay big enough to read and tap
   const rows=narrow?[b.filter(q=>q.kind!=='vplay'),b.filter(q=>q.kind==='vplay')]:[b];
   for(const q of rows){ if(!q.length) continue; const r=layBtnRow(items,btns,q,y,maxW); y=r.y-(narrow?0.35:-0.4); if(!narrow) maxW=Math.max(maxW,r.maxW); }
+  if(p.video){ const w=Math.min(W,dh*16/9); btns.push({kind:'vtap',data:0,cx:0,cy:top-dh/2,hw:w/2,hh:w*9/32}); }
   const cy=y/2; for(const it of items) it.y-=cy; for(const q of btns) q.cy-=cy;
   const vh=dh, vw=Math.min(W,vh*16/9); // the introduction film plays where the scene plays
   return {items,btns,w:maxW,h:-y,demo:{id:p.demo,top:top-cy,chh,s},imgW:vw,imgH:vw*9/16,imgCX:0,imgCY:top-cy-dh/2};
+}
+/* Chess: the board on the left, the games beside it as a table in the site's own type (who, their
+   rating, how fast). The board's cells carry `dev`, so they dissolve when the live board takes over. */
+function buildChessLayout(g){
+  const items=[], btns=[], BW=17.4, U=BW/CB_W, BH=CB_H*U, GAP=1.9, CW=11.2, W=BW+GAP+CW, x0=-W/2, xL=x0+BW+GAP, xR=x0+W; let y=0;
+  const put=(t,s,x,yy,L,extra)=>{ const q=layoutLine(t,s); for(let i=0;i<t.length;i++) if(t[i]!==' ') items.push(Object.assign({ch:t[i],x:x+s*0.3+q.xs[i],y:yy+chBase(t[i])*s,s,L,tf:1},extra)); return q.w+s*0.6; };
+  const right=(t,s,x,yy,L,extra)=>put(t,s,x-layoutLine(t,s).w-s*0.6,yy,L,extra);
+  const title=stencilSafe(g.title), cell=0.23; layStencilLine(items,title,cell,-stCols(title)*cell/2,0); y=-7*cell-1.0;
+  const top=y, A=ASCII_COVERS.chessboard, sq=360*U, cw=sq/A.cols, ch=sq/A.rows, bt=top-38*U;
+  for(let r=0;r<A.rows;r++) for(let c=0;c<A.cols;c++){ const a=A.g[r][c]; if(a!==' ') items.push({ch:a,x:x0+(c+0.5)*cw,y:bt-(r+0.5)*ch,s:ch*1.05,L:COVER_RAMP.indexOf(a)/9,gr:r*A.cols+c,dev:true}); }
+  y=bt-0.45; put('Games I won',0.72,xL,y,1); right('rating',0.46,xR,y,0.45); y-=0.75;
+  const rule=n=>{ for(let i=0;i<n;i++) items.push({ch:'-',x:xL+0.15+i*(CW-0.3)/(n-1),y,s:0.4,L:0.3}); }; rule(38); y-=1.05;
+  g.games.forEach((q,i)=>{ const white=q.me==='w', who=asciiSafe(white?q.b:q.w), elo=String(white?q.br:q.wr), s=Math.min(0.62,(CW-3.6)/layoutLine(who,1).w);
+    put('>',0.62,xL-0.95,y,null,{gcap:i,gmark:true}); put(who,s,xL,y,null,{gcap:i}); right(elo,0.62,xR,y,null,{gcap:i});
+    put((q.base>=180?'Blitz':'Bullet')+(white?', as White':', as Black'),0.44,xL,y-0.80,demoLum(0.42));
+    btns.push({kind:'gsel',data:i,cx:xL+CW/2-0.3,cy:y-0.14,hw:CW/2+0.7,hh:0.92}); y-=2.10; });
+  y+=0.72; rule(38); y-=1.55;
+  put(asciiSafe(g.mark.cap),0.62,xL,y,1); y-=0.75;
+  const n0=items.length, b0=btns.length, r=layBtnRow(items,btns,[{t:'CHALLENGE ME',kind:'link',data:g.mark.href}],y,0,0.128), bw=btns[b0].hw-0.4;
+  for(let i=n0;i<items.length;i++) items[i].x+=xL+bw; btns[b0].cx+=xL+bw;
+  const h=-(Math.min(r.y,top-BH)), cy=-h/2; for(const it of items) it.y-=cy; for(const b of btns) b.cy-=cy;
+  return {items,btns,w:W+2,h,imgW:BW,imgH:BH,imgCX:x0+BW/2,imgCY:top-BH/2-cy};
 }
 function updateDemo(F,now){ // the scene plays on the page's own characters
   const D=F.demo; if(!D||F.state!=='hold') return;
@@ -4181,7 +4233,7 @@ function syncSideNav(lay,frame){ // called by every page build; rebuilds only wh
     const it=facetItem(F,m,li,i); it.home=seed.position.clone(); it.geo0=seed.geometry; m.geometry=seed.geometry;
     it.to.addScaledVector(F.right,sideShift(it.welcomeSide)*F.f); it.baseTo.copy(it.to);
     F.items.push(it);
-    if(li.btn){ const b=F.btns.find(bb=>bb.kind===li.btn); if(b) b.items.push(it); }
+    if(li.btn){ const b=buttonOf(F.btns,F.lay,li); if(b) b.items.push(it); }
   });
   sideNav.F=F; sideNav.key=key; sideNav.closing=false;
   if(settled){ // a rebuild in place (resize, theme): no second entrance
@@ -4247,7 +4299,7 @@ function facetItem(F,m,li,i){ // one layout cell bound to one glyph
     wave:li.wave, lx:li.x, ly:li.y, nav:li.nav, wd:li.wd, tw:li.tw, gr:li.gr, vcap:li.vcap,
     ws:li.ws, wsr:li.wsr, wsBaseY:li.wsBaseY, wsDY:li.wsBaseY!==undefined?li.y-li.wsBaseY:0,
     wsSign:li.wsSign, btnKind:li.btn, welcomeSide:li.welcomeSide,
-    gcap:li.gcap, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret,
+    gcap:li.gcap, gmark:li.gmark, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret,
     pg:(li.btn==='pdf'&&F.pdfEntry!=null)||undefined,
     caseBase:li.caseBase, caseDetail:li.caseDetail, caseHidden:li.caseHidden};
 }
@@ -4814,7 +4866,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       // Cases follow their authored P1→P6 order when rotating right from the intro.
       // Other panoramas retain the newest-right / oldest-left alternating placement.
       const dy=scrollMode?0:(st.id==='cases'?-(i+1)*step:((i%2===0)?-1:1)*(Math.floor(i/2)+1)*step);
-      const coverLay=g.project?buildProjectLayout(g.project):buildCoverLayout(g, st.id==='cases', scrollMode&&!g.noNote?st.body:'');
+      const coverLay=g.project?buildProjectLayout(g.project):g.games&&!MOBILE_UI?buildChessLayout(g):buildCoverLayout(g, st.id==='cases', scrollMode&&!g.noNote?st.body:'');
       const detailLay=g.more?buildCaseDetailLayout(g):null;
       defs.push({lay:coverLay, dy:dy*Math.PI/180, sizeMul:g.project&&!MOBILE_UI?1.08:1,
         dist:g.img?ASM_IMG_DIST:ASM_DIST, hFit:g.hFit||1.25, photoKey, pdf:g.pdf||null, g,
@@ -4859,7 +4911,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
                  photoKey:d.photoKey, tiles:null, pT0:0, pOn:false, pDone:false, pKill:false, pStart:0,
                  vids:d.vids||null, vIdx:0, vPlane:null, vEl:null, vSrc:null, vOn:false, vT0:0, vEnded:false, vSwap:null,
                   games:d.games||null, cbOn:false, cbIdx:-1, cbT0:0, cbDis:0, // in-scene chess board (v66)
-                 demo:d.lay.demo||null, demoT:0,
+                 demo:d.lay.demo||null, demoT:0, live:(d.g&&LIVE_ART[d.g.img])||null,
                  elist:(d.g&&d.g.list&&!d.g.staticList)?d.g.list:null, eIdx:0,
                  pdfEntry:(d.g&&d.g.pdfEntry!==undefined)?d.g.pdfEntry:null, // v69: DOWNLOAD only shows while THIS list entry is highlighted
                   caseBaseLay:d.lay.caseBaseLay||null, caseDetailLay:d.lay.caseDetailLay||null,
@@ -4901,7 +4953,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       owner[mi]=fi;
       const rec=facetItem(F,m,li,i);
       F.items.push(rec);
-      if(li.btn){ const b=F.btns.find(bb=>bb.kind===li.btn); if(b) b.items.push(rec); } // button glyphs: pulsed/hover-lit each frame while assembled
+      if(li.btn){ const b=buttonOf(F.btns,F.lay,li); if(b) b.items.push(rec); } // button glyphs: pulsed/hover-lit each frame while assembled
     }
   });
   /* partition pass 3 (v43): EVERY facet records an absorb candidate for every glyph
@@ -5124,7 +5176,7 @@ function caseSetButtons(F,lay,detail){
   for(const it of F.items){
     const spec=detail?it.caseDetail:it.caseBase;
     if(!spec||!spec.btn) continue;
-    const b=F.btns.find(bb=>bb.kind===spec.btn);
+    const b=buttonOf(F.btns,lay,spec);
     if(b) b.items.push(it);
   }
 }
@@ -5207,6 +5259,7 @@ function facetButtonHit(clientX,clientY){ // pointer ray vs. facet plane, tested
     _hP.copy(camera.position).addScaledVector(_hRay,t).sub(F.anchor);
     const u=_hP.dot(F.right)/F.f, v=_hP.dot(F.up)/F.f; // back to layout units
     for(const b of F.btns){
+      if(b.kind==='vtap'&&F.demo&&!F.vOn) continue; // a project's scene is not a film until WATCH is pressed
       if(b.noHit||b.gone||(b.nav!==undefined&&!b.shown)) continue; // nav header / a label not yet written in / a gated DOWNLOAD (v69)
       if(Math.abs(u-b.cx)<=b.hw&&Math.abs(v-b.cy)<=b.hh) return {F,b};
       if(MOBILE_UI&&Math.abs(u-b.cx)<=b.hw+0.34&&Math.abs(v-b.cy)<=b.hh+0.28){
@@ -5324,22 +5377,13 @@ function hideMore(){ if(!moreOpen) return; moreCard.classList.remove('open'); mo
    the stop (disassemble). They deliberately DON'T close on look-away like the read-more
    card — mid-game that would be hostile. */
 
-/* ---- the in-scene chess board (v66 — replaces the v65 chess.com emboard iframes):
-   the embed could show neither ratings nor the bullet clocks, and offers no outside
-   control at all (it only posts {id,frameHeight}; cross-origin, its current move is
-   unknowable — verified against its bundles), so the board is OURS again. The v64
-   PGN legality engine drives a DOM board styled exactly like chess.com's viewer:
-   their green squares, their neo piece art (images.chesscomfiles.com, unicode
-   fallback when the CDN is unreachable), inside coordinates, last-move highlight —
-   plus what the embed couldn't give us: name+rating bars above and below the board
-   (Thomas's side at the bottom, like chess.com), per-move bullet clocks read from
-   the {[%clk …]} comments, and a mono step-control row. The whole 360px-wide stack
-   is projected onto the chess facet's cover area every frame by updateChessBoard()
-   as ONE composited transform (translate3d+scale, zero per-frame layout — the v65
-   iframe re-laid-out width/height every frame and visibly shimmered). The cover
-   auto-develops into the game like a photo cover (PHOTO_DELAY after hold); the
-   match list or phone picker switches games; ←/→ step moves while the board is up (the journey
-   keydown defers via chessBoardActive). No iframe left to refuse file:// either.
+/* ---- the in-scene chess board: Thomas's own games, replayed by a small PGN legality engine.
+   Names, ratings and the clocks from the {[%clk ...]} comments stand above and below the board
+   (Thomas's side at the bottom), a control row beneath it. The board is a canvas drawn in the
+   site's own characters (drawChess). The whole 360px-wide stack is projected onto the page's
+   board area every frame by updateChessBoard() as one composited transform. It develops out of the
+   character version of itself, then the game plays by itself (cvTick) until the visitor steps,
+   pauses or picks another; left/right step the moves while it is up (chessBoardActive).
    The games live in CHESS_GAMES (declared above JOURNEY). */
 const CV_N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
 const CV_K=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
@@ -5453,10 +5497,10 @@ cbWrap.innerHTML=
   '<div class="cb-bar"><span class="nm"></span><span class="ck"></span></div>'+
   '<div id="cb-board"></div>'+
   '<div class="cb-bar"><span class="nm"></span><span class="ck"></span></div>'+
-  '<div id="cb-ctl" role="group" aria-label="Chess replay"><button data-a="first" title="Start" aria-label="First move">|&#171;</button><button data-a="prev" title="Previous move" aria-label="Previous move">&#8249;</button>'+
-  '<span id="cb-n" aria-live="polite"></span>'+
-  '<button data-a="next" title="Next move" aria-label="Next move">&#8250;</button><button data-a="last" title="End" aria-label="Last move">&#187;|</button>'+
-  '<a id="cb-link" target="_blank" rel="noopener">Chess.com ↗</a></div>';
+  '<div id="cb-ctl" role="group" aria-label="Chess replay"><button data-a="first" title="Start" aria-label="First move">|&lt;</button><button data-a="prev" title="Previous move" aria-label="Previous move">&lt;</button>'+
+  '<button id="cb-n" data-a="play"></button>'+
+  '<button data-a="next" title="Next move" aria-label="Next move">&gt;</button><button data-a="last" title="End" aria-label="Last move">&gt;|</button>'+
+  '<a id="cb-link" target="_blank" rel="noopener">SEE GAME</a></div>';
 document.body.appendChild(cbWrap);
 const cbBoardEl=cbWrap.querySelector('#cb-board'), cbN=cbWrap.querySelector('#cb-n'), cbCtl=cbWrap.querySelector('#cb-ctl');
 /* On phones the move controls are a separate, unscaled touch surface. The board may
@@ -5474,40 +5518,98 @@ if(MOBILE_UI){
   document.body.appendChild(cbCtl);
 }
 const cbBars=cbWrap.querySelectorAll('.cb-bar'), cbTop=cbBars[0], cbBot=cbBars[1];
-const cbSquares=[]; // display order, top-left first; cvOrient maps display slot -> board index
-for(let s=0;s<64;s++){ const d=document.createElement('div');
-  d.className='sq '+((((s>>3)+(s&7))%2===0)?'l':'d'); // parity is flip-invariant (63-s preserves it)
-  d.style.left=(s&7)*CB_SQ+'px'; d.style.top=(s>>3)*CB_SQ+'px';
-  cbBoardEl.appendChild(d); cbSquares.push(d); }
-const CB_UNI={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-function cbPieceEl(p){ // chess.com's own neo piece art; unicode when the CDN is unreachable
-  const w=cvIsW(p), t=p.toLowerCase(), img=document.createElement('img');
-  img.src='https://images.chesscomfiles.com/chess-themes/pieces/neo/150/'+(w?'w':'b')+t+'.png';
-  img.alt=''; img.draggable=false;
-  img.onerror=()=>{ const u=document.createElement('span'); u.className='up '+(w?'uw':'ub');
-    u.textContent=CB_UNI[t]; img.replaceWith(u); };
-  return img;
+/* ---- the board, drawn in characters. A piece is a silhouette (PIECE_PATH, 100 x 100 to a square)
+   filled with rows of type, so the outline stays sharp while the body has the texture of the
+   portrait: White is dense and bright, Black is an outline around thin type. The same shapes give
+   the page its character version (chessCover), which is what the board develops out of. */
+const PIECE_PATH={
+  p:'M50 13C59 13 65 19 65 27C65 32 62 36 59 39L67 42L67 47L58 47C58 59 63 67 71 75L29 75C37 67 42 59 42 47L33 47L33 42L41 39C38 36 35 32 35 27C35 19 41 13 50 13ZM25 79L75 79L78 91L22 91Z',
+  r:'M26 12L37 12L37 20L44 20L44 12L56 12L56 20L63 20L63 12L74 12L74 32L67 38L69 67L75 75L25 75L31 67L33 38L26 32ZM22 79L78 79L81 91L19 91Z',
+  b:'M50 4C53 4 55 6 55 9C55 11 54 12 53 13C64 21 69 31 67 41C66 47 62 50 58 53L66 55L66 60L57 60C58 67 63 71 69 75L31 75C37 71 42 67 43 60L34 60L34 55L42 53C38 50 34 47 33 41C31 31 36 21 47 13C46 12 45 11 45 9C45 6 47 4 50 4ZM25 79L75 79L78 91L22 91Z',
+  n:'M36 6L44 15C64 15 79 31 79 57L78 75L30 75C30 60 50 56 50 42C44 48 40 49 35 51C32 55 30 59 25 59C19 59 14 53 16 47C19 42 24 38 26 31C28 24 31 20 34 17ZM22 79L82 79L85 91L19 91Z',
+  q:'M50 6C54 6 56 9 56 12C56 15 54 17 52 18L58 45L68 21C66 20 65 18 65 16C65 13 67 11 70 11C73 11 75 13 75 16C75 19 73 21 71 21L72 47L85 30C84 29 83 27 84 25C85 22 87 21 90 22C93 23 94 26 93 28C92 31 89 32 87 31L75 62C72 67 72 71 74 75L26 75C28 71 28 67 25 62L13 31C11 32 8 31 7 28C6 26 7 23 10 22C13 21 15 22 16 25C17 27 16 29 15 30L28 47L29 21C27 21 25 19 25 16C25 13 27 11 30 11C33 11 35 13 35 16C35 18 34 20 32 21L42 45L48 18C46 17 44 15 44 12C44 9 46 6 50 6ZM22 79L78 79L81 91L19 91Z',
+  k:'M46 3L54 3L54 10L61 10L61 18L54 18L54 26C57 28 59 31 59 35C64 29 72 27 79 30C88 34 90 45 84 54C79 61 72 66 73 75L27 75C28 66 21 61 16 54C10 45 12 34 21 30C28 27 36 29 41 35C41 31 43 28 46 26L46 18L39 18L39 10L46 10ZM22 79L78 79L81 91L19 91Z'};
+const PIECE_LINE={b:'M51 24L51 42M43 33L59 33',n:'M37 30L41 27',k:'M50 40L50 62M36 48C40 52 42 56 43 62M64 48C60 52 58 56 57 62',q:'M29 62C42 58 58 58 71 62'}; // drawn in the board's black
+const _piecePath={}; const piecePath=k=>_piecePath[k]||(_piecePath[k]=new Path2D(PIECE_PATH[k]));
+const cbCanvas=document.createElement('canvas'), cbx=cbCanvas.getContext('2d'); cbBoardEl.appendChild(cbCanvas);
+let cbQ=0, cbSprites=null; // device pixels per internal pixel
+function cbSetup(q){ // (re)draw the sprites for the size the board is shown at
+  q=Math.max(1,Math.min(4,Math.ceil(q*4)/4)); if(q===cbQ) return; cbQ=q; cbCanvas.width=cbCanvas.height=Math.round(CB_W*q);
+  const S=Math.round(CB_SQ*q), tile=draw=>{ const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); x.scale(S/100,S/100); draw(x); return c; };
+  const type=(x,chars,size,lead,adv,color)=>{ x.fillStyle=color; x.font='700 '+size+'px "IBM Plex Mono",Consolas,monospace'; x.textBaseline='middle'; x.textAlign='center';
+    let i=0; for(let y=lead/2;y<100;y+=lead) for(let c=adv/2;c<100;c+=adv) x.fillText(chars[(i=(i*7+3)%101)%chars.length],c,y); };
+  cbSprites={light:tile(x=>type(x,':',13,12.5,8.34,'#565656')),mark:tile(x=>type(x,'+',13,12.5,8.34,'#8d8d8d')),markD:tile(x=>type(x,'+',13,12.5,8.34,'#474747'))};
+  for(const k of 'pnbrqk') for(const w of [1,0]) cbSprites[k+w]=tile(x=>{
+    const P=piecePath(k); x.lineJoin='round';
+    x.lineWidth=9; x.strokeStyle='#000'; x.stroke(P); x.fillStyle=w?'#8f8f8f':'#000'; x.fill(P);              // a black rim keeps it off the square
+    x.save(); x.clip(P); type(x,w?'#%@#8%':':;:.',w?11.5:12,w?8.4:10.5,w?6.2:8,w?'#ffffff':'#8c8c8c'); x.restore();
+    x.lineWidth=w?2.6:4.2; x.strokeStyle=w?'#ffffff':'#c9c9c9'; x.stroke(P);
+    if(PIECE_LINE[k]){ x.lineWidth=w?4.5:3.2; x.strokeStyle=w?'#111':'#c9c9c9'; x.lineCap='round'; x.stroke(new Path2D(PIECE_LINE[k])); } });
 }
-const cv={gi:-1, ply:0, pos:[], sans:[], moves:[], clks:[], flip:false, topW:false, disp:null, err:null};
+const CB_REVEAL_D=Array.from({length:64},(_,i)=>((i*37)%64)/63); // stable shuffled square order, like photo-tile development
+const cbAnim={t0:0,ms:0,moves:[],dust:[],gone:[]}; // the move being played: pieces under way, and what is left of a captured one
+let cbReveal=1, cbDirty=true;
+function drawChess(now){ // one frame of the board; nothing is drawn while nothing changes
+  const A=cbAnim, going=A.moves.length||A.dust.length; if(!cbSprites||!cv.pos.length||(!cbDirty&&!going)) return; cbDirty=false;
+  const st=cv.pos[cv.ply], last=cv.ply?cv.moves[cv.ply-1]:null, S=cbCanvas.width/8, at=i=>{ const s=cv.flip?63-i:i; return [(s&7)*S,(s>>3)*S]; };
+  const p=A.ms?Math.min(1,(now-A.t0)/A.ms):1, e=easeInOut(p); if(p>=1) A.moves=[];
+  const under=new Set(A.moves.map(m=>m.to));
+  cbx.globalAlpha=1; cbx.fillStyle='#000'; cbx.fillRect(0,0,S*8,S*8);
+  for(let i=0;i<64;i++){
+    const s=cv.flip?63-i:i, a=cbReveal>=1?1:easeInOut(Math.max(0,Math.min(1,cbReveal*1.7-CB_REVEAL_D[s]*0.7))); if(a<=0) continue;
+    const [x,y]=at(i), light=((i>>3)+(i&7))%2===0, hl=last&&(i===last.from||i===last.to); cbx.globalAlpha=a;
+    if(hl) cbx.drawImage(light?cbSprites.mark:cbSprites.markD,x,y,S,S); else if(light) cbx.drawImage(cbSprites.light,x,y,S,S);
+    const q=st.b[i]; if(q!==' '&&!under.has(i)) cbx.drawImage(cbSprites[q.toLowerCase()+(cvIsW(q)?1:0)],x,y,S,S);
+  }
+  cbx.globalAlpha=1;
+  for(const g of A.moves) if(g.cap&&e<0.55){ const [x,y]=at(g.capAt); cbx.globalAlpha=1-e/0.55; cbx.drawImage(cbSprites[g.cap.toLowerCase()+(cvIsW(g.cap)?1:0)],x,y,S,S); cbx.globalAlpha=1; }
+  for(const g of A.moves){ const [x0,y0]=at(g.from), [x1,y1]=at(g.to), k=1+0.10*Math.sin(Math.PI*p), w=S*k;
+    cbx.drawImage(cbSprites[g.p.toLowerCase()+(cvIsW(g.p)?1:0)],x0+(x1-x0)*e-(w-S)/2,y0+(y1-y0)*e-(w-S)/2,w,w); }
+  if(A.dust.length){ // a captured piece breaks up into its characters
+    cbx.font='700 '+(S*0.15)+'px "IBM Plex Mono",Consolas,monospace'; cbx.textAlign='center'; cbx.textBaseline='middle'; cbx.fillStyle='#fff';
+    A.dust=A.dust.filter(d=>{ const t=(now-d.t0)/d.ms; if(t<0) return true; if(t>=1) return false; const o=easeOutCubic(t), [x,y]=at(d.at);
+      cbx.globalAlpha=(1-t)*(d.w?1:0.6); cbx.fillText(d.ch,x+S*(d.x+d.vx*o),y+S*(d.y+d.vy*o)); return true; });
+    cbx.globalAlpha=1; if(!A.dust.length) cbDirty=true;
+  }
+}
+function cbPlayMove(prev,mv,st,now){ // set a single move forward in motion
+  const A=cbAnim; A.moves=[]; A.t0=now; A.ms=REDUCED_MOTION?0:240; if(!A.ms) return;
+  const cap=[...Array(64).keys()].find(i=>prev.b[i]!==' '&&i!==mv.from&&prev.b[i]!==st.b[i]&&cvIsW(prev.b[i])!==cvIsW(prev.b[mv.from]));
+  for(let i=0;i<64;i++) if(st.b[i]!==' '&&st.b[i]!==prev.b[i]){ // the piece itself, and the rook when castling
+    const from=i===mv.to?mv.from:[...Array(64).keys()].find(j=>j!==mv.from&&prev.b[j]===st.b[i]&&st.b[j]!==prev.b[j]);
+    if(from!==undefined) A.moves.push({from,to:i,p:prev.b[from]}); }
+  if(cap!==undefined&&A.moves.length){ A.moves[0].cap=prev.b[cap]; A.moves[0].capAt=cap; const P=piecePath(prev.b[cap].toLowerCase()), w=cvIsW(prev.b[cap]);
+    for(let n=0,g=0;n<26&&g<200;g++){ const x=Math.random()*100, y=Math.random()*100; if(!cbx.isPointInPath(P,x,y)) continue; n++;
+      const a=Math.atan2(y-50,x-50)+(Math.random()-0.5), v=0.35+Math.random()*0.75; A.dust.push({at:cap,x:x/100,y:y/100,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.12,ch:'#%*+:='[(Math.random()*6)|0],t0:now+110,ms:380+Math.random()*260,w}); } }
+}
+/* The page's character version of the board: the starting position at 12 x 8 characters a square,
+   sampled from the same shapes. Assembled out of the portrait, then the canvas takes its place. */
+(function chessCover(){
+  const CW=12, CH=8, k=cbx.getTransform(), g=[], back='rnbqkbnr'; cbx.setTransform(1,0,0,1,0,0);
+  const cover=q=>{ const P=piecePath(q), o=[]; for(let r=0;r<CH;r++) for(let c=0;c<CW;c++){ let n=0; for(let a=0;a<4;a++) for(let b=0;b<4;b++) if(cbx.isPointInPath(P,(c+(a+0.5)/4)*100/CW,(r+(b+0.5)/4)*100/CH)) n++; o.push(n/16); } return o; };
+  const C={}; for(const q of 'pnbrqk') C[q]=cover(q);
+  for(let r=0;r<8*CH;r++){ let s=''; const R=(r/CH)|0;
+    for(let c=0;c<8*CW;c++){ const F=(c/CW)|0, i=(r%CH)*CW+c%CW, q=R===0||R===7?back[F]:R===1||R===6?'p':'', v=q?C[q][i]:0, white=R>3;
+      s+=v>0.3?(white?COVER_RAMP[Math.max(6,Math.round(v*9))]:v<0.95?'+':':'):(R+F)%2===0&&(r+c)%2===0&&v===0?'.':' '; }
+    g.push(s); }
+  cbx.setTransform(k); ASCII_COVERS.chessboard={cols:8*CW,rows:8*CH,cw:2/3,ch:1,g};
+})();
+const CV_MOVE_MS=850; // a new game plays by itself until the visitor takes over
+const cv={auto:false, next:0, gi:-1, ply:0, pos:[], sans:[], moves:[], clks:[], flip:false, topW:false, err:null};
 function cvSecs(s){ const p=s.split(':').map(Number); let t=0; for(const v of p) t=t*60+v; return t; } // '0:00:57.5' -> 57.5
 function cvFmtClk(t){ // 57.5 -> '0:57.5' (bullet keeps the tenths — that's half the drama)
   const m=Math.floor(t/60), s=t-m*60, w=Math.floor(s), d=Math.round((s-w)*10);
   return m+':'+String(w).padStart(2,'0')+'.'+Math.min(9,d);
 }
-function cvOrient(flip){ // draw from Thomas's side (like chess.com); coordinates re-labeled to match
-  cv.flip=flip; cv.topW=flip; cv.disp=Array(64).fill(null); // null disp = full piece redraw on next cvShow
+function cvOrient(flip){ // draw from Thomas's side, like chess.com
+  cv.flip=flip; cv.topW=flip; cbDirty=true; cbAnim.moves=[]; cbAnim.dust=[];
   cbN.classList.toggle('flipped',flip);
-  for(const el of cbBoardEl.querySelectorAll('.co')) el.remove();
-  for(let s=0;s<64;s++){ const r=s>>3, f=s&7, el=cbSquares[s];
-    if(f===0){ const c=document.createElement('span'); c.className='co cr'; c.textContent=flip?r+1:8-r; el.appendChild(c); }
-    if(r===7){ const c=document.createElement('span'); c.className='co cf'; c.textContent=String.fromCharCode(flip?104-f:97+f); el.appendChild(c); }
-  }
 }
 function cvBar(el,name,elo,whiteSide){
   const label=el.querySelector('.nm');
   label.classList.toggle('long',name.length>17);
   label.innerHTML=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' <span class="rt">('+elo+')</span>';
-  el.querySelector('.ck').className='ck '+(whiteSide?'w':'b'); // the chip says whose clock it is, chess.com-style
+  el.querySelector('.ck').className='ck '+(whiteSide?'w':'b');
 }
 function cvLoad(gi){
   const g=CHESS_GAMES[gi];
@@ -5527,7 +5629,7 @@ function cvLoad(gi){
   cvOrient(g.me==='b');
   cvBar(cbTop, cv.topW?g.w:g.b, cv.topW?g.wr:g.br, cv.topW);
   cvBar(cbBot, cv.topW?g.b:g.w, cv.topW?g.br:g.wr, !cv.topW);
-  cvShow(0);
+  cvShow(0); cv.auto=!REDUCED_MOTION; cv.next=performance.now()+1500;
 }
 function cvClkAt(k,white){ // remaining time after that side's latest move among the first k plies
   if(!cv.clks.length) return k===0?CHESS_GAMES[cv.gi].base:null; // supplied PGN has no clock trail
@@ -5536,16 +5638,10 @@ function cvClkAt(k,white){ // remaining time after that side's latest move among
   return t;
 }
 function cvShow(k){
-  cv.ply=Math.max(0,Math.min(cv.sans.length,k));
-  const st=cv.pos[cv.ply], last=cv.ply?cv.moves[cv.ply-1]:null;
-  for(let s=0;s<64;s++){
-    const i=cv.flip?63-s:s, p=st.b[i], el=cbSquares[s];
-    if(cv.disp[s]!==p){ cv.disp[s]=p; // diff per square — untouched pieces never re-render (no img flicker)
-      const old=el.querySelector('img,.up'); if(old) old.remove();
-      if(p!==' ') el.appendChild(cbPieceEl(p)); }
-    el.classList.toggle('hl', !!last&&(i===last.from||i===last.to));
-  }
-  cbN.textContent=cv.ply+' / '+cv.sans.length;
+  const was=cv.ply; cv.ply=Math.max(0,Math.min(cv.sans.length,k));
+  const st=cv.pos[cv.ply]; cbAnim.moves=[]; cbDirty=true;
+  if(cv.ply===was+1) cbPlayMove(cv.pos[was],cv.moves[was],st,performance.now());
+  cvLabel();
   const wc=cvClkAt(cv.ply,true), bc=cvClkAt(cv.ply,false);
   const topClock=cv.topW?wc:bc, botClock=cv.topW?bc:wc;
   const topTime=topClock===null?'--:--':cvFmtClk(topClock);
@@ -5558,15 +5654,28 @@ function cvShow(k){
   cbTop.querySelector('.ck').classList.toggle('on',!over&&st.w===cv.topW);
   cbBot.querySelector('.ck').classList.toggle('on',!over&&st.w!==cv.topW);
 }
-function cvStep(d){ cvShow(cv.ply+d); }
+function cvLabel(){ // the middle button carries the state and the place in the game
+  cbN.textContent=(cv.auto?'|| ':'>  ')+cv.ply+' / '+cv.sans.length;
+  cbN.setAttribute('aria-label',cv.auto?'Pause the replay':'Play the game'); cbN.title=cv.auto?'Pause':'Play';
+}
+function cvAuto(on){ cv.auto=on; cv.next=performance.now()+(on?250:0); cvLabel(); }
+function cvStep(d){ cv.auto=false; cvShow(cv.ply+d); } // stepping by hand takes over
 cbCtl.addEventListener('click',e=>{
   const a=e.target.dataset&&e.target.dataset.a; if(!a) return;
-  if(a==='first') cvShow(0); else if(a==='prev') cvStep(-1);
-  else if(a==='next') cvStep(1); else cvShow(cv.sans.length);
+  if(a==='play'){ if(!cv.auto&&cv.ply===cv.sans.length) cvShow(0); cvAuto(!cv.auto); }
+  else if(a==='first'){ cv.auto=false; cvShow(0); } else if(a==='prev') cvStep(-1);
+  else if(a==='next') cvStep(1); else { cv.auto=false; cvShow(cv.sans.length); }
 });
+function cvTick(F,now){ // the replay, one move at a time; it rests on the last position, then puts the next game on
+  if(cv.auto&&now>=cv.next&&F.cbRevealDone&&!document.hidden){
+    if(cv.ply<cv.sans.length){ cvShow(cv.ply+1); cv.next=now+(cv.ply===cv.sans.length?5200:CV_MOVE_MS); }
+    else { facetChessGame(F,(cv.gi+1)%CHESS_GAMES.length); renderDirty=true; }
+  }
+  drawChess(now);
+}
 function facetChessGame(F,gi){ // match selection or auto-develop: hang that game over the cover
   if(!F.games||!F.games[gi]) return;
-  if(cv.gi!==gi) cvLoad(gi); // same game keeps its position — a look-away/return resumes where you were
+  if(cv.gi!==gi) cvLoad(gi); else if(F.cbOn){ cvShow(0); cvAuto(!REDUCED_MOTION); } // picked again: from the start; otherwise the same game keeps its position — a look-away/return resumes where you were
   F.cbIdx=gi; F.cbOn=true;
   if(!F.cbDis){ F.cbDis=performance.now(); F.cbRevealDone=false; // the ASCII cover dissolves while board squares develop individually
     for(const it of F.items) if(it.dev) it.pD=Math.random()*photoStagger()*0.5; }
@@ -5595,11 +5704,9 @@ function facedSwitchFacet(){ // v68: the facet the visitor faces, if it has a ve
 }
 let cbOnDom=false;
 let mobileChessLayout='';
-const CB_REVEAL_D=Array.from({length:64},(_,i)=>((i*37)%64)/63); // stable shuffled square order, like photo-tile development
 function cbHide(){ if(cbOnDom){ cbOnDom=false; cbWrap.classList.remove('on');
     cbWrap.setAttribute('aria-hidden','true'); ROOT.classList.remove('mobile-chess-open');
     cbCtl.classList.remove('mobile-on');
-    if(!MOBILE_UI) for(const sq of cbSquares){ sq.style.opacity='0'; sq.style.transform='scale(0.84)'; }
     for(const el of cbBars) el.style.opacity='0'; cbCtl.style.opacity='0'; } }
 const _cbP0={x:0,y:0}, _cbP1={x:0,y:0}, _cbP2={x:0,y:0}, _cbP3={x:0,y:0};
 function cbQuadTransform(p0,p1,p2,p3,boxW=CB_W,boxH=CB_H){ // CSS matrix3d mapping a fixed-pixel box onto the projected
@@ -5664,9 +5771,9 @@ function updateChessBoard(){ // per-frame, camera final: position the board over
     if(!cbOnDom){
       cbOnDom=true; cbWrap.classList.add('on'); cbWrap.setAttribute('aria-hidden','false'); cbCtl.classList.add('mobile-on');
       for(const el of cbBars) el.style.opacity='1'; cbCtl.style.opacity='1';
-      for(const sq of cbSquares){ sq.style.opacity='1'; sq.style.transform='scale(1)'; }
+      cbReveal=1; cbDirty=true;
     }
-    F.cbRevealDone=true; return;
+    cbSetup(s*(window.devicePixelRatio||1)); F.cbRevealDone=true; cvTick(F,now); return;
   }
   camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   const lay=F.lay;
@@ -5687,14 +5794,13 @@ function updateChessBoard(){ // per-frame, camera final: position the board over
   if(!tf){ cbHide(); return; }
   cbWrap.style.transform=tf;
   if(!F.cbRevealDone){
-    let all=true; const stagger=photoStagger()*0.68, tile=photoTileMs();
-    for(let i=0;i<64;i++){ const p=Math.min(1,Math.max(0,(now-F.cbDis-CB_REVEAL_D[i]*stagger)/tile));
-      cbSquares[i].style.opacity=String(easeInOut(p)); cbSquares[i].style.transform='scale('+(0.84+0.16*easeOutCubic(p))+')'; if(p<1) all=false; }
+    const stagger=photoStagger()*0.68, tile=photoTileMs(), all=(cbReveal=Math.min(1,(now-F.cbDis)/(stagger+tile)))>=1; cbDirty=true;
     const chrome=easeInOut(Math.min(1,Math.max(0,(now-F.cbDis-stagger*0.28)/tile)));
     for(const el of cbBars) el.style.opacity=String(chrome); cbCtl.style.opacity=String(chrome);
     F.cbRevealDone=all&&chrome>=1; renderDirty=true;
   }
   if(!cbOnDom){ cbOnDom=true; cbWrap.classList.add('on'); cbWrap.setAttribute('aria-hidden','false'); }
+  cbSetup(Math.hypot(_cbP1.x-_cbP0.x,_cbP1.y-_cbP0.y)/CB_W*(window.devicePixelRatio||1)); cvTick(F,now);
 }
 /* (v61: the piano video overlay is gone — the recordings play INSIDE the scene on the
    facet's own video plane; see the in-scene video block near buildPhotoTiles.) */
@@ -5719,7 +5825,9 @@ document.body.appendChild(cfWrap);
 const cfEls={}; for(const id of ['cf-name','cf-email','cf-subject','cf-msg','cf-note']) cfEls[id]=cfWrap.querySelector('#'+id);
 let cfOn=false, cfBusy=false;
 function cfNote(t){ cfEls['cf-note'].textContent=t; }
-cfWrap.addEventListener('wheel',e=>e.stopPropagation(),{passive:true}); // scroll the message, not the zoom
+cfWrap.addEventListener('wheel',e=>{ // the fields zoom like the rest of the page; only a message too long for its box scrolls
+  const t=e.target; if(t.tagName==='TEXTAREA'&&t.scrollHeight>t.clientHeight+2) e.stopPropagation();
+},{passive:true});
 cfWrap.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ e.target.blur(); e.stopPropagation(); }               // first Esc just leaves the field
   else if(e.key==='Enter'&&e.target.tagName==='INPUT'){
@@ -5905,7 +6013,7 @@ function updateFacet(F,now,dt){
     if(!busy&&!(dirOut&&exBusy)){ if(dirOut){ restoreFacet(F); return; } F.state='hold'; F.holdT0=now; }
   }
   updateCaseMore(F,now);
-  updateDemo(F,now);
+  updateDemo(F,now); updateLiveArt(F,now);
   // the buttons "light up": a slow amber pulse once their glyphs have swapped in, pinned
   // to full brightness while hovered (facetButtonHit sets b.hover).
   // Scale writes only happen in 'hold' (the flights own it before).
@@ -6000,13 +6108,14 @@ function updateFacet(F,now,dt){
   /* v68: tracklist highlights — the chess match list (current game bright) and the
      volunteering entry list (current entry bright, headers brighter than details);
      same idiom as the piano caption tracklist in updateFacetVideo. */
+  if(F.games&&F.state==='hold') for(const it of F.items) if(it.gmark&&it.done) it.m.visible=it.gcap===Math.max(0,F.cbIdx); // the '>' stands at one game only
   if((F.state==='in'||F.state==='hold')&&!inverted){
     if(F.games){
       let hv=-1; for(const b of F.btns) if(b.kind==='gsel'&&b.hover) hv=b.data;
       const cur=Math.max(0,F.cbIdx); // before the first develop the auto-opened game is 0
       for(const it of F.items){
         if(it.gcap===undefined||!(it.swapped||it.done)) continue;
-        const c=it.m.material.color, tgt=it.gcap===cur?VCAP_HOT:(it.gcap===hv?VCAP_MID:VCAP_DIM);
+        const c=it.m.material.color, tgt=it.gcap===cur?VCAP_HOT:(it.gcap===hv?VCAP_HOT:VCAP_LIST);
         if(Math.abs(c.r-tgt.r)>0.002){ c.lerp(tgt,Math.min(1,dt*5)); renderDirty=true; }
       }
     }
@@ -6117,7 +6226,7 @@ function buildVideoPlane(F){
 }
 function facetPlayVideo(F){ // PLAY: starts the current recording (or toggles pause)
   if(!F.vids) return;
-  if(F.vOn&&F.vEl&&!F.vEl.paused){ F.vEl.pause(); musicRelease(); return; }
+  if(F.vOn&&F.vEl&&!F.vEl.paused){ F.vEl.pause(); return; } // the music stays quiet: a pause is not the end
   if(location.protocol==='file:'){ window.open(F.vids[F.vIdx].src,'_blank','noopener'); return; } // file:// would taint WebGL — open the raw file instead
   if(!F.vPlane) buildVideoPlane(F);
   else if(F.vSrc!==F.vids[F.vIdx].src) bindVideoTex(F);
@@ -6126,6 +6235,25 @@ function facetPlayVideo(F){ // PLAY: starts the current recording (or toggles pa
   for(const it of F.items) if(it.dev) it.pD=Math.random()*photoStagger()*0.5; // the still dissolves under the developing video
   musicHold();
   F.vEl.play().catch(()=>{});
+}
+/* The pause sign: two small bars of '#' in the middle of the picture. They stand there while the film
+   is paused, show faintly while the pointer moves over a playing one, and spread out and fade when it
+   goes on. One set of characters serves whichever film is up. */
+const vPause={its:null,o:0,F:null,moved:-1e9};
+addEventListener('pointermove',e=>{ if(e.pointerType!=='touch') vPause.moved=performance.now(); });
+function updateVideoPause(now,dt){
+  const V=vPause, F=stopFacets&&uiState==='journey'?pageFacets().find(q=>q.vOn&&q.vPlane&&q.state==='hold'):null, b=F&&F.btns.find(q=>q.kind==='vtap');
+  const paused=!!(F&&F.vEl&&F.vEl.paused&&!F.vEl.ended&&now-F.vT0>400), want=paused?1:b&&b.hover&&now-V.moved<1300?0.55:0;
+  if(!want&&V.o===0){ if(V.its&&!F){ for(const q of V.its) releaseGlyph(q.m); V.its=null; V.F=null; } return; }
+  if(F) V.F=F;
+  if(!V.F||!V.F.vPlane){ V.o=0; if(V.its){ for(const q of V.its) releaseGlyph(q.m); V.its=null; glyphsDirty=true; } return; }
+  if(!V.its){ V.its=[]; for(const s of [-1,1]) for(let c=0;c<2;c++) for(let r=0;r<5;r++){ const m=acquireGlyph('#'); m.material.color.set('#ffffff'); V.its.push({m,x:s*0.46+(c-0.5)*0.24,y:(2-r)*0.31}); } }
+  V.o+=(want-V.o)*Math.min(1,dt*(REDUCED_MOTION?60:12)); if(Math.abs(want-V.o)<0.01) V.o=want;
+  const G=V.F, open=want?1:1+(1-V.o)*0.7;
+  for(const q of V.its){ q.m.position.copy(G.vPlane.position).addScaledVector(G.dir,-0.4).addScaledVector(G.right,q.x*open*G.f).addScaledVector(G.up,q.y*open*G.f);
+    q.m.scale.setScalar(0.46*G.f); q.m.material.opacity=V.o; q.m.visible=V.o>0.02; }
+  const shade=1-0.72*(paused?V.o:0); G.vPlane.material.color.setScalar(shade); // a paused picture steps back a little
+  renderDirty=glyphsDirty=true;
 }
 function stopFacetVideo(F,instant){ // pause + fold the plane (the update loop animates the fold unless instant)
   if(!F.vids) return;
@@ -6240,7 +6368,7 @@ function updateFacetVideo(F,now,dt){ // per-frame: develop-in, fold-out, end-of-
 function updateAssembly(now,dt){
   if(stopFacets||asmRetired.length||sideNav.F) glyphsDirty=true; // flights, fades and photo dissolves all animate glyph state
   if(stopFacets) for(const F of stopFacets.facets) updateFacet(F,now,dt);
-  updateSideNav(now,dt);
+  updateSideNav(now,dt); updateVideoPause(now,dt);
   updateWelcome(now,dt); // the commit banner waterfall (welcome stop only)
   for(let i=asmRetired.length-1;i>=0;i--){
     const F=asmRetired[i]; updateFacet(F,now,dt);
@@ -6320,47 +6448,59 @@ function beginEnter(toIdx,i){
   dockZoom=dockZoomT=1; // a fresh entry never inherits a stale scroll-zoom
   enterFromPos.copy(camera.position); enterFromQuat.copy(camera.quaternion);
   stationPose(_jPos,_jQuat);
-  enterDur=REDUCED_MOTION?0.24:2.85+Math.min(0.8,enterFromPos.distanceTo(_jPos)/260); enterPath();
+  enterDur=REDUCED_MOTION?0.24:2.5; enterPath();
   revealPortraitInstant(); // settles every glyph, so the assembly at the arriving stop owns them cleanly
   controls.enabled=false; hidePanel(); hideHint(); syncButtons();
   railSet(toIdx);
 }
 /* ===== THE WAY IN =============================================================
-   The word is drawn out into a stream that sinks into the face, and the camera comes down in one
-   even crane shot: it circles the portrait once, half way round, sinking and closing in at a steady
-   rate, so the face is seen to be a landscape of characters before the camera levels out over it.
-   No banking, no zoom effects, and nothing happens to the face itself. The first page then swirls
-   up out of the characters below (facetIn's swirl). */
+   The word scatters over the portrait and becomes part of it, while the camera swings round the
+   face until it lies on the horizon like a landscape, then glides in low across it. One movement:
+   the turn is a single rotation about one axis, and it runs over into the glide without a stop.
+   Speed is measured the way it is seen, not in metres: ten metres close to the ground pass by
+   faster than a hundred far away. enterPath() walks the route once, adds up how much the picture
+   changes along it, and enterPose() then spends that evenly, so nothing seems to speed up when the
+   ground comes near. No banking, zoom effects or changes to the face itself. The first page
+   swirls up out of the characters below (facetIn's swirl). */
 const ENTER_FLY=800, ENTER_STAG=300; // first page
-const enterHit3=new THREE.Vector3(), enterA=new THREE.Vector3(), enterB=new THREE.Vector3(), enterRest=new THREE.Quaternion(), enterQ=new THREE.Quaternion();
-let enterH0=0, enterH1=0, enterD0=1, enterD1=1, arriveT=-1e9;
-const ENTER_END=0.30; // how far ahead of the station the gaze rests at the end, relative to the way down
-function enterBase(e,out){ // level view at progress e: heading swings evenly, the gaze lifts from straight down to the horizon
-  const h=enterH0+(enterH1-enterH0)*e, el=Math.PI/2*Math.pow(1-e,1.3), c=Math.cos(el);
-  const f=_pv.set(Math.cos(h)*c,Math.sin(h)*c,-Math.sin(el)); // forward; up follows from heading and elevation, so it never rolls
-  _pd.position.set(0,0,0); _pd.up.set(Math.cos(h)*Math.sin(el),Math.sin(h)*Math.sin(el),c);
-  _pd.lookAt(f); _pd.updateMatrixWorld(); return out.copy(_pd.quaternion);
+const enterA=new THREE.Vector3(), enterB=new THREE.Vector3(), enterP=new THREE.Vector3(), enterQ=new THREE.Quaternion(), enterF=new THREE.Vector3();
+let enterD0=1, enterD1=1, arriveT=-1e9;
+const ENTER_GLIDE=84, ENTER_STEPS=240, enterTab=new Float32Array(ENTER_STEPS+1); // length of the low run-in; seen distance covered at each step of the route
+const smooth01=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(6*x-15)+10); };
+function enterRoute(u,pos,quat){ // the shape of the route, u 0..1, without any timing
+  quat.slerpQuaternions(enterFromQuat,_jQuat,smooth01(u/0.68));
+  const d=enterD0+(enterD1-enterD0)*smooth01((u-0.06)/0.94);
+  pos.lerpVectors(enterA,enterB,smooth01(u/0.80)).addScaledVector(enterF.set(0,0,-1).applyQuaternion(quat),-d);
 }
 function enterPath(){ // from wherever the visitor has orbited to
-  let best=-1e9; // the word sinks in at the highest relief near the middle: the nose
-  for(const m of textMeshes){ const h=m.userData.home; if(h&&Math.abs(h.x-centerX)<spanX*0.12&&Math.abs(h.y-centerY)<spanY*0.15&&h.z>best){ best=h.z; enterHit3.copy(h); } }
-  const f0=new THREE.Vector3(0,0,-1).applyQuaternion(enterFromQuat), u0=new THREE.Vector3(0,1,0).applyQuaternion(enterFromQuat), f1=new THREE.Vector3(0,0,-1).applyQuaternion(_jQuat);
-  enterH0=Math.atan2(u0.y,u0.x); enterH1=enterH0+wrapAng(Math.atan2(f1.y,f1.x)-enterH0);
-  enterD0=Math.max(20,enterFromPos.distanceTo(faceCenter)); enterD1=enterD0*ENTER_END;
-  enterA.copy(enterFromPos).addScaledVector(f0,enterD0); enterB.copy(_jPos).addScaledVector(f1,enterD1); // what the camera looks at, first and last
-  enterRest.copy(enterBase(0,enterQ)).invert().multiply(enterFromQuat); // whatever the orbit adds to the plain view from above
+  enterD0=Math.max(20,enterFromPos.distanceTo(faceCenter)); enterD1=ENTER_GLIDE*0.5;
+  enterA.copy(enterFromPos).addScaledVector(enterF.set(0,0,-1).applyQuaternion(enterFromQuat),enterD0); // what the camera looks at, first and last
+  enterB.copy(_jPos).addScaledVector(enterF.set(0,0,-1).applyQuaternion(_jQuat),enterD1);
+  /* walk the route with a sample of the portrait's characters in view and note how far they move on screen
+     from step to step: that is the speed a visitor sees */
+  const H=textMeshes.filter((_,i)=>i%67===0).map(m=>m.userData.home||m.position), n=H.length, X=new Float32Array(n), Y=new Float32Array(n), t=Math.tan(33*Math.PI/180), v=enterF, move=[];
+  let last=null; enterTab[0]=0;
+  for(let i=0;i<=ENTER_STEPS;i++){
+    enterRoute(i/ENTER_STEPS,enterP,enterQ); const back=_jOff.copy(enterQ).invert(); move.length=0;
+    for(let j=0;j<n;j++){
+      v.copy(H[j]).sub(enterP).applyQuaternion(back); const x=v.x/-v.z/t, y=v.y/-v.z/t, on=v.z<-1&&Math.abs(x)<camera.aspect&&Math.abs(y)<1;
+      if(on&&last&&X[j]===X[j]) move.push(Math.hypot(x-X[j],y-Y[j]));
+      X[j]=on?x:NaN; Y[j]=y;
+    }
+    if(last){ move.sort((a,b)=>a-b); const q=move.length; // typical movement and that of the nearest characters, half each
+      enterTab[i]=enterTab[i-1]+(q?(move[q>>1]+move[Math.floor(q*0.9)])/2:0)+0.0008; }
+    last=true;
+  }
 }
 function enterEase(k){ // gently off, evenly on, a long settle
-  const a=0.28, b=0.42, v=1/(1-(a+b)/2), S=x=>(x-Math.sin(Math.PI*x)/Math.PI)/2; // S: distance under a cosine ramp
+  const a=0.26, b=0.40, v=1/(1-(a+b)/2), S=x=>(x-Math.sin(Math.PI*x)/Math.PI)/2; // S: distance under a cosine ramp
   return k<=0?0:k>=1?1:k<a?v*a*S(k/a):k<1-b?v*(k-a/2):1-v*b*S((1-k)/b);
 }
 function enterPose(k){ // k 0..1 -> camera; returns the eased progress
-  const e=enterEase(k), s=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+  const e=enterEase(k);
   if(REDUCED_MOTION){ camera.position.lerpVectors(enterFromPos,_jPos,e); camera.quaternion.slerpQuaternions(enterFromQuat,_jQuat,e); return e; }
-  enterBase(e,camera.quaternion).multiply(enterQ.identity().slerp(enterRest,1-s(e/0.6))).slerp(_jQuat,s((e-0.85)/0.15));
-  const d=enterD0*Math.pow(enterD1/enterD0,e); // closing in by the same share every moment reads as constant speed
-  _fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
-  camera.position.lerpVectors(enterA,enterB,e).addScaledVector(_fwd,-d);
+  const want=e*enterTab[ENTER_STEPS]; let i=0; while(i<ENTER_STEPS-1&&enterTab[i+1]<want) i++;
+  enterRoute(Math.min(1,(i+(want-enterTab[i])/Math.max(1e-6,enterTab[i+1]-enterTab[i]))/ENTER_STEPS),camera.position,camera.quaternion);
   return e;
 }
 let dockT0=0; const dockPos=new THREE.Vector3(), dockQuat=new THREE.Quaternion();
@@ -6509,13 +6649,14 @@ function beginExit(){
 /* ===== ENTER, as part of the scene ======================================================
    The way in is a small command line beside the face, at eye height: `> ENTER` and a block
    cursor, in the site's own 5x7 letters, every pixel of them a few characters on the face's
-   grid. It is typed once the face has finished drawing, and pours into the face when pressed.
+   grid. It is typed once the face has finished drawing. Pressed, it opens up over the portrait:
+   every character has a twin somewhere in the face, flies there and becomes it.
    At rest a character changes here and there and a flake or two comes loose and falls. The
    pointer only turns the light on: white letters, a steady cursor, a few more flakes.
    Its glyphs are its own (acquireGlyph), never borrowed from the portrait. Where the view has
    no room beside the face (portrait phones) the plain DOM button is used instead; elsewhere that
    button stays, unseen, as the keyboard and screen-reader twin. */
-const ENTER_PW=1.8, ENTER_PH=2, ENTER_KEY_MS=95, ENTER_OUT_MS=640, ENTER_TICK=42, ENTER_FLAKES=8; // pixel size (3 x 2 characters); step of the idle motion
+const ENTER_PW=1.8, ENTER_PH=2, ENTER_KEY_MS=95, ENTER_OUT_MS=1080, ENTER_TICK=42, ENTER_FLAKES=8; // pixel size (3 x 2 characters); step of the idle motion
 const enter3D={its:null,flakes:null,state:'off',t0:0,hov:0,hot:false,kbd:false,k:1,cx:0,cy:0,w:0,h:0,tick:0,flash:0,ready:null,fits:null};
 function enterCells(){ // the line as cells: {x,y,z} in world units from its centre
   const art=[['>',['#...','.#..','..#.','...#','..#.','.#..','#...']],['',['..']]].concat([...'ENTER'].map(c=>[c,stGlyph(c)]),[['_',['###','###','###','###','###','###','###']]]);
@@ -6540,9 +6681,14 @@ function placeEnter(){ // left of the face, level with the brow
 function enterShow(now){
   const E=enter3D; placeEnter(); if(!E.fits) return;
   if(!E.its){
-    const left=textMeshes.filter(m=>m.position.x<centerX);
+    /* a twin in the portrait for each character: spread over the whole face, and paired in the word's own
+       order (left to left, top to top) so the word unfolds like a cloth instead of crossing itself */
+    const n=E.cells.out.length, twins=[], step=textMeshes.length/n; for(let i=0;i<n;i++) twins.push(textMeshes[Math.floor((i+Math.random())*step)]);
+    const bands=Math.round(Math.sqrt(n/3)), per=Math.ceil(n/bands), sorted=(a,x,y)=>{ const o=a.map((v,i)=>({v,x:x(v)+(Math.random()-0.5)*0.22,y:y(v)+(Math.random()-0.5)*0.22})).sort((p,q)=>p.x-q.x), r=[];
+      for(let b=0;b<bands;b++) r.push(...o.slice(b*per,(b+1)*per).sort((p,q)=>p.y-q.y)); return r.map(q=>q.v); };
+    const A=sorted(E.cells.out,c=>c.x/E.w,c=>c.y/E.h), B=sorted(twins,m=>m.userData.home.x/spanX,m=>m.userData.home.y/spanY), twin=new Map(A.map((c,i)=>[c,B[i]]));
     E.its=E.cells.out.map(c=>{ const m=acquireGlyph(c.ch); m.visible=false; m.material.opacity=0;
-      return {m,c,sink:left[(Math.random()*left.length)|0].userData.home,b:Math.random()}; });
+      return {m,c,twin:twin.get(c),b:Math.random(),a:Math.random()*Math.PI*2}; });
     E.letters=E.its.filter(it=>it.c.id!=='_'&&it.c.id!=='>');
     E.flakes=REDUCED_MOTION?[]:Array.from({length:ENTER_FLAKES*2},(_,i)=>{ const m=acquireGlyph("*+#:%=*+"[i%8]); m.visible=false; m.material.opacity=0; return {m,i,next:now+1200+Math.random()*4200,t:-1}; });
   }
@@ -6571,12 +6717,14 @@ function updateEnter3D(now,dt){
     let x=E.cx+c.x*k, y=E.cy+c.y*k, z=midZ, o=c.id==='>'?0.6+0.4*E.hov:1, s=k;
     if(cursor){ if(typed<keys-1) x-=(keys-2-Math.max(0,typed))*6*ENTER_PW*k; o=blink?0.55+0.45*E.hov:0; if(T<120&&E.state==='in') o=0; }
     else if(typed<c.key) o=0;
-    if(E.state==='out'){ // into the face
-      const p=Math.max(0,Math.min(1,(T-(0.5-c.x/E.w)*210-it.b*50)/(ENTER_OUT_MS-260))), e=p*p*p, q=1-e; // nearest letters first, faster and faster
-      const nx=E.cx+E.w*k*0.5+6, ny=E.cy+c.y*k*0.12+8, tight=2*q*e;
-      x=q*q*x+tight*nx+e*e*enterHit3.x; y=q*q*y+tight*ny+e*e*enterHit3.y; z=q*q*z+tight*(midZ+16)+e*e*enterHit3.z;
-      s*=1+0.35*Math.sin(Math.PI*p); if(p>=1) o=0; if(p>0&&Math.random()<0.3) m.geometry=glyphGeo('01#%*+='[(Math.random()*7)|0]);
-      if(p>0) E.hov=1;
+    if(E.state==='out'){ // onto the face
+      const p=Math.max(0,Math.min(1,(T-(0.5-c.x/E.w)*150-it.b*270)/(ENTER_OUT_MS-420))), e=1-Math.pow(1-p*p*(3-2*p),1.6), h=it.twin.userData.home; // the end nearest the face leaves first
+      const air=Math.sin(Math.PI*e), drift=air*(4+8*it.b);
+      x+=(h.x-x)*e+Math.cos(it.a+e*2.2)*drift; y+=(h.y-y)*e+Math.sin(it.a+e*2.2)*drift; z+=(h.z-z)*e+air*(10+20*it.b);
+      s+=(1-s)*e; E.hov=1;
+      if(p>0.72){ if(!it.home){ it.home=true; m.geometry=it.twin.userData.geo||it.twin.geometry; } } // its last stretch it already looks like its twin
+      else if(p>0&&Math.random()<0.16) m.geometry=glyphGeo('01#%*+='[(Math.random()*7)|0]);
+      if(p>=1) o=0; // the twin is right there
     }
     m.position.set(x,y,z); m.scale.setScalar(s); m.material.color.lerpColors(lo,hi,cursor?1:E.hov); m.material.opacity=o; m.visible=o>0.01;
   }
@@ -6965,7 +7113,7 @@ addEventListener('pointerup',e=>{
       else if(hit.b.kind==='more') hit.F.caseBaseLay?toggleCaseMore(hit.F,true):showMore(hit.F.g);
       else if(hit.b.kind==='less') toggleCaseMore(hit.F,false);
       else if(hit.b.kind==='gsel') facetChessGame(hit.F,hit.b.data); // in-scene chess: the match list loads that game (v68)
-      else if(hit.b.kind==='vplay') facetPlayVideo(hit.F); // in-scene video (v61): starts right away
+      else if(hit.b.kind==='vplay'||hit.b.kind==='vtap') facetPlayVideo(hit.F); // in-scene video (v61): starts right away
       else if(hit.b.kind==='vnext') facetNextVideo(hit.F); // the still re-assembles into the next recording/slide
       else if(hit.b.kind==='vprev') facetStepVideo(hit.F,-1); // the up arrow of a slide cover (v68)
       else if(hit.b.kind==='vsel') facetGoVideo(hit.F,hit.b.data); // caption tracklist: pick that recording/slide (v68)
@@ -7131,7 +7279,7 @@ function frame(){
   } else if(uiState==='entering'){
     let k=(now-enterT0)/(enterDur*1000), done=false;
     if(k>=1){ k=1; done=true; }
-    if(k>0.94) done=true; // practically still: the page starts here and the docked pose takes up the last hair
+    if(k>0.90) done=true; // practically still: the page starts here and the docked pose takes up the last hair
     stationPose(_jPos,_jQuat); const ek=enterPose(k);
     journeyT=journeyFrom+(1-journeyFrom)*ek; // FOV/bloom ride the same dolly curve → seamless
     if(done){ uiState='journey'; arriveT=now; camera.up.set(0,0,1); syncButtons(); dock(enterToIdx,enterEntry); }

@@ -1,5 +1,29 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-29: living research figures, chess page, pausing films
+
+**Research figures** (`RESEARCH_ART`, `LIVE_ART`). Each figure is a brightness for every cell at time t:
+`cell(c,r)` works out once what a cell shows, `at(cell,t)` gives 0..1. `updateLiveArt()` plays it on the
+page's own characters at `DEMO_TICK`; cells that are dark at first are laid out as ghosts (`gh`). Each acts
+out its paper: five of seven neighbours recover the secret; all colourings are tried one by one; a line
+finds the whole-number points of a curve; the APN table is checked row by row. They were still before.
+Reduced motion keeps the still. The section has no `body` line any more.
+
+**Chess** (`buildChessLayout`, `drawChess`). Board left, the games as a table right, a link to challenge
+him. The board is a canvas: silhouettes (`PIECE_PATH`) filled with rows of type, White dense, Black an
+outline; captured pieces break up into characters. `chessCover()` samples the same shapes at 12 x 8
+characters a square, which is what the page assembles and the canvas takes over from. A game plays by
+itself (`cvTick`), rests, and the next one follows; stepping stops it. Chess.com's colours and remote
+piece images are gone. Phones keep their own placement and controls and show the same canvas.
+
+**Films** (`updateVideoPause`). The picture is a button (`vtap`): click to pause or go on, with two small
+bars of `#` as the sign. The music bar stays quiet during a pause and returns when the film ends or is left.
+Both piano recordings are stabilised (vid.stab, smoothing 22, Gaussian path, 5% crop); the originals are in
+git before this change.
+
+**Buttons** light up their own characters through `buttonOf()` (`bref`), not by `kind`: two links on one
+page share a kind, which made one button glow for both.
+
 ## 2026-12-29: button plates, paper links
 
 `layBtnRow()` no longer fills buttons with `#`: at 4 px a cell those labels were hard to read. A cell is
