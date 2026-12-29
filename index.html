@@ -3454,11 +3454,12 @@ function stCols(t){ let w=0; for(const ch of t) w+=stGlyph(ch)[0].length+1; retu
 function stFill(t){ let n=0; for(const ch of t){ const g=stGlyph(ch); for(const r of g) for(const c of r) if(c==='#') n++; } return n; }
 /* lay one stencil line into items: x0 = LEFT edge, yTop = top of the 7-row band.
    extra(props) is merged into every cell item (btn/nav/wd metadata). Returns width. */
+let _lineNo=0;
 function layStencilLine(items,t,cell,x0,yTop,extra){
-  let cx0=0; const cols=stCols(t);
+  let cx0=0; const cols=stCols(t), ln=++_lineNo; // ln: the small Thomas stands on whole lines (budLines)
   for(const ch of t){ const g=stGlyph(ch);
     for(let r=0;r<7;r++)for(let c=0;c<g[r].length;c++) if(g[r][c]==='#'){
-      const it={ch:'#', x:x0+(cx0+c+0.5)*cell, y:yTop-(r+0.5)*cell, s:cell*1.15, L:null};
+      const it={ch:'#', x:x0+(cx0+c+0.5)*cell, y:yTop-(r+0.5)*cell, s:cell*1.15, L:null, ln};
       if(extra){ if(extra.btn!==undefined) it.btn=extra.btn; if(extra.nav!==undefined) it.nav=extra.nav;
                   if(extra.tw!==undefined) it.tw=extra.tw;
                   if(extra.ws!==undefined){ it.ws=extra.ws; it.wsr=extra.wsr; it.wsBaseY=extra.wsBaseY; it.welcomeSide=extra.welcomeSide; }
@@ -4283,7 +4284,7 @@ function facetItem(F,m,li,i){ // one layout cell bound to one glyph
     me:li.me, lx:li.x, ly:li.y, nav:li.nav, wd:li.wd, tw:li.tw, gr:li.gr, vcap:li.vcap,
     ws:li.ws, wsr:li.wsr, wsBaseY:li.wsBaseY, wsDY:li.wsBaseY!==undefined?li.y-li.wsBaseY:0,
     wsSign:li.wsSign, btnKind:li.btn, welcomeSide:li.welcomeSide,
-    gcap:li.gcap, gmark:li.gmark, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret,
+    gcap:li.gcap, gmark:li.gmark, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret, tf:li.tf, ln:li.ln,
     pg:(li.btn==='pdf'&&F.pdfEntry!=null)||undefined,
     caseBase:li.caseBase, caseDetail:li.caseDetail, caseHidden:li.caseHidden};
 }
@@ -4874,6 +4875,269 @@ function updateFigure(now,dt){
   figure.moving=true; glyphsDirty=renderDirty=true;
 }
 const FIG_INK=new THREE.Color('#000000');
+/* ===== THE SMALL THOMAS =========================================================
+   On every page but Welcome the figure is a small character who treats the page's letters as solid.
+   Leaving Welcome he shrinks out of the big figure and leaps onto the new title; going back he leaps
+   to the middle and grows into it. A click on him goes home, a drag picks him up.
+   Units: X right, Y up, in units of the Welcome page (BUD.U of tan(angle) seen from the station), so he
+   is equally big on every page whatever its own scale and distance. `c` is 1/22 of his height.
+   He is made of his own characters (acquireGlyph), never the portrait's, so he costs no page any glyphs.
+   Behind each of them hangs a background-coloured tile: the depth buffer then hides the text behind him
+   and his own body behind his arm.
+   Three layers: a skeleton of 11 joints (budPose fills it from a few numbers), clips that move it
+   (BUD_CLIPS, one at a time, queued in BUD.q), and budDraw, which hangs the characters on the bones. */
+const BUD_H=3.55, BUD_BIG=9.36/BUD_H; // his height; how much bigger the figure on Welcome is
+const BUD_L={spine:7.0,head:2.6,sh:2.25,shd:0.7,hip:0.95,ua:3.5,fa:3.5,th:4.5,sn:4.4,sole:0.9,stand:9.5}; // bone lengths, in c
+const BUD_CELLS=(()=>{ // p: part, i: 0 viewer's left, 1 right; t: along the bone; o: across it, in c; z: towards the visitor
+  const out=[], put=(p,i,t,o,ch,L)=>out.push({p,i,t,o,ch:ch[out.length%ch.length],L});
+  [[2.15,3,'-=='],[1.25,5,'=+*+='],[0.35,5,'+***+'],[-0.55,5,'=*+*='],[-1.4,3,'+=+']].forEach(([a,n,s])=>{ for(let k=0;k<n;k++) put('H',0,a,(k-(n-1)/2)*0.74,s[k],a>2?0.30:a>1&&(k===0||k===n-1)?0.34:0.86); });
+  for(let r=0;r<8;r++){ const t=(r+0.2)/8, n=r===7?3:r>4?7:5, w=r===7?0.7:r>4?0.76:0.80; // jacket, open over a white shirt
+    for(let k=0;k<n;k++){ const o=(k-(n-1)/2)*w, v=r>=4&&Math.abs(o)<(r-3)*0.36; put('T',0,t,o,v?'#%'[k&1]:'-='[(r+k)&1],v?1:0.40); } }
+  for(const i of [0,1]){
+    for(const [t,n] of [[0.08,2],[0.36,2],[0.64,2],[0.92,2]]) for(let k=0;k<n;k++) put('U',i,t,(k-0.5)*0.72,'=',0.46);
+    for(const t of [0.22,0.50,0.78]) for(let k=0;k<2;k++) put('V',i,t,(k-0.5)*0.66,'=',0.46);
+    for(let k=0;k<2;k++) put('V',i,1.06,(k-0.5)*0.72,'*',0.95);
+    for(const t of [0.04,0.29,0.54,0.79]) for(let k=0;k<2;k++) put('A',i,t,(k-0.5)*0.80,'-=',0.34);
+    for(const t of [0.02,0.26,0.50,0.74]) for(let k=0;k<2;k++) put('B',i,t,(k-0.5)*0.72,'-=',0.34);
+    for(let k=0;k<3;k++) put('S',i,k*0.72-0.35,0,'=',0.72);
+  }
+  return out;
+})();
+const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0,
+  T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, S:new Float32Array(8),
+  its:null, clip:null, q:[], lines:[], title:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
+const budSm=figS, budWin=figWin;
+/* --- the page as ground: every line of text becomes a strip with the height of its letters --- */
+function budLines(F){
+  const q=F.f/F.dist/BUD.U, groups=new Map(), lines=[], pts=[];
+  for(const it of F.items){
+    if(it.caseHidden||it.gh||it.gmark) continue;
+    pts.push(it.lx*q,it.ly*q);
+    if(it.demo!==undefined) continue;                                             // a live scene is not solid
+    const s=it.s1/F.f, ch=it.geoA.userData.glyphChar;
+    let key; if(it.gr!==undefined) key='cover'; else if(it.ln!==undefined) key='n'+it.ln; else if(it.tf&&s>0.32&&it.btnKind!=='pdf') key=s.toFixed(3)+'|'+(it.ly-chBase(ch)*s).toFixed(2); else continue;
+    if(!it.geoA.boundingBox) it.geoA.computeBoundingBox(); const b=it.geoA.boundingBox, hw=(b.max.x-b.min.x)/2*s*q, hh=(b.max.y-b.min.y)/2*s*q;
+    let g=groups.get(key); if(!g) groups.set(key,g=[]); g.push({it,x:it.lx*q,y:it.ly*q,hw,hh});
+  }
+  const add=(g,kind)=>{
+    if(g.length<4) return; const x0=Math.min(...g.map(e=>e.x-e.hw)), x1=Math.max(...g.map(e=>e.x+e.hw)); if(x1-x0<1.2) return;
+    const dx=0.08, n=Math.ceil((x1-x0)/dx)+1, prof=new Float32Array(n).fill(-1e6); let bot=1e6;
+    for(const e of g){ bot=Math.min(bot,e.y-e.hh); for(let i=Math.max(0,Math.floor((e.x-e.hw-x0)/dx));i<=Math.min(n-1,Math.floor((e.x+e.hw-x0)/dx));i++) prof[i]=Math.max(prof[i],e.y+e.hh); }
+    const tops=Array.from(prof).filter(v=>v>-1e5).sort((a,b)=>a-b), top=kind==='cover'?tops[tops.length-1]:tops[Math.floor(tops.length*0.8)], h=Math.max(0.2,top-bot);
+    if(kind!=='cover') for(let i=0;i<n;i++) if(prof[i]<top-h*0.42) prof[i]=-1e6;    // a comma or a full stop is a hole, not a step
+    const segs=[]; let a=-1; for(let i=0;i<=n;i++){ const on=i<n&&prof[i]>-1e5; if(on&&a<0) a=i; if(!on&&a>=0){ segs.push([x0+a*dx,x0+i*dx]); a=-1; } }
+    if(segs.length) lines.push({x0:segs[0][0],x1:segs[segs.length-1][1],ox:x0,top,h,dx,prof,segs,kind,items:g.filter(e=>!e.it.btnKind&&kind!=='cover')});
+  };
+  for(const [key,g] of groups){ if(key==='cover'){ add(g,'cover'); continue; }
+    g.sort((a,b)=>a.x-b.x); let i0=0; for(let i=1;i<=g.length;i++) if(i===g.length||g[i].x-g[i].hw-(g[i-1].x+g[i-1].hw)>2.4){ add(g.slice(i0,i),key[0]==='n'?'stencil':'text'); i0=i; } }
+  for(const b of F.btns){ const w=b.plate?b.hw-0.4:b.hw-0.35, h=b.plate?b.hh-0.35:b.hh-0.35; if((b.plate||b.kind==='link'||b.kind==='copy')&&w>0.5) lines.push(budFlat((b.cx-w)*q,(b.cx+w)*q,(b.cy+h)*q,h*2*q,'button')); }
+  lines.sort((a,b)=>b.top-a.top);
+  BUD.lines=lines; BUD.pts=pts; BUD.title=lines.find(l=>l.x1-l.x0>1.6)||null;
+}
+function budFlat(x0,x1,top,h,kind){ return {x0,x1,ox:x0,top,h,dx:x1-x0,prof:null,segs:[[x0,x1]],kind,items:[]}; }
+function budTop(ln,x){ // height of the ground at x, wherever the letters are; dips under his feet included
+  if(!ln.prof) return ln.top;
+  const n=ln.prof.length, i0=Math.round((Math.max(ln.x0,Math.min(ln.x1,x))-ln.ox)/ln.dx); let v=-1e6;
+  for(let r=0;r<n&&v<-1e5;r+=1) for(const i of r<2?[i0-1,i0,i0+1]:[i0-r,i0+r]) if(i>=0&&i<n) v=Math.max(v,ln.prof[i]);
+  return (v<-1e5?ln.top:v)-budDipAt(ln,x);
+}
+const budIn=(ln,x,m)=>Math.max(Math.min(ln.x0+m,(ln.x0+ln.x1)/2),Math.min(Math.max(ln.x1-m,(ln.x0+ln.x1)/2),x));
+/* a letter gives a little when he lands on it */
+function budDip(ln,x,a){ if(ln&&ln.items.length&&!REDUCED_MOTION) BUD.dips.push({F:BUD.F,ln,x,a,t0:BUD.clock}); }
+const budDipF=(d,x)=>{ const t=BUD.clock-d.t0, w=Math.max(0,1-Math.abs(x-d.x)/1.15); return t<0||t>0.9?0:d.a*w*w*(3-2*w)*Math.exp(-5.5*t)*Math.cos(t*17)*(t<0.05?t/0.05:1); };
+function budDipAt(ln,x){ let v=0; for(const d of BUD.dips) if(d.ln===ln) v+=budDipF(d,x); return v; }
+function budDips(){
+  if(!BUD.dips.length) return; const done=BUD.dips.filter(d=>BUD.clock-d.t0>0.9);
+  const live=new Set(BUD.dips.map(d=>d.ln)); BUD.dips=BUD.dips.filter(d=>!done.includes(d));
+  const F=BUD.F; if(!F||F.state!=='hold'||F.moreSwap) return; // flights own the letters
+  for(const ln of live) for(const e of ln.items){ const v=budDipAt(ln,e.x); e.it.m.position.copy(e.it.to); if(v) e.it.m.position.addScaledVector(F.up,-v*BUD.U*F.dist); }
+}
+/* --- the skeleton --- */
+function budIK(ax,ay,tx,ty,l1,l2,side,out,k,amt){ // two bones from a towards t; the joint goes to `side` (+ right), by `amt` of the way: seen from the front a knee bends towards you
+  let dx=tx-ax, dy=ty-ay, d=Math.hypot(dx,dy)||1e-6; const D=Math.max(Math.abs(l1-l2)+0.01,Math.min(l1+l2-0.001,d)); dx/=d; dy/=d;
+  const a=(l1*l1-l2*l2+D*D)/(2*D), h=Math.sqrt(Math.max(0,l1*l1-a*a))*amt, s=(dy===0?1:-Math.sign(dy))*side>=0?1:-1; // perpendicular (-dy,dx) points right when the bone hangs down
+  out[k]=ax+dx*a-dy*h*s; out[k+1]=ay+dy*a+dx*h*s; out[k+2]=ax+dx*D; out[k+3]=ay+dy*D;
+}
+function budSockets(J,tn,c,S){ // shoulders and hips, from spine and turn
+  let sx=J[2]-J[0], sy=J[3]-J[1]; const l=Math.hypot(sx,sy)||1; sx/=l; sy/=l; const w=1-0.68*Math.abs(tn), a=BUD_L.sh*c*w, b=BUD_L.hip*c*(1-0.75*Math.abs(tn)), d=BUD_L.shd*c;
+  S[0]=J[2]-sx*d-sy*a; S[1]=J[3]-sy*d+sx*a; S[2]=J[2]-sx*d+sy*a; S[3]=J[3]-sy*d-sx*a;
+  S[4]=J[0]-sy*b; S[5]=J[1]+sx*b; S[6]=J[0]+sy*b; S[7]=J[1]-sx*b;
+}
+/* o: x y his place (feet, standing); px py pelvis offset; lean, hd head tilt; aL aR [upper arm, elbow] angles from
+   hanging, + to the right; hL hR hands reach for a point; fL fR soles stand on a point; lL lR leg angles instead;
+   rot whole body about its middle. Lengths in c, points and x y in page units. */
+function budPose(o){
+  const c=BUD.c, J=BUD.T, tn=BUD.turn, L=BUD_L, S=BUD.S, x=o.x===undefined?BUD.x:o.x, y=o.y===undefined?BUD.y:o.y, lean=o.lean||0, hd=lean+(o.hd||0);
+  J[0]=x+(o.px||0)*c; J[1]=y+(L.stand+(o.py||0))*c; J[2]=J[0]+Math.sin(lean)*L.spine*c; J[3]=J[1]+Math.cos(lean)*L.spine*c; J[4]=J[2]+Math.sin(hd)*L.head*c; J[5]=J[3]+Math.cos(hd)*L.head*c;
+  budSockets(J,tn,c,S); const side=Math.abs(tn)>0.4;
+  for(let i=0;i<2;i++){ const sg=i?1:-1, k=6+i*4, h=i?o.hR:o.hL, a=(i?o.aR:o.aL)||[sg*0.12,sg*-0.10], sx=S[i*2], sy=S[i*2+1];
+    if(h) budIK(sx,sy,h[0],h[1],L.ua*c,L.fa*c,side?-Math.sign(tn):sg,J,k,side?1:0.8);
+    else { const f=a[0]+a[1]; J[k]=sx+Math.sin(a[0])*L.ua*c; J[k+1]=sy-Math.cos(a[0])*L.ua*c; J[k+2]=J[k]+Math.sin(f)*L.fa*c; J[k+3]=J[k+1]-Math.cos(f)*L.fa*c; }
+    const hx=S[4+i*2], hy=S[5+i*2], l=i?o.lR:o.lL;
+    const n=14+i*4; if(l){ const f=l[0]+l[1]; J[n]=hx+Math.sin(l[0])*L.th*c; J[n+1]=hy-Math.cos(l[0])*L.th*c; J[n+2]=J[n]+Math.sin(f)*L.sn*c; J[n+3]=J[n+1]-Math.cos(f)*L.sn*c; }
+    else { const p=(i?o.fR:o.fL)||budFoot(x+sg*1.25*c*(1-0.35*Math.abs(tn)),y); budIK(hx,hy,p[0],p[1]+L.sole*c,L.th*c,L.sn*c,side?Math.sign(tn):sg,J,n,side?1:0.34); }
+  }
+  if(o.rot){ const cs=Math.cos(o.rot), sn=Math.sin(o.rot), mx=J[0], my=J[1]+1.2*c; for(let i=0;i<22;i+=2){ const dx=J[i]-mx, dy=J[i+1]-my; J[i]=mx+dx*cs-dy*sn; J[i+1]=my+dx*sn+dy*cs; } }
+}
+/* joints in J: 0 pelvis, 2 neck, 4 head, 6 8 left elbow hand, 10 12 right elbow hand, 14 16 left knee foot, 18 20 right knee foot */
+function budFoot(x,y){ return [x,BUD.ln&&!BUD.air?budTop(BUD.ln,x):y]; }
+function budDraw(now){
+  const B=BUD, J=B.J, c=B.c, L=BUD_L, S=B.S, tn=B.turn, at=Math.abs(tn), F=sideNav.F||B.F, O=B.O;
+  budSockets(J,tn,c,S); const R=F.right, U=F.up, D=F.dir, back=B.g<1.3&&PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
+  let hx=J[4]-J[2], hy=J[5]-J[3]; { const l=Math.hypot(hx,hy)||1; hx/=l; hy/=l; }
+  const seg=(ax,ay,bx,by,t,o,out)=>{ const dx=bx-ax, dy=by-ay, l=Math.hypot(dx,dy)||1; out[0]=ax+dx*t-dy/l*o*c; out[1]=ay+dy*t+dx/l*o*c; };
+  const p=_budP;
+  for(const it of B.its){ const q=it.q, i=q.i, near=(i?-tn:tn), sg=i?1:-1; let z=0, ch=q.ch, l=q.L;
+    if(q.p==='H'){ const o=q.o*(1-0.12*at); p[0]=J[4]+hx*(q.t+0.1)*c+hy*o*c; p[1]=J[5]+hy*(q.t+0.1)*c-hx*o*c; z=0.12; // turned aside, his hair is at the back of the head
+      if(at>0.35&&q.t<2&&q.t>-0.9&&q.o*Math.sign(tn)<-0.7){ l=0.32; ch='='; } }
+    else if(q.p==='T'){ const o=q.o*(1-0.38*at), v=q.L>0.9; if(v&&at>0.35&&q.o*Math.sign(tn)<0.1){ l=0.46; ch='-'; } seg(J[0],J[1],J[2],J[3],q.t,-o,p); }
+    else if(q.p==='U'){ seg(S[i*2],S[i*2+1],J[6+i*4],J[7+i*4],q.t,q.o,p); z=at<0.3?0.10:near>0?0.16:-0.10; }
+    else if(q.p==='V'){ seg(J[6+i*4],J[7+i*4],J[8+i*4],J[9+i*4],q.t,q.o,p); z=at<0.3?0.20:near>0?0.22:-0.08; }
+    else if(q.p==='A'){ seg(S[4+i*2],S[5+i*2],J[14+i*4],J[15+i*4],q.t,q.o,p); z=near>0.3?0.05:-0.05; }
+    else if(q.p==='B'){ seg(J[14+i*4],J[15+i*4],J[16+i*4],J[17+i*4],q.t,q.o,p); z=near>0.3?0.06:-0.04; }
+    else { let dx=J[16+i*4]-J[14+i*4], dy=J[17+i*4]-J[15+i*4]; const m=Math.hypot(dx,dy)||1, f=at>0.35?Math.sign(tn):sg*0.62; dx/=m; dy/=m; // the shoe stands square to the shin
+      p[0]=J[16+i*4]+dx*0.45*c-dy*q.t*f*c; p[1]=J[17+i*4]+dy*0.45*c+dx*q.t*f*c; z=near>0.3?0.07:-0.03; }
+    const k=B.fly?B.fly(it,p,now):1, d=B.D-z, w=B.U*d, m=it.m, b=it.b;
+    m.position.copy(O).addScaledVector(D,d).addScaledVector(R,p[0]*w).addScaledVector(U,p[1]*w);
+    m.scale.setScalar(c*1.42*w); m.material.opacity=B.o*k; m.visible=B.o*k>0.02; const G=glyphGeo(ch); if(m.geometry!==G) m.geometry=G; setImgColor(m.material.color,l);
+    b.visible=back&&k>0.95; if(b.visible){ b.position.copy(O).addScaledVector(D,d+0.015).addScaledVector(R,p[0]*w).addScaledVector(U,p[1]*w); b.scale.setScalar(c*1.02*w); b.material.color.copy(scene.background); b.material.opacity=1; }
+  }
+  glyphsDirty=renderDirty=true;
+}
+const _budP=[0,0];
+function budShow(){ if(BUD.its) return; const T=String.fromCharCode(BTN_TILE+15);
+  BUD.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.ch), b=acquireGlyph(T); m.visible=b.visible=false; m.material.opacity=0; return {q,m,b}; }); }
+function budDrop(){ if(BUD.its) for(const it of BUD.its){ releaseGlyph(it.m); releaseGlyph(it.b); } BUD.its=null; budSignDrop(); BUD.mode='off'; BUD.clip=null; BUD.q.length=0; BUD.fly=null; BUD.F=null; BUD.key=''; BUD.hover=false; glyphsDirty=true; }
+/* --- clips: {s seconds, go(t) sets the pose, end()} --- */
+function budPlay(cl,soft){ // from wherever his joints are, into the new movement
+  const B=BUD; B.clip=cl; B.t0=B.clock; B.air=!!cl.air; cl.go(0); for(let i=0;i<22;i++) B.off[i]=B.J[i]-B.T[i]; B.offT=B.clock; B.offS=soft||0.18;
+}
+function budQueue(...list){ BUD.q.push(...list); }
+function budNext(){ while(BUD.q.length){ const c=BUD.q.shift()(); if(c){ budPlay(c); return; } } budPlay(BUD_CLIPS.stand(1.2)); }
+const budOut=(r,f)=>[[-r,-f],[r,f]]; // both arms outward alike
+const BUD_CLIPS={
+  /* on both feet: he breathes, shifts his weight and follows the pointer with his head */
+  stand:(s)=>({s,go(t){ const B=BUD, w=Math.sin(B.clock*0.55)*0.22, br=Math.sin(B.clock*1.9); B.turnT=Math.abs(B.look)>0.45?B.look*0.30:0; B.y=budStand();
+    budPose({px:w,py:-0.10+0.07*br,lean:-w*0.03,hd:B.look*0.10+w*0.05,aL:[-0.13-0.02*br,0.10+0.02*br],aR:[0.13+0.02*br,-0.10-0.02*br]}); }}),
+  /* a ballistic jump to x on line ln. o: T seconds in the air, h height above the higher end, grow [from,to], spin turns */
+  jump:(ln,x,o={})=>{ const B=BUD, x0=B.x, y0=B.y, y1=o.y1===undefined?budTop(ln,x):o.y1, cr=o.crouch===undefined?0.13:o.crouch, ld=o.land===undefined?0.30:o.land;
+    let hi=Math.max(y0,y1)+(o.h||1.1); hi=Math.max(Math.max(y0,y1)+0.25,Math.min(hi,Math.max(B.vt-1.6,y1+0.5)));
+    const a=Math.sqrt(hi-y0), b=Math.sqrt(hi-y1), T=o.T||0.30*(a+b), up=a/(a+b), dir=Math.abs(x-x0)>0.7?Math.sign(x-x0):0, spin=o.spin||0; let hit=false;
+    return {s:cr+T+ld,air:false,go(t){
+      if(t<cr){ const k=budSm(0,cr,t); B.turnT=dir*0.8; budPose({py:-3.0*k,lean:dir*0.16*k,aL:[-0.2-0.5*k-dir*0.5*k,0.3*k],aR:[0.2+0.5*k-dir*0.5*k,-0.3*k]}); return; }
+      const u=Math.min(1,(t-cr)/T);
+      if(u<1){ B.air=true; B.x=x0+(x-x0)*u; B.y=u<up?hi-(hi-y0)*(1-u/up)*(1-u/up):hi-(hi-y1)*((u-up)/(1-up))*((u-up)/(1-up)); B.turnT=dir*0.9;
+        if(o.grow) budScale(o.grow[0]+(o.grow[1]-o.grow[0])*budSm(0,0.85,u)); if(o.fade) B.o=o.fade(u);
+        const r=budSm(0,0.18,u), tk=budWin(0.10,0.42,0.55,0.92,u), dn=budSm(up,1,u), c=B.c, d=dir||1;
+        budPose({py:0.3*r-0.4*tk,lean:dir*(0.22-0.30*dn),rot:spin?-(dir||1)*2*Math.PI*spin*budSm(0.08,0.90,u):0,
+          fL:[B.x+(-1.2*(1-Math.abs(dir)*0.4)-dir*1.1*(1-dn)+dir*1.3*dn)*c,B.y+(2.6*tk*(d>0?0.55:1)-0.5*r*(1-tk))*c],fR:[B.x+(1.2*(1-Math.abs(dir)*0.4)-dir*1.1*(1-dn)+dir*1.3*dn+dir*1.2*tk)*c,B.y+(2.6*tk*(d>0?1:0.55)-0.5*r*(1-tk))*c],
+          aL:[-(0.5+1.9*r-1.0*dn+0.22*Math.sin(t*17)*dn),-0.45],aR:[0.5+1.9*r-1.0*dn+0.22*Math.sin(t*17+1)*dn,0.45]}); return; }
+      if(!hit){ hit=true; B.air=false; B.x=x; if(ln) B.ln=ln; if(o.grow) budScale(o.grow[1]); if(o.fade) B.o=o.fade(1); if(o.hit) o.hit(); else budDip(ln,x,Math.min(0.42,0.11+0.055*b*b)); if(ln) B.y=budStand(); }
+      const w=t-cr-T, q=ld?Math.max(0,1-w/ld):0, sq=q?Math.min(4.6,1.6+b*0.9)*Math.sin(Math.PI*Math.min(1,w/ld*0.85+0.15))*q:0; B.turnT=dir*0.4*q; if(ln) B.y=budStand();
+      budPose({py:-sq,lean:dir*0.10*q,hd:-0.05*q,aL:[-0.15-0.75*q,-0.2*q],aR:[0.15+0.75*q,0.2*q]}); }}; },
+};
+function budStand(){ const c=BUD.c; return BUD.ln?Math.max(budTop(BUD.ln,BUD.x-0.9*c),budTop(BUD.ln,BUD.x+0.9*c),budTop(BUD.ln,BUD.x))-0.02:BUD.y; }
+function budScale(g){ BUD.g=g; BUD.c=BUD_H/22*g; }
+/* --- the HOME sign beside him: what a click on him does --- */
+function budSignDrop(){ if(BUD.sign) for(const e of BUD.sign.its){ releaseGlyph(e.m); } BUD.sign=null; }
+function budSign(now,dt){
+  const B=BUD, want=(B.hover||B.clock<B.signUntil)&&B.mode==='on'&&uiState==='journey'?1:0; let S=B.sign;
+  if(!S){ if(!want) return; const its=[], cell=0.115, art=[['#..','##.','###','##.','#..'].map(r=>r.split('').reverse().join(''))]; let cx=0;
+    art[0].forEach((row,r)=>{ for(let k=0;k<3;k++) if(row[k]==='#') its.push({x:k*cell,y:-(r+1)*cell,key:0}); }); cx=5;
+    [...'HOME'].forEach((ch,j)=>{ const g=stGlyph(ch); g.forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#') its.push({x:(cx+k)*cell,y:-r*cell,key:j+1}); }); cx+=g[0].length+1; });
+    const w=(cx-2)*cell, h=6*cell, T=String.fromCharCode(BTN_TILE+15); for(let x=-0.1;x<w+0.3;x+=0.38) for(let y=0.1;y>-h-0.3;y-=0.38) its.push({x,y:y-0.05,bg:true});
+    S=B.sign={its,w,h,cell,o:0,side:0}; for(const e of its){ e.m=acquireGlyph(e.bg?T:'#'); e.m.visible=false; } }
+  if(want&&S.o<0.02) S.side=B.x>0.5?-1:1;
+  S.o+=(want-S.o)*Math.min(1,dt*(want?11:8)); if(!want&&S.o<0.02){ budSignDrop(); glyphsDirty=true; return; }
+  const F=sideNav.F||B.F, d=B.D-0.30, w=B.U*d, x0=B.J[4]+(S.side>0?1.15:-1.15-S.w), y0=B.J[5]+0.10+S.h/2, fog=PROCESS_UNIFORM.value>=0.999;
+  for(const e of S.its){ const m=e.m, o=e.bg?(S.o>0.5&&fog?1:0):Math.max(0,Math.min(1,S.o*2.2-e.key*0.24)); // written letter by letter
+    m.position.copy(B.O).addScaledVector(F.dir,d+(e.bg?0.03:0)).addScaledVector(F.right,(x0+e.x)*w).addScaledVector(F.up,(y0+e.y)*w);
+    m.scale.setScalar((e.bg?0.40:S.cell*1.15)*w); m.material.opacity=o; m.visible=o>0.02; if(e.bg) m.material.color.copy(scene.background); else setImgColor(m.material.color,null); }
+  S.x0=x0; S.y0=y0; glyphsDirty=renderDirty=true;
+}
+/* --- pages --- */
+function budFacet(){ // the one page he can live on: lists and single pages, not the classic panorama
+  const S=stopFacets; if(!S||uiState!=='journey'||stopInfoMode!=='assemble'||!sideNav.F||sideNav.closing) return null;
+  return S.scrollMode?S.scrollFacets[S.scrollIndex]:S.facets.length===1?S.facets[0]:null;
+}
+function budBig(F){ // where the big figure stands on Welcome: his floor and his middle
+  let x0=1e9,x1=-1e9,y=1e9; for(const it of F.items) if(it.me){ x0=Math.min(x0,it.lx); x1=Math.max(x1,it.lx); y=Math.min(y,it.ly); } return x1<x0?null:{x:(x0+x1)/2,y:y-0.07};
+}
+function budFrame(F){ // the plane he lives in
+  const B=BUD, N=sideNav.F; B.U=N.f/N.dist; B.O.copy(N.anchor).addScaledVector(N.dir,-N.dist); B.D=F.dist-0.45;
+  B.vt=Math.tan(THREE.MathUtils.degToRad(JOURNEY_FOV/2))/B.U; B.vw=B.vt*camera.aspect;
+}
+function budPage(F){ // the page has just changed under him
+  const B=BUD, was=B.F, home=stopFacets.k===STATION_IDX, T=((morph&&morph.A===F?morph.T.fly+morph.T.stag:820)+30)/1000; budFrame(F); B.dips.length=0;
+  if(home){ B.F=F; B.big=budBig(F); B.lines=[]; B.title=null; B.q.length=0;
+    if(B.mode==='off'||B.mode==='gone'||!B.big||!B.its||REDUCED_MOTION){ budDrop(); B.F=F; return; }
+    B.mode='home'; B.ln=null; B.hover=false; budPlay(BUD_CLIPS.jump(null,B.big.x,{T,y1:B.big.y,h:1.4,crouch:0,land:0,grow:[B.g,BUD_BIG],fade:u=>1-budSm(0.72,1,u),hit(){}}),0.22); B.clip.end=()=>{ budDrop(); B.F=F; }; return; }
+  B.F=F; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
+  budShow(); B.q.length=0;
+  if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
+  if(B.mode==='off'){
+    if(was&&B.big&&B.wasHome){ // out of the big figure
+      B.mode='on'; B.ln=null; B.x=B.big.x; B.y=B.big.y; budScale(BUD_BIG); B.turn=0; B.o=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
+      budPlay(BUD_CLIPS.jump(t,budIn(t,B.big.x*0.5,0.8),{T,h:1.3,crouch:0,grow:[BUD_BIG,1],fade:u=>budSm(0,0.14,u)})); budQueue(()=>budArrive()); }
+    else { B.mode='gone'; B.goneT=B.clock+0.7; budScale(1); }
+    return;
+  }
+  if(B.mode==='on'){ budPlay(BUD_CLIPS.jump(t,budIn(t,B.x,0.8),{T,h:1.5,crouch:0})); budQueue(()=>budArrive()); }
+}
+function budArrive(){ // first thing on a new page
+  const B=BUD; if(!B.signed){ B.signed=true; B.signUntil=B.clock+3.4; return BUD_CLIPS.stand(3.2); } return null;
+}
+function budSky(){ // back from nowhere
+  const B=BUD, t=B.title; B.mode='on'; B.ln=null; budScale(1); B.x=budIn(t,(Math.random()-0.5)*(t.x1-t.x0)*0.6,1); B.y=B.vt+5; B.o=1; B.turn=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
+  budPlay(BUD_CLIPS.jump(t,B.x,{h:0.3,crouch:0,land:0.5})); budQueue(()=>budArrive());
+}
+function updateBuddy(now){
+  const B=BUD, dt=Math.min(0.12,(now-(B.now||now))/1000); B.now=now; B.clock+=dt; // its own step: frame() caps dt lower, and he has to land with the text
+  if(uiState!=='journey'){ if(B.mode!=='off'||B.its){ if(uiState==='exiting'&&B.its){ budLeave(now); } else budDrop(); } B.F=null; B.wasHome=false; return; }
+  const F=budFacet(); if(!F){ if(B.its) budDrop(); B.F=null; return; }
+  if(F!==B.F&&!(morph&&morph.armed)){ budPage(F); B.wasHome=stopFacets.k===STATION_IDX; }
+  if(B.F!==F||B.mode==='off') return;
+  if(B.mode==='gone'){ if(B.clock>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else return; }
+  const cl=B.clip; if(!cl) return; let t=B.clock-B.t0;
+  if(t>=cl.s){ if(cl.end){ cl.end(); if(!B.its) return; } if(B.clip===cl&&B.mode==='on') budNext(); t=B.clock-B.t0; }
+  B.turn+=(B.turnT-B.turn)*Math.min(1,dt*13); B.look+=(budGaze()-B.look)*Math.min(1,dt*4);
+  B.clip.go(Math.min(t,B.clip.s));
+  const e=B.offS?Math.max(0,1-(B.clock-B.offT)/(B.offS*2)):0, k=e*e*(3-2*e); B.J0.set(B.J); for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; B.dt=dt;
+  budDips(); budDraw(now); budSign(now,dt);
+}
+let budPX=0, budPY=0, budPT=-1e9; // the pointer, on his plane
+function budGaze(){ return performance.now()-budPT<4000&&!MOBILE_UI?Math.max(-1,Math.min(1,(budPX-BUD.x)/9)):0; }
+function budPoint(cx,cy){ // screen -> page units
+  const N=sideNav.F; _hRay.set((cx/innerWidth)*2-1,-(cy/innerHeight)*2+1,0.5).unproject(camera).sub(camera.position).normalize();
+  const den=_hRay.dot(N.dir); if(den<1e-4) return null; _hP.copy(BUD.O).addScaledVector(N.dir,BUD.D).sub(camera.position); const t=_hP.dot(N.dir)/den;
+  _hP.copy(camera.position).addScaledVector(_hRay,t).sub(BUD.O); return [_hP.dot(N.right)/(BUD.U*BUD.D),_hP.dot(N.up)/(BUD.U*BUD.D)];
+}
+function budHit(cx,cy){
+  const B=BUD; if(B.mode!=='on'&&B.mode!=='rag'||!B.its||B.o<0.5||!sideNav.F) return false; const p=budPoint(cx,cy); if(!p) return false;
+  const J=B.J, r=MOBILE_UI?1.25:0.62, near=(a,b)=>{ const ax=J[a],ay=J[a+1],dx=J[b]-ax,dy=J[b+1]-ay,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-ax)*dx+(p[1]-ay)*dy)/l)); return Math.hypot(p[0]-ax-dx*t,p[1]-ay-dy*t)<r; };
+  if(near(0,4)||near(0,16)||near(0,20)) return true;
+  const S=B.sign; return !!S&&S.o>0.5&&p[0]>S.x0-0.3&&p[0]<S.x0+S.w+0.3&&p[1]<S.y0+0.35&&p[1]>S.y0-S.h-0.35;
+}
+function budLeave(now){ // Roam: his characters go back into the portrait with the rest of the page
+  const B=BUD; if(B.mode!=='leave'){ B.mode='leave'; B.leaveT=now; B.hover=false; budSignDrop(); for(const it of B.its){ it.from=it.m.position.clone(); it.home=homeOf(textMeshes[(Math.random()*textMeshes.length)|0]); it.d=Math.random()*200; it.o0=it.m.visible?it.m.material.opacity:0; } }
+  let busy=false; for(const it of B.its){ const p=Math.max(0,Math.min(1,(now-B.leaveT-it.d)/700)); it.b.visible=false; it.m.position.lerpVectors(it.from,it.home,easeInOut(p)); it.m.material.opacity=it.o0*(1-p); it.m.visible=p<1&&it.o0>0; if(p<1) busy=true; }
+  glyphsDirty=renderDirty=true; if(!busy) budDrop();
+}
+/* --- the pointer: a click on him goes home --- */
+function budDown(e){ // true: this press belongs to him, not to the look-around
+  if(uiState!=='journey'||!budHit(e.clientX,e.clientY)||facetButtonHit(e.clientX,e.clientY)) return false; // a button under him always wins
+  BUD.press={id:e.pointerId,x:e.clientX,y:e.clientY}; return true;
+}
+function budMove(e){ // true: he is being handled
+  const B=BUD; budPT=performance.now(); if(B.its&&sideNav.F){ const p=budPoint(e.clientX,e.clientY); if(p){ budPX=p[0]; budPY=p[1]; } }
+  return !!(B.press&&B.press.id===e.pointerId);
+}
+function budUp(e){
+  const B=BUD, P=B.press; if(!P||P.id!==e.pointerId) return false; B.press=null;
+  if(uiState==='journey'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<(MOBILE_UI?14:6)) goHome();
+  return true;
+}
+function budHover(e,hit){ const B=BUD; B.hover=!hit&&!MOBILE_UI&&budHit(e.clientX,e.clientY); return B.hover; }
 /* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
    where it is: nothing on the page moves until an entry is chosen. One row is open at a time, across
    both columns. Turning a page folds everything except the row of the page that opened. */
@@ -5362,7 +5626,7 @@ function caseUseSpec(F,it,spec){
   it.s1=spec.s*F.f; it.geoA=spec.tf?glyphGeoT(spec.ch):glyphGeo(spec.ch);
   it.L=spec.L!==undefined?spec.L:null; it.dev=spec.dev||undefined; it.gh=spec.gh||undefined;
   it.btnKind=spec.btn; it.gr=spec.gr; it.vcap=spec.vcap; it.gcap=spec.gcap;
-  it.en=spec.en; it.eh=spec.eh; it.pg=undefined; it.caseHidden=!!spec.caseHidden;
+  it.en=spec.en; it.eh=spec.eh; it.pg=undefined; it.caseHidden=!!spec.caseHidden; it.tf=spec.tf; it.ln=spec.ln;
 }
 function caseSetButtons(F,lay,detail){
   F.btns=(lay.btns||[]).map(b=>Object.assign({items:[],hover:false},b));
@@ -7317,6 +7581,8 @@ let mobileMainPointer=-1,mobilePinchDist=0,mobilePinchZoom=1,mobileDragYaw=0,mob
 addEventListener('pointerdown',e=>{
   if(e.target&&e.target.tagName!=='CANVAS') return; // don't hijack clicks on the rail/panels
   if(inspectActive()){ inspectDown(e); return; } // inspector: drag paints a selection box, not a look-around
+  if(BUD.press) return; // a second finger while he is held
+  if(budDown(e)){ if(e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId); return; }
   if(MOBILE_UI&&e.pointerType==='touch'&&uiState==='journey'){
     mobileDismissCoach();
     mobilePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -7336,6 +7602,7 @@ addEventListener('pointerdown',e=>{
 });
 addEventListener('pointerup',e=>{
   if(inspectActive()){ inspectUp(e); return; }
+  if(budUp(e)) return;
   if(MOBILE_UI&&e.pointerType==='touch'&&mobilePointers.has(e.pointerId)){
     mobilePointers.delete(e.pointerId);
     if(e.target&&e.target.releasePointerCapture&&e.target.hasPointerCapture&&e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
@@ -7413,6 +7680,7 @@ addEventListener('pointercancel',mobileCancelPointers);
 addEventListener('lostpointercapture',e=>{ if(MOBILE_UI&&e.pointerType==='touch') mobileCancelPointers(); });
 addEventListener('pointermove',e=>{
   lookTX=(e.clientX/innerWidth)*2-1; lookTY=(e.clientY/innerHeight)*2-1;
+  if(budMove(e)) return;
   if(MOBILE_UI&&e.pointerType==='touch'&&mobilePointers.has(e.pointerId)){
     mobilePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(mobilePointers.size>=2){
@@ -7426,7 +7694,7 @@ addEventListener('pointermove',e=>{
     const hit=dragging?null:facetButtonHit(e.clientX,e.clientY); // hover: pin the button bright + pointer cursor
     if(hit&&(hit.b.kind==='vplay'||hit.b.kind==='vtap')&&hit.F.vids&&location.protocol!=='file:') getVideoEl(hit.F.vids[hit.F.vIdx].src); // about to be played: fetch its beginning
     for(const F of pageFacets()) for(const b of F.btns) b.hover=!!(hit&&hit.b===b)||!!b.kf;
-    renderer.domElement.style.cursor=hit?'pointer':'';
+    renderer.domElement.style.cursor=hit||(!dragging&&budHover(e,hit))?'pointer':'';
     if(welcome.active){ if(dragging) hideCalTip(); else welcomeCalTip(e.clientX,e.clientY); } // calendar hover tooltip
   }
   if(!dragging) return;
@@ -7626,6 +7894,7 @@ function frame(){
   updateRoam(now,dt);     // its small counterpart in the corner of the pages
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
+  updateBuddy(now);       // the small Thomas on the letters (every page but Welcome)
   if(MOBILE_UI) mobileSyncPicks();
   updateContactForm();    // embedded contact inputs ride the final camera pose (no-op elsewhere)
   updateChessBoard();     // the in-scene chess embed rides it the same way (no-op elsewhere)
