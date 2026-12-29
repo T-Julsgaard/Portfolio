@@ -7,6 +7,8 @@
   (`timelineFacet` is gone; the side column is the index). `assembleStop(k,i)` opens at entry `i`, and a
   rebuild keeps its place. The stop's `body` appears as a quiet line under each entry. `nav` on an entry
   is an optional short label. The 360-degree ring survives only as a dev-panel option.
+- Case studies use gallery order (P6 to P1) for the list and the optional ring. Keep the report
+  links in that same order for the panel and mobile sheet.
 - ABOUT ME and PORTFOLIO are `sideNav`: one persistent facet built from acquired glyphs, never from
   terrain. Hit tests and hover use `pageFacets()`, which includes it. See `docs/welcome-stop.md`.
 - Project pages and their live scenes: `docs/facets.md`.

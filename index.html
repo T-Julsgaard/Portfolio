@@ -2248,50 +2248,50 @@ const JOURNEY=[
       {img:'askov', title:'Askov Højskole', sub:'Film Production', meta:'2021'}
     ]}}, // (v68: the Volunteering facet moved to the Interests stop — the tutor certificate went with it)
   {xf: 0.04, yf: 0.20},
-  {xf:-0.34, yf: 0.22, stop:{id:'cases', label:'Case studies', title:'Case studies', scrollOrder:[0,1,2,3,4,5], body:'', media:[], links:[{href:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',label:'Plant-Based Meat'},{href:'pdfs/Så kører bussen, selv.pdf',label:'Autonomous Transport'},{href:'pdfs/Hvilken VR-sion af dig.pdf',label:'VRChat'},{href:'pdfs/Den sorte boks i den hvide verden.pdf',label:'Radiology'},{href:'pdfs/Wegovy a matter of fact.pdf',label:'Wegovy'},{href:'pdfs/Transcending the disciplinary divide.pdf',label:'Networks'}],
-    /* the up/down gallery, in authored P1→P6 order.
+  {xf:-0.34, yf: 0.22, stop:{id:'cases', label:'Case studies', title:'Case studies', scrollOrder:[0,1,2,3,4,5], body:'', media:[], links:[{href:'pdfs/Transcending the disciplinary divide.pdf',label:'Networks'},{href:'pdfs/Wegovy a matter of fact.pdf',label:'Wegovy'},{href:'pdfs/Den sorte boks i den hvide verden.pdf',label:'Radiology'},{href:'pdfs/Hvilken VR-sion af dig.pdf',label:'VRChat'},{href:'pdfs/Så kører bussen, selv.pdf',label:'Autonomous Transport'},{href:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',label:'Plant-Based Meat'}],
+    /* the up/down gallery, newest first (P6 to P1).
        `img` names the ASCII_COVERS grid AND the COVER_PHOTOS texture it develops into;
        `ascii` optionally assembles a different grid first (the bus's pre-made ascii-art);
        `pdf` adds the [ DOWNLOAD REPORT ] glyph button; `tags`/`sub`/`blurb` build the
        assembled header (tags+title+subtitle above the cover) and description below it;
        `more` {context,methods,outcomes} builds the alternate assembled READ MORE state. */
     gallery:[
-      {img:'food', title:'Making Sense of Plant-Based Meat', nav:'Plant-based meat', pdf:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',
-        tags:'Food Studies / Mixed Methods / Stigma', sub:'Understanding Stigmatisation',
-        blurb:'Investigating the social stigma surrounding\nplant-based meat among Danish consumers.',
-        more:{context:'Despite climate goals, Danes struggle to change their dietary habits. We investigated the social friction associated with buying plant-based “meat” products.',
-              methods:'A mixed-methods approach combining a quantitative survey of 954 respondents with qualitative, semi-structured interviews.',
-              outcomes:'Found a correlation between diet type and experiences of stigmatisation.'}},
-      {img:'buses', ascii:'buses_art', title:'Building Trust in Autonomous Transport', nav:'Autonomous transport', pdf:'pdfs/Så kører bussen, selv.pdf',
-        tags:'Autonomous Vehicles / Citizen Summit / PTA', sub:'Participatory Technology Assessment of Self-Driving Buses',
-        blurb:'A democratic assessment of self-driving buses, focusing on trust, safety, and social accessibility.',
-        more:{context:'Autonomous buses could make public transport more flexible and accessible, but removing the driver raises questions about safety, trust, cybersecurity and the passenger experience. The project examined which factors would make the technology attractive to citizens.',
-              methods:'Analysed 455 public Facebook posts using sentiment analysis and topic extraction, conducted three expert interviews and applied participatory technology assessment. A three-hour citizen summit with 13 participants explored traffic safety, passenger security and accessibility.',
-              outcomes:'Produced a prioritised set of design and implementation recommendations. These included flexible services, continuous cybersecurity, accessible emergency calling, interiors that encourage social interaction, and gradual deployment to build familiarity and trust—particularly in rural communities.'}},
-      {img:'vrchat', title:'Which VR-sion of You?', nav:'Which VR-sion of you?', pdf:'pdfs/Hvilken VR-sion af dig.pdf',
-        tags:'Social VR / Identity / Postphenomenology', sub:'A Virtual Ethnography',
-        blurb:'How socially marginalised users form and perform new identity traits through avatars in VRChat.',
-        more:{context:'Social VR is not merely a game, but a space for identity formation—particularly for socially marginalised individuals.',
-              methods:'Avatar-based ethnography and interviews conducted within VRChat, analysed through Verbeek’s postphenomenological framework.',
-              outcomes:'Documented the phenomenon of “Phantom Touch” and how users leverage virtual anonymity to perform—and eventually integrate—new identity traits.'}},
-      {img:'radiology', title:'Making Sense of AI in Radiology', nav:'AI in radiology', pdf:'pdfs/Den sorte boks i den hvide verden.pdf',
-        tags:'Praxiography / Clinical AI / Healthcare', sub:'AI in Radiology: A Praxiographic Analysis',
-        blurb:'Exploring how AI is understood and practised across radiology, and translating its complexity for professionals and the public.',
-        more:{context:'AI is often positioned as a response to pressure on healthcare, yet in radiology it encompasses diverse technologies, expectations and professional practices. Developed in collaboration with RAIT, the project examined how this complexity affects communication across the field.',
-              methods:'Conducted seven semi-structured interviews with clinicians, researchers, developers and decision-makers, supplemented by two expert podcasts. Applied inductive coding, Mol’s praxiography and participatory prototyping with RAIT to map AI practices and translate the findings.',
-              outcomes:'Revealed that communication challenges arise not only from differences between AI systems, but also from the situated ways in which actors practise the same technology. Produced eight digital infographics and a practice map supporting professional reflection, coordination and public communication.'}},
+      {img:'networks', title:'Transcending the Disciplinary Divide', nav:'Disciplinary divide', pdf:'pdfs/Transcending the disciplinary divide.pdf',
+        tags:'Network Analysis / Scopus / Epistemology', sub:'Digital Methods & Interactional Expertise',
+        blurb:'Investigating how digital methods can guide ‘interactional expertise’ to bridge gaps between distinct scientific disciplines.',
+        more:{context:'Interdisciplinary collaboration is crucial in post-normal science, yet experts often lack a shared language. We explored how to identify blind spots between disciplines.',
+              methods:'Co-occurrence network analysis of 1,500 Scopus articles on Bitcoin mining, combined with qualitative expert group interviews with energy engineers.',
+              outcomes:'Developed a method to visualise disciplinary heterogeneity, enabling techno-anthropologists to target strategically where bridges need to be built between experts.'}},
       {img:'wegovy', title:'Wegovy: A Matter of Fa(c)t?', nav:'Wegovy', pdf:'pdfs/Wegovy a matter of fact.pdf',
         tags:'Digital Methods / Controversy Mapping / ANT', sub:'A Digital Ethnography',
         blurb:'Tracing Wegovy’s socio-technical controversies\nacross six different social platforms.',
         more:{context:'Wegovy is more than a weight-loss medication. Its widespread adoption has generated controversies involving health, body image, treatment access, economics, insurance and public policy.',
               methods:'Collected and processed more than 150,000 posts, comments, reviews and publications from Reddit, X, YouTube, Mumsnet, news media, review platforms and Scopus. Applied digital ethnography, controversy mapping and network visualisation, guided by Latour’s distinction between “matters of fact” and “matters of concern”.',
               outcomes:'Produced seven platform-specific network maps demonstrating how Wegovy is understood differently across digital contexts—from price and insurance debates on Reddit to everyday treatment practices on Mumsnet and specialised research on Scopus. The findings position Wegovy as a heterogeneous sociotechnical network whose effects extend far beyond individual weight loss.'}},
-      {img:'networks', title:'Transcending the Disciplinary Divide', nav:'Disciplinary divide', pdf:'pdfs/Transcending the disciplinary divide.pdf',
-        tags:'Network Analysis / Scopus / Epistemology', sub:'Digital Methods & Interactional Expertise',
-        blurb:'Investigating how digital methods can guide ‘interactional expertise’ to bridge gaps between distinct scientific disciplines.',
-        more:{context:'Interdisciplinary collaboration is crucial in post-normal science, yet experts often lack a shared language. We explored how to identify blind spots between disciplines.',
-              methods:'Co-occurrence network analysis of 1,500 Scopus articles on Bitcoin mining, combined with qualitative expert group interviews with energy engineers.',
-              outcomes:'Developed a method to visualise disciplinary heterogeneity, enabling techno-anthropologists to target strategically where bridges need to be built between experts.'}}
+      {img:'radiology', title:'Making Sense of AI in Radiology', nav:'AI in radiology', pdf:'pdfs/Den sorte boks i den hvide verden.pdf',
+        tags:'Praxiography / Clinical AI / Healthcare', sub:'AI in Radiology: A Praxiographic Analysis',
+        blurb:'Exploring how AI is understood and practised across radiology, and translating its complexity for professionals and the public.',
+        more:{context:'AI is often positioned as a response to pressure on healthcare, yet in radiology it encompasses diverse technologies, expectations and professional practices. Developed in collaboration with RAIT, the project examined how this complexity affects communication across the field.',
+              methods:'Conducted seven semi-structured interviews with clinicians, researchers, developers and decision-makers, supplemented by two expert podcasts. Applied inductive coding, Mol’s praxiography and participatory prototyping with RAIT to map AI practices and translate the findings.',
+              outcomes:'Revealed that communication challenges arise not only from differences between AI systems, but also from the situated ways in which actors practise the same technology. Produced eight digital infographics and a practice map supporting professional reflection, coordination and public communication.'}},
+      {img:'vrchat', title:'Which VR-sion of You?', nav:'Which VR-sion of you?', pdf:'pdfs/Hvilken VR-sion af dig.pdf',
+        tags:'Social VR / Identity / Postphenomenology', sub:'A Virtual Ethnography',
+        blurb:'How socially marginalised users form and perform new identity traits through avatars in VRChat.',
+        more:{context:'Social VR is not merely a game, but a space for identity formation—particularly for socially marginalised individuals.',
+              methods:'Avatar-based ethnography and interviews conducted within VRChat, analysed through Verbeek’s postphenomenological framework.',
+              outcomes:'Documented the phenomenon of “Phantom Touch” and how users leverage virtual anonymity to perform—and eventually integrate—new identity traits.'}},
+      {img:'buses', ascii:'buses_art', title:'Building Trust in Autonomous Transport', nav:'Autonomous transport', pdf:'pdfs/Så kører bussen, selv.pdf',
+        tags:'Autonomous Vehicles / Citizen Summit / PTA', sub:'Participatory Technology Assessment of Self-Driving Buses',
+        blurb:'A democratic assessment of self-driving buses, focusing on trust, safety, and social accessibility.',
+        more:{context:'Autonomous buses could make public transport more flexible and accessible, but removing the driver raises questions about safety, trust, cybersecurity and the passenger experience. The project examined which factors would make the technology attractive to citizens.',
+              methods:'Analysed 455 public Facebook posts using sentiment analysis and topic extraction, conducted three expert interviews and applied participatory technology assessment. A three-hour citizen summit with 13 participants explored traffic safety, passenger security and accessibility.',
+              outcomes:'Produced a prioritised set of design and implementation recommendations. These included flexible services, continuous cybersecurity, accessible emergency calling, interiors that encourage social interaction, and gradual deployment to build familiarity and trust—particularly in rural communities.'}},
+      {img:'food', title:'Making Sense of Plant-Based Meat', nav:'Plant-based meat', pdf:'pdfs/Meningstilskrivelser af plantebaseret kød.pdf',
+        tags:'Food Studies / Mixed Methods / Stigma', sub:'Understanding Stigmatisation',
+        blurb:'Investigating the social stigma surrounding\nplant-based meat among Danish consumers.',
+        more:{context:'Despite climate goals, Danes struggle to change their dietary habits. We investigated the social friction associated with buying plant-based “meat” products.',
+              methods:'A mixed-methods approach combining a quantitative survey of 954 respondents with qualitative, semi-structured interviews.',
+              outcomes:'Found a correlation between diet type and experiences of stigmatisation.'}}
     ]}},
   /* AI-driven research: ONE curated page rather than four more rows in the PORTFOLIO column.
      Ordered so a visitor who stops after the first entry has seen the most approachable result
@@ -4872,19 +4872,18 @@ const FIG_FX={
     } }},
   /* the greeting once more; not one of his click dances, the small Thomas says hello with it */
   hello:{s:figWaveMs(WAVE_STYLES.friendly)/1000,joints:true,go(R,t){ const P={}; figWave(P,t,WAVE_STYLES.friendly,'L'); figPose(R,P); }},
-  /* a somersault, landed, celebrated a moment too long: his feet slip away and he lies there. He is fine */
+  /* a somersault, both hands up, then a stage bow with an extra little nod */
   flip:(()=>{
     const tuck={Lkx:-0.75,Rkx:0.75,Ly:1.7,Ry:1.7,Lr:0.5,Rr:0.5,Lf:-1.5,Rf:-1.5}, tada={Lr:2.25,Rr:2.25,Lf:0.2,Rf:0.2,Lx:-0.25,Rx:0.25,hy:-0.06};
+    const flourish={Lx:-0.25,Rx:0.25,hy:-0.06,Lr:1.25,Lf:0.25,Rr:-0.12,Rf:-1.72,cw:0.52,hw:0.2};
+    const bow={...flourish,hx:-0.22,hy:-0.28,ct:-1.02,ht:-0.28,Lr:0.78};
     const K=[[0,0.16,{hy:-0.55,Lr:0.3,Rr:0.3}],[0.24,0.14,{}],[0.42,0.18,{hy:-1.2,Lr:-0.25,Rr:-0.25,Lf:-0.3,Rf:-0.3}],[0.72,0.10,{Lr:2.7,Rr:2.7}],[0.86,0.16,tuck],[1.38,0.14,{Lr:1.2,Rr:1.2}],
       [1.58,0.10,{hy:-1.1,Lr:0.9,Rr:0.9,Lf:-0.5,Rf:-0.5}],[1.86,0.18,tada],[2.20,0.12,{...tada,ht:0.18}],[2.46,0.12,{...tada,ht:-0.18}],
-      [2.78,0.12,{Lr:1.2,Rr:2.6,Lf:0.9,Rf:0.5,Rx:0.9,Ry:0.35,ht:0.2}],[2.96,0.14,{Lr:0.1,Rr:2.4,Rf:0.4,Rx:0.5,Lx:0.1}],[3.32,0.10,{Rr:0.15}],
-      [4.05,0.16,{Rr:1.5}],[4.27,0.12,{Rr:1.5,Rf:0.5}],[4.45,0.12,{Rr:1.5,Rf:-0.5}],[4.63,0.12,{Rr:1.5,Rf:0.5}],[4.81,0.12,{Rr:1.5,Rf:-0.5}],[5.02,0.14,{}],
-      [5.40,0.14,{Ly:0.9,Ry:0.9,Lkx:-0.7,Rkx:0.7}],[5.72,0.12,{hy:-0.8,Lr:0.8,Rr:0.8}],[5.95,0.16,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62}],[6.25,0.12,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62,ht:0.18}],[6.45,0.12,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62,ht:-0.12}],[6.8,0.22,{}]];
-    return {s:7.1,joints:true,go(R,t){
-      const P=figKeys(K,t), p=Math.max(0,Math.min(1,(t-0.74)/0.86)), low=1.62-R.mid; // low: his middle when he lies on his side
-      P.y=2.0*4*p*(1-p); P.rot=-2*Math.PI*p;
-      if(t>2.84){ const f=Math.min(1,(t-2.84)/0.46), b=(t-3.30)/0.26, b2=(t-3.56)/0.16; P.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); P.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
-      if(t>5.42){ const u=Math.min(1,(t-5.42)/0.32); P.rot=Math.PI/2*(1-u); P.y=low*(1-u)+4*1.3*u*(1-u); }
+      [2.78,0.18,flourish],[2.98,0.22,bow],[3.29,0.10,{...bow,ct:-1.14,ht:-0.65}],
+      [3.52,0.22,{...flourish,ht:0.16}],[3.86,0.22,{}]];
+    return {s:4.15,joints:true,go(R,t){
+      const P=figKeys(K,t), p=(t-0.74)/0.86;
+      if(p>0&&p<1){ P.y=2.0*4*p*(1-p); P.rot=-2*Math.PI*p; }
       figPose(R,P); let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; }}; })(), // never through the floor
   /* A disco ball drops in (DISCO BALL above); he starts, waits with his hands on his hips until it shines, and then:
      Saturday night: point at the ceiling, point at the floor, look around whether anyone saw it, turn, other arm */
@@ -4904,7 +4903,7 @@ const FIG_FIRST=['twist','pop','fever','flip']; // the first round, always start
 /* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
    characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
 const FIG_LIGHT=new THREE.Color('#ffffff'), FIG_BLEND=240;
-const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,queue:[],rounds:0,last:''};
+const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,wait:false,queue:[],rounds:0,last:''};
 function figBind(F){ // a freshly assembled Welcome page
   const its=F.items.filter(it=>it.me), n=its.length;
   Object.assign(figure,{F,holdT0:F.holdT0,its,btn:F.btns.find(b=>b.kind==='me'),fx:null,greet:false,at:F.holdT0+900,from:null,moving:false,
@@ -4920,7 +4919,7 @@ function figStart(fx,now){
 }
 function figGreeting(){ const W=WAVE_STYLES[welcomeWave]||WAVE_STYLES.friendly; return {s:figWaveMs(W)/1000,go(R,t){ const P={}; figWave(P,t,W,'L'); figPose(R,P); }}; }
 function figClick(){
-  const R=figure.R, now=performance.now(); if(!R||figure.F!==welcome.F||(figure.fx&&now-figure.t0<450)) return;
+  const R=figure.R, now=performance.now(); if(!R||figure.wait||figure.F!==welcome.F||(figure.fx&&now-figure.t0<450)) return;
   welcome.wavePlayed=true; figure.greet=false; // he has been greeted back
   if(REDUCED_MOTION){ if(R.sides) figStart(figGreeting(),now); return; }
   if(!figure.queue.length){
@@ -4939,6 +4938,7 @@ function updateFigure(now,dt){
   const F=welcome.F;
   if(!F||F.state!=='hold'){ figure.F=null; figure.fx=null; figure.moving=false; return; } // flights own the glyphs; they leave from wherever he had them
   if(figure.F!==F||figure.holdT0!==F.holdT0) figBind(F);
+  if(figure.wait){ if(BUD.mode==='home') return; figure.wait=false; if(figure.R) figRest(); } // the small one has landed in his place
   const R=figure.R, o=figure.o; if(!R) return;
   if(!figure.fx&&!welcome.wavePlayed&&R.sides&&WAVE_STYLES[welcomeWave]&&now>=figure.at){ figStart(figGreeting(),now); figure.greet=true; } // one greeting per page session
   if(figure.fx&&now-figure.t0>=figure.fx.s*1000){ if(figure.greet){ welcome.wavePlayed=true; figure.greet=false; } figure.fx=null; figRest(); }
@@ -5105,26 +5105,32 @@ document.documentElement.addEventListener('pointerleave',catGone); addEventListe
    and his own body behind his arm.
    Three layers: a skeleton of 11 joints (budPose fills it from a few numbers), clips that move it
    (BUD_CLIPS, one at a time, queued in BUD.q), and budDraw, which hangs the characters on the bones. */
-const BUD_H=3.55, BUD_BIG=9.36/BUD_H; // his height; how much bigger the figure on Welcome is
-const BUD_L={spine:7.0,head:2.6,sh:2.25,shd:0.7,hip:0.95,ua:3.5,fa:3.5,th:4.5,sn:4.4,sole:0.9,stand:9.5}; // bone lengths, in c
-const BUD_CELLS=(()=>{ // p: part, i: 0 viewer's left, 1 right; t: along the bone; o: across it, in c; z: towards the visitor
-  const out=[], put=(p,i,t,o,ch,L)=>out.push({p,i,t,o,ch:ch[out.length%ch.length],L});
-  [[2.15,3,'-=='],[1.25,5,'=+*+='],[0.35,5,'+***+'],[-0.55,5,'=*+*='],[-1.4,3,'+=+']].forEach(([a,n,s])=>{ for(let k=0;k<n;k++) put('H',0,a,(k-(n-1)/2)*0.74,s[k],a>2?0.30:a>1&&(k===0||k===n-1)?0.34:0.86); });
-  for(let r=0;r<8;r++){ const t=(r+0.2)/8, n=r===7?3:r>4?7:5, w=r===7?0.7:r>4?0.76:0.80; // jacket, open over a white shirt
-    for(let k=0;k<n;k++){ const o=(k-(n-1)/2)*w, v=r>=4&&Math.abs(o)<(r-3)*0.36; put('T',0,t,o,v?'#%'[k&1]:'-='[(r+k)&1],v?1:0.40); } }
-  for(const i of [0,1]){
-    for(const [t,n] of [[0.08,2],[0.36,2],[0.64,2],[0.92,2]]) for(let k=0;k<n;k++) put('U',i,t,(k-0.5)*0.72,'=',0.46);
-    for(const t of [0.22,0.50,0.78]) for(let k=0;k<2;k++) put('V',i,t,(k-0.5)*0.66,'=',0.46);
-    for(let k=0;k<2;k++) put('V',i,1.06,(k-0.5)*0.72,'*',0.95);
-    for(const t of [0.04,0.29,0.54,0.79]) for(let k=0;k<2;k++) put('A',i,t,(k-0.5)*0.80,'-=',0.34);
-    for(const t of [0.02,0.26,0.50,0.74]) for(let k=0;k<2;k++) put('B',i,t,(k-0.5)*0.72,'-=',0.34);
-    for(let k=0;k<3;k++) put('S',i,k*0.72-0.35,0,'=',0.72);
-  }
-  return out;
+const BUD_H=4.2, BUD_K=22/9.36; // his height; c per layout unit of the big figure, who stands 9.36 tall
+/* He IS the big figure: the same cells (WFIG.scene) with the same rig, each tied to the bone it sits on, so
+   standing at ease gives exactly the picture on Welcome and either can take the other's place unseen.
+   After his characters come coarser background tiles, one for every 2x2 cells of a body part. */
+const BUD_R=(()=>{
+  const list=[], tiles=new Map(); WFIG.scene.grid.g.forEach((row,r)=>{ for(let c=0;c<row.length;c++) if(row[c]!==' ') list.push({c,r,ch:row[c],L:COVER_RAMP.indexOf(row[c])/9}); });
+  const n=list.length; figRig(list,WFIG.scene).cells.forEach((q,i)=>{ const e=list[i], k=[q.arm,q.leg,q.arm>=0?q.we>0.5:q.leg>=0?q.t>0.5:q.hd>0.5,q.t>=1,e.c>>1,e.r>>1].join(), t=tiles.get(k)||tiles.set(k,{c:0,r:0,L:0,n:0}).get(k); t.c+=e.c; t.r+=e.r; t.L+=e.L; t.n++; });
+  for(const t of tiles.values()) list.push({c:t.c/t.n,r:t.r/t.n,L:t.L/t.n,bg:true});
+  const R=figRig(list,WFIG.scene); R.list=list; R.own=n; R.at=new Map(list.slice(0,n).map((e,i)=>[e.c+','+e.r,i])); return R;
 })();
+const BUD_J=BUD_R.sides.map(S=>{ // his joints at rest, in c, viewer's left and right; a: [upper arm, elbow] as he lets them hang
+  const P=p=>[p[0]*BUD_K,p[1]*BUD_K], sh=P(S.sh), el=P(S.el), wr=P(S.wr), hip=P(S.hip), an=P(S.an), d=3.2/Math.hypot(wr[0]-el[0],wr[1]-el[1]), ha=[el[0]+(wr[0]-el[0])*d,el[1]+(wr[1]-el[1])*d], ang=(a,b)=>Math.atan2(b[0]-a[0],a[1]-b[1]);
+  return {sh,el,ha,hip,an,a:[ang(sh,el),ang(el,ha)-ang(sh,el)],shin:ang(hip,an)}; });
+const BUD_L=(()=>{ const [a]=BUD_J, neck=BUD_R.neck[1]*BUD_K, leg=Math.hypot(a.hip[0]-a.an[0],a.hip[1]-a.an[1])/2; // bone lengths, in c
+  return {spine:neck-a.hip[1],head:1.9,shd:neck-a.sh[1],ua:4.08,fa:3.2,th:leg,sn:leg,sole:a.an[1],stand:a.hip[1],neck,hang:23.7}; })(); // hang: from the edge he holds down to his soles
+const BUD_CELLS=BUD_R.cells.map((q,n)=>{ // every cell as an offset from its bone: t along it (0..1), o across, in c
+  const e=BUD_R.list[n], x=q.x*BUD_K, y=q.y*BUD_K, along=(a,b,l)=>{ const dx=(b[0]-a[0])/l, dy=(b[1]-a[1])/l; return [((x-a[0])*dx+(y-a[1])*dy)/l,-(x-a[0])*dy+(y-a[1])*dx]; };
+  const h=q.hd>0.5&&Math.abs(q.x)<=0.62, u=Math.max(-1,Math.min(1,h?(q.x-BUD_R.neck[0])/0.62:q.x/1.15)); // the rounded front of him: seen when he turns
+  const o={ch:e.ch,L:e.L,bg:e.bg,x,t:(y-BUD_L.stand)/BUD_L.spine,h:y-BUD_L.neck,hd:Math.abs(q.x)>0.62?0:q.hd,z:(h?1.17:1.29)*Math.sqrt(1-u*u),fi:Math.asin(u*0.95),arm:q.arm,leg:q.leg};
+  if(q.arm>=0){ const S=BUD_J[q.arm]; o.a=along(S.sh,S.el,BUD_L.ua); o.b=along(S.el,S.ha,BUD_L.fa); o.w0=q.ws; o.w1=q.we; }
+  else if(q.leg>=0){ const S=BUD_J[q.leg]; o.a=along(S.hip,S.an,BUD_L.th*2); o.w1=figS(0.43,0.57,o.a[0]); o.b=[o.a[0]*2-1,o.a[1]]; o.a=[o.a[0]*2,o.a[1]]; if(y<S.an[1]) o.foot=[x-S.an[0],y-S.an[1]]; }
+  return o;
+});
 const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0,
   T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, S:new Float32Array(8),
-  its:null, clip:null, press:null, signUntil:0, free:0, won:-1, drawT:0, more:false, thrown:false, q:[], lines:[], title:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
+  its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:0, free:0, won:-1, drawT:0, deck:null, tried:false, more:false, thrown:false, q:[], lines:[], title:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
 const budSm=figS, budWin=figWin;
 /* --- the page as ground: every line of text becomes a strip with the height of its letters --- */
 function budLines(F){
@@ -5177,10 +5183,14 @@ function budIK(ax,ay,tx,ty,l1,l2,side,out,k,amt){ // two bones from a towards t;
   const a=(l1*l1-l2*l2+D*D)/(2*D), h=Math.sqrt(Math.max(0,l1*l1-a*a))*amt, s=(dy===0?1:-Math.sign(dy))*side>=0?1:-1; // perpendicular (-dy,dx) points right when the bone hangs down
   out[k]=ax+dx*a-dy*h*s; out[k+1]=ay+dy*a+dx*h*s; out[k+2]=ax+dx*D; out[k+3]=ay+dy*D;
 }
+function budLimbs(J){ // between two movements a joint may be drawn too far off: no limb is ever longer than it is
+  const L=BUD_L, c=BUD.c, S=BUD.S, keep=(ax,ay,k,l)=>{ const dx=J[k]-ax, dy=J[k+1]-ay, d=Math.hypot(dx,dy); if(d>l*c){ J[k]=ax+dx*l*c/d; J[k+1]=ay+dy*l*c/d; } };
+  budSockets(J,BUD.turn,c,S); for(let i=0;i<4;i++){ const k=6+i*4; keep(S[i*2],S[i*2+1],k,i<2?L.ua:L.th); keep(J[k],J[k+1],k+2,i<2?L.fa:L.sn); }
+}
+const BUD_YAW=1.15; // how far a full turn is, in radians
 function budSockets(J,tn,c,S){ // shoulders and hips, from spine and turn
-  let sx=J[2]-J[0], sy=J[3]-J[1]; const l=Math.hypot(sx,sy)||1; sx/=l; sy/=l; const w=1-0.68*Math.abs(tn), a=BUD_L.sh*c*w, b=BUD_L.hip*c*(1-0.75*Math.abs(tn)), d=BUD_L.shd*c;
-  S[0]=J[2]-sx*d-sy*a; S[1]=J[3]-sy*d+sx*a; S[2]=J[2]-sx*d+sy*a; S[3]=J[3]-sy*d-sx*a;
-  S[4]=J[0]-sy*b; S[5]=J[1]+sx*b; S[6]=J[0]+sy*b; S[7]=J[1]-sx*b;
+  let sx=J[2]-J[0], sy=J[3]-J[1]; const l=Math.hypot(sx,sy)||1; sx/=l; sy/=l; const w=Math.cos(BUD_YAW*tn), d=BUD_L.shd*c;
+  for(let i=0;i<2;i++){ const a=BUD_J[i].sh[0]*w*c, b=BUD_J[i].hip[0]*w*c; S[i*2]=J[2]-sx*d+sy*a; S[i*2+1]=J[3]-sy*d-sx*a; S[4+i*2]=J[0]+sy*b; S[5+i*2]=J[1]-sx*b; }
 }
 /* o: x y his place (feet, standing); px py pelvis offset; lean, hd head tilt; aL aR [upper arm, elbow] angles from
    hanging, + to the right; hL hR hands reach for a point; fL fR soles stand on a point; lL lR leg angles instead,
@@ -5190,48 +5200,63 @@ function budPose(o){
   const c=BUD.c, J=BUD.T, tn=BUD.turn, L=BUD_L, S=BUD.S, x=o.x===undefined?BUD.x:o.x, y=o.y===undefined?BUD.y:o.y, lean=o.lean||0, hd=lean+(o.hd||0);
   J[0]=x+(o.px||0)*c; J[1]=y+(L.stand+(o.py||0))*c; J[2]=J[0]+Math.sin(lean)*L.spine*c; J[3]=J[1]+Math.cos(lean)*L.spine*c; J[4]=J[2]+Math.sin(hd)*L.head*c; J[5]=J[3]+Math.cos(hd)*L.head*c;
   budSockets(J,tn,c,S); const side=Math.abs(tn)>0.4;
-  for(let i=0;i<2;i++){ const sg=i?1:-1, k=6+i*4, h=i?o.hR:o.hL, a=(i?o.aR:o.aL)||[sg*0.12,sg*-0.10], sx=S[i*2], sy=S[i*2+1];
+  for(let i=0;i<2;i++){ const sg=i?1:-1, k=6+i*4, h=i?o.hR:o.hL, a=(i?o.aR:o.aL)||BUD_J[i].a, sx=S[i*2], sy=S[i*2+1];
     if(h) budIK(sx,sy,h[0],h[1],L.ua*c,L.fa*c,side?-Math.sign(tn):sg,J,k,side?1:0.8);
     else { const f=a[0]+a[1]; J[k]=sx+Math.sin(a[0])*L.ua*c; J[k+1]=sy-Math.cos(a[0])*L.ua*c; J[k+2]=J[k]+Math.sin(f)*L.fa*c; J[k+3]=J[k+1]-Math.cos(f)*L.fa*c; }
     const hx=S[4+i*2], hy=S[5+i*2], l=i?o.lR:o.lL;
     const n=14+i*4, kn=i?o.kR:o.kL; if(kn){ J[n]=kn[0]; J[n+1]=kn[1]; J[n+2]=kn[0]+Math.sin(l[1])*L.sn*c; J[n+3]=kn[1]-Math.cos(l[1])*L.sn*c; }
     else if(l){ const f=l[0]+l[1]; J[n]=hx+Math.sin(l[0])*L.th*c; J[n+1]=hy-Math.cos(l[0])*L.th*c; J[n+2]=J[n]+Math.sin(f)*L.sn*c; J[n+3]=J[n+1]-Math.cos(f)*L.sn*c; }
-    else { const p=(i?o.fR:o.fL)||budFoot(x+sg*1.25*c*(1-0.35*Math.abs(tn)),y); budIK(hx,hy,p[0],p[1]+L.sole*c,L.th*c,L.sn*c,side?Math.sign(tn):sg,J,n,side?1:0.34); }
+    else { const p=(i?o.fR:o.fL)||budFoot(x+BUD_J[i].an[0]*c*(1-0.45*Math.abs(tn)),y); budIK(hx,hy,p[0],p[1]+L.sole*c,L.th*c,L.sn*c,side?Math.sign(tn):sg,J,n,side?1:0.34); }
   }
   if(o.rot){ const cs=Math.cos(o.rot), sn=Math.sin(o.rot), mx=J[0], my=J[1]+1.2*c; for(let i=0;i<22;i+=2){ const dx=J[i]-mx, dy=J[i+1]-my; J[i]=mx+dx*cs-dy*sn; J[i+1]=my+dx*sn+dy*cs; } }
 }
 /* joints in J: 0 pelvis, 2 neck, 4 head, 6 8 left elbow hand, 10 12 right elbow hand, 14 16 left knee foot, 18 20 right knee foot */
 function budFoot(x,y){ return [x,BUD.ln&&!BUD.air?budTop(BUD.ln,x):y]; }
+/* Where each of his characters is: X Y in page units, Z towards the visitor, A how visible, W how lit. Body and head
+   are the rounded front of him and turn about the spine; arms and legs are two stiff pieces each, joined softly. */
+/* Small, his fine characters fall between the pixels: as he shrinks they grow a little and brighten, and the tiles
+   behind them take on the tone of the picture there, so the suit stays a suit */
+const BUD_LOOK=MOBILE_UI?{size:0.85,lift:0.4,tone:0.27,base:0.1}:{size:0.5,lift:0.28,tone:0.17,base:0.06}, BUD_LOOK_INV={size:0.7,lift:0.95,tone:0.55,base:0.42}; // phones have no edge smoothing, ink on paper reads weaker: both need more
+const _budE=Array.from({length:4},()=>new Float64Array(20));
+function budSkin(){
+  const B=BUD, J=B.J, S=B.S, c=B.c, L=BUD_L, tn=B.turn, side=figS(0.15,0.5,Math.abs(tn)), dir=tn<0?-1:1, X=B.X, Y=B.Y, Z=B.Z, A=B.A, W=B.W, dim=B.sign?0.5*B.sign.o:0;
+  budSockets(J,tn,c,S);
+  let vx=J[2]-J[0], vy=J[3]-J[1], l=c/(Math.hypot(vx,vy)||1); const nx=vy*l, ny=-vx*l; // to the right of his spine
+  let hx=J[4]-J[2], hy=J[5]-J[3]; l=c/(Math.hypot(hx,hy)||1); hx*=l; hy*=l;
+  const pT=BUD_YAW*tn, pH=0.85*tn, cT=Math.cos(pT), sT=Math.sin(pT), cH=Math.cos(pH), sH=Math.sin(pH);
+  for(let i=0;i<4;i++){ // arms, legs: root, bone, across; the same for the lower piece; depth of both, light, foot
+    const e=_budE[i], k=6+i*4, r=i<2?i*2:i*2, near=(i&1?-1:1)*dir*side, ax=S[r], ay=S[r+1], bx=J[k], by=J[k+1], ex=J[k+2], ey=J[k+3], l1=c/(Math.hypot(bx-ax,by-ay)||1), l2=c/(Math.hypot(ex-bx,ey-by)||1);
+    e[0]=ax; e[1]=ay; e[2]=bx-ax; e[3]=by-ay; e[4]=-e[3]*l1; e[5]=e[2]*l1; e[6]=bx; e[7]=by; e[8]=ex-bx; e[9]=ey-by; e[10]=-e[9]*l2; e[11]=e[8]*l2; e[12]=ex; e[13]=ey;
+    if(i<2){ const q=BUD_J[i].a, u=Math.atan2(e[2],-e[3]), dev=figS(0.04,0.3,Math.abs(u-q[0])+Math.abs(Math.atan2(Math.sin(Math.atan2(e[8],-e[9])-u-q[1]),Math.cos(Math.atan2(e[8],-e[9])-u-q[1])))); e[14]=0.10*dev*(1-side)+0.14*near; e[15]=0.20*dev*(1-side)+0.20*near; }
+    else { const q=BUD_J[i-2], g=B.flat?0:B.ln&&!B.air?figS(0.1,1.8,(ey-budTop(B.ln,ex))/c-L.sole):1, a=(Math.atan2(e[8],-e[9])-q.shin)*g, f=(i===2?-1:1)*dir; e[14]=0.05*near; e[15]=0.06*near; e[16]=Math.cos(a)*c; e[17]=Math.sin(a)*c; e[18]=1+(f-1)*side; }
+    e[19]=near<0?1+0.38*near:1; }
+  for(let n=0;n<BUD_CELLS.length;n++){ const q=BUD_CELLS[n]; let x=0, y=0, z=0, a=1, w=1;
+    if(q.leg<0){ // body and head
+      const u=q.x*cT+q.z*sT; x=J[0]+vx*q.t+nx*u; y=J[1]+vy*q.t+ny*u;
+      if(q.hd){ const v=q.x*cH+q.z*sH, k=q.hd; x+=(J[2]+hx*q.h+hy*v-x)*k; y+=(J[3]+hy*q.h-hx*v-y)*k; }
+      a=q.arm<0?1-figS(1.40,1.52,Math.abs(q.fi+(q.hd>0.5?pH:pT))):1; w=1-dim+dim*2.1*q.hd; }
+    if(q.arm>=0||q.leg>=0){ const e=_budE[q.arm>=0?q.arm:2+q.leg], k=q.w1; let px, py;
+      if(q.foot){ const fx=q.foot[0]*e[18], fy=q.foot[1]; px=e[12]+fx*e[16]-fy*e[17]; py=e[13]+fx*e[17]+fy*e[16]; }
+      else { px=e[0]+e[2]*q.a[0]+e[4]*q.a[1]; py=e[1]+e[3]*q.a[0]+e[5]*q.a[1]; if(k>0){ px+=(e[6]+e[8]*q.b[0]+e[10]*q.b[1]-px)*k; py+=(e[7]+e[9]*q.b[0]+e[11]*q.b[1]-py)*k; } }
+      const w0=q.arm>=0?q.w0:1; x+=(px-x)*w0; y+=(py-y)*w0; z=(e[14]+(e[15]-e[14])*k)*w0; w=e[19]*(1-dim); }
+    X[n]=x; Y[n]=y; Z[n]=z; A[n]=a; W[n]=w; }
+  const cl=B.clip, v=cl&&cl.cells||0; if(v){ const R=BUD_R, s=BUD_K*c; for(let n=0;n<R.n;n++){ X[n]+=(B.x+R.x[n]*s-X[n])*v; Y[n]+=(B.y+R.y[n]*s-Y[n])*v; Z[n]+=((R.cells[n].arm>=0?0.15:0)-Z[n])*v; A[n]+=(1-A[n])*v; W[n]+=(1-W[n])*v; } } // a dance of the big figure, character by character
+  if(B.co){ const k=1-figS(0,0.26,B.clock-B.coT); if(k<=0) B.co=null; else for(let n=0;n<BUD_R.n;n++){ X[n]+=B.co[n*2]*k; Y[n]+=B.co[n*2+1]*k; } } // out of whatever the big figure was doing
+}
 function budDraw(now){
-  const B=BUD, J=B.J, c=B.c, L=BUD_L, S=B.S, tn=B.turn, at=Math.abs(tn), F=sideNav.F||B.F, O=B.O;
-  budSockets(J,tn,c,S); const R=F.right, U=F.up, D=F.dir, back=B.g<1.3&&PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
-  let hx=J[4]-J[2], hy=J[5]-J[3]; { const l=Math.hypot(hx,hy)||1; hx/=l; hy/=l; }
-  const seg=(ax,ay,bx,by,t,o,out)=>{ const dx=bx-ax, dy=by-ay, l=Math.hypot(dx,dy)||1; out[0]=ax+dx*t-dy/l*o*c; out[1]=ay+dy*t+dx/l*o*c; };
-  const p=_budP;
-  for(const it of B.its){ const q=it.q, i=q.i, near=(i?-tn:tn), sg=i?1:-1; let z=0, ch=q.ch, l=q.L;
-    if(q.p==='H'){ const o=q.o*(1-0.12*at); p[0]=J[4]+hx*(q.t+0.1)*c+hy*o*c; p[1]=J[5]+hy*(q.t+0.1)*c-hx*o*c; z=0.12; // turned aside, his hair is at the back of the head
-      if(at>0.35&&q.t<2&&q.t>-0.9&&q.o*Math.sign(tn)<-0.7){ l=0.32; ch='='; } }
-    else if(q.p==='T'){ const o=q.o*(1-0.38*at), v=q.L>0.9; if(v&&at>0.35&&q.o*Math.sign(tn)<0.1){ l=0.46; ch='-'; } seg(J[0],J[1],J[2],J[3],q.t,-o,p); }
-    else if(q.p==='U'){ seg(S[i*2],S[i*2+1],J[6+i*4],J[7+i*4],q.t,q.o,p); z=at<0.3?0.10:near>0?0.16:-0.10; }
-    else if(q.p==='V'){ seg(J[6+i*4],J[7+i*4],J[8+i*4],J[9+i*4],q.t,q.o,p); z=at<0.3?0.20:near>0?0.22:-0.08; }
-    else if(q.p==='A'){ seg(S[4+i*2],S[5+i*2],J[14+i*4],J[15+i*4],q.t,q.o,p); z=near>0.3?0.05:-0.05; }
-    else if(q.p==='B'){ seg(J[14+i*4],J[15+i*4],J[16+i*4],J[17+i*4],q.t,q.o,p); z=near>0.3?0.06:-0.04; }
-    else { let dx=J[16+i*4]-J[14+i*4], dy=J[17+i*4]-J[15+i*4]; const m=Math.hypot(dx,dy)||1, f=at>0.35?Math.sign(tn):sg*0.62; dx/=m; dy/=m; // the shoe stands square to the shin
-      p[0]=J[16+i*4]+dx*0.45*c-dy*q.t*f*c; p[1]=J[17+i*4]+dy*0.45*c+dx*q.t*f*c; z=near>0.3?0.07:-0.03; }
-    const k=B.fly?B.fly(it,p,now):1, d=B.D-z, w=B.U*d, m=it.m, b=it.b;
-    m.position.copy(O).addScaledVector(D,d).addScaledVector(R,p[0]*w).addScaledVector(U,p[1]*w);
-    m.scale.setScalar(c*1.42*w); m.material.opacity=B.o*k; m.visible=B.o*k>0.02; const G=glyphGeo(ch); if(m.geometry!==G) m.geometry=G; if(inverted) l=l<0.6?0.95:l>=1?0.35:0.65; setImgColor(m.material.color,l); // ink on paper: the suit is the dark part
-    b.visible=back&&k>0.95; if(b.visible){ b.position.copy(O).addScaledVector(D,d+0.015).addScaledVector(R,p[0]*w).addScaledVector(U,p[1]*w); b.scale.setScalar(c*1.02*w); b.material.color.copy(scene.background); b.material.opacity=1; }
-  }
+  const B=BUD, F=sideNav.F||B.F, O=B.O, R=F.right, U=F.up, D=F.dir, c=B.c, solid=PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
+  budSkin(); const X=B.X, Y=B.Y, Z=B.Z, A=B.A, W=B.W, lit=B.lit, far=B.big?1-figS(1,B.big.g,B.g):1, body=Math.max(far,0.8*lit), near=B.D-4.5*lit, K=inverted?BUD_LOOK_INV:BUD_LOOK, sc=0.3055*(1+K.size*far), bg=scene.background, ink=inverted?FIG_INK:FIG_LIGHT; // far: 0 as big as on Welcome, 1 small. lit: he is changing size, brighter then and in front of the letters that fly about
+  for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], o=q.bg?(solid&&A[n]>0.6?1:0):B.o*A[n]; m.visible=o>0.02; if(!m.visible) continue;
+    const d=near-Z[n]+(q.bg?0.015:0), w=B.U*d, x=X[n]*w, y=Y[n]*w; m.position.set(O.x+D.x*d+R.x*x+U.x*y,O.y+D.y*d+R.y*x+U.y*y,O.z+D.z*d+R.z*x+U.z*y);
+    m.scale.setScalar((q.bg?0.72:sc)*c*w); m.material.opacity=o; const C=m.material.color;
+    if(q.bg) C.copy(bg).lerp(ink,K.tone*(K.base+q.L)*body*(1+0.6*lit)*Math.min(1,W[n])); else { setImgColor(C,q.L); if(body>0) C.lerp(ink,K.lift*body+0.25*lit); if(W[n]<1) C.lerp(bg,1-W[n]); else if(W[n]>1) C.lerp(ink,W[n]-1); } }
   glyphsDirty=renderDirty=true;
 }
-const _budP=[0,0];
-function budShow(){ if(BUD.its) return; const T=String.fromCharCode(BTN_TILE+15);
-  BUD.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.ch), b=acquireGlyph(T); m.visible=b.visible=false; m.material.opacity=0; return {q,m,b}; }); }
-function budDrop(){ if(BUD.its) for(const it of BUD.its){ releaseGlyph(it.m); releaseGlyph(it.b); } BUD.its=null; budSignDrop(); BUD.mode='off'; BUD.clip=null; BUD.q.length=0; BUD.fly=null; BUD.F=null; BUD.key=''; BUD.hover=false; glyphsDirty=true; }
+function budShow(){ if(BUD.its) return; const T=String.fromCharCode(BTN_TILE+15); BUD.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.bg?T:q.ch); m.visible=false; m.material.opacity=0; return m; }); }
+function budDrop(){ if(BUD.its) for(const m of BUD.its) releaseGlyph(m); BUD.its=null; BUD.co=null; BUD.lit=0; budSignDrop(); BUD.mode='off'; BUD.clip=null; BUD.q.length=0; BUD.F=null; BUD.key=''; BUD.hover=false; glyphsDirty=true; }
 /* --- clips: {s seconds, go(t) sets the pose, end()} --- */
 function budPlay(cl,soft){ // from wherever his joints are, into the new movement
-  const B=BUD; B.clip=cl; B.t0=B.clock; B.air=!!cl.air; cl.go(0); for(let i=0;i<22;i++) B.off[i]=B.J[i]-B.T[i]; B.offT=B.clock; B.offS=soft||0.18;
+  const B=BUD; B.clip=cl; B.t0=B.clock; B.air=!!cl.air; B.flat=false; cl.go(0); for(let i=0;i<22;i++) B.off[i]=B.J[i]-B.T[i]; B.offT=B.clock; B.offS=soft||0.18;
 }
 function budQueue(...list){ BUD.q.push(...list); }
 function budFilm(){ const F=BUD.F; return !!(F&&F.vOn&&F.vEl&&!F.vEl.paused&&!F.vEl.ended); }
@@ -5255,76 +5280,79 @@ function budCheer(){ // the message is on its way
 }
 function budNext(){ // the next step; while the pointer is on him he stands still, so he can be caught
   const B=BUD; if(B.ln&&!B.air){ if(B.hover){ budPlay(BUD_CLIPS.stand(0.5)); return; }
-    if(budQuiet()){ B.q.length=0; if(B.ln===B.title){ const film=budFilm()&&!REDUCED_MOTION; budPlay(film?budHere().like==='groove'?BUD_CLIPS.small('groove'):BUD_CLIPS.sit(6):BUD_CLIPS.stand(2.5)); return; } } }
+    if(budQuiet()){ B.q.length=0; if(B.ln===B.title){ const film=budFilm()&&!REDUCED_MOTION; budPlay(film?budHere().like==='groove'?BUD_CLIPS.small('groove'):BUD_CLIPS.sit(4,0,false,budFilm):BUD_CLIPS.stand(2.5)); return; } } }
   for(let n=0;n<40;n++){ if(!B.q.length) budIdle(); const c=B.q.shift()(); if(c){ budPlay(c); return; } } budPlay(BUD_CLIPS.stand(1.2)); }
-/* what he does when nobody asks him to: mostly nothing */
-let budN=0; const budPick=a=>a[(Math.random()*a.length)|0];
+/* what he does when nobody asks him to. He stands a while, then takes the next card of a shuffled deck, in turn
+   something that takes him somewhere and something quiet: so he runs and leaps often, and nothing comes twice in a row */
+const budPick=a=>a[(Math.random()*a.length)|0], budMix=a=>{ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function budIdle(){
   const B=BUD, C=BUD_CLIPS; if(B.ln!==B.title){ B.q.push(budClimb); return; }
-  B.q.push(()=>C.stand(MOBILE_UI?7+Math.random()*7:4+Math.random()*5)); budN++;
-  const here=budHere().like, music=budMusic(), big=['letters','explore','slip','run','rest','rest','flip','hello']; if(music) big.push('twist','fever','twist','fever');
-  if(budN%(MOBILE_UI?5:4)===0) B.q.push(budAct(budPick(big)));
-  else B.q.push(budAct(budPick([here,here,'walk','walk',music?'groove':'look','scratch','stretch','scout'])));
+  if(!B.deck||!B.deck.length){ const like=budHere().like, move=budMix(['run','run','leap','leap','walk','bounce','letters','explore','slip','flip']), calm=budMix([like,like,'look','scratch','stretch','knock','scout','catch','rest','rest','hello']);
+    if(budMusic()) move.splice(1,0,budPick(['twist','fever'])), move.splice(5,0,budPick(['twist','fever'])), calm.push('groove','groove'), budMix(calm);
+    B.deck=[]; for(let i=0;i<calm.length;i++){ if(move[i]) B.deck.unshift(move[i]); B.deck.unshift(calm[i]); } B.deck.push(budPick(['run','leap'])); }
+  B.q.push(()=>C.stand(MOBILE_UI?5+Math.random()*7:1.8+Math.random()*3.4),budAct(B.deck.pop()));
 }
 const budOut=(r,f)=>[[-r,-f],[r,f]]; // both arms outward alike
 const BUD_CLIPS={
   /* on both feet: he breathes, shifts his weight and follows the pointer with his head */
-  stand:(s)=>({s,calm:true,go(t){ const B=BUD, w=Math.sin(B.clock*0.55)*0.22, br=Math.sin(B.clock*1.9); B.turnT=Math.abs(B.look)>0.45?B.look*0.30:0; B.y=budStand();
-    const h=B.sign?B.sign.o:0, sd=B.sign?B.sign.side:1, L=sd<0?h:0, R=sd>0?h:0; // holds out the sign
-    budPose({px:w,py:-0.10+0.07*br,lean:-w*0.03,hd:B.look*0.10+w*0.05+sd*h*0.08,aL:[-0.13-0.02*br-1.75*L,0.10+0.02*br-0.35*L],aR:[0.13+0.02*br+1.75*R,-0.10-0.02*br+0.35*R]}); }}),
-  /* a ballistic jump to x on line ln. o: T seconds in the air, h height above the higher end, grow [from,to], spin turns */
+  stand:(s)=>({s,calm:true,go(t){ const B=BUD, h=B.sign?1-B.sign.o:1, w=Math.sin(B.clock*0.55)*0.24*h, br=Math.sin(B.clock*1.9), a=BUD_J[0].a, b=BUD_J[1].a; B.turnT=Math.abs(B.look)>0.45?B.look*0.34*h:0; B.y=budStand();
+    budPose({px:w,py:-0.07+0.07*br,lean:-w*0.03,hd:B.look*0.10*h+w*0.05,aL:[a[0]-0.02*(1+br),a[1]+0.02*br],aR:[b[0]+0.02*(1+br),b[1]-0.02*br]}); }}),
+  /* exactly the picture on Welcome */
+  rest:(s)=>({s,go(){ BUD.turnT=0; BUD.flat=true; budPose({}); }}),
+  /* a ballistic jump to x on line ln. o: T seconds in the air, h height above the higher end, grow [from,to], spin turns,
+     star arms and legs thrown wide at the top, reach arms up for an edge */
   jump:(ln,x,o={})=>{ const B=BUD, x0=B.x, y0=B.y, y1=o.y1===undefined?budTop(ln,x):o.y1, cr=o.crouch===undefined?0.13:o.crouch, ld=o.land===undefined?0.30:o.land;
     let hi=Math.max(y0,y1)+(o.h||1.1); hi=o.h===0?Math.max(y0,y1)+0.02:Math.max(Math.max(y0,y1)+0.25,Math.min(hi,Math.max(B.vt-1.6,y1+0.5)));
     const a=Math.sqrt(hi-y0), b=Math.sqrt(hi-y1), T=o.T||Math.max(0.30*(a+b),Math.abs(x-x0)/15), up=a/(a+b), dir=Math.abs(x-x0)>0.7?Math.sign(x-x0):0, spin=o.spin||0; let hit=false;
-    return {s:cr+T+ld,air:false,go(t){
-      if(t<cr){ const k=budSm(0,cr,t); B.turnT=dir*0.8; budPose({py:-3.0*k,lean:dir*0.16*k,aL:[-0.2-0.5*k-dir*0.5*k,0.3*k],aR:[0.2+0.5*k-dir*0.5*k,-0.3*k]}); return; }
+    return {s:cr+T+ld,lit:!!o.grow,air:false,go(t){ if(hit) this.lit=false;
+      if(t<cr){ const k=budSm(0,cr,t); B.flat=B.air=!B.ln; B.turnT=dir*0.8*Math.min(1,1.6/B.g); budPose({py:-3.0*k,lean:dir*0.16*k,aL:[-0.2-0.5*k-dir*0.5*k,0.3*k],aR:[0.2+0.5*k-dir*0.5*k,-0.3*k]}); return; }
       const u=Math.min(1,(t-cr)/T);
       if(u<1){ B.air=true; B.x=x0+(x-x0)*u; B.y=u<up?hi-(hi-y0)*(1-u/up)*(1-u/up):hi-(hi-y1)*((u-up)/(1-up))*((u-up)/(1-up)); B.turnT=dir*0.9;
         if(o.grow) budScale(o.grow[0]+(o.grow[1]-o.grow[0])*budSm(0,0.85,u)); if(o.fade) B.o=o.fade(u);
-        const r=budSm(0,0.18,u), tk=budWin(0.10,0.42,0.55,0.92,u), dn=budSm(up,1,u), c=B.c, d=dir||1;
+        const r=budSm(0,0.18,u), tk=budWin(0.10,0.42,0.55,0.92,u)*(spin?1.7:o.star?0.2:1), dn=budSm(up,1,u), c=B.c, d=dir||1, st=o.star?budWin(0.18,0.42,0.60,0.88,u):0; if(spin||st) B.turnT=dir*0.9*(1-st)*(spin?0.6:1);
         budPose({py:0.3*r-0.4*tk,lean:dir*(0.22-0.30*dn),rot:spin?-(dir||1)*2*Math.PI*spin*budSm(0.08,0.90,u):0,
-          fL:[B.x+(-1.2*(1-Math.abs(dir)*0.4)-dir*1.1*(1-dn)+dir*1.3*dn)*c,B.y+(2.6*tk*(d>0?0.55:1)-0.5*r*(1-tk))*c],fR:[B.x+(1.2*(1-Math.abs(dir)*0.4)-dir*1.1*(1-dn)+dir*1.3*dn+dir*1.2*tk)*c,B.y+(2.6*tk*(d>0?1:0.55)-0.5*r*(1-tk))*c],
+          fL:[B.x+((-1.2*(1-Math.abs(dir)*0.4)-dir*1.1*(1-dn)+dir*1.3*dn)*(1-st)-5.0*st)*c,B.y+(2.6*tk*(d>0?0.55:1)-0.5*r*(1-Math.min(1,tk))+2.4*st)*c],fR:[B.x+((1.2*(1-Math.abs(dir)*0.4)-dir*1.1*(1-dn)+dir*1.3*dn+dir*1.2*tk)*(1-st)+5.0*st)*c,B.y+(2.6*tk*(d>0?1:0.55)-0.5*r*(1-Math.min(1,tk))+2.4*st)*c],
           aL:o.reach?[-2.2-0.7*dn-0.18*Math.sin(t*15),-0.2]:[-(0.5+1.9*r-1.0*dn+0.22*Math.sin(t*17)*dn),-0.45],aR:o.reach?[2.2+0.7*dn+0.18*Math.sin(t*15+1),0.2]:[0.5+1.9*r-1.0*dn+0.22*Math.sin(t*17+1)*dn,0.45]}); return; }
-      if(!hit){ hit=true; B.air=!ln; B.x=x; B.ln=ln; if(o.grow) budScale(o.grow[1]); if(o.fade) B.o=o.fade(1); if(o.hit) o.hit(); else budDip(ln,x,Math.min(0.42,0.11+0.055*b*b)); if(ln) B.y=budStand(); }
+      if(!hit){ hit=true; B.air=!ln; B.x=x; B.ln=ln; if(o.grow) budScale(o.grow[1]); if(o.fade) B.o=o.fade(1); if(o.hit) o.hit(); else budDip(ln,x,Math.min(0.42,0.11+0.055*b*b)); B.y=ln?budStand():y1; } B.flat=!ln;
       const w=t-cr-T, q=ld?Math.max(0,1-w/ld):0, sq=q?Math.min(4.6,1.6+b*0.9)*Math.sin(Math.PI*Math.min(1,w/ld*0.85+0.15))*q:0; B.turnT=dir*0.4*q; if(ln) B.y=budStand();
       budPose({py:-sq,lean:dir*0.10*q,hd:-0.05*q,aL:[-0.15-0.75*q,-0.2*q],aR:[0.15+0.75*q,0.2*q]}); }}; },
   /* along the line: a stride is planted on the letters, gaps between words are leapt */
   run:(x1,v=6.4)=>{ const B=BUD, ln=B.ln, x0=B.x, D=Math.abs(x1-x0), dir=x1<x0?-1:1; if(!ln||D<0.2) return null;
-    const T=D/v+0.28, r=Math.min(0.28,T/2), V=D/(T-r), fast=v>4, st=fast?0.42:0.62, L=fast?2.35:1.30, gaps=[], c0=B.c; let gy=B.y;
+    const T=D/v+0.28, r=Math.min(0.28,T/2), V=D/(T-r), fast=v>4, st=fast?0.42:0.62, L=fast?2.75:1.54, gaps=[], c0=B.c; let gy=B.y, was;
     ln.segs.forEach((s,i)=>{ const n=ln.segs[i+1]; if(n&&n[0]-s[1]>0.5) gaps.push([s[1],n[0]]); });
-    return {s:T,go(t){ const c=c0, w=T-t, s=t<r?V*t*t/(2*r):w<r?D-V*w*w/(2*r):V*(t-r/2), k=budWin(0,0.14,T-0.16,T,t), ph=s/L; B.x=x0+dir*s; B.turnT=dir*Math.min(1,0.3+k);
-      const g=gaps.find(q=>B.x>q[0]-0.38&&B.x<q[1]+0.38), h=g?(B.x-g[0]+0.38)/(g[1]-g[0]+0.76):0, up=g?(0.30+0.36*(g[1]-g[0]))*4*h*(1-h):0;
+    return {s:T,stop:true,over:false,go(t){ const c=c0, w=T-t, s=t<r?V*t*t/(2*r):w<r?D-V*w*w/(2*r):V*(t-r/2), k=budWin(0,0.14,T-0.16,T,t), ph=s/L; B.x=x0+dir*s; B.turnT=dir*Math.min(1,0.3+k);
+      const g=gaps.find(q=>B.x>q[0]-0.38&&B.x<q[1]+0.38), h=g?(B.x-g[0]+0.38)/(g[1]-g[0]+0.76):0, up=g?(0.55+0.42*(g[1]-g[0]))*4*h*(1-h):0; this.over=!!g; if(g!==was){ if(was) budDip(ln,B.x,0.24); was=g; } // the letter he comes down on gives a little
       const want=g?budTop(ln,g[0]-0.1)*(1-h)+budTop(ln,g[1]+0.1)*h:(budTop(ln,B.x-0.3)+budTop(ln,B.x+0.3))/2; gy+=(want-gy)*Math.min(1,(B.dt||0.016)*16); B.y=gy+up;
       const lp=g?Math.sin(Math.PI*Math.min(1,Math.max(0,h*1.3-0.15))):0, foot=i=>{ let p=ph+i*0.5; p-=Math.floor(p); const u=p<st?p/st:(p-st)/(1-st), fx=p<st?1-2*u:-1+2*budSm(0,1,u), lift=p<st?0:(fast?3.6:1.7)*c*Math.sin(Math.PI*u)*(1-0.25*u), a=st*L/2;
         let x=B.x+dir*fx*a*k+(i?1:-1)*0.8*c*(1-k), y=budTop(ln,x)+lift*k; if(lp>0){ const f=(i===0)===(dir>0)?1:-1; x+=(B.x+dir*f*4.4*c-x)*lp; y+=(B.y+(f>0?1.2:0.8)*c-y)*lp; } return [x,y]; };
-      const arm=i=>{ const q=Math.cos(2*Math.PI*(ph+i*0.5)); return [-dir*(fast?0.95:0.5)*q*k+(i?0.1:-0.1)*(1-k),dir*(fast?1.45:0.35)*k]; };
+      const arm=i=>{ const q=Math.cos(2*Math.PI*(ph+i*0.5)); const a=-dir*(fast?0.95:0.5)*q*k+(i?0.1:-0.1)*(1-k), b=dir*(fast?1.45:0.35)*k; return [a+((i?1.9:-1.9)-a)*lp*0.8,b*(1-lp*0.8)]; }; // arms out over a gap
       budPose({py:(fast?-1.1:-0.35)*k+(fast?0.55:0.2)*k*Math.cos(4*Math.PI*ph+0.6)-0.1,lean:dir*(fast?0.24:0.07)*k,hd:-dir*0.10*k,fL:foot(0),fR:foot(1),aL:arm(0),aR:arm(1)}); },end(){ B.y=budStand(); }}; },
   /* by his hands from the edge of ln at x. sw: how hard he swings */
-  hang:(ln,x,s,sw=0.4)=>({s,air:true,go(t){ const B=BUD, c=B.c, top=budTop(ln,x), a=sw*Math.exp(-1.5*t)*Math.cos(5.6*t), b=a*1.35, r=(6.1+0.9*Math.exp(-6*t)*Math.cos(21*t))*c, k=0.30*Math.exp(-0.6*t);
-      B.air=true; B.x=x; B.y=top-22.3*c; B.turnT=0; const nx=x+Math.sin(a)*r, ny=top-Math.cos(a)*r, px=nx+Math.sin(b)*BUD_L.spine*c, py=ny-Math.cos(b)*BUD_L.spine*c;
-      budPose({x:px,y:py-BUD_L.stand*c,lean:-b,hd:b*0.8+0.10*Math.sin(t*2.6),hL:[x-1.7*c,top],hR:[x+1.7*c,top],lL:[b*1.5-0.08+k*Math.sin(t*8),0.12+k*Math.cos(t*8)*0.8],lR:[b*1.5+0.08-k*Math.sin(t*8+0.5),-0.05-k*Math.cos(t*8)*0.8]}); }}),
+  hang:(ln,x,s,sw=0.4)=>({s,air:true,go(t){ const B=BUD, c=B.c, top=budTop(ln,x), a=sw*Math.exp(-1.5*t)*Math.cos(5.6*t), b=a*1.35, r=(5.0+0.8*Math.exp(-6*t)*Math.cos(21*t))*c, k=0.30*Math.exp(-0.6*t);
+      B.air=true; B.x=x; B.y=top-BUD_L.hang*c; B.turnT=0; const nx=x+Math.sin(a)*r, ny=top-Math.cos(a)*r, px=nx+Math.sin(b)*BUD_L.spine*c, py=ny-Math.cos(b)*BUD_L.spine*c;
+      budPose({x:px,y:py-BUD_L.stand*c,lean:-b,hd:b*0.8+0.10*Math.sin(t*2.6),hL:[x-2.3*c,top],hR:[x+2.3*c,top],lL:[b*1.5-0.08+k*Math.sin(t*8),0.12+k*Math.cos(t*8)*0.8],lR:[b*1.5+0.08-k*Math.sin(t*8+0.5),-0.05-k*Math.cos(t*8)*0.8]}); }}),
   /* and up: chin over the edge, push, one foot, the other */
-  pull:(ln,x)=>({s:1.15,air:true,go(t){ const B=BUD, c=B.c, u=t/1.15, top=budTop(ln,x), E=0.47*budSm(0,0.42,u)+0.53*budSm(0.46,0.94,u), y=top-22.3*c*(1-E), rel=budSm(0.70,0.90,u), f=(a,b)=>budSm(a,b,E);
-      B.air=true; B.x=x; B.y=y; B.turnT=0; const foot=(sg,k)=>[x+sg*(1.0+1.1*Math.sin(Math.PI*k))*c,y+(top-y)*k+0.8*c*Math.sin(Math.PI*k)+(1-k)*(1-u)*0.7*c*Math.sin(u*26+sg)], hand=sg=>[x+sg*(1.9+0.9*rel)*c,top+(y+9.2*c-top)*rel];
+  pull:(ln,x)=>({s:1.15,air:true,go(t){ const B=BUD, c=B.c, u=t/1.15, top=budTop(ln,x), E=0.47*budSm(0,0.42,u)+0.53*budSm(0.46,0.94,u), y=top-BUD_L.hang*c*(1-E), rel=budSm(0.70,0.90,u), f=(a,b)=>budSm(a,b,E);
+      B.air=true; B.x=x; B.y=y; B.turnT=0; const foot=(sg,k)=>[x+sg*(1.0+1.1*Math.sin(Math.PI*k))*c,y+(top-y)*k+0.8*c*Math.sin(Math.PI*k)+(1-k)*(1-u)*0.7*c*Math.sin(u*26+sg)], hand=sg=>[x+sg*(2.4+0.9*rel)*c,top+(y+9.8*c-top)*rel];
       budPose({x,y,px:0.7*Math.sin(u*15)*(1-u),py:-1.6*budWin(0.55,0.75,0.85,1,u),lean:0.10*Math.sin(u*9)*(1-u),hL:hand(-1),hR:hand(1),fL:foot(-1,f(0.70,0.92)),fR:foot(1,f(0.52,0.74))}); },end(){ const B=BUD; B.ln=ln; B.x=x; B.air=false; B.y=budStand(); budDip(ln,x,0.10); }}),
   /* loses his balance and catches the edge on the way down */
-  slip:()=>{ const B=BUD, ln=B.ln, x=B.x, top=B.y, d=B.look<0?-1:1, W=1.05, H=22.3*B.c, T=Math.sqrt(2*H/32); return {s:W+T,go(t){ const c=B.c;
+  slip:()=>{ const B=BUD, ln=B.ln, x=B.x, top=B.y, d=B.look<0?-1:1, W=1.05, H=BUD_L.hang*B.c, T=Math.sqrt(2*H/32); return {s:W+T,go(t){ const c=B.c;
       if(t<W){ const q=t/W, s=Math.sin(t*10.5); B.turnT=d*0.45; budPose({px:d*q*1.2*s,lean:d*q*0.34*s,hd:-d*q*0.2*s,py:-0.8*q,aL:[-1.5*q-0.9*q*Math.sin(t*15),-0.3],aR:[1.5*q+0.9*q*Math.sin(t*15+1),0.3],fR:[x+(1.2+0.8*q*Math.max(0,s))*c,budTop(ln,x+1.2*c)+2.2*q*Math.max(0,s)*c]}); return; }
       const w=t-W; B.air=true; B.turnT=0; B.y=top-16*w*w; budPose({lean:0.1*Math.sin(w*12),aL:[-2.75,-0.15],aR:[2.75,0.15],lL:[-0.35,0.3],lR:[0.35,-0.3]}); },end(){ B.ln=null; B.q.unshift(()=>BUD_CLIPS.hang(ln,x,1.5,0.28*d),()=>BUD_CLIPS.pull(ln,x)); }}; },
   /* sits down; d: -1/1 on the end of the line with his legs over the side, 0 facing you */
-  sit:(s,d=0,dazed)=>{ const B=BUD, A=new Float32Array(22); return {s,calm:!dazed,go(t){ const c=B.c, w=dazed?1-budSm(s-0.65,s,t):budWin(0,0.55,s-0.5,s,t), x=B.x, y=B.y=budStand(), k=Math.sin(t*1.7), h=dazed?0.26*Math.sin(t*5.5)*Math.exp(-t*0.9):B.look*0.12; B.turnT=d*0.72*w;
+  sit:(s0,d=0,dazed,keep)=>{ const B=BUD, A=new Float32Array(22), r=Math.random()*9; return {s:s0,calm:!dazed,go(t){ if(keep&&keep()) this.s=Math.max(this.s,t+0.8); const s=this.s, c=B.c, idle=dazed?0:budSm(1,3,t)*budSm(1,2,s-t), gl=idle*Math.sin(t*0.41+r)*Math.sin(t*0.97+r*2), w=dazed?1-budSm(s-0.65,s,t):budWin(0,0.55,s-0.5,s,t), x=B.x, y=B.y=budStand(), k=Math.sin(t*1.7), h=dazed?0.26*Math.sin(t*5.5)*Math.exp(-t*0.9):B.look*0.12+0.20*gl; B.turnT=d*0.72*w+(d?0:0.38*budSm(0.35,0.8,Math.abs(gl))*Math.sign(gl)); const kick=0.10+0.16*(0.5+0.5*Math.sin(t*0.53+r)); // looks about, swings his legs more and less
       budPose({py:-5.6*w,lean:d*0.15*w,aL:[-0.3*w-0.1,0],aR:[0.3*w+0.1,0]}); if(w<=0.35) return; A.set(B.T); const m=budSm(0.35,1,w);
       const px=x+d*0.4*c, seat=y+1.35*c, kx=i=>d?px+d*(3.9-0.5*i)*c:px+(i?1.25:-1.25)*c, ky=seat-(d?0.15:0.9)*c;
-      budPose({x:px,y:seat-BUD_L.stand*c,lean:-d*0.10+0.03*k,hd:d*0.18+h,hL:[px-(d?1.6*d+0.6:2.7)*c,seat-0.6*c],hR:[px+(d?-1.6*d+0.6:2.7)*c,seat-0.6*c],kL:[kx(0),ky],kR:[kx(1),ky],lL:[0,d*0.06+0.20*Math.sin(t*2.3)],lR:[0,d*0.06+0.20*Math.sin(t*2.3+2.2)]});
+      budPose({x:px,y:seat-BUD_L.stand*c,lean:-d*0.10+0.03*k,hd:d*0.18+h,hL:[px-(d?1.6*d+0.6:2.7)*c,seat-0.6*c],hR:[px+(d?-1.6*d+0.6:2.7)*c,seat-0.6*c],kL:[kx(0),ky],kR:[kx(1),ky],lL:[0,d*0.06+kick*Math.sin(t*2.3)],lR:[0,d*0.06+kick*Math.sin(t*2.3+2.2)]});
       for(let i=0;i<22;i++) B.T[i]=A[i]+(B.T[i]-A[i])*m; }}; },
   /* the dances of the big figure (FIG_FX), read off his joints: `rig` is a figure of joints only. He skips `lead`, the wait for the disco ball */
   dance:(name,cut)=>{ const B=BUD, fx=FIG_FX[name], t0=fx.lead||0, s=cut||fx.s-t0; if(!budRig.R){ budRig.R=figRig([[12.5,35],[12.5,12],[12.5,4.2],[3.4,17],[2.2,27],[1.6,34],[21.9,17],[23.3,27],[23.5,34],[7,61],[17.8,61]].map(([c,r])=>({c,r})),WFIG.scene);
-      budRig.o={sc:new Float32Array(11),op:new Float32Array(11),tint:new Float32Array(11),rnd:new Float32Array(33)}; }
-    return {s,go(t){ const R=budRig.R, m=22/9.36, c=B.c; fx.go(R,t+t0,budRig.o); const X=R.x, Y=R.y, ang=(a,b)=>Math.atan2(X[b]-X[a],Y[b]-Y[a]), wrap=v=>Math.atan2(Math.sin(v),Math.cos(v)), lean=ang(0,1), tn=Math.max(-1,Math.min(1,(R.z[3]-R.z[6])/2.3)); B.y=budStand(); B.turn=B.turnT=Math.abs(tn)<0.12?0:tn;
-      const arm=(sg,e)=>{ const cs=Math.cos(lean), sn=Math.sin(lean), w=1-0.68*Math.abs(tn), sx=X[1]+sg*1.18*w*cs-0.43*sn, sy=Y[1]-sg*1.18*w*sn-0.43*cs, a=Math.atan2(X[e]-sx,sy-Y[e]), b=Math.atan2(X[e+1]-X[e],Y[e]-Y[e+1]); return [a,wrap(b-a)]; };
-      budPose({px:X[0]*m*0.9,py:(Y[0]-4.32)*m*0.94,lean,hd:wrap(ang(1,2)-lean)*0.9,aL:arm(-1,4),aR:arm(1,7),fL:[B.x+X[9]*m*0.8*c,B.y+(Y[9]-0.576)*m*c],fR:[B.x+X[10]*m*0.8*c,B.y+(Y[10]-0.576)*m*c]}); }}; },
+      budRig.o={sc:new Float32Array(11),op:new Float32Array(11),tint:new Float32Array(BUD_R.n),rnd:new Float32Array(33)}; }
+    return {s,cells:0,go(t){ const R=budRig.R, m=BUD_K, c=B.c; fx.go(BUD_R,t+t0,budRig.o); this.cells=budWin(0,0.2,s-0.24,s,t); fx.go(R,t+t0,budRig.o); const X=R.x, Y=R.y, ang=(a,b)=>Math.atan2(X[b]-X[a],Y[b]-Y[a]), wrap=v=>Math.atan2(Math.sin(v),Math.cos(v)), lean=ang(0,1), tn=Math.max(-1,Math.min(1,(R.z[3]-R.z[6])/2.3)); B.y=budStand(); B.turn=B.turnT=Math.abs(tn)<0.12?0:tn;
+      const arm=(sg,e)=>{ const cs=Math.cos(lean), sn=Math.sin(lean), w=Math.cos(BUD_YAW*tn), sx=X[1]+sg*1.2*w*cs-0.79*sn, sy=Y[1]-sg*1.2*w*sn-0.79*cs, a=Math.atan2(X[e]-sx,sy-Y[e]), b=Math.atan2(X[e+1]-X[e],Y[e]-Y[e+1]); return [a,wrap(b-a)]; };
+      budPose({px:X[0]*m,py:(Y[0]-4.32)*m,lean,hd:wrap(ang(1,2)-lean)*0.9,aL:arm(-1,4),aR:arm(1,7),fL:[B.x+X[9]*m*c,B.y+(Y[9]-0.576)*m*c],fR:[B.x+X[10]*m*c,B.y+(Y[10]-0.576)*m*c]}); }}; },
   /* the small things he does while nothing happens. Each starts and ends standing */
-  small:(kind)=>{ const B=BUD, s={look:3.2,tap:3.0,scratch:2.4,stretch:2.6,scout:3.4,think:4.6,cheer:1.7,groove:3.2,shake:1.0,peek:3.0}[kind], d=Math.random()<0.5?-1:1; return {s,go(t){ const c=B.c, w=budWin(0,0.35,s-0.4,s,t), x=B.x, br=Math.sin(B.clock*1.9)*0.07; let y=B.y=budStand(), o={py:-0.1+br}; B.turnT=0;
+  small:(kind,dir)=>{ const B=BUD, s={look:3.2,tap:3.0,scratch:2.4,stretch:2.6,scout:3.4,think:4.6,cheer:1.7,groove:3.2,shake:1.0,peek:3.0,knock:4.0,kneel:1.15,wobble:1.25,up:1.3}[kind], d=dir||(Math.random()<0.5?-1:1); let n=0; return {s,go(t){ const c=B.c, w=budWin(0,0.35,s-0.4,s,t), x=B.x, br=Math.sin(B.clock*1.9)*0.07; let y=B.y=budStand(), o={py:-0.1+br}; B.turnT=0;
       if(kind==='look'){ B.turnT=0.85*d*(budWin(0.1,0.5,1.2,1.7,t)-budWin(1.5,2.0,2.7,3.1,t)); o.hd=0.05*Math.sin(t*3); }
       else if(kind==='tap'){ const h=Math.max(0,Math.sin(t*11))*w; o.hL=[x-2.9*c*w-1.2*c,y+10.4*c]; o.hR=[x+2.9*c*w+1.2*c,y+10.4*c]; o.fR=[x+1.7*c,budTop(B.ln,x+1.7*c)+1.0*h*c]; o.px=-0.5*w; o.hd=0.12*Math.sin(t*1.7)*w; }
       else if(kind==='scratch'){ o.hR=[x+(2.6-0.6*w)*c+0.35*c*Math.sin(t*22)*w,y+(9+11.4*w)*c]; o.hd=0.14*w; o.lean=0.05*w; }
@@ -5335,6 +5363,13 @@ const BUD_CLIPS={
       else if(kind==='groove'){ const g=2*Math.PI*t/0.8, b=Math.sin(g), n=Math.abs(Math.cos(g)); o.py=-0.9*n*w; o.px=0.55*b*w; o.lean=0.05*b*w; o.hd=-0.12*b*w; o.aL=[-(0.35+0.30*b)*w-0.12,-(1.5+0.35*b)*w]; o.aR=[(0.35-0.30*b)*w+0.12,(1.5-0.35*b)*w]; }
       else if(kind==='shake'){ o.hd=0.24*Math.sin(t*21)*w; B.turnT=0.3*Math.sin(t*21)*w; }
       else if(kind==='peek'){ B.turnT=0.8*d*w; o.lean=0.50*d*w; o.px=-1.1*d*w; o.py=-1.3*w; o.hd=0.42*d*w+0.05*Math.sin(t*3)*w; const kx=x+d*1.0*c, ky=y+5.6*c; o.hL=[kx-0.5*c+(x-2.6*c-kx)*(1-w),ky+3*c*(1-w)]; o.hR=[kx+0.7*c+(x+2.6*c-kx)*(1-w),ky+3*c*(1-w)]; }
+      else if(kind==='knock'){ const q=budWin(0.1,0.45,2.15,2.3,t), k=t>0.55&&t<1.75?Math.max(0,Math.sin((t-0.55)*5*Math.PI)):0, at=x+d*1.9*c, j=t-2.2, h=j>0&&j<0.36?4*(j/0.36)*(1-j/0.36):0; // stamps three times, listens, and the letter knocks back
+        [[0.76,0.15],[1.16,0.15],[1.56,0.15],[2.18,-0.42]].forEach(([m,v],i)=>{ if(t>=m&&n===i){ n++; budDip(B.ln,at,v); } });
+        o.px=-0.8*d*q; o.lean=0.10*d*q; o.hd=d*(0.16*q+0.12*budWin(1.75,1.85,2.0,2.15,t)); const f=[at,budTop(B.ln,at)+2.6*k*c]; if(d>0) o.fR=f; else o.fL=f; o.aL=[-0.12-0.35*q,0]; o.aR=[0.12+0.35*q,0];
+        if(h){ y=B.y+=0.5*h; o.y=y; B.air=true; o.aL=[-0.2-1.9*h,-0.5*h]; o.aR=[0.2+1.9*h,0.5*h]; o.fL=o.fR=undefined; } else B.air=false; }
+      else if(kind==='kneel'){ const q=1-budSm(0.55,s,t); o.py=-4.9*q; o.lean=0.16*d*q; o.hd=(0.22-0.5*budSm(0.3,0.6,t))*d*q; o.fL=[x-(1.7+1.5*q*(d>0?1:-0.2))*c,budTop(B.ln,x-1.7*c)]; o.fR=[x+(1.7+1.5*q*(d>0?-0.2:1))*c,budTop(B.ln,x+1.7*c)]; const g=[x+d*(3.5-0.5*q)*c,y+(9.7-3.6*q)*c], b=[-d*(0.12+1.1*q),-d*0.2*q]; if(d>0){ o.hR=g; o.aL=b; } else { o.hL=g; o.aR=b; } }
+      else if(kind==='wobble'){ const q=Math.exp(-1.6*t)*budSm(s,s-0.35,t), a=Math.sin(t*12); o.px=d*1.4*q*a; o.lean=d*0.40*q*a; o.hd=-d*0.25*q*a; o.py=-1.1*q; o.aL=[-0.12-(1.35+0.9*Math.sin(t*17))*q,-0.3*q]; o.aR=[0.12+(1.35+0.9*Math.sin(t*17+1.4))*q,0.3*q]; o.fR=[x+(1.65+0.5*q)*c,budTop(B.ln,x+1.65*c)+2.6*q*Math.max(0,a*d)*c]; o.fL=[x-(1.65+0.5*q)*c,budTop(B.ln,x-1.65*c)+2.6*q*Math.max(0,-a*d)*c]; }
+      else if(kind==='up'){ o.hd=0.10*Math.sin(t*5)*w; o.py=-0.5*w; o.aL=[-0.12-0.5*w,-1.5*w]; o.aR=[0.12+0.5*w,1.5*w]; o.px=0.4*Math.sin(t*9)*w; } // shakes his arms loose for another try
       budPose(o); },end(){ B.air=false; }}; },
 };
 const budRig={R:null,o:null};
@@ -5347,72 +5382,93 @@ function budSpot(){ // a place further down where he hides as little text as pos
       const cost=up*2+budCrowd(x,ln.top-3.6,ln.top-ln.h-0.05,0.7)*0.3+(ln.kind==='cover'?4:0)-Math.min(8,ln.x1-ln.x0)*0.4+Math.random(); if(!best||cost<best.cost) best={ln,x,cost}; } }
   return best;
 }
-const budHands=(ln,x)=>budTop(ln,x)-22.3*BUD.c; // where his feet would be when he hangs from it
+const budHands=(ln,x)=>budTop(ln,x)-BUD_L.hang*BUD.c; // where his feet would be when he hangs from it
 function budClimb(){ // back to the title, line by line; what is too high to land on he catches by the edge
   const B=BUD, t=B.title, C=BUD_CLIPS; if(!t||B.ln===t) return null; let ln=t;
   if(t.top-B.y>6.5){ const mid=B.lines.filter(l=>l.top>B.y+1.4&&l.top<B.y+6.5&&l.x1-l.x0>1.8&&l.kind!=='button').sort((a,b)=>b.top-a.top)[0]; if(mid) ln=mid; }
   const x=budIn(ln,B.x,0.7), more=ln===t?[]:[()=>C.stand(0.12),budClimb];
-  if(ln.top-B.y>4.0){ B.q.unshift(()=>C.hang(ln,x,0.55,(x>=B.x?-1:1)*0.35),()=>C.pull(ln,x),...more); return C.jump(null,x,{y1:budHands(ln,x),reach:true,h:0.4,land:0,crouch:0.2}); }
+  if(ln.top-B.y>3.2&&B.ln&&!B.air&&!B.tried&&Math.random()<0.5){ B.tried=true; const y=ln.top-B.y>5.2?budHands(ln,x)-0.75:ln.top-1.1; if(y-B.y>0.5){ B.q.unshift(()=>C.small('up'),budClimb); return C.jump(B.ln,B.x,{h:y-B.y,reach:true,crouch:0.22}); } } // too short: once more
+  B.tried=false;
+  if(ln.top-B.y>4.6){ B.q.unshift(()=>C.hang(ln,x,0.55,(x>=B.x?-1:1)*0.35),()=>C.pull(ln,x),...more); return C.jump(null,x,{y1:budHands(ln,x),reach:true,h:0.4,land:0,crouch:0.2}); }
   B.q.unshift(...more); return C.jump(ln,x,{h:0.9});
 }
 const BUD_ACTS={ // name -> list of steps from standing on the title
   letters:(n=4)=>{ const B=BUD, t=B.title; let d=B.x>(t.x0+t.x1)/2?-1:1; const hop=()=>{ let c=null; for(const s of t.segs){ const x=(s[0]+s[1])/2, e=(x-B.x)*d; if(e>1.25&&(!c||e<c.e)) c={x,e}; } if(!c){ d=-d; return null; } return BUD_CLIPS.jump(t,c.x,{h:0.62,crouch:0.08,land:0.13}); }; return Array.from({length:n},()=>hop); },
   explore:()=>{ const C=BUD_CLIPS, s=budSpot(); if(!s) return BUD_ACTS.letters(5);
     return [()=>C.run(budIn(BUD.title,s.x,0.6)),()=>C.small('peek'),()=>C.jump(null,s.x,{y1:budHands(s.ln,s.x),reach:true,h:0.7,land:0}),()=>C.hang(s.ln,s.x,1.5,0.32),()=>C.pull(s.ln,s.x),()=>C.small('look'),()=>Math.random()<0.5?C.dance('hello',3.9):C.small('scout'),budClimb]; },
+  /* the space between two words: up to the edge, a look down, a few steps back, and over. Not always far enough */
+  leap:()=>{ const B=BUD, C=BUD_CLIPS, t=B.title, G=[]; t.segs.forEach((s,i)=>{ const n=t.segs[i+1]; if(n&&n[0]-s[1]>0.5) G.push([s[1],n[0]]); }); if(!G.length) return BUD_ACTS.bounce();
+    const g=budPick(G), d=B.x<(g[0]+g[1])/2?1:-1, near=d>0?g[0]:g[1], far=d>0?g[1]:g[0], edge=budIn(t,near-d*0.5,0.4), x=far+d*0.5, on=budIn(t,far+d*(1.8+Math.random()*3),0.6), back=budIn(t,edge-d*3,0.6), look=Math.random()<0.6;
+    const go=Math.random()<0.35?[()=>C.run(edge,7),()=>C.jump(null,x,{y1:budHands(t,x),reach:true,h:0.5,land:0,crouch:0.05}),()=>C.hang(t,x,0.9,0.4*d),()=>C.pull(t,x),()=>C.small('shake')]:[()=>C.run(on,7.4)];
+    return look?[()=>C.run(edge,3.4),()=>C.small('peek',d),()=>C.run(back,3.4),...go]:[()=>C.run(back,4.5),...go]; },
+  /* the letters are springy */
+  bounce:()=>{ const B=BUD, C=BUD_CLIPS, t=B.title, x=B.x, r=Math.random(); return [()=>C.jump(t,x,{h:0.7,crouch:0.16,land:0.10}),()=>C.jump(t,x,{h:1.5,crouch:0.09,land:0.10}),()=>C.jump(t,x,{h:2.7,crouch:0.09,land:0.32,star:r<0.6,spin:r<0.6?0:1}),()=>r<0.3?C.small('wobble'):null]; },
+  /* the pointer is hovering over his head: he jumps for it */
+  catch:()=>{ const B=BUD, C=BUD_CLIPS, t=B.title, h=budPY-B.y-4.6; if(MOBILE_UI||performance.now()-budPT>4000||h<-0.6||h>4||Math.abs(budPX-B.x)>6) return [()=>C.small('look')];
+    const x=budIn(t,budPX,0.6); return [()=>C.run(x,5),()=>C.jump(t,B.x,{h:Math.max(0.5,h),reach:true,crouch:0.2}),()=>C.small('scratch')]; },
   slip:()=>[()=>BUD_CLIPS.slip(),()=>BUD_CLIPS.small('shake')],
-  run:()=>{ const B=BUD, t=B.title, a=budIn(t,t.x1-0.6,0.6), b=budIn(t,t.x0+0.6,0.6), far=Math.abs(B.x-a)>Math.abs(B.x-b)?a:b, mid=t.x0+(t.x1-t.x0)*(0.25+0.5*Math.random()); return [()=>BUD_CLIPS.run(far),()=>BUD_CLIPS.small('scout'),()=>BUD_CLIPS.run(budIn(t,mid,0.6))]; },
-  rest:()=>{ const B=BUD, t=B.title, d=B.x>(t.x0+t.x1)/2?1:-1, x=d>0?t.x1-0.22:t.x0+0.22; return [()=>BUD_CLIPS.run(x,3),()=>BUD_CLIPS.sit(9+Math.random()*7,d),()=>BUD_CLIPS.run(budIn(t,x-d*2.2,0.6),3)]; },
-  watch:()=>{ const B=BUD, t=B.title; return [()=>BUD_CLIPS.run(budIn(t,(t.x0+t.x1)/2-2,0.8),3),()=>BUD_CLIPS.sit(8+Math.random()*6)]; }, // sits down above the board
+  run:()=>{ const B=BUD, t=B.title, a=budIn(t,t.x1-0.6,0.6), b=budIn(t,t.x0+0.6,0.6), far=Math.abs(B.x-a)>Math.abs(B.x-b)?a:b, mid=t.x0+(t.x1-t.x0)*(0.25+0.5*Math.random()); return [()=>BUD_CLIPS.run(far),()=>Math.random()<0.5?BUD_CLIPS.small('scout'):BUD_CLIPS.stand(0.5),()=>BUD_CLIPS.run(budIn(t,mid,0.6))]; },
+  rest:()=>{ const B=BUD, t=B.title, d=B.x>(t.x0+t.x1)/2?1:-1, x=d>0?t.x1-0.22:t.x0+0.22; return [()=>BUD_CLIPS.run(x,3),()=>BUD_CLIPS.sit(12+Math.pow(Math.random(),2)*30,d),()=>BUD_CLIPS.run(budIn(t,x-d*2.2,0.6),3)]; },
+  watch:()=>{ const B=BUD, t=B.title; return [()=>BUD_CLIPS.run(budIn(t,(t.x0+t.x1)/2-2,0.8),3),()=>BUD_CLIPS.sit(12+Math.pow(Math.random(),2)*24)]; }, // sits down above the board
   walk:()=>{ const B=BUD, t=B.title; return [()=>BUD_CLIPS.run(budIn(t,B.x+(B.x>(t.x0+t.x1)/2?-1:1)*(1.5+Math.random()*3),0.6),2.6)]; },
   flip:()=>[()=>BUD_CLIPS.dance('flip')], hello:()=>[()=>BUD_CLIPS.dance('hello')], twist:()=>[()=>BUD_CLIPS.dance('twist',4.6)], fever:()=>[()=>BUD_CLIPS.dance('fever')],
 };
 function budStand(){ const c=BUD.c; return BUD.ln?Math.max(budTop(BUD.ln,BUD.x-0.9*c),budTop(BUD.ln,BUD.x+0.9*c),budTop(BUD.ln,BUD.x))-0.02:BUD.y; }
 function budScale(g){ BUD.g=g; BUD.c=BUD_H/22*g; }
-/* --- the HOME sign beside him: what a click on him does --- */
+/* --- HOME, what a click on him does: H on one side of his head, M E on the other, and his head is the O --- */
 function budSignDrop(){ if(BUD.sign) for(const e of BUD.sign.its){ releaseGlyph(e.m); } BUD.sign=null; }
 function budSign(now,dt){
   const B=BUD, want=(B.hover||B.clock<B.signUntil)&&B.mode==='on'&&uiState==='journey'?1:0; let S=B.sign;
-  if(!S){ if(!want) return; const its=[], cell=0.115, art=[['#..','##.','###','##.','#..'].map(r=>r.split('').reverse().join(''))]; let cx=0;
-    art[0].forEach((row,r)=>{ for(let k=0;k<3;k++) if(row[k]==='#') its.push({x:k*cell,y:-(r+1)*cell,key:0}); }); cx=5;
-    [...'HOME'].forEach((ch,j)=>{ const g=stGlyph(ch); g.forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#') its.push({x:(cx+k)*cell,y:-r*cell,key:j+1}); }); cx+=g[0].length+1; });
-    const w=(cx-2)*cell, h=6*cell, T=String.fromCharCode(BTN_TILE+15); for(let x=-0.1;x<w+0.3;x+=0.38) for(let y=0.1;y>-h-0.3;y-=0.38) its.push({x,y:y-0.05,bg:true});
-    S=B.sign={its,w,h,cell,o:0,side:0}; for(const e of its){ e.m=acquireGlyph(e.bg?T:'#'); e.m.visible=false; } }
-  if(want&&S.o<0.02) S.side=B.x>0.5?-1:1;
-  S.o+=(want-S.o)*Math.min(1,dt*(want?11:8)); if(!want&&S.o<0.02){ budSignDrop(); glyphsDirty=true; return; }
-  const F=sideNav.F||B.F, d=B.D-0.30, w=B.U*d, x0=B.J[4]+(S.side>0?1.15:-1.15-S.w), y0=B.J[5]+0.10+S.h/2, fog=PROCESS_UNIFORM.value>=0.999;
-  for(const e of S.its){ const m=e.m, o=e.bg?(S.o>0.5&&fog?1:0):Math.max(0,Math.min(1,S.o*2.2-e.key*0.24)); // written letter by letter
-    m.position.copy(B.O).addScaledVector(F.dir,d+(e.bg?0.03:0)).addScaledVector(F.right,(x0+e.x)*w).addScaledVector(F.up,(y0+e.y)*w);
-    m.scale.setScalar((e.bg?0.40:S.cell*1.15)*w); m.material.opacity=o; m.visible=o>0.02; if(e.bg) m.material.color.copy(scene.background); else setImgColor(m.material.color,null); }
-  S.x0=x0; S.y0=y0; glyphsDirty=renderDirty=true;
+  if(!S){ if(!want) return; const its=[], rows=stGlyph('H').length, cell=3.5*BUD_H/22/rows, gap=1.35*BUD_H/22+cell*1.1, T=String.fromCharCode(BTN_TILE+15); // as high as his head
+    const put=(ch,x,key)=>stGlyph(ch).forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#') its.push({x:x+(k+0.5)*cell,y:((rows-1)/2-r)*cell,key}); }), wd=ch=>stGlyph(ch)[0].length*cell, right=gap+wd('M')+cell+wd('E');
+    put('H',-gap-wd('H'),0); put('M',gap,1); put('E',gap+wd('M')+cell,2);
+    for(const [a,b] of [[-gap-wd('H'),-gap],[gap,right]]) for(let n=Math.ceil((b-a)/0.3),i=0;i<n;i++) for(let y=-0.36;y<0.5;y+=0.3) its.push({x:a+0.12+(b-a-0.24)*i/(n-1),y,bg:true}); // never over his face
+    S=B.sign={its,cell,o:0,l:-gap-wd('H'),r:right,h:rows*cell/2,x:B.J[4],y:B.J[5]}; for(const e of its){ e.m=acquireGlyph(e.bg?T:'#'); e.m.visible=false; } }
+  S.o+=(want-S.o)*Math.min(1,dt*(want?10:9)); if(!want&&S.o<0.02){ budSignDrop(); glyphsDirty=true; return; }
+  const F=sideNav.F||B.F, d=B.D-0.30, w=B.U*d, fog=PROCESS_UNIFORM.value>=0.999, f=Math.min(1,dt*18); S.x+=(B.J[4]+0.01-S.x)*f; S.y+=(B.J[5]+0.02-S.y)*f;
+  for(const e of S.its){ const m=e.m, p=Math.max(0,Math.min(1,S.o*1.5-(e.key||0)*0.22)), out=1-(1-p)*(1-p), o=e.bg?(S.o>0.7&&fog?1:0):p; // they slide out from behind his head
+    m.position.copy(B.O).addScaledVector(F.dir,d+(e.bg?0.03:0)).addScaledVector(F.right,(S.x+e.x*(e.bg?1:0.35+0.65*out))*w).addScaledVector(F.up,(S.y+e.y)*w);
+    m.scale.setScalar((e.bg?0.32:S.cell*1.15)*w); m.material.opacity=o; m.visible=o>0.02; if(e.bg) m.material.color.copy(scene.background); else setImgColor(m.material.color,null); }
+  glyphsDirty=renderDirty=true;
 }
 /* --- pages --- */
 function budFacet(){ // the one page he can live on: lists and single pages, not the classic panorama
   const S=stopFacets; if(!S||uiState!=='journey'||stopInfoMode!=='assemble'||!sideNav.F||sideNav.closing) return null;
   return S.scrollMode?S.scrollFacets[S.scrollIndex]:S.facets.length===1?S.facets[0]:null;
 }
-function budBig(F){ // where the big figure stands on Welcome: his floor and his middle
-  let x0=1e9,x1=-1e9,y=1e9; for(const it of F.items) if(it.me){ x0=Math.min(x0,it.lx); x1=Math.max(x1,it.lx); y=Math.min(y,it.ly); } return x1<x0?null:{x:(x0+x1)/2,y:y-0.07};
+function budBig(F){ // where the big figure stands on Welcome, and how big he is
+  const it=F.items.find(q=>q.me); if(!it||welcomeFigure==='classic') return null; const q=F.f/F.dist/BUD.U, e=BUD_R.cells[BUD_R.at.get(it.me.join())]; return {x:(it.lx-e.x)*q,y:(it.ly-e.y)*q,g:9.36*q/BUD_H};
 }
+function budTake(k){ // the visitor turns away from Welcome: the big figure's characters stay together as him, they do not become text
+  const B=BUD; if(REDUCED_MOTION||B.its||k===undefined||k===STATION_IDX||welcomeFigure==='classic') return null; B.take=null;
+  const its=stopFacets.facets.length===1?stopFacets.facets[0].items.filter(it=>it.me):[]; if(its.length!==BUD_R.own) return null;
+  B.take=its.map(it=>({n:BUD_R.at.get(it.me.join()),p:it.m.position.clone(),o:it.m.visible?it.m.material.opacity:0})); return new Set(its.map(it=>it.m));
+}
+const budComing=F=>!REDUCED_MOTION&&!!BUD.its&&/^(on|held|rag|home)$/.test(BUD.mode)&&welcomeFigure!=='classic'&&F.items.some(it=>it.me); // on his way to Welcome: his place there stays free until he lands
 function budFrame(F){ // the plane he lives in
   const B=BUD, N=sideNav.F; B.U=N.f/N.dist; B.O.copy(N.anchor).addScaledVector(N.dir,-N.dist); B.D=F.dist-0.45;
   B.vt=Math.tan(THREE.MathUtils.degToRad(JOURNEY_FOV/2))/B.U; B.vw=B.vt*camera.aspect;
 }
 function budPage(F){ // the page has just changed under him
   const B=BUD, was=B.F, home=stopFacets.k===STATION_IDX, T=((morph&&morph.A===F?morph.T.fly+morph.T.stag:820)+30)/1000; budFrame(F); B.dips.length=0;
-  B.more=false; if(home){ B.F=F; B.big=budBig(F); B.lines=[]; B.title=null; B.q.length=0;
-    if(B.mode==='off'||B.mode==='gone'||!B.big||!B.its||REDUCED_MOTION){ budDrop(); B.F=F; return; }
-    B.mode='home'; B.ln=null; B.hover=false; budPlay(BUD_CLIPS.jump(null,B.big.x,{T,y1:B.big.y,h:1.4,crouch:0,land:0,grow:[B.g,BUD_BIG],fade:u=>1-budSm(0.72,1,u),hit(){}}),0.22); B.clip.end=()=>{ budDrop(); B.F=F; }; return; }
+  const take=B.take; B.take=null; B.more=false; if(home){ B.F=F; B.big=budBig(F); B.lines=[]; B.title=null; B.q.length=0;
+    if(!figure.wait||!B.big||!B.its||B.mode==='gone'){ budDrop(); B.F=F; return; }
+    B.mode='home'; B.ln=null; B.air=true; B.hover=false; budPlay(BUD_CLIPS.jump(null,B.big.x,{T,y1:B.big.y,h:1.4,crouch:0.12,land:0.40,grow:[B.g,B.big.g],hit(){}}),0.22);
+    B.clip.end=()=>{ budPlay(BUD_CLIPS.rest(0.42),0.17); B.clip.end=()=>{ budDrop(); B.F=F; }; }; return; } // updateFigure puts the big one in his place
   B.F=F; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
-  budShow(); B.q.length=0;
+  budShow(); B.q.length=0; B.deck=null; B.tried=false;
   if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
   if(B.mode==='off'){
-    if(was&&B.big&&B.wasHome){ // out of the big figure
-      B.mode='on'; B.ln=null; B.x=B.big.x; B.y=B.big.y; budScale(BUD_BIG); B.turn=0; B.o=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
-      budPlay(BUD_CLIPS.jump(t,budIn(t,B.big.x*0.5,0.8),{T,h:1.3,crouch:0,grow:[BUD_BIG,1],fade:u=>budSm(0,0.14,u)})); budQueue(()=>budArrive()); }
+    if(take&&B.big){ // the big figure himself, from the very pose he is in
+      B.mode='on'; B.ln=null; B.air=true; B.x=B.big.x; B.y=B.big.y; budScale(B.big.g); B.turn=B.turnT=0; B.o=1; BUD_CLIPS.rest(1).go(0); B.J.set(B.T); B.co=null; budSkin(); const N=sideNav.F, v=new THREE.Vector3(), co=new Float32Array(BUD_R.n*2);
+      for(const e of take){ v.copy(e.p).sub(B.O); const w=v.dot(N.dir)*B.U; co[e.n*2]=v.dot(N.right)/w-B.X[e.n]; co[e.n*2+1]=v.dot(N.up)/w-B.Y[e.n]; } B.co=co; B.coT=B.clock;
+      budPlay(BUD_CLIPS.jump(t,budIn(t,B.big.x*0.5,0.8),{T:T-0.02,h:1.3,crouch:0.20,grow:[B.big.g,1]})); budQueue(()=>Math.random()<0.6?BUD_CLIPS.small('kneel'):null,()=>budArrive()); }
     else { B.mode='gone'; B.goneT=B.clock+0.7; budScale(1); }
     return;
   }
-  if(B.mode==='on'){ budPlay(BUD_CLIPS.jump(t,budIn(t,B.x,0.8),{T,h:1.5,crouch:0})); budQueue(()=>budArrive()); }
+  if(B.mode==='on'||B.mode==='home'){ B.mode='on'; const C=BUD_CLIPS, r=Math.random(), x=budIn(t,B.x+(Math.random()-0.5)*6,0.8), small=B.g===1;
+    if(small&&r<0.22){ budPlay(C.jump(null,x,{T,y1:budHands(t,x),h:1.2,crouch:0,land:0,reach:true})); budQueue(()=>C.hang(t,x,0.8,0.35),()=>C.pull(t,x)); } // a little too short
+    else { budPlay(C.jump(t,x,{T,h:1.4+Math.random()*0.8,crouch:0,spin:small&&r<0.5?1:0,star:r>0.78,grow:small?null:[B.g,1]})); budQueue(()=>r>0.5&&r<0.62?C.small('wobble'):r>0.68&&r<0.78?C.small('kneel'):null); } budQueue(()=>budArrive()); }
 }
 function budRelay(F){ // the text changes under his feet without the page turning
   const B=BUD; B.dips.length=0; budLines(F); const t=B.title; if(!t||!B.its||B.mode==='gone') return; if(B.mode!=='on') return;
@@ -5438,17 +5494,18 @@ function updateBuddy(now){
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
   const cl=B.clip; if(!cl) return; let t=B.clock-B.t0;
   if(cl.calm&&B.mode==='on'&&B.ln&&B.ln===B.title&&!B.press&&budWon()){ B.q.length=0; budPlay(BUD_CLIPS.small('cheer'),0.3); t=0; }
+  else if(B.hover&&cl.stop&&!cl.over&&t>0.12&&B.mode==='on'){ budPlay(BUD_CLIPS.stand(0.6),0.22); t=0; } // the pointer is on him: he stops running
   else if(t>=cl.s){ if(cl.end){ cl.end(); if(!B.its) return; } if(B.clip===cl&&B.mode==='on') budNext(); t=B.clock-B.t0; }
   B.turn+=(B.turnT-B.turn)*Math.min(1,dt*13); B.look+=(budGaze()-B.look)*Math.min(1,dt*4);
-  B.clip.go(Math.min(t,B.clip.s));
-  const e=B.offS?Math.max(0,1-(B.clock-B.offT)/(B.offS*2)):0, k=e*e*(3-2*e); B.J0.set(B.J); for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; B.dt=dt;
+  B.flat=false; B.clip.go(Math.min(t,B.clip.s)); B.lit+=((B.clip.lit?1:0)-B.lit)*Math.min(1,dt*(B.clip.lit?14:9)); if(B.lit<0.01) B.lit=0;
+  const e=B.offS?Math.max(0,1-(B.clock-B.offT)/(B.offS*2)):0, k=e*e*(3-2*e); B.J0.set(B.J); for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; if(k>0) budLimbs(B.J); B.dt=dt;
   budDips(); if(!MOBILE_UI||!B.clip.calm||k>0||B.sign||B.dips.length||now-(B.drawT||0)>48){ B.drawT=now; budDraw(now); } budSign(now,dt);
 }
 /* --- picked up and thrown: the same 11 joints as loose points on strings (Verlet, 120 steps a second).
    The page is solid from above only, so he can be pulled up through a line and then falls onto it; the
    rows of the side columns catch him as well. Joint numbers here are half those in J. */
 const BUD_RAG={P:new Float64Array(22),Q:new Float64Array(22),A:new Float64Array(22),vy:new Float64Array(11),pin:-1,ox:0,oy:0,gx:0,gy:0,cx:0,cy:0,acc:0,t:0,still:0,hit:0,ln:null,core:false,solid:[],dipT:-9,tr:[]};
-const BUD_THICK=[1.5,1.5,1.9,0.8,0.8,0.8,0.8,0.8,0.95,0.8,0.95], BUD_LIGHT=[0.45,0.45,0.8,1,1.3,1,1.3,0.9,1.2,0.9,1.2]; // radius in c; how easily each is moved
+const BUD_THICK=[2.0,1.9,1.7,0.9,0.9,0.9,0.9,1.0,1.3,1.0,1.3], BUD_LIGHT=[0.45,0.45,0.8,1,1.3,1,1.3,0.9,1.2,0.9,1.2]; // radius in c; how easily each is moved
 function budSolids(){ // the page, and the side columns as they stand now
   const N=sideNav.F, out=BUD.lines.slice(); if(!N||MOBILE_UI) return out;
   for(const b of N.btns){ if(b.home||b.wsDY===undefined||(b.sub!==undefined&&!b.shown)) continue; const w=b.hw-0.45, top=b.sub===undefined?b.cy-b.wsDY:b.cy+b.wsDY; if(w>0.3) out.push(budFlat(b.cx-w,b.cx+w,top,0.8,'side')); }
@@ -5481,7 +5538,7 @@ function budRagStep(h){
   for(let n=0;n<7;n++){
     stick(0,1,L.spine*c); stick(1,2,L.head*c); stick(0,2,(L.spine+L.head)*0.93*c,true); budSockets(P,0,c,S);
     joint(0,1,3,L.ua*c); joint(2,1,5,L.ua*c); joint(4,0,7,L.th*c); joint(6,0,9,L.th*c); stick(3,4,L.fa*c); stick(5,6,L.fa*c); stick(7,8,L.sn*c); stick(9,10,L.sn*c);
-    joint(0,1,4,3.2*c,true); joint(2,1,6,3.2*c,true); joint(4,0,8,4.6*c,true); joint(6,0,10,4.6*c,true); stick(7,9,1.7*c,true); stick(8,10,1.8*c,true); stick(4,0,2.6*c,true); stick(6,0,2.6*c,true); stick(1,7,6.8*c,true); stick(1,9,6.8*c,true); stick(2,7,6.5*c,true); stick(2,9,6.5*c,true);
+    joint(0,1,4,3.2*c,true); joint(2,1,6,3.2*c,true); joint(4,0,8,4.6*c,true); joint(6,0,10,4.6*c,true); stick(7,9,1.7*c,true); stick(8,10,1.8*c,true); stick(4,0,2.6*c,true); stick(6,0,2.6*c,true); stick(1,7,8.2*c,true); stick(1,9,8.2*c,true); stick(2,7,8.0*c,true); stick(2,9,8.0*c,true);
     if(!held) for(let i=0;i<11;i++){ const k=i*2, r=BUD_THICK[i]*c; for(const ln of R.solid) if(P[k+1]-r<ln.top&&A[k+1]-r>=ln.top-0.02&&budOver(ln,P[k],i<3?0.55:0.2)){ P[k+1]=ln.top+r; touch[i]=ln; break; } }
   }
   if(held) return; let core=null, limb=null, sp=0;
@@ -5499,7 +5556,7 @@ function budRagdoll(now,dt){
   for(let i=1;i<=n;i++){ if(R.pin>=0){ R.gx=x0+(budPX-x0)*i/n; R.gy=y0+(budPY-y0)*i/n; } budRagStep(h); }
   B.J0.set(B.J); B.J.set(P); B.x=P[0]; B.y=P[1]-BUD_L.stand*B.c;
   if(B.mode==='rag'){
-    if(P[1]<-B.vt-BUD_H||Math.abs(P[0])>B.vw+BUD_H){ B.mode='gone'; B.goneT=B.clock+4+Math.random(); B.thrown=true; for(const it of B.its) it.m.visible=it.b.visible=false; glyphsDirty=renderDirty=true; budDips(); return; }
+    if(P[1]<-B.vt-BUD_H||Math.abs(P[0])>B.vw+BUD_H){ B.mode='gone'; B.goneT=B.clock+4+Math.random(); B.thrown=true; for(const m of B.its) m.visible=false; glyphsDirty=renderDirty=true; budDips(); return; }
     if(R.ln&&(R.still>0.28||R.t-R.hit>2.6&&R.hit)) budRagEnd();
   }
   budDips(); budDraw(now); budSign(now,dt);
@@ -5520,11 +5577,11 @@ function budHit(cx,cy){
   const B=BUD; if(B.mode!=='on'&&B.mode!=='rag'||!B.its||B.o<0.5||!sideNav.F) return false; const p=budPoint(cx,cy); if(!p) return false;
   const J=B.J, r=MOBILE_UI?1.25:0.62, near=(a,b)=>{ const ax=J[a],ay=J[a+1],dx=J[b]-ax,dy=J[b+1]-ay,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-ax)*dx+(p[1]-ay)*dy)/l)); return Math.hypot(p[0]-ax-dx*t,p[1]-ay-dy*t)<r; };
   if(near(0,4)||near(0,16)||near(0,20)||near(2,6)||near(6,8)||near(2,10)||near(10,12)) return true;
-  const S=B.sign; return !!S&&S.o>0.5&&p[0]>S.x0-0.3&&p[0]<S.x0+S.w+0.3&&p[1]<S.y0+0.35&&p[1]>S.y0-S.h-0.35;
+  const S=B.sign; return !!S&&S.o>0.5&&p[0]>S.x+S.l-0.25&&p[0]<S.x+S.r+0.25&&Math.abs(p[1]-S.y)<S.h+0.3;
 }
 function budLeave(now){ // Roam: his characters go back into the portrait with the rest of the page
-  const B=BUD; if(B.mode!=='leave'){ B.mode='leave'; B.leaveT=now; B.hover=false; budSignDrop(); for(const it of B.its){ it.from=it.m.position.clone(); it.home=homeOf(textMeshes[(Math.random()*textMeshes.length)|0]); it.d=Math.random()*200; it.o0=it.m.visible?it.m.material.opacity:0; } }
-  let busy=false; for(const it of B.its){ const p=Math.max(0,Math.min(1,(now-B.leaveT-it.d)/700)); it.b.visible=false; it.m.position.lerpVectors(it.from,it.home,easeInOut(p)); it.m.material.opacity=it.o0*(1-p); it.m.visible=p<1&&it.o0>0; if(p<1) busy=true; }
+  const B=BUD; if(B.mode!=='leave'){ B.mode='leave'; B.leaveT=now; B.hover=false; budSignDrop(); B.way=B.its.map(m=>({from:m.position.clone(),home:homeOf(textMeshes[(Math.random()*textMeshes.length)|0]),d:Math.random()*200,o:m.visible?m.material.opacity:0})); }
+  let busy=false; B.its.forEach((m,n)=>{ const w=B.way[n], p=Math.max(0,Math.min(1,(now-B.leaveT-w.d)/700)); m.visible=p<1&&w.o>0&&!BUD_CELLS[n].bg; if(p<1) busy=true; if(m.visible){ m.position.lerpVectors(w.from,w.home,easeInOut(p)); m.material.opacity=w.o*(1-p); } });
   glyphsDirty=renderDirty=true; if(!busy) budDrop();
 }
 /* --- the pointer: a click on him goes home --- */
@@ -5696,7 +5753,7 @@ function welcomeCalTip(x,y){
   hideCalTip();
 }
 function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex||0){ // build page k (a list opens at entry `at`) and partition the terrain once
-  const snap=uiState==='journey'&&stopFacets&&stopInfoMode==='assemble'?snapshotPage():null; // what is on screen becomes the new page
+  const snap=uiState==='journey'&&stopFacets&&stopInfoMode==='assemble'?snapshotPage(k):null; // what is on screen becomes the new page
   disassemble(true); terrainHome(); // always deal from a complete portrait
   stationPose(_aP,_aQ);
   const st=STOPS[k];
@@ -5730,7 +5787,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       const photoKey=g.project?null:g.vids?(COVER_PHOTOS[g.vids[0].ascii]?g.vids[0].ascii:null)
                     :(g.img&&COVER_PHOTOS[g.img]&&!g.games)?g.img:null;
       if(photoKey) getPhotoTex(photoKey); // warm the texture decode before the first develop
-      // Cases follow their authored P1→P6 order when rotating right from the intro.
+      // Cases follow gallery order when rotating right from the intro.
       // Other panoramas retain the newest-right / oldest-left alternating placement.
       const dy=scrollMode?0:(st.id==='cases'?-(i+1)*step:((i%2===0)?-1:1)*(Math.floor(i/2)+1)*step);
       if(g.games) cbLoadPieces();
@@ -7446,14 +7503,14 @@ function turnPage(k,i){
   if(morph) morph.ax=PORTFOLIO_ORDER.includes(STOPS[k].id)?[-1,0]:[1,0]; // the wave starts at the column that was clicked
   slideSideNav(k!==STATION_IDX,performance.now());
 }
-function snapshotPage(){ // the pose of every character on screen, right now
+function snapshotPage(k){ // the pose of every character on screen, right now; k: the page that comes
   if(morph&&morph.armed) return morph.snap; // two changes within one frame: nothing has moved yet
-  const hidden=new Set(), out=[];
+  const hidden=new Set(), out=[], his=budTake(k);
   for(const F of (stopFacets?stopFacets.facets:[]).concat(asmRetired)) if(F.state==='hold')
     for(const it of F.items) if(it.dev&&!it.gh&&!it.caseHidden) hidden.add(it.m); // under a developed photo or video: comes back as a character
   const add=(m,o)=>{ const c=m.material.color; out.push({x:m.position.x,y:m.position.y,z:m.position.z,s:m.scale.x,o,geo:m.geometry,r:c.r,g:c.g,b:c.b}); };
   for(const m of textMeshes){
-    const h=m.userData.home, o=m.visible?m.material.opacity:0; if(!h) continue;
+    const h=m.userData.home, o=m.visible?m.material.opacity:0; if(!h||his&&his.has(m)) continue;
     if(o>0.97&&m.position.distanceToSquared(h)<1e-4) continue; // part of the portrait
     if(o>0.04) add(m,o); else if(hidden.has(m)) add(m,0.9);
   }
@@ -7474,9 +7531,9 @@ function flowOrder(list,r,u){ // across the page in narrow strips, top to bottom
 function flowIn(F,snap,ax,T,now){
   const P=F.anchor, R=F.right, U=F.up, D=F.dir;
   const rOf=p=>(p.x-P.x)*R.x+(p.y-P.y)*R.y+(p.z-P.z)*R.z, uOf=p=>(p.x-P.x)*U.x+(p.y-P.y)*U.y+(p.z-P.z)*U.z;
-  const tg=[];
+  const tg=[]; figure.wait=budComing(F);
   for(const it of F.items){ const m=it.m; m.userData.hold=null; it.handed=false; it.sc=false;
-    if(it.gh||(it.pg&&F.eIdx!==F.pdfEntry)||it.caseHidden){ // has nothing to show yet: waits in place, unseen
+    if(it.gh||(it.me&&figure.wait)||(it.pg&&F.eIdx!==F.pdfEntry)||it.caseHidden){ // has nothing to show yet: waits in place, unseen
       m.geometry=it.geoA; m.position.copy(it.to); m.scale.setScalar(it.s1); m.material.opacity=0; m.visible=false; setImgColor(m.material.color,it.L);
       m.userData.asm=true; m.userData.asmL=it.L; it.d=-1e7; it.swapped=it.done=true;
     } else tg.push(it); }
