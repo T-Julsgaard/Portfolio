@@ -65,7 +65,7 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 
 Desktop with a mouse only; off with reduced motion and for the classic headshot. Code: `HE CATCHES THE CURSOR` in
 `index.html` (`cat*` / `CAT_*`), right after the figure. It replaced the old hover pose. Reworked the same day after feedback:
-more resistance, a hand that goes out for the cursor, no turning head, smoother.
+more resistance (twice), a hand that goes out for the cursor, no turning head, smoother, and the leap.
 
 - **What happens.** He tips his head to the cursor (a small rigid shift, `nx` `ny`; the turning head was disliked, do not bring it
   back). Too far away he now and then stretches a hand out and grasps at it, and takes a few steps after it (`reach`). Within
@@ -73,16 +73,24 @@ more resistance, a hand that goes out for the cursor, no turning head, smoother.
   Caught, he holds it up and looks at it. Pull and he leans back, takes the other hand to it, is dragged skidding across the floor and heaves
   it back about once a second; pull up and he is lifted off his feet. Worn out he staggers back, looks at his empty hands and
   shrugs; after a hard pull he falls flat.
+- **The leap.** About one try in five, at no moment you could guess: `catDares()` goes through `CAT_DARE`, the chance per try since the
+  last leap (never more than eight tries apart). He backs off a few steps (`back`), crouches and wiggles (`crouch`), and throws himself at it
+  (`leap`). `catPlan()` picks lean, arm and place so that his fist meets the cursor at time `T`; a cursor that stays put is always caught, one that
+  runs off is not. With it he slides on, hops up and holds it (`rise`, then `held`); without it he lies there, looks up, drops his head and gets
+  up with his hands on his hips (`flop`). Only at cursors within 7.5 units of the middle, so he does not dive into the columns. In the air his height
+  and roll are set exactly, not eased; `catTrunk` undoes the roll, so `catArm` works lying down too. To see it every time while testing,
+  make `catDares` return true.
 - **The real cursor cannot be moved or held by a page.** It is only hidden (`html.cat-held`), and `#cat-cur` is drawn in his
   fist. The mouse keeps moving the real one. Pointer lock would hold it for real, but needs a click first and shows the browser's
   "press Esc" notice, so it is not used. The drawn arrow is the standard Windows one (black on a Mac); a visitor's own
   cursor theme or size cannot be read.
-- **The pull is an elastic** from `cat.gx, cat.gy` to the real cursor. That point creeps after the cursor (1.3 s), so only a
-  hand that keeps moving keeps pulling. `catPull()` is the length at which he gives it all: a fifth of the window's width, less where the
-  window ends soon in that direction. Measured at 1440x810: it takes about 670-770 px of mouse travel sideways (the first version
-  tore at 240), 500 down and 300 up (there the window's edge ends it), while the drawn cursor itself moves only 40-110 px.
-- **Tuning.** The `cat.grip` line is how fast he tires (pull, shaking, the mouse at the window's edge, more than 7 s); the `over` line how
-  easily and how fast he is dragged; `CAT_ROOM` how far; `cat.peak>1.25` when it ends in a fall; `CAT_BORED` (s) when he hands it
+- **The pull is an elastic** (`catTug`) from `cat.gx, cat.gy` to the real cursor. That point creeps after the cursor (1.3 s), so only a
+  hand that keeps moving keeps pulling; at the window's edge, where the mouse has no room left, it stays put and the elastic stays tight.
+  `catPull()` is the length at which he gives it all: 27% of the window's width, less where the window ends soon in that direction.
+  The window limits how far one can pull, so resistance is made of time, not of more px. Measured at 1440x810, steady pull sideways:
+  about 4.2 s at 250 px/s, 2.2 s at 600, 1.3 s at 1500, 1 s for the hardest yank, while the drawn cursor itself moves only 50-125 px.
+- **Tuning.** The `cat.grip` line is how fast he tires (pull, shaking, the mouse at the window's edge, more than 7 s; left alone he recovers a little); the `over` line how
+  easily and how fast he is dragged; `CAT_ROOM` how far (a leap may take him 2 further); `cat.peak>1.25` when it ends in a fall; `CAT_BORED` (s) when he hands it
   back by himself; `CAT_W` how quick he is per state. `catRest()` is the pause before he tries again; it grows with every catch.
 - **Never a trap.** `catDrop()` gives the real cursor back at once: page change, the pointer out of the window, the window
   loses focus, and a 14 s timer in case drawing stops. Keep every new way out of Welcome covered by it.
