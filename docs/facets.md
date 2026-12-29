@@ -1,5 +1,16 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-29: direct hand-over, faster images
+
+Pages and entries now turn into each other through `flowIn()` (see "Page change" in `journey.md`).
+`updateTimelineMotion`, `scrollMove`, `scrollExit`, `TL_MS`, `far` extras and the landing are gone;
+descriptions of them below are history. `facetIn()` is used only for the first page after ENTER (with
+`swirl`), for facets that leave and re-enter the gaze, and for reduced motion. The nearest-glyph order is
+computed once per anchor in `assembleStop`, since all entries of a list share one.
+Covers start developing 110 ms after a page has landed and take 330/210 ms before the speed setting.
+`noNote:true` on a gallery entry leaves out the stop's `body` line: Earlier roles has no references. The
+phone's Details sheet then puts the line on each card it holds for instead of above the section.
+
 ## 2026-12-29: software projects, AI research, live scenes
 
 `PORTFOLIO_ORDER` is three pages, in this order: Software projects, AI research, Case studies. The

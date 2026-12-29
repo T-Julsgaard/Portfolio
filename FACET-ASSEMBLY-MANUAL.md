@@ -10,9 +10,9 @@
 - ABOUT ME and PORTFOLIO are `sideNav`: one persistent facet built from acquired glyphs, never from
   terrain. Hit tests and hover use `pageFacets()`, which includes it. See `docs/welcome-stop.md`.
 - Project pages and their live scenes: `docs/facets.md`.
-- Terrain outside the view is taken in by a page change (`extras` with `far:true`) and passed silently
-  to the next entry in `facetOut`; the full-view absorb reaches 0.05 rad past the frustum. Both prevent
-  stray characters on the bottom edge of the screen.
+- Page and entry changes do not pass through the portrait: `flowIn()` hands the old characters' poses to
+  the new facet's own glyphs and parks the terrain in view unseen in `extras` (`docs/journey.md`). The
+  full-view absorb reaches 0.05 rad past the frustum so no stray characters show at the screen edge.
 - Real-layout totals, measured in the browser with every request filled: Case studies 12,558 (710
   spare), Software projects about 8,000, Work 7,242, AI research about 7,000, Interests 2,384.
 

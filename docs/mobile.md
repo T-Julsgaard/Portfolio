@@ -5,7 +5,8 @@ The mobile portfolio is a responsive presentation of the same `index.html`, scen
 
 ## 2026-12-29: pages, projects and the ENTER word on phones
 
-Pages change as on desktop, without showing the face in between. The cards on Welcome lead to the three
+Pages and entries turn directly into each other as on desktop, and the way in is the same dive (the ENTER
+word's part of it only where the word is shown). The cards on Welcome lead to the three
 portfolio pages; list pages show no cards, since they already show one entry at a time. The bottom bar
 counts entries ("2 / 5") and updates on every step; Details opens at the current entry. Software
 projects is a normal section, so its cards, Prev/Next and browser history need no special case, and

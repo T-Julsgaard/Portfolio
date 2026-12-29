@@ -206,6 +206,7 @@
   #enter-btn.in-scene, html.mobile-ui #enter-btn.in-scene { position:fixed; left:0; right:auto; top:0; bottom:auto; transform:none; width:1px; height:1px; min-height:0; padding:0; border:0; overflow:hidden; clip-path:inset(50%); }
 
   #explore-btn {
+    display:none; /* shown by syncButtons, only on the pages */
     position:fixed; right:18px; top:53px; z-index:6; /* the way back to the whole portrait */
     background:transparent; border:1px solid rgba(255,255,255,0.4); color:rgba(255,255,255,0.8);
     font-family:inherit; font-size:10px; letter-spacing:0.16em; text-transform:uppercase;
@@ -995,13 +996,6 @@
             <option value="quiet-center">Quiet &middot; centered</option>
             <option value="stencil-center">Stencil &middot; centered</option>
             <option value="bracket-center">Bracketed &middot; centered</option>
-          </select>
-        </label>
-        <label>Scrollbar design
-          <select id="welScrollSelect">
-            <option value="rail">Rail &middot; |#|</option>
-            <option value="dots">Signal &middot; .@.</option>
-            <option value="brackets">Brackets &middot; [=]</option>
           </select>
         </label>
         <label>Panorama Size <span id="valWelSize">1.12</span>
@@ -2207,7 +2201,7 @@ const JOURNEY=[
           ['Forecasting','Developed and integrated Monte Carlo forecasting models into a web-based decision tool for profitability assessments and customer acquisition across B2B and B2C markets.'],
           ['Market intelligence','Built and deployed automated web-scraping pipelines to map Danish renewable-energy producers and identify prospective B2B and B2C customers.'],
           ['Live optimisation','Led the development and maintenance of software that continuously evaluates operational profitability, dynamically balancing electricity sales to the grid against flexible load allocation.']]}},
-      {img:'unicef', title:'Earlier roles', meta:'2021 – 2024',
+      {img:'unicef', noNote:true, title:'Earlier roles', meta:'2021 – 2024',
         vids:[{ascii:'unicef', cap:'UNICEF - Fundraiser - Nov 2023 - Jan 2024'},
               {ascii:'artium', cap:'Artium - Substitute teacher - 2022'},
               {ascii:'brande', cap:'Brande Aabo - Social care assistant - 2021'}],
@@ -2503,7 +2497,7 @@ function mobileCoverHTML(g){
   const photo=g.img&&!g.games&&!g.vids&&COVER_PHOTOS[g.img];
   return photo?'<img class="ms-cover" loading="lazy" alt="" src="'+photo+'">':'';
 }
-function mobileGalleryHTML(g,i){
+function mobileGalleryHTML(g,i,note){
   if(g.project) return mobileProjectHTML(g.project,i);
   const tags=g.tags?'<div class="ms-tags">'+g.tags.split(' / ').map(t=>'<span>'+mobileEsc(t)+'</span>').join('')+'</div>':'';
   const list=g.list?'<div class="ms-detail">'+g.list.map(x=>'<h4>'+mobileEsc(x.h)+'</h4><p>'+mobileEsc(x.d)+'</p>').join('')+'</div>':'';
@@ -2511,7 +2505,7 @@ function mobileGalleryHTML(g,i){
   const vids=g.vids?g.vids.map(v=>v.src?'<video class="ms-video" controls playsinline preload="none" '+(COVER_PHOTOS[v.ascii]?'poster="'+COVER_PHOTOS[v.ascii]+'" ':'')+'src="'+mobileEsc(v.src)+'" aria-label="'+mobileEsc(v.cap||g.title)+'"></video><p>'+mobileEsc(v.cap||'')+'</p>':'<p>'+mobileEsc(v.cap||'')+'</p>').join(''):'';
   return '<article class="ms-card">'+mobileCoverHTML(g)+
     (g.meta?'<span class="ms-meta">'+mobileEsc(g.meta)+'</span>':'')+'<strong>'+mobileEsc(g.title||'Untitled')+'</strong>'+
-    (g.sub?'<span>'+mobileEsc(g.sub)+'</span>':'')+(g.blurb?'<p>'+mobileEsc(g.blurb)+'</p>':'')+tags+list+games+vids+mobileMoreHTML(g)+
+    (g.sub?'<span>'+mobileEsc(g.sub)+'</span>':'')+(g.blurb?'<p>'+mobileEsc(g.blurb)+'</p>':'')+tags+list+games+vids+mobileMoreHTML(g)+(note?'<p>'+mobileEsc(note)+'</p>':'')+
     '<div class="ms-actions"><button class="ms-action primary" type="button" data-mobile-gallery="'+i+'">View in 3D</button>'+
     mobileAction(g.pdf,g.pdfLabel||'Download report',false)+mobileAction(g.link,'Visit website',false)+
     (g.btns||[]).filter(b=>b.kind==='link').map(b=>mobileAction(b.data,b.t.charAt(0)+b.t.slice(1).toLowerCase(),false)).join('')+mobileMarkHTML(g.mark)+'</div></article>';
@@ -2560,7 +2554,8 @@ function mobileRenderStop(k){
   mobileSheet.querySelector('.mobile-sheet-kicker').textContent='Section '+(k+1)+' / '+STOPS.length;
   // Welcome ends with mouse/scroll instructions. The touch guide supplies phone gestures.
   const body=st.github?st.body.split('\n').slice(0,2).join('\n'):st.body;
-  let html=body?'<p class="ms-lede">'+mobileEsc(body)+'</p>':'';
+  const perEntry=(st.gallery||[]).some(g=>g.noNote); // the line does not hold for every entry: it goes on the cards it does hold for
+  let html=body&&!perEntry?'<p class="ms-lede">'+mobileEsc(body)+'</p>':'';
   const downloads=(st.links||[]).filter(x=>x.href&&x.download);
   if(downloads.length) html+='<div class="ms-actions">'+downloads.map(x=>mobileAction(x.href,x.label,true,true)).join('')+'</div>';
   html+=mobileMediaHTML(st.media);
@@ -2572,7 +2567,7 @@ function mobileRenderStop(k){
     html+=stats;
   }
   if(st.gallery&&st.gallery.length){
-    html+='<div class="ms-grid">'+mobileEntryOrder(st).map(i=>mobileGalleryHTML(st.gallery[i],i)).join('')+'</div>';
+    html+='<div class="ms-grid">'+mobileEntryOrder(st).map(i=>mobileGalleryHTML(st.gallery[i],i,perEntry&&!st.gallery[i].noNote?st.body:'')).join('')+'</div>';
   }
   if(st.contact){
     html+='<h3 class="ms-heading">Profiles</h3><div class="ms-actions">'+st.contact.marks.map(mobileMarkHTML).join('')+
@@ -2969,7 +2964,7 @@ function updateProgressive(now){
 /* one entry point for whichever load animation is selected; also used by the dev-panel Replay */
 function beginIntro(mode){
   introMode=mode;
-  introActive=false; introCamActive=false; progActive=false; progCleanup(); genClearPreview(); landing=[]; disassemble(true); dropSideNav(); if(introBegun) terrainHome(); morph=null;
+  introActive=false; introCamActive=false; progActive=false; progCleanup(); genClearPreview(); disassemble(true); dropSideNav(); if(introBegun) terrainHome(); morph=null;
   for(const m of textMeshes){ m.visible=true; m.scale.setScalar(0); m.material.opacity=0; m.material.color.copy(INTRO_STEADY); m.position.z=m.userData.z0; } // hide the real portrait
   glyphsDirty=true;
   controls.enabled=false;
@@ -2994,7 +2989,12 @@ function addRailButton(nav,label,match,go,meta){
   b.addEventListener('focus',()=>sideNavFocus(match,true)); b.addEventListener('blur',()=>sideNavFocus(match,false));
   nav.appendChild(b); if(meta) railEls.push(Object.assign({el:b},meta));
 }
-const railGo=k=>()=>{ if(uiState==='overview') beginEnter(k); else departTo(k); };
+const railGo=k=>()=>{ if(uiState==='overview') beginEnter(k); else sideRowClick(k); };
+function railFold(){ // the DOM twins unfold together with the letters
+  for(const r of railEls){ const k=r.k; let open=false;
+    if(uiState!=='overview'&&sideNav.F) for(const g in sideNav.F.lay.sideCols) if(sideNav.F.lay.sideCols[g].pages[sideState(g).open]===k) open=true;
+    if(r.i!==undefined) r.el.hidden=!open; else if(k!==STATION_IDX&&STOPS[k].scrollOrder) r.el.setAttribute('aria-expanded',String(open)); }
+}
 addRailButton(railAbout,'Welcome',()=>false,()=>goHome(),{k:STATION_IDX});
 for(const [nav,order] of [[railAbout,ABOUT_ORDER],[railPortfolio,PORTFOLIO_ORDER]]) for(const id of order){
   const k=STOPS.findIndex(st=>st.id===id), st=STOPS[k];
@@ -3073,7 +3073,7 @@ function syncButtons(){
   const atOverview=(uiState==='overview'||uiState==='exiting');
   enterBtn.style.display=atOverview?'':'none';
   if(MOBILE_UI) document.getElementById('mobile-intro').hidden=!atOverview;
-  exploreBtn.style.display=atOverview?'none':'';
+  exploreBtn.style.display=atOverview?'none':'block';
 }
 
 /* ASCII-rendered case-study covers (offline-generated from images/ by scratchpad gen_covers.py;
@@ -3282,9 +3282,7 @@ let WELCOME_SIZE=ud('welSize',1.12), WELCOME_HALO=ud('welHalo',0.05);
 const WNAV_CELL=0.15, WNAV_MAXW=9.0;   // stencil cell size / max label width (long labels shrink to fit)
 const WNAV_POP=1.13;                   // hover: the label swells to this factor about its centre
 let welcomeBannerStyle=localStorage.getItem('pf_welcome_banner')||ud('welBannerSelect','burst');
-let welcomeScrollStyle=localStorage.getItem('pf_welcome_scroll')||ud('welScrollSelect','brackets');
 let welcomeHeadingStyle=localStorage.getItem('pf_welcome_heading')||ud('welHeadingSelect','bracket-center');
-const WELCOME_SCROLL_WHEEL=0.0035; // continuous rows per wheel delta; keeps trackpads and mouse wheels fluid
 /* keyboard-style greeting: fresh stencil cells (never terrain claims) appear one key at
    a time, with a short punctuation beat and a quick mechanical key-pop. */
 const WTW_KEY=105, WTW_GAP=380, WTW_DELAY=260, WTW_POP=100;
@@ -3345,8 +3343,8 @@ const F_EXTRA_MAX=9000;                              // absorb-record budget per
                                                      // measured worst case (~7.2k members for a corridor aligned with the portrait's long
                                                      // axis, checked against the real asciiData) so in practice NOTHING fades — every
                                                      // cleared glyph flies into the content, which is the whole point
-const PHOTO_DELAY=450;                               // pause after assembly before the photo develops
-const PHOTO_STAGGER_BASE=550, PHOTO_TILE_MS_BASE=260;// factory reveal timing; the dev slider scales every image/chess develop
+const PHOTO_DELAY=110;                               // pause after assembly before the photo develops
+const PHOTO_STAGGER_BASE=330, PHOTO_TILE_MS_BASE=210;// factory reveal timing; the dev slider scales every image/chess develop
 let coverDevelopSpeed=ud('coverSpeed',1.5);           // 1.5x factory default: requested 50% faster develop
 const photoStagger=()=>PHOTO_STAGGER_BASE/coverDevelopSpeed;
 const photoTileMs=()=>PHOTO_TILE_MS_BASE/coverDevelopSpeed;
@@ -4150,7 +4148,7 @@ function slideSideNav(out,now){
   const to=out?1:0; if(sideNav.to===to) return;
   sideNav.from=sideNav.p; sideNav.to=to; sideNav.t0=now;
 }
-function sideNavKey(f){ return [f.toFixed(4),welcomeHeadingStyle,welcomeScrollStyle,inverted,uiFontKey()].join('|'); }
+function sideNavKey(f){ return [f.toFixed(4),welcomeHeadingStyle,inverted,uiFontKey()].join('|'); }
 function uiFontKey(){ return typeof uiFont==='string'?uiFont:''; }
 function syncSideNav(lay,frame){ // called by every page build; rebuilds only when its geometry really changed
   const key=sideNavKey(frame.f);
@@ -4229,7 +4227,7 @@ function facetItem(F,m,li,i){ // one layout cell bound to one glyph
     from:null, ctrl:null, d:0, s0:1, pD:0, swapped:false, done:false, handed:false,
     wave:li.wave, lx:li.x, ly:li.y, nav:li.nav, wd:li.wd, tw:li.tw, gr:li.gr, vcap:li.vcap,
     ws:li.ws, wsr:li.wsr, wsBaseY:li.wsBaseY, wsDY:li.wsBaseY!==undefined?li.y-li.wsBaseY:0,
-    wsBar:li.wsBar, wsThumb:li.wsThumb, btnKind:li.btn, welcomeSide:li.welcomeSide,
+    wsSign:li.wsSign, btnKind:li.btn, welcomeSide:li.welcomeSide,
     gcap:li.gcap, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret,
     pg:(li.btn==='pdf'&&F.pdfEntry!=null)||undefined,
     caseBase:li.caseBase, caseDetail:li.caseDetail, caseHidden:li.caseHidden};
@@ -4315,12 +4313,11 @@ function buildWelcomeLayout(){
     sideRows[group]=order.map(id=>{ const k=STOPS.findIndex(s=>s.id===id), st=STOPS[k]; return {t:st.label.toUpperCase(),k,subs:(st.scrollOrder||[]).map(i=>asciiSafe(entryLabel(st.gallery[i])))}; });
   sideRows.about.push({t:CV_LINK.label.toUpperCase(),href:CV_LINK.href,subs:[]});
   const sideCell=Math.min(WNAV_CELL*0.82,WNAV_MAXW/Math.max(...sideRows.about.concat(sideRows.portfolio).map(r=>stCols(r.t)))); // one size for every row
-  const barArt={rail:{track:'|',thumb:'#',up:'^',down:'v'},dots:{track:'.',thumb:'@',up:':',down:':'},brackets:{track:']',thumb:'=',up:'[',down:']'}};
-  const art=barArt[welcomeScrollStyle]||barArt.brackets, subS=0.60;
+  const subS=0.60;
   for(const group in sideRows){
     const rows=sideRows[group], x=group==='about'?leftX:rightX, colW=Math.max(...rows.map(r=>stCols(r.t)*sideCell));
-    const col=sideCols[group]={x,top:sideTop,pitch:1.34,sub:0.90,gap:1.42,pad:0.62,counts:rows.map(r=>r.subs.length),pages:rows.map(r=>r.k===undefined?-2:r.k),homeOpen:group==='portfolio'?0:-1,bar:0};
-    const S=sideState(group); if(!S.u.length&&col.homeOpen>=0&&dockIdx===STATION_IDX){ S.u=col.counts.map((_,h)=>h===col.homeOpen?1:0); S.open=col.homeOpen; }
+    const col=sideCols[group]={x,top:sideTop,pitch:1.34,sub:0.90,gap:1.42,pad:0.62,counts:rows.map(r=>r.subs.length),pages:rows.map(r=>r.k===undefined?-2:r.k)};
+    const S=sideState(group);
     addSideHeader(group==='about'?'ABOUT ME':'PORTFOLIO',x,10.72,colW,group);
     rows.forEach((row,h)=>{
       const kind=row.href?'wcv':'nav-'+group+h, y=sideY(col,S,h), w=layStencilLine(items,row.t,sideCell,x,y,{ws:group,welcomeSide:group,wsr:h,wsBaseY:y,btn:kind});
@@ -4332,12 +4329,10 @@ function buildWelcomeLayout(){
         btns.push({kind:sk,nav:btns.length,data:row.k,sub:i,ws:group,wsr:h,cx:x+0.95+q.w/2,cy:sy+subS*0.35,wsDY:subS*0.35,hw:q.w/2+0.5,hh:0.45});
       });
       if(!row.subs.length) return;
+      items.push({ch:'+',x:x+w+0.62,y:y-7*sideCell/2+0.03+chBase('+')*0.62,s:0.62,tf:1,L:0.5,ws:group,welcomeSide:group,wsr:h,wsBaseY:y,btn:kind,wsSign:true}); // + unfolds, - folds
+      const b=btns.find(q=>q.kind===kind); b.cx+=0.42; b.hw+=0.42;
       const base={s:subS,tf:1,ws:group,welcomeSide:group,wsr:h};
       items.push(Object.assign({ch:'>',x:x+0.25,y:chBase('>')*subS,L:1,wsCaret:1,wsBaseY:0},base)); // marks the entry on screen
-      if(row.subs.length>SIDE_WIN_HOME){ const bx=col.bar=x+Math.max(subW+2.2,colW*0.72);
-        for(let i=1;i<8;i++) items.push(Object.assign({},base,{ch:art.track,x:bx,y:0,s:0.30,tf:0,L:0.20,wsBar:i/8,wsBaseY:0}));
-        items.push(Object.assign({},base,{ch:art.up,x:bx,y:0,s:0.42,tf:0,L:0.6,wsBar:'up',wsBaseY:0}),Object.assign({},base,{ch:art.down,x:bx,y:0,s:0.42,tf:0,L:0.6,wsBar:'down',wsBaseY:0}),
-                   Object.assign({},base,{ch:art.thumb,x:bx,y:0,s:0.36,tf:0,L:0.95,wsThumb:true,wsBaseY:0})); }
     });
   }
 
@@ -4554,9 +4549,10 @@ function initBanner(now){
       .addScaledVector(F.right,(lay.bannerCX+u*lay.bannerHalfW*1.45)*F.f)
       .addScaledVector(F.up,(lay.bannerCY+v*0.55)*F.f)
       .addScaledVector(F.dir,-0.8-(i%7)*0.08);
-    const from=rec.m.position.clone(); // home after the entry dive, the face after a page change
+    if(F.flowed){ rec.m.position.copy(sink); rec.m.material.opacity=0; rec.m.visible=false; } // after a page change it waits there from the start: no patch of the face shows
+    const from=rec.m.position.clone();
     return {rec,sink,from,s0:rec.m.scale.x||1,ctrl:new THREE.Vector3().lerpVectors(from,sink,0.5)
-      .addScaledVector(F.up,1.0+(i%9)*0.12),delay:(i%17)*18,done:false};
+      .addScaledVector(F.up,1.0+(i%9)*0.12),delay:(i%17)*18,done:!!F.flowed};
   });
   welcome.banner={pool:welcome.pool, msgs:welcomeMessages(), mi:0, phase:'prepare', first:true,
     t0:now, letters:[], prep, s:WBAN_CELL*1.15};
@@ -4614,81 +4610,48 @@ function updateWelcomeWave(now){
     it.m.position.copy(F.anchor).addScaledVector(F.right,px*f).addScaledVector(F.up,py*f);
   }
 }
-/* ---- the columns as lists. Each row is a page; the page you are on unfolds its entries under
-   its row, and on Welcome PORTFOLIO shows its software projects. A list longer than its window
-   scrolls (wheel, drag or the brackets on its bar), and follows along when an entry is opened. */
-const SIDE_WIN_HOME=4, SIDE_WIN_PAGE=6;
-const sideList={}; // group -> {u:[unfolded 0..1 per row], open, pos:scroll offset, win:window height in rows}
-function sideState(group){ return sideList[group]||(sideList[group]={u:[],open:-1,pos:0,posT:0,win:SIDE_WIN_HOME,seen:-1}); }
-function sideCol(group){ const F=sideNav.F; return F&&F.lay.sideCols?F.lay.sideCols[group]:null; }
+/* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
+   where it is: nothing on the page moves until an entry is chosen. One row per column is open at a
+   time. Turning a page folds everything except the row of the page that opened. */
+const sideList={}; // group -> {u:[unfolded 0..1 per row], open:row, seen:entry on screen, dock:page this was last set for}
+function sideState(group){ return sideList[group]||(sideList[group]={u:[],open:-1,seen:-1,dock:-2}); }
 function sideY(col,S,h,sub){ // baseline of row h, or of entry `sub` under it, in layout units
-  let y=col.top; for(let j=0;j<h;j++) y-=col.pitch+(S.u[j]||0)*(Math.min(col.counts[j],S.win)*col.sub+col.pad);
-  return sub===undefined?y:y-(S.u[h]||0)*(col.gap+(sub-(S.open===h?S.pos:0))*col.sub);
+  let y=col.top; for(let j=0;j<h;j++) y-=col.pitch+(S.u[j]||0)*(col.counts[j]*col.sub+col.pad);
+  return sub===undefined?y:y-(S.u[h]||0)*(col.gap+sub*col.sub);
 }
-function sideAlpha(S,h,sub){ // entries fade at the edges of the window
-  if(sub===undefined) return 1;
-  const slot=sub-(S.open===h?S.pos:0), fade=0.55, u=Math.max(0,((S.u[h]||0)-0.4)/0.6);
-  return u*Math.max(0,Math.min(1,(slot+fade)/fade,(S.win-1+fade-slot)/fade));
+function sideAlpha(S,h,sub){ // entries light up one after the other as the row opens
+  const u=S.u[h]||0;
+  return sub===undefined?1:Math.max(0,Math.min(1,S.open===h?(u-0.45-0.05*sub)/0.3:(u-0.72)/0.28)); // and are gone before the row closes over them
+}
+function sideRowClick(k){ // a row with a list opens it in place; a row without one is simply a page
+  if(!STOPS[k].scrollOrder){ departTo(k); return; }
+  for(const group in sideNav.F?sideNav.F.lay.sideCols:{}){
+    const h=sideNav.F.lay.sideCols[group].pages.indexOf(k); if(h<0) continue;
+    const S=sideState(group); S.open=S.open===h?-1:h; railFold(); glyphsDirty=renderDirty=true;
+  }
 }
 function updateSideLists(dt){
-  const lay=sideNav.F.lay; let moving=false;
-  const ease=(a,b,r)=>{ if(a===b) return b; moving=true; return Math.abs(a-b)<0.002||REDUCED_MOTION?b:a+(b-a)*Math.min(1,dt*r); };
+  const lay=sideNav.F.lay;
   for(const group in lay.sideCols){
-    const col=lay.sideCols[group], S=sideState(group), home=dockIdx===STATION_IDX;
-    const open=home?col.homeOpen:col.pages.indexOf(dockIdx);
-    if(open!==S.open){ S.open=open; S.pos=S.posT=0; S.seen=-1; }
-    S.win=ease(S.win,home?SIDE_WIN_HOME:SIDE_WIN_PAGE,9);
-    for(let h=0;h<col.counts.length;h++) S.u[h]=ease(S.u[h]||0,h===open&&col.counts[h]?1:0,9);
-    const n=open>=0?col.counts[open]:0, max=Math.max(0,n-Math.round(S.win));
-    const cur=!home&&open>=0&&stopFacets&&stopFacets.scrollMode?stopFacets.scrollIndex:-1;
-    if(cur!==S.seen){ S.seen=cur; if(cur>=0) S.posT=Math.max(cur-Math.round(S.win)+1,Math.min(cur,S.posT)); }
-    S.posT=Math.max(0,Math.min(max,S.posT)); S.pos=ease(S.pos,S.posT,14);
+    const col=lay.sideCols[group], S=sideState(group), here=col.pages.indexOf(dockIdx);
+    if(S.dock!==dockIdx){ S.dock=dockIdx; S.open=here>=0&&col.counts[here]?here:-1; railFold(); }
+    S.seen=here>=0&&stopFacets&&stopFacets.scrollMode?stopFacets.scrollIndex:-1; S.here=here;
+    for(let h=0;h<col.counts.length;h++){
+      const a=S.u[h]||0, b=h===S.open?1:0; if(a===b) continue;
+      S.u[h]=REDUCED_MOTION||Math.abs(a-b)<0.002?b:a+(b-a)*Math.min(1,dt*11); renderDirty=true;
+    }
   }
-  if(moving){ renderDirty=true; }
 }
 function sideHidden(it){ return !!it.ws&&sideItemAlpha(it)<=0.001; }
 function sideItemAlpha(it){
   const S=sideState(it.ws);
-  if(it.wsCaret!==undefined){ const c=S.seen; return c>=0&&S.open===it.wsr?sideAlpha(S,it.wsr,c):0; }
-  if(it.wsBar||it.wsThumb){ const col=sideCol(it.ws), over=col?col.counts[it.wsr]-S.win:0; return S.open===it.wsr?Math.max(0,Math.min(1,over*2))*Math.max(0,((S.u[it.wsr]||0)-0.6)/0.4):0; }
+  if(it.wsCaret!==undefined) return S.seen>=0&&S.here===it.wsr?sideAlpha(S,it.wsr,S.seen):0;
   return sideAlpha(S,it.wsr,it.wsSub);
 }
 function sideItemY(it,col){
   const S=sideState(it.ws);
-  if(it.wsCaret!==undefined) return sideY(col,S,it.wsr,Math.max(0,S.seen));
-  if(it.wsBar||it.wsThumb){ // the bar runs along the window
-    const y0=sideY(col,S,it.wsr)-(S.u[it.wsr]||0)*col.gap+0.18, len=(S.win-1)*col.sub*(S.u[it.wsr]||0), max=Math.max(1,col.counts[it.wsr]-S.win);
-    return y0-len*(it.wsThumb?0.12+0.76*Math.min(1,S.pos/max):it.wsBar==='up'?0:it.wsBar==='down'?1:it.wsBar);
-  }
-  return sideY(col,S,it.wsr,it.wsSub);
+  return sideY(col,S,it.wsr,it.wsCaret!==undefined?Math.max(0,S.seen):it.wsSub);
 }
-function sideScrollBy(group,rows){ const S=sideState(group); S.posT+=rows; glyphsDirty=renderDirty=true; }
-function sidePoint(x,y){ // pointer -> layout units on the columns' plane
-  const F=sideNav.F; if(!F||F.state!=='hold') return null;
-  _hRay.set((x/innerWidth)*2-1,-(y/innerHeight)*2+1,0.5).unproject(camera).sub(camera.position).normalize();
-  const denom=_hRay.dot(F.dir); if(denom<1e-4) return null;
-  const t=_hP.copy(F.anchor).sub(camera.position).dot(F.dir)/denom; if(t<=0) return null;
-  _hP.copy(camera.position).addScaledVector(_hRay,t).sub(F.anchor);
-  return {u:_hP.dot(F.right)/F.f,v:_hP.dot(F.up)/F.f};
-}
-function sideWindow(group){ // the scrollable part of a column, when it has one
-  const col=sideCol(group), S=sideState(group); if(!col||S.open<0||col.counts[S.open]<=Math.round(S.win)) return null;
-  const y0=sideY(col,S,S.open)-col.gap+0.18, dx=sideShift(group);
-  return {col,S,x0:col.x+dx-0.8,x1:col.bar+dx+0.9,bar:col.bar+dx,top:y0,bot:y0-(S.win-1)*col.sub};
-}
-function sideScrollHit(x,y){ // pointer over a column that can scroll?
-  const q=sidePoint(x,y); if(!q) return null;
-  for(const group in sideNav.F.lay.sideCols){ const w=sideWindow(group); if(w&&q.u>=w.x0&&q.u<=w.x1+1&&q.v<=w.top+2.6&&q.v>=w.bot-3.6) return group; }
-  return null;
-}
-function sideBarHit(x,y,only){ // pointer on a scrollbar; `only`: that bar is being dragged
-  const q=sidePoint(x,y); if(!q) return null;
-  for(const group in sideNav.F.lay.sideCols){ if(only&&group!==only) continue; const w=sideWindow(group); if(!w) continue;
-    if(!only&&(Math.abs(q.u-w.bar)>0.8||q.v>w.top+0.4||q.v<w.bot-0.4)) continue;
-    return {group,p:Math.max(0,Math.min(1,(w.top-q.v)/(w.top-w.bot)))}; }
-  return null;
-}
-function sideScrollTo(group,p){ const w=sideWindow(group); if(!w) return; w.S.posT=p*(w.col.counts[w.S.open]-Math.round(w.S.win)); glyphsDirty=renderDirty=true; }
 function updateSideNav(now,dt){
   const F=sideNav.F; if(!F) return;
   updateFacet(F,now,dt);
@@ -4708,6 +4671,7 @@ function updateSideNav(now,dt){
   for(const it of F.items){
     const col=F.lay.sideCols[it.welcomeSide], ly=it.ws?sideItemY(it,col)+it.wsDY:it.ly, lx=it.lx+sideShift(it.welcomeSide);
     it.to.copy(F.anchor).addScaledVector(F.right,lx*F.f).addScaledVector(F.up,ly*F.f); it.baseTo.copy(it.to);
+    if(it.wsSign) it.m.geometry=it.geoA=glyphGeoT(sideState(it.ws).open===it.wsr?'-':'+');
     if(!holding) continue; // on its way in or out: the flight owns it, and lands where the list is now
     const m=it.m, a=it.ws?sideItemAlpha(it):1;
     m.material.opacity=a; m.visible=a>0.015;
@@ -4789,8 +4753,8 @@ function welcomeCalTip(x,y){
   hideCalTip();
 }
 function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex||0){ // build page k (a list opens at entry `at`) and partition the terrain once
-  disassemble(true);
-  if(landing.length){ landing=[]; terrainHome(); } // rebuilt in the middle of a page change: deal from a complete portrait
+  const snap=uiState==='journey'&&stopFacets&&stopInfoMode==='assemble'?snapshotPage():null; // what is on screen becomes the new page
+  disassemble(true); terrainHome(); // always deal from a complete portrait
   stationPose(_aP,_aQ);
   const st=STOPS[k];
   _aF.set(0,0,-1).applyQuaternion(_aQ);
@@ -4826,7 +4790,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       // Cases follow their authored P1→P6 order when rotating right from the intro.
       // Other panoramas retain the newest-right / oldest-left alternating placement.
       const dy=scrollMode?0:(st.id==='cases'?-(i+1)*step:((i%2===0)?-1:1)*(Math.floor(i/2)+1)*step);
-      const coverLay=g.project?buildProjectLayout(g.project):buildCoverLayout(g, st.id==='cases', scrollMode?st.body:'');
+      const coverLay=g.project?buildProjectLayout(g.project):buildCoverLayout(g, st.id==='cases', scrollMode&&!g.noNote?st.body:'');
       const detailLay=g.more?buildCaseDetailLayout(g):null;
       defs.push({lay:coverLay, dy:dy*Math.PI/180, sizeMul:g.project&&!MOBILE_UI?1.08:1,
         dist:g.img?ASM_IMG_DIST:ASM_DIST, hFit:g.hFit||1.25, photoKey, pdf:g.pdf||null, g,
@@ -4876,7 +4840,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
                  pdfEntry:(d.g&&d.g.pdfEntry!==undefined)?d.g.pdfEntry:null, // v69: DOWNLOAD only shows while THIS list entry is highlighted
                   caseBaseLay:d.lay.caseBaseLay||null, caseDetailLay:d.lay.caseDetailLay||null,
                   moreDetail:false, moreSwap:null,
-                  pdf:d.pdf, g:d.g, holdT0:0, fields:d.lay.fields||null, scrollMove:null, scrollExit:0,
+                  pdf:d.pdf, g:d.g, holdT0:0, fields:d.lay.fields||null,
                  btns:(d.lay.btns||[]).map(b=>Object.assign({items:[],hover:false},b)),
                   state:'home', items:[], extras:[], fades:[], t0:0});
   }
@@ -4895,10 +4859,12 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
   const N=textMeshes.length, owner=new Int8Array(N).fill(-1);
   if(reserved) for(const i of reserved) owner[i]=100; // sentinel ≥0 so pass 2 skips them
   const ovr=ovrFor(st.id,false); // glyph-inspector role overrides for THIS stop (empty ⇒ no-op): 'scene' keep / 'absorb' clear
+  const nearest=new Map();
   facets.forEach((F,fi)=>{
-    const pool=[];
-    for(let i=0;i<N;i++) if(owner[i]<0 && ovr.get(i)!=='scene') pool.push(i); // never recruit a force-kept glyph as a letter
-    pool.sort((a,b)=>textMeshes[a].position.distanceToSquared(F.anchor)-textMeshes[b].position.distanceToSquared(F.anchor));
+    // list entries share one anchor, so the nearest-first order is worked out once per anchor
+    const key=F.yaw.toFixed(5)+'|'+F.dist; let near=nearest.get(key);
+    if(!near){ const d2=textMeshes.map(m=>m.position.distanceToSquared(F.anchor)); near=Array.from(d2,(_,i)=>i).sort((a,b)=>d2[a]-d2[b]); nearest.set(key,near); }
+    const pool=near.filter(i=>owner[i]<0&&ovr.get(i)!=='scene'); // never recruit a force-kept glyph as a letter
     const need=Math.min(F.lay.items.length,pool.length);
     if(need<F.lay.items.length) console.warn('[facets] glyph budget short at '+st.id+': '+need+' / '+F.lay.items.length);
     const picked=pool.slice(0,need).map(idx=>{ // reading-order pairing so flights don't crisscross
@@ -4932,7 +4898,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
   for(let i=0;i<N;i++){
     if(reserved&&reserved.has(i)) continue; // banner glyphs are the welcome subsystem's — never absorb them
     if(ovr.get(i)==='scene') continue;      // force-kept: never enters any facet's absorb set — stays as scene
-    const own=owner[i], m=textMeshes[i];
+    const own=owner[i], m=textMeshes[i], home=homeOf(m);
     const v=_aV.copy(m.position).sub(_aP), vlen=Math.max(1e-6,v.length());
     const gy=Math.atan2(v.y,v.x), gp=Math.asin(Math.max(-1,Math.min(1,v.z/vlen)));
     const rim=(1.0+(Math.random()-0.35)*0.3)              // ragged rim: each glyph's own cutoff…
@@ -4950,7 +4916,7 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
       const fullView=absorbView&&dy<viewHalfY+0.05&&dp<viewHalfP+0.05; // optional clean-screen mode: the whole visible terrain flies into the faced scene
       if(!fullView&&!cone&&e>=rim) continue;
       if(fullView||cone||F.extras.length<F_EXTRA_MAX){ // view/cone members are correctness claims, never budget-overflow fades
-        const rec={m, F, home:homeOf(m), g0:m.userData.geo||m.geometry, own:ownF,
+        const rec={m, F, home, g0:m.userData.geo||m.geometry, own:ownF,
           to:null, from:null, ctrl:null, st:0, mode:null, s0:1, swapped:false, done:false};
         F.extras.push(rec);
         let l=byMesh.get(m); if(!l) byMesh.set(m,l=[]); l.push(rec);
@@ -4971,10 +4937,11 @@ function assembleStop(k,at=stopFacets&&stopFacets.k===k&&stopFacets.scrollIndex|
     bF.extras.push(rec); byMesh.set(m,[rec]);
   }
   stopFacets={k, facets, yaw0, pitch0, byMesh, scrollMode, scrollFacets:scrollMode?facets:null,
-    scrollIndex:scrollMode?Math.max(0,Math.min(facets.length-1,at)):0, scrollBusyUntil:0};
+    scrollIndex:scrollMode?Math.max(0,Math.min(facets.length-1,at)):0};
   freeYaw=freeYawT=0;
   freePitch=freePitchT=-pitch0;
   resetDockLook(true);
+  morph=null; if(snap) armMorph(snap,scrollMode?facets[stopFacets.scrollIndex]:facets[0]);
 }
 function handTarget(m,notF){ // an active facet that wants this glyph (i.e. holds an absorb record for it)
   if(!stopFacets) return null;
@@ -4989,18 +4956,26 @@ function launchAbsorb(F,ex,now,delay){ // fly a glyph from wherever it is into o
   ex.to=F.items[(Math.random()*F.items.length)|0].to; // absorbed into a random letter
   ex.from=m.position.clone(); ex.s0=m.scale.x||1;
   ex.ctrl=new THREE.Vector3().lerpVectors(ex.from,ex.to,0.5).addScaledVector(F.up,1.5+Math.random()*2);
+  if(F.swirl) swirlCtrl(F,ex.from,ex.to,ex.ctrl);
 }
-function facetIn(F,now,brisk){ // brisk: arriving on a page change
+function swirlCtrl(F,a,b,out){ // all characters circle the page the same way before they settle into it
+  const x=a.x-F.anchor.x, y=a.y-F.anchor.y, z=a.z-F.anchor.z, r=x*F.right.x+y*F.right.y+z*F.right.z, u=x*F.up.x+y*F.up.y+z*F.up.z;
+  const k=0.55+Math.random()*0.25;
+  out.lerpVectors(a,b,0.5).addScaledVector(F.right,-u*k).addScaledVector(F.up,r*k+2+Math.random()*2);
+}
+function facetIn(F,now,swirl){ // out of the portrait; swirl: the arrival after ENTER
   if(F.state==='in'||F.state==='hold') return;
-  F.flyMs=brisk?PAGE_IN_FLY:F_FLY_MS;
+  F.flyMs=swirl?ENTER_FLY:F_FLY_MS; F.swirl=!!swirl;
   F.state='in'; F.t0=now; F.pT0=0; F.pOn=false; F.pDone=false; // a fresh gaze re-develops the photo from the ASCII
-  const n=F.items.length, stag=brisk?PAGE_IN_MS-PAGE_IN_FLY:F_IN_MS-F_FLY_MS;
+  const n=F.items.length, stag=swirl?ENTER_STAG:F_IN_MS-F_FLY_MS;
   for(const it of F.items){ const m=it.m; m.visible=true;
     m.userData.hold=null; // the owner claims its letters back from any facet that absorbed them
     it.from=m.position.clone(); it.s0=m.scale.x||1;
     it.ctrl=new THREE.Vector3().lerpVectors(it.from,it.to,0.5)
       .addScaledVector(F.up,2+Math.random()*2.5).addScaledVector(F.right,(Math.random()-0.5)*3);
-    it.d=(it.ri/n)*stag+Math.random()*40; it.swapped=false; it.done=false; it.handed=false;
+    if(swirl){ swirlCtrl(F,it.from,it.to,it.ctrl); it.d=Math.min(1,Math.hypot(it.lx,it.ly)*F.f/14)*stag+Math.random()*160; } // from the middle outwards
+    else it.d=(it.ri/n)*stag+Math.random()*40;
+    it.sc=!!swirl; it.swapped=false; it.done=false; it.handed=false;
   }
   const en=F.extras.length; let li=0;
   for(const ex of F.extras){
@@ -5022,15 +4997,11 @@ function facetOut(F,now,noHand){ // noHand: departure — everything goes home, 
   for(const it of F.items){ const m=it.m;
     if(!noHand){ const r=handTarget(m,F); // a neighbor showing content wants this glyph:
       if(r){ launchAbsorb(r.F,r,now,Math.random()*stag); it.done=true; it.handed=true; continue; }   // it flies STRAIGHT there instead of home (v43)
-      const nx=F.scrollExit&&stopFacets&&stopFacets.scrollFacets.find(f=>f!==F&&f.state==='in');
-      if(nx){ // a letter cast from terrain outside the view: the next entry takes it in, or it would litter the edge of the screen
-        const rec={m,F:nx,home:it.home,g0:it.geo0,own:F,far:true,to:null,from:null,ctrl:null,st:0,mode:null,s0:1,swapped:false,done:false};
-        nx.extras.push(rec); const l=stopFacets.byMesh.get(m); if(l) l.push(rec); else stopFacets.byMesh.set(m,[rec]);
-        launchAbsorb(nx,rec,now,Math.random()*stag); it.done=true; it.handed=true; continue; } }
+    }
     m.visible=true;
     it.from=m.position.clone(); it.s0=m.scale.x||0.05;
     it.ctrl=new THREE.Vector3().lerpVectors(it.from,it.home,0.5)
-      .addScaledVector(F.up,F.scrollExit?F.scrollExit*(4.5+Math.random()*2.0):1.2+Math.random()*1.8);
+      .addScaledVector(F.up,1.2+Math.random()*1.8);
     it.d=((n-1-it.ri)/n)*stag+Math.random()*40; it.swapped=false; it.done=false;
   }
   const en=F.extras.length;
@@ -5038,16 +5009,12 @@ function facetOut(F,now,noHand){ // noHand: departure — everything goes home, 
     if(m.userData.hold!==F) continue; // never launched, ceded to its owner, or already stolen
     if(!noHand){ const r=handTarget(m,F);
       if(r){ launchAbsorb(r.F,r,now,Math.random()*stag); continue; }
-      const nx=ex.far&&ex.done&&F.scrollExit&&stopFacets.scrollFacets.find(f=>f!==F&&f.state==='in');
-      if(nx){ // off-screen terrain taken in by a page change changes pockets unseen instead of flying out and back
-        const rec=Object.assign({},ex,{F:nx}); nx.extras.push(rec); m.userData.hold=nx; ex.mode=null; ex.done=false;
-        const l=stopFacets.byMesh.get(m); if(l) l.push(rec); continue;
-      } }
+    }
     m.visible=true;
     ex.mode='out'; ex.st=now+(1-i/Math.max(1,en))*stag+Math.random()*60; ex.done=false; ex.swapped=false;
     ex.from=m.position.clone(); ex.s0=m.scale.x||0.05;
     ex.ctrl=new THREE.Vector3().lerpVectors(ex.from,ex.home,0.5)
-      .addScaledVector(F.up,F.scrollExit?F.scrollExit*(3.5+Math.random()*1.8):1+Math.random()*1.5);
+      .addScaledVector(F.up,1+Math.random()*1.5);
   }
 }
 function restoreFacet(F){ // exact snap home: geometry, position, palette, flags
@@ -5102,20 +5069,20 @@ function disassemble(instant){ // release the whole stop (dock change, mode chan
   stopFacets=null;
 }
 function facetGaze(cy,cp,dt){ // fire/release facets by YAW ONLY — each facet owns a horizontal slice,
-  if(sideNav.F&&sideNav.F.state==='home'&&!sideNav.closing) facetIn(sideNav.F,performance.now());
+  if(sideNav.F&&sideNav.F.state==='home'&&!sideNav.closing) facetIn(sideNav.F,performance.now(),performance.now()-arriveT<1200);
   if(!stopFacets) return;     // so looking anywhere in its compass direction activates it (pitch never gates)
   const now=performance.now();
   if(stopFacets.scrollMode){
     const active=stopFacets.scrollFacets[stopFacets.scrollIndex], d=active?Math.abs(wrapAng(cy-active.yaw)):Infinity;
     if(d<F_GAZE_IN){
-      if(active.state==='home'||active.state==='out') facetIn(active,now);
+      if(active.state==='home'||active.state==='out') facetIn(active,now,now-arriveT<1200);
       for(const F of stopFacets.scrollFacets) if(F!==active&&(F.state==='in'||F.state==='hold')) facetOut(F,now);
     } else if(d>F_GAZE_OUT&&active&&(active.state==='in'||active.state==='hold')) facetOut(active,now);
     return;
   }
   for(const F of stopFacets.facets){
     const d=Math.abs(wrapAng(cy-F.yaw));
-    if(d<F_GAZE_IN&&(F.state==='home'||F.state==='out')) facetIn(F,now);
+    if(d<F_GAZE_IN&&(F.state==='home'||F.state==='out')) facetIn(F,now,now-arriveT<1200);
     else if(d>F_GAZE_OUT&&(F.state==='in'||F.state==='hold')) facetOut(F,now);
   }
 }
@@ -5265,7 +5232,7 @@ function welcomeKeyActivate(){
   if(!F||!b||!b.shown) return false;
   if(b.kind==='wcv') downloadCV(b.data);
   else if(b.sub!==undefined) openEntry(b.data,b.sub);
-  else if(b.nav!==undefined) departTo(b.data);
+  else if(b.nav!==undefined) sideRowClick(b.data);
   else return false;
   return true;
 }
@@ -5286,27 +5253,15 @@ function rotateDock(dir){ // rotation-hint arrows: turn the docked view one face
   while(freeYawT> 2*Math.PI){ freeYawT-=2*Math.PI; freeYaw-=2*Math.PI; } // keep both wrapped
   while(freeYawT<-2*Math.PI){ freeYawT+=2*Math.PI; freeYaw+=2*Math.PI; } // (shift preserves the smoothing delta)
 }
-function updateTimelineMotion(now){
-  if(!stopFacets||!stopFacets.scrollMode) return;
-  for(const F of stopFacets.facets){
-    const M=F.scrollMove; if(!M) continue;
-    const p=Math.min(1,Math.max(0,(now-M.t0)/TL_MS)), off=M.from*(1-easeInOut(p));
-    for(const it of F.items) it.to.copy(it.baseTo).addScaledVector(F.up,off*F.f);
-    if(p>=1){ F.scrollMove=null; for(const it of F.items) it.to.copy(it.baseTo); }
-  }
-}
-const TL_SLIDE=5.5, TL_MS=900; // list pages: how far entries travel, and for how long
 function timelineTo(idx){
   const S=stopFacets; if(!S||!S.scrollMode) return false;
-  const n=S.scrollFacets.length, now=performance.now();
+  const n=S.scrollFacets.length;
   if(idx<0||idx>=n){ departTo(dockIdx+(idx<0?-1:1)); return true; }
-  if(idx===S.scrollIndex||now<S.scrollBusyUntil) return true;
-  const old=S.scrollFacets[S.scrollIndex], next=S.scrollFacets[idx], dir=idx>S.scrollIndex?1:-1;
-  next.scrollMove={from:-dir*TL_SLIDE,t0:now};
-  for(const it of next.items) it.to.copy(it.baseTo).addScaledVector(next.up,next.scrollMove.from*next.f);
-  facetIn(next,now); // receiver becomes active first, so terrain glyphs hand straight across
-  old.scrollExit=dir; facetOut(old,now); old.scrollExit=0;
-  S.scrollIndex=idx; S.scrollBusyUntil=now+TL_MS;
+  if(idx===S.scrollIndex) return true;
+  const dir=idx>S.scrollIndex?1:-1, snap=snapshotPage();
+  hideMore();
+  for(const F of S.facets){ if(F.caseBaseLay&&(F.moreDetail||F.moreSwap)) resetCaseMore(F); if(F.state!=='home') restoreFacet(F); disposeFacetTiles(F); }
+  S.scrollIndex=idx; armMorph(snap,S.scrollFacets[idx],[0,-dir],FLOW_ITEM); // going down the list, the wave runs down the page
   railSet(dockIdx); mobileSync();
   dockZoomT=1; renderDirty=true; glyphsDirty=true;
   return true;
@@ -5908,6 +5863,7 @@ function updateFacet(F,now,dt){
         }
         it.done=true; continue;
       }
+      if(it.sc&&dirIn&&p>0.12&&p<0.5&&Math.random()<0.22) m.geometry=glyphGeo(COVER_RAMP[1+(Math.random()*9|0)]); // turning over: it tries a few characters first
       const e=easeInOut(p), ie=1-e, to=dirIn?it.to:it.home;
       m.position.set(
         ie*ie*it.from.x+2*ie*e*it.ctrl.x+e*e*to.x,
@@ -6265,7 +6221,6 @@ function updateFacetVideo(F,now,dt){ // per-frame: develop-in, fold-out, end-of-
 }
 function updateAssembly(now,dt){
   if(stopFacets||asmRetired.length||sideNav.F) glyphsDirty=true; // flights, fades and photo dissolves all animate glyph state
-  updateTimelineMotion(now);
   if(stopFacets) for(const F of stopFacets.facets) updateFacet(F,now,dt);
   updateSideNav(now,dt);
   updateWelcome(now,dt); // the commit banner waterfall (welcome stop only)
@@ -6341,15 +6296,73 @@ let introBegun=false; // phones build the portrait over several frames after the
 function introRunning(){ return !FONT||!introBegun||progActive||introActive||introCamActive; }
 function beginEnter(toIdx,i){
   if(introRunning()) return; // the face finishes drawing itself before the door opens
+  if(uiState==='entering'){ enterToIdx=toIdx; enterEntry=i||0; railSet(toIdx); return; } // changed their mind on the way down: same dive, other page
   tourReset(); // a manual Enter mid-sweep must not leave stale tour progress behind
   uiState='entering'; enterT0=performance.now(); enterToIdx=toIdx; enterEntry=i||0; journeyFrom=journeyT;
   dockZoom=dockZoomT=1; // a fresh entry never inherits a stale scroll-zoom
   enterFromPos.copy(camera.position); enterFromQuat.copy(camera.quaternion);
   stationPose(_jPos,_jQuat);
-  enterDur=REDUCED_MOTION?0.24:1.2+Math.min(1.8,enterFromPos.distanceTo(_jPos)/110); // scale the dive with the distance
+  enterDur=REDUCED_MOTION?0.24:1.45+Math.min(0.75,enterFromPos.distanceTo(_jPos)/260); enterPath(); // the dive scales with the distance
   revealPortraitInstant(); // settles every glyph, so the assembly at the arriving stop owns them cleanly
+  if(!REDUCED_MOTION&&!asmRetired.length) startWave(enterT0,enter3D.its?ENTER_HIT_MS:60);
   controls.enabled=false; hidePanel(); hideHint(); syncButtons();
   railSet(toIdx);
+}
+/* ===== THE WAY IN =============================================================
+   One movement in three beats. The word is drawn out into a stream that shoots into the middle of
+   the face while the face dims; where it strikes, a ring of light runs out through the relief,
+   lifting and rewriting the characters it passes; and the camera, after the smallest step back,
+   rides down behind that ring in a banked curve and levels out low over the portrait. The first
+   page then swirls up out of the characters below (facetIn's swirl). */
+const ENTER_HIT_MS=430, WAVE_MS=1250, WAVE_W=26, ENTER_FLY=800, ENTER_STAG=300; // strike; ring travel; ring width; first page
+const enterUp0=new THREE.Vector3(), enterUp1=new THREE.Vector3(), enterAim=new THREE.Vector3(), enterC1=new THREE.Vector3(), enterC2=new THREE.Vector3(), enterQ=new THREE.Quaternion();
+const waveHit=new THREE.Vector3(); let wave=null, waveR=null, enterKick=0, arriveT=-1e9;
+function enterPath(){ findHit(); // cubic from here to the station: back a little, over the side, in along the reading direction
+  const d=enterFromPos.distanceTo(_jPos), f=new THREE.Vector3(0,0,-1).applyQuaternion(enterFromQuat), r=new THREE.Vector3(1,0,0).applyQuaternion(enterFromQuat);
+  enterUp0.set(0,1,0).applyQuaternion(enterFromQuat); enterUp1.set(0,1,0).applyQuaternion(_jQuat);
+  enterC1.copy(enterFromPos).addScaledVector(f,-d*0.10).addScaledVector(r,-d*0.22);
+  f.set(0,0,-1).applyQuaternion(_jQuat); r.set(1,0,0).applyQuaternion(_jQuat);
+  enterAim.copy(_jPos).addScaledVector(f,d*0.35);
+  enterC2.copy(_jPos).addScaledVector(f,-d*0.24).addScaledVector(r,-d*0.12); enterC2.z=Math.max(enterC2.z,_jPos.z+d*0.20);
+}
+function enterPose(k){ // k 0..1 -> camera; returns the eased progress
+  const e=k<=0?0:k>=1?1:(q=>q*q*q*(q*(q*6-15)+10))(Math.pow(k,0.86)), i=1-e;
+  camera.position.set(0,0,0).addScaledVector(enterFromPos,i*i*i).addScaledVector(enterC1,3*i*i*e).addScaledVector(enterC2,3*i*e*e).addScaledVector(_jPos,e*e*e);
+  // the gaze stays on the face, then sweeps up along the reading direction as the camera levels out
+  const s=(a,b)=>{ const x=Math.max(0,Math.min(1,(e-a)/(b-a))); return x*x*(3-2*x); };
+  _pd.position.copy(camera.position); _pd.up.copy(enterUp0).lerp(enterUp1,s(0.10,0.75)).normalize();
+  _pd.lookAt(_pv.copy(waveHit).lerp(enterAim,s(0.45,1))); _pd.updateMatrixWorld();
+  camera.quaternion.slerpQuaternions(enterFromQuat,_pd.quaternion,s(0,0.22)).slerp(_jQuat,s(0.62,1));
+  if(!REDUCED_MOTION){ const b=Math.sin(Math.PI*e); enterKick=b*b*9; camera.quaternion.multiply(enterQ.setFromAxisAngle(_v3e.set(0,0,1),-b*0.20)); } // lean into the turn, wider while fast
+  return e;
+}
+function findHit(){
+  let best=-1e9; // the strike lands on the highest relief near the middle: the nose
+  for(const m of textMeshes){ const h=m.userData.home; if(!h) continue; if(Math.abs(h.x-centerX)<spanX*0.12&&Math.abs(h.y-centerY)<spanY*0.15&&h.z>best){ best=h.z; waveHit.copy(h); } }
+}
+function startWave(t0,delay){
+  waveR=new Float32Array(textMeshes.length); let far=0;
+  textMeshes.forEach((m,i)=>{ const h=m.userData.home; waveR[i]=h?Math.hypot(h.x-waveHit.x,h.y-waveHit.y)+Math.random()*7:0; far=Math.max(far,waveR[i]); });
+  wave={t0:t0+delay,from:t0,far,delay};
+}
+const _waveA=new THREE.Color(), _waveB=new THREE.Color(), _waveC=new THREE.Color();
+function updateWave(now){
+  const W=wave; if(!W) return;
+  if(uiState!=='entering'){ wave=null; if(uiState==='exiting') for(const m of textMeshes) if(!m.userData.asm&&!m.userData.hold&&m.userData.home){ m.position.copy(m.userData.home); m.geometry=m.userData.geo; m.scale.setScalar(1); m.material.opacity=1; m.material.color.set(asmRestColor()); } return; }
+  const t=(now-W.t0)/WAVE_MS, q=Math.max(0,t), R=t<0?-1:(W.far+WAVE_W*2)*(1-Math.pow(1-Math.min(1,q),1.7)), dim=0.62*Math.min(1,(now-W.from)/Math.max(1,W.delay));
+  _waveA.set(asmRestColor()); _waveB.copy(_waveA).multiplyScalar(1-dim); if(inverted) _waveB.copy(_waveA).lerp(_waveC.set('#ffffff'),dim*0.7);
+  _waveC.set(INTRO_FLASH);
+  for(let i=0;i<textMeshes.length;i++){
+    const m=textMeshes[i], u=m.userData; if(!u.home) continue;
+    const d=R-waveR[i];
+    if(d<=0||R<0){ m.material.color.copy(_waveB); continue; } // still dark
+    if(d>=WAVE_W*2){ if(u.wv!==W){ u.wv=W; m.position.copy(u.home); m.geometry=u.geo; m.scale.setScalar(1); m.material.color.copy(_waveA); } continue; }
+    const p=d/(WAVE_W*2), a=Math.sin(Math.PI*Math.min(1,p*1.6))*(p<0.625?1:0), fade=1-0.45*waveR[i]/W.far;
+    m.position.z=u.home.z+a*9*fade; m.scale.setScalar(1+a*0.55*fade);
+    if(p<0.45){ if(Math.random()<0.25) m.geometry=glyphGeo(COVER_RAMP[1+(Math.random()*9|0)]); } else m.geometry=u.geo;
+    m.material.color.copy(p<0.2?_waveC:_waveA); if(p>=0.2&&p<0.6) m.material.color.lerpColors(_waveC,_waveA,(p-0.2)/0.4);
+  }
+  glyphsDirty=renderDirty=true;
 }
 let dockT0=0; const dockPos=new THREE.Vector3(), dockQuat=new THREE.Quaternion();
 function dock(k,i){ // touchdown of the entry dive
@@ -6380,7 +6393,7 @@ function landOn(k,i){ // make page k the current one, open at entry i of its lis
   railSet(k);
   syncInspectScene(); // the glyph inspector auto-follows the page you land on
   mobileSync(); mobileHistoryDock(k);
-  if(stopFacets&&stopFacets.scrollMode&&stopFacets.scrollFacets.length>1&&!listHintShown&&!autoTour){ listHintShown=true; setTimeout(()=>{ if(uiState==='journey') flashHint(MOBILE_UI?'Swipe up or down for the next one':'Scroll or press the arrow keys for the next one',3600); },2100); }
+  if(MOBILE_UI&&stopFacets&&stopFacets.scrollMode&&stopFacets.scrollFacets.length>1&&!listHintShown&&!autoTour){ listHintShown=true; setTimeout(()=>{ if(uiState==='journey') flashHint('Swipe up or down for the next one',3600); },2100); }
 }
 function departTo(k){
   if(uiState!=='journey') return;
@@ -6395,94 +6408,95 @@ function departTo(k){
   turnPage(k,0);
 }
 /* ===== PAGE CHANGE ===========================================================
-   Nobody moves. The visitor stays where the entry set them down: low over the portrait,
-   which lies in front of them as a landscape. The page on screen lets go, each of its
-   characters drops back to its own place in that landscape, and the next page is drawn up
-   out of it. The two side columns are not part of this: they stay legible the whole time and
-   simply slide out (any page) or back in (Welcome).
-
-   Every flight belongs to a character, not to a page: landing[] holds whatever is on its way
-   home, wherever it was when the click came. So a change can be interrupted at any moment; the
-   next click just collects the characters again from mid-air. */
-const LAND_FLY=REDUCED_MOTION?0:500, LAND_STAG=REDUCED_MOTION?0:170, LAND_REST=REDUCED_MOTION?0:40;
-const PAGE_IN_MS=REDUCED_MOTION?280:1180, PAGE_IN_FLY=REDUCED_MOTION?180:760; // the arriving page, brisker than the first assembly out of the terrain
-let morph=null, landing=[], ghostTiles=[];
+   What is on screen turns into what comes next, directly. Every visible character of the old page
+   (or list entry) becomes a character of the new one: both sets are sorted across the page and
+   paired by rank, so the text shears and pours over as one sheet instead of scattering, and a
+   wave decides who leaves first. When the new page needs more characters than the old one had,
+   some split in two; when it needs fewer, the surplus melts into its neighbours.
+   The portrait is never part of it. Characters are interchangeable, so the old page's POSES are
+   recorded (snapshotPage), everything is put back where it lives, and the new page's own characters
+   take over those poses in the same frame. A change can be interrupted at any moment: the next
+   snapshot simply reads the poses in mid-air. */
+const FLOW_PAGE={fly:560,stag:260}, FLOW_ITEM={fly:430,stag:190};
+let morph=null, ghostTiles=[]; // morph: {A:arriving facet, snap, ax:[r,u] wave direction, T:timing}, `armed` until its first frame
 function turnPage(k,i){
   if(uiState!=='journey') return;
   const now=performance.now();
   dragging=false; hidePanel(); hideHint(); mobileHideSheet(false);
   if(stopInfoMode!=='assemble'){ landOn(k,0); return; }
-  const snap=snapshotPage();
   // hold the exact current gaze (drag-look, zoom, breathing) and ease it onto the station
   dockT0=now; dockPos.copy(camera.position); dockQuat.copy(camera.quaternion);
-  morph=null; landing=[]; disassemble(true); terrainHome(); // the new page is always dealt from a complete portrait
-  landOn(k,i);
-  slideSideNav(k!==STATION_IDX,now);
-  startMorph(snap,now);
+  landOn(k,i); // assembleStop records the old page and arms the morph
+  if(morph) morph.ax=PORTFOLIO_ORDER.includes(STOPS[k].id)?[-1,0]:[1,0]; // the wave starts at the column that was clicked
+  slideSideNav(k!==STATION_IDX,performance.now());
 }
-function snapshotPage(){ // every terrain character that is not at rest, and where it is right now
+function snapshotPage(){ // the pose of every character on screen, right now
+  if(morph&&morph.armed) return morph.snap; // two changes within one frame: nothing has moved yet
   const hidden=new Set(), out=[];
   for(const F of (stopFacets?stopFacets.facets:[]).concat(asmRetired)) if(F.state==='hold')
     for(const it of F.items) if(it.dev&&!it.gh&&!it.caseHidden) hidden.add(it.m); // under a developed photo or video: comes back as a character
+  const add=(m,o)=>{ const c=m.material.color; out.push({x:m.position.x,y:m.position.y,z:m.position.z,s:m.scale.x,o,geo:m.geometry,r:c.r,g:c.g,b:c.b}); };
   for(const m of textMeshes){
-    const h=m.userData.home, c=m.material.color, o=m.visible?m.material.opacity:0; if(!h) continue;
-    if(o>0.97&&m.position.distanceToSquared(h)<1e-4) continue; // part of the landscape already
-    out.push({m,x:m.position.x,y:m.position.y,z:m.position.z,s:m.scale.x,o:o<0.04&&hidden.has(m)?0.9:o,geo:m.geometry,r:c.r,g:c.g,b:c.b});
+    const h=m.userData.home, o=m.visible?m.material.opacity:0; if(!h) continue;
+    if(o>0.97&&m.position.distanceToSquared(h)<1e-4) continue; // part of the portrait
+    if(o>0.04) add(m,o); else if(hidden.has(m)) add(m,0.9);
   }
-  // the typed greeting has characters of its own: unseen ones waiting inside the page take their places
-  if(welcome.typeTitle){ const spare=out.filter(s=>s.o<0.04); let i=0;
-    for(const r of welcome.typeTitle.cells){ const s=spare[i++], c=r.m.material.color; if(!s) break; if(!r.m.visible) continue;
-      Object.assign(s,{x:r.m.position.x,y:r.m.position.y,z:r.m.position.z,s:r.m.scale.x,o:r.m.material.opacity,geo:r.m.geometry,r:c.r,g:c.g,b:c.b}); } }
+  if(welcome.typeTitle) for(const r of welcome.typeTitle.cells) if(r.m.visible) add(r.m,r.m.material.opacity); // the typed greeting has characters of its own
   for(const F of (stopFacets?stopFacets.facets:[])) if(F.tiles){ // developed images fade while their characters leave
     for(const t of F.tiles) if(t.visible) ghostTiles.push(t); else { scene.remove(t); t.geometry.dispose(); t.material.dispose(); }
     F.tiles=null;
   }
   return out;
 }
-function startMorph(snap,now){
-  const S=stopFacets; if(!S||!textMeshes.length) return;
-  morph={phase:'land',t0:now,A:S.scrollMode?S.scrollFacets[S.scrollIndex]:S.facets[0]};
-  glyphsDirty=true; renderDirty=true;
-  if(REDUCED_MOTION){ updateMorph(now); return; } // no flight: the page simply builds
-  const U=morph.A.up, D=morph.A.dir;
-  for(const s of snap){
-    const m=s.m, h=m.userData.home;
-    s.k=m.material.color.r; s.kg=m.material.color.g; s.kb=m.material.color.b; // its colour at rest (terrainHome just set it)
-    const a=1.2+Math.random()*2.2, w=(Math.random()-0.5)*2.4; // a low arc: it drops, it does not explode
-    s.cx=(s.x+h.x)/2+U.x*a+D.y*w; s.cy=(s.y+h.y)/2+U.y*a-D.x*w; s.cz=(s.z+h.z)/2+U.z*a;
-    s.d=Math.random()*LAND_STAG; s.t0=now; s.sw=false;
-    m.position.set(s.x,s.y,s.z); m.scale.setScalar(Math.max(0.05,s.s)); m.geometry=s.geo;
-    m.material.color.setRGB(s.r,s.g,s.b); m.material.opacity=s.o; m.visible=s.o>0.01;
-  }
-  landing=snap;
+function armMorph(snap,A,ax,T){ morph={A,snap,ax:ax||[1,0],T:T||FLOW_PAGE,armed:true}; glyphsDirty=renderDirty=true; }
+function flowOrder(list,r,u){ // across the page in narrow strips, top to bottom within each: neighbours stay neighbours
+  const n=list.length, strips=Math.max(1,Math.min(36,Math.round(Math.sqrt(n)*0.8)));
+  const ix=list.map((_,i)=>i).sort((a,b)=>r[a]-r[b]), out=[];
+  for(let s=0;s<strips;s++) out.push(...ix.slice(Math.floor(s*n/strips),Math.floor((s+1)*n/strips)).sort((a,b)=>u[b]-u[a]));
+  return out;
 }
-function updateLanding(now){
-  if(!landing.length) return;
-  glyphsDirty=true; renderDirty=true;
-  landing=landing.filter(s=>{
-    const m=s.m, h=m.userData.home, p=Math.min(1,(now-s.t0-s.d)/LAND_FLY); if(p<=0) return true;
-    const e=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2, k=1-e, a=k*k, b=2*k*e, c=e*e;
-    m.position.set(a*s.x+b*s.cx+c*h.x,a*s.y+b*s.cy+c*h.y,a*s.z+b*s.cz+c*h.z);
-    m.scale.setScalar(Math.max(0.05,s.s+(1-s.s)*e));
-    m.material.opacity=s.o+(1-s.o)*Math.min(1,p*1.6); m.visible=true;
-    m.material.color.setRGB(s.r+(s.k-s.r)*e,s.g+(s.kg-s.g)*e,s.b+(s.kb-s.b)*e);
-    if(!s.sw&&p>=0.5){ m.geometry=m.userData.geo; s.sw=true; }
-    return p<1;
-  });
+function flowIn(F,snap,ax,T,now){
+  const P=F.anchor, R=F.right, U=F.up, D=F.dir;
+  const rOf=p=>(p.x-P.x)*R.x+(p.y-P.y)*R.y+(p.z-P.z)*R.z, uOf=p=>(p.x-P.x)*U.x+(p.y-P.y)*U.y+(p.z-P.z)*U.z;
+  const tg=[];
+  for(const it of F.items){ const m=it.m; m.userData.hold=null; it.handed=false; it.sc=false;
+    if(it.gh||(it.pg&&F.eIdx!==F.pdfEntry)||it.caseHidden){ // has nothing to show yet: waits in place, unseen
+      m.geometry=it.geoA; m.position.copy(it.to); m.scale.setScalar(it.s1); m.material.opacity=0; m.visible=false; setImgColor(m.material.color,it.L);
+      m.userData.asm=true; m.userData.asmL=it.L; it.d=-1e7; it.swapped=it.done=true;
+    } else tg.push(it); }
+  const sr=snap.map(rOf), su=snap.map(uOf), tr=tg.map(it=>rOf(it.to)), tu=tg.map(it=>uOf(it.to));
+  const so=flowOrder(snap,sr,su), to=flowOrder(tg,tr,tu), ns=so.length, nt=to.length;
+  const w=tr.map((r,i)=>r*ax[0]+tu[i]*ax[1]), w0=w.reduce((a,b)=>Math.min(a,b),1e9), w1=w.reduce((a,b)=>Math.max(a,b),-1e9), span=Math.max(1e-6,w1-w0);
+  const pose=(m,s,o)=>{ m.position.set(s.x,s.y,s.z); m.scale.setScalar(Math.max(0.05,s.s)); m.geometry=s.geo; m.material.color.setRGB(s.r,s.g,s.b); m.material.opacity=o; m.visible=o>0.01; };
+  const bend=(from,t,amt)=>{ // towards the visitor and a little sideways, the same way for all: a sheet turning over
+    const c=new THREE.Vector3().lerpVectors(from,t,0.5), dr=rOf(t)-rOf(from), du=uOf(t)-uOf(from), len=Math.hypot(dr,du);
+    return c.addScaledVector(D,-(0.8+len*0.16)*amt).addScaledVector(R,-du*0.20*amt+(Math.random()-0.5)*0.5).addScaledVector(U,dr*0.20*amt+(Math.random()-0.5)*0.5); };
+  const used=new Uint8Array(ns);
+  F.flyMs=T.fly; F.swirl=false; F.state='in'; F.t0=now; F.pT0=0; F.pOn=false; F.pDone=false;
+  to.forEach((ti,j)=>{ const it=tg[ti], m=it.m, si=so[Math.min(ns-1,Math.floor((j+0.5)*ns/nt))], s=snap[si], twin=used[si]; used[si]=1;
+    pose(m,s,twin?0:s.o); m.visible=true; // a twin fades in as it parts from its original
+    it.from=m.position.clone(); it.s0=m.scale.x; it.ctrl=bend(it.from,it.to,1);
+    it.d=(w[ti]-w0)/span*T.stag+Math.random()*45; it.swapped=false; it.done=false; it.sc=Math.random()<0.45; });
+  const rest=[]; so.forEach((si,j)=>{ if(!used[si]) rest.push([snap[si],to[Math.min(nt-1,Math.floor((j+0.5)*nt/ns))]]); });
+  let c=0;
+  for(const ex of F.extras){ const m=ex.m, q=rest[c]; m.userData.hold=F; ex.mode='in';
+    if(q&&nt){ c++; const t=tg[q[1]]; pose(m,q[0],q[0].o);
+      ex.from=m.position.clone(); ex.s0=m.scale.x; ex.to=t.to; ex.ctrl=bend(ex.from,t.to,1); ex.st=now+t.d*0.8; ex.done=false; ex.swapped=true; }
+    else { ex.to=F.items.length?F.items[0].to:ex.home; ex.done=ex.swapped=true; m.material.opacity=0; m.visible=false; } } // the portrait inside the view steps aside unseen
 }
 function updateMorph(now){
   for(let i=ghostTiles.length-1;i>=0;i--){ const g=ghostTiles[i]; g.material.opacity-=0.09; renderDirty=true;
     if(g.material.opacity<=0){ scene.remove(g); g.geometry.dispose(); g.material.dispose(); ghostTiles.splice(i,1); } }
-  updateLanding(now);
   const M=morph, S=stopFacets; if(!M) return;
-  if(!S||!S.facets.includes(M.A)){ morph=null; return; } // page rebuilt underneath (resize, theme, exit)
-  if(M.phase==='page'){ if(now-M.t0>PAGE_IN_MS) morph=null; return; }
-  if(now-M.t0<LAND_FLY+LAND_STAG+LAND_REST||landing.length) return;
-  if(REDUCED_MOTION){
+  if(!S||!S.facets.includes(M.A)){ morph=null; return; } // page rebuilt underneath (theme, exit)
+  if(!M.armed){ if(M.A.state!=='in') morph=null; return; }
+  M.armed=false; M.A.flowed=true; const snap=M.snap; M.snap=null; // the clock starts here, after the build, so no part of the motion is skipped
+  if(REDUCED_MOTION||snap.length<12){
     for(const it of M.A.items){ it.m.position.copy(it.to); it.m.material.opacity=0; it.m.scale.setScalar(it.s1); }
     for(const ex of M.A.extras){ ex.mode='in'; ex.done=true; ex.m.userData.hold=M.A; ex.m.visible=false; ex.m.material.opacity=0; ex.to=M.A.items[0].to; }
+    facetIn(M.A,now); return;
   }
-  facetIn(M.A,now,true); M.phase='page'; M.t0=now;
+  flowIn(M.A,snap,M.ax,M.T,now);
 }
 function beginExit(){
   if(uiState==='overview'||uiState==='exiting') return;
@@ -6502,7 +6516,7 @@ function beginExit(){
    Its glyphs are its own (acquireGlyph), never borrowed from the portrait. Where the view has
    no room beside the face (portrait phones) the plain DOM button is used instead; elsewhere that
    button stays, unseen, as the keyboard and screen-reader twin. */
-const ENTER_PW=1.8, ENTER_PH=2, ENTER_KEY_MS=95, ENTER_OUT_MS=560, ENTER_TICK=42, ENTER_FLAKES=8; // pixel size (3 x 2 characters); step of the idle motion
+const ENTER_PW=1.8, ENTER_PH=2, ENTER_KEY_MS=95, ENTER_OUT_MS=640, ENTER_TICK=42, ENTER_FLAKES=8; // pixel size (3 x 2 characters); step of the idle motion
 const enter3D={its:null,flakes:null,state:'off',t0:0,hov:0,hot:false,kbd:false,k:1,cx:0,cy:0,w:0,h:0,tick:0,flash:0,ready:null,fits:null};
 function enterCells(){ // the line as cells: {x,y,z} in world units from its centre
   const art=[['>',['#...','.#..','..#.','...#','..#.','.#..','#...']],['',['..']]].concat([...'ENTER'].map(c=>[c,stGlyph(c)]),[['_',['###','###','###','###','###','###','###']]]);
@@ -6539,7 +6553,7 @@ function enterDrop(){ const E=enter3D; if(E.its) for(const it of E.its.concat(E.
 const _enterC=new THREE.Color(), _enterD=new THREE.Color();
 function updateEnter3D(now,dt){
   const E=enter3D, ready=uiState==='overview'&&!introRunning();
-  if(ready!==E.ready){ E.ready=ready; syncEnterButton(); }
+  if(ready!==E.ready){ E.ready=ready; syncEnterButton(); if(ready) warmPages(); }
   syncVisits();
   if(ready&&(E.state==='off'||E.state==='out')&&!autoTour){ if(E.state==='out') enterDrop(); if(E.fits!==false) enterShow(now); syncEnterButton(); }
   else if(uiState!=='overview'&&(E.state==='in'||E.state==='on')){ E.state='out'; E.t0=now; }
@@ -6559,8 +6573,11 @@ function updateEnter3D(now,dt){
     if(cursor){ if(typed<keys-1) x-=(keys-2-Math.max(0,typed))*6*ENTER_PW*k; o=blink?0.55+0.45*E.hov:0; if(T<120&&E.state==='in') o=0; }
     else if(typed<c.key) o=0;
     if(E.state==='out'){ // into the face
-      const p=Math.max(0,Math.min(1,(T-it.b*170)/(ENTER_OUT_MS-170))), e=p*p*(3-2*p);
-      x+=(it.sink.x-x)*e; y+=(it.sink.y-y)*e; z+=(it.sink.z-z)*e+Math.sin(Math.PI*e)*8; o*=1-e*0.8;
+      const p=Math.max(0,Math.min(1,(T-(0.5-c.x/E.w)*210-it.b*50)/(ENTER_OUT_MS-260))), e=p*p*p, q=1-e; // nearest letters first, faster and faster
+      const nx=E.cx+E.w*k*0.5+6, ny=E.cy+c.y*k*0.12+8, tight=2*q*e;
+      x=q*q*x+tight*nx+e*e*waveHit.x; y=q*q*y+tight*ny+e*e*waveHit.y; z=q*q*z+tight*(midZ+16)+e*e*waveHit.z;
+      s*=1+0.35*Math.sin(Math.PI*p); if(p>=1) o=0; if(p>0&&Math.random()<0.3) m.geometry=glyphGeo('01#%*+='[(Math.random()*7)|0]);
+      if(p>0) E.hov=1;
     }
     m.position.set(x,y,z); m.scale.setScalar(s); m.material.color.lerpColors(lo,hi,cursor?1:E.hov); m.material.opacity=o; m.visible=o>0.01;
   }
@@ -6581,6 +6598,14 @@ function updateEnter3D(now,dt){
   }
   if(E.state==='in'&&typed>=keys) { E.state='on'; E.t0=now; E.dirty=true; }
   else if(E.state==='out'&&!busy) enterDrop();
+}
+let pagesWarm=false;
+function warmPages(){ // compile what the pages are drawn with now, while nothing moves, not in the last metres of the dive
+  if(pagesWarm||!rawMode) return; pagesWarm=true;
+  const fog=scene.fog, tone=renderer.toneMapping, s=bloom.strength;
+  scene.fog=sceneFog; renderer.toneMapping=THREE.ACESFilmicToneMapping; bloom.strength=Math.max(s,0.01);
+  composer.render(); // the frame that follows paints the plain portrait over this one before it is ever shown
+  scene.fog=fog; renderer.toneMapping=tone; bloom.strength=s; renderDirty=true;
 }
 const _enterRay=new THREE.Raycaster(), _enterPlane=new THREE.Plane(), _enterHit=new THREE.Vector3();
 function enterHit(cx,cy){ // pointer on the word?
@@ -6889,10 +6914,7 @@ addEventListener('wheel',e=>{
     return;
   }
   if(uiState!=='journey'||performance.now()<dockCool) return;
-  const group=sideScrollHit(e.clientX,e.clientY);
-  if(group){ sideScrollBy(group,(e.deltaMode===1?e.deltaY*32:e.deltaY)*WELCOME_SCROLL_WHEEL*2); return; }
-  if(stopFacets&&stopFacets.scrollMode&&!autoTour){ wheelStep(e); return; } // a list page: down is the next entry
-  if(stopInfoMode==='assemble'&&!autoTour){ // Welcome and Contact have nothing to step through: the wheel zooms;
+  if(stopInfoMode==='assemble'&&!autoTour){ // the wheel zooms, on every page;
     // auto tour keeps wheel travel because the wheel is its only input by design
     dockZoomT=Math.max(1,Math.min(DOCK_ZOOM_MAX,dockZoomT*Math.exp(-e.deltaY*0.0011)));
     return;
@@ -6901,21 +6923,7 @@ addEventListener('wheel',e=>{
   if(depart>=1) departTo(dockIdx+1);
   else if(depart<=-1) departTo(dockIdx-1);
 },{passive:true});
-/* One notch or one swipe is one entry. Trackpads keep sending events long after the fingers have
-   left, so after a step the wheel has to fall silent (or clearly speed up again) before the next. */
-let wheelSum=0, wheelT=0, wheelLock=0, wheelPeak=0;
-function wheelStep(e){
-  const now=performance.now(), d=e.deltaMode===1?e.deltaY*32:e.deltaY, a=Math.abs(d), quiet=now-wheelT>170;
-  wheelT=now; if(quiet){ wheelSum=0; wheelPeak=0; }
-  if(now<wheelLock){ wheelPeak=Math.max(wheelPeak*0.9,a); return; }
-  if(!quiet&&wheelPeak>0&&a<=wheelPeak*1.15){ wheelPeak=Math.max(a,wheelPeak*0.97); return; } // still the same fling, dying out
-  wheelSum=Math.sign(d)===Math.sign(wheelSum)?wheelSum+d:d;
-  if(Math.abs(wheelSum)<45) return;
-  const S=stopFacets, dir=wheelSum>0?1:-1, i=S.scrollIndex+dir; wheelSum=0; wheelPeak=a; wheelLock=now+TL_MS*0.75;
-  if(i>=0&&i<S.scrollFacets.length) timelineTo(i);
-  else { bounceT=now; bounceDir=dir; }
-}
-let dragging=false,lastY=0,lastX=0,downX=0,downY=0,welcomeScrollDrag=null,welcomeScrollPointer=-1;
+let dragging=false,lastY=0,lastX=0,downX=0,downY=0;
 const mobilePointers=new Map();
 let mobileMainPointer=-1,mobilePinchDist=0,mobilePinchZoom=1,mobileDragYaw=0,mobileDragPitch=0,mobilePinchActive=false;
 addEventListener('pointerdown',e=>{
@@ -6928,17 +6936,11 @@ addEventListener('pointerdown',e=>{
     if(mobilePointers.size>=2){
       const p=[...mobilePointers.values()]; mobilePinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;
       mobilePinchZoom=dockZoomT; mobilePinchActive=true; dragging=false; resetDockLook();
-      welcomeScrollDrag=null; welcomeScrollPointer=-1; renderer.domElement.style.cursor=''; return;
+      renderer.domElement.style.cursor=''; return;
     }
     mobileMainPointer=e.pointerId; mobileDragYaw=freeYawT; mobileDragPitch=freePitchT;
   }
   if(uiState==='journey'){
-    const bar=stopInfoMode==='assemble'?sideBarHit(e.clientX,e.clientY):null;
-    if(bar){
-      welcomeScrollDrag=bar.group; welcomeScrollPointer=e.pointerId; sideScrollTo(bar.group,bar.p);
-      if(e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId);
-      renderer.domElement.style.cursor='grabbing'; return;
-    }
     dragging=true; lastX=downX=e.clientX; lastY=downY=e.clientY;
     dockLookStartYaw=dockLookOrigin(dockLookYawT,DOCK_LOOK_YAW);
     dockLookStartPitch=dockLookOrigin(dockLookPitchT,DOCK_LOOK_PITCH);
@@ -6954,10 +6956,6 @@ addEventListener('pointerup',e=>{
       dragging=false;
       return;
     }
-  }
-  if(welcomeScrollDrag){
-    if(e.target&&e.target.releasePointerCapture&&welcomeScrollPointer>=0&&(!e.target.hasPointerCapture||e.target.hasPointerCapture(welcomeScrollPointer))) e.target.releasePointerCapture(welcomeScrollPointer);
-    welcomeScrollDrag=null; welcomeScrollPointer=-1; renderer.domElement.style.cursor=''; return;
   }
   // a press that never really moved is a CLICK: fire whichever button is under the pointer
   const dragDistance=Math.hypot(e.clientX-downX,e.clientY-downY), tapLimit=MOBILE_UI?14:6;
@@ -6990,7 +6988,7 @@ addEventListener('pointerup',e=>{
         if(/^mailto:/.test(hit.b.data)) location.href=hit.b.data;
         else window.open(hit.b.data,'_blank','noopener');
       }
-      else if(hit.b.nav!==undefined) departTo(hit.b.data); // welcome section list: fly to that stop
+      else if(hit.b.nav!==undefined) sideRowClick(hit.b.data); // a page, or a list to unfold
     }
     if(MOBILE_UI&&welcome.active){ welcomeCalTip(e.clientX,e.clientY); setTimeout(hideCalTip,2400); }
   } else if(MOBILE_UI&&dragging&&e.pointerType==='touch'&&dragDistance>52){
@@ -7016,7 +7014,7 @@ addEventListener('pointerup',e=>{
 });
 function mobileCancelPointers(){
   resetDockLook();
-  dragging=false; welcomeScrollDrag=null; welcomeScrollPointer=-1; mobilePointers.clear();
+  dragging=false; mobilePointers.clear();
   mobilePinchActive=false; mobileMainPointer=-1; renderer.domElement.style.cursor='';
   inspect.dragging=false; inspect.boxOn=false; inspectBox.style.display='none';
 }
@@ -7033,16 +7031,10 @@ addEventListener('pointermove',e=>{
     if(e.pointerId!==mobileMainPointer) return;
   }
   if(inspectActive()){ if(inspect.dragging) inspectMove(e); return; } // inspector owns the drag while it's on
-  if(welcomeScrollDrag){
-    const bar=sideBarHit(e.clientX,e.clientY,welcomeScrollDrag);
-    if(bar) sideScrollTo(bar.group,bar.p);
-    renderer.domElement.style.cursor='grabbing'; return;
-  }
   if(uiState==='journey'&&stopInfoMode==='assemble'&&stopFacets){
     const hit=dragging?null:facetButtonHit(e.clientX,e.clientY); // hover: pin the button bright + pointer cursor
-    const barHit=!dragging?sideBarHit(e.clientX,e.clientY):null;
     for(const F of pageFacets()) for(const b of F.btns) b.hover=!!(hit&&hit.b===b)||!!b.kf;
-    renderer.domElement.style.cursor=(hit||barHit)?'pointer':'';
+    renderer.domElement.style.cursor=hit?'pointer':'';
     if(welcome.active){ if(dragging) hideCalTip(); else welcomeCalTip(e.clientX,e.clientY); } // calendar hover tooltip
   }
   if(!dragging) return;
@@ -7139,12 +7131,10 @@ function frame(){
   } else if(uiState==='entering'){
     let k=(now-enterT0)/(enterDur*1000), done=false;
     if(k>=1){ k=1; done=true; }
-    const ek=easeInOut(k);
-    stationPose(_jPos,_jQuat);
-    camera.position.lerpVectors(enterFromPos,_jPos,ek);
-    camera.quaternion.slerpQuaternions(enterFromQuat,_jQuat,ek);
+    if(k>0.88) done=true; // practically still: the page starts here and the docked pose takes up the last hair
+    stationPose(_jPos,_jQuat); const ek=enterPose(k);
     journeyT=journeyFrom+(1-journeyFrom)*ek; // FOV/bloom ride the same dolly curve → seamless
-    if(done){ uiState='journey'; camera.up.set(0,0,1); syncButtons(); dock(enterToIdx,enterEntry); }
+    if(done){ enterKick=0; uiState='journey'; arriveT=now; camera.up.set(0,0,1); syncButtons(); dock(enterToIdx,enterEntry); }
   } else if(uiState==='exiting'){
     let k=(now-exitT0)/(exitDur*1000), done=false;
     if(k>=1){ k=1; done=true; }
@@ -7159,7 +7149,7 @@ function frame(){
       const raw=document.getElementById('toggleRaw'); if(raw) raw.checked=true; applyRaw(true);
     }
     if(done){ camera.up.set(0,1,0); controls.target.copy(faceCenter); controls.enabled=true; controls.update(); uiState='overview';
-      landing=[]; disassemble(true); dropSideNav(); terrainHome();
+      disassemble(true); dropSideNav(); terrainHome();
       if(!rawMode){ const raw=document.getElementById('toggleRaw'); if(raw) raw.checked=true; applyRaw(true); }
       syncButtons(); mobileSync(); }
   } else { /* journey: always read from the station, whichever page is up */
@@ -7173,7 +7163,7 @@ function frame(){
       // arrival blend (v41): ease from the exact touchdown pose into the docked pose math,
       // so the flight's damped-follow residual, the mouse sway and the breathing all fade
       // in — nothing cuts over at flight end
-      const dr=easeInOut(Math.min(1,(now-dockT0)/DOCK_BLEND_MS));
+      const dq=Math.min(1,(now-dockT0)/DOCK_BLEND_MS), dr=now-arriveT<2500?1-Math.pow(1-dq,3):easeInOut(dq); // arriving: carry on the dive's own slowing-down
       camera.position.lerpVectors(dockPos,_jPos,dr);
       if(autoTour) tourLook(now); // guided mode: the gaze tours the facets by itself
       if(stopInfoMode==='assemble'&&stopFacets){
@@ -7193,7 +7183,7 @@ function frame(){
         _pd.position.copy(camera.position); _pd.up.set(0,0,1);
         _pd.lookAt(_pv.copy(camera.position).add(_fwd)); _pd.updateMatrixWorld();
         camera.quaternion.slerpQuaternions(dockQuat,_pd.quaternion,dr);
-        if(!morph||morph.phase!=='land') facetGaze(cy,cp,dt); // facets fire as they enter the gaze, release as it leaves
+        if(!morph||!morph.armed) facetGaze(cy,cp,dt); // facets fire as they enter the gaze, release as it leaves
       } else {
         lookX+=((cursorSway?-lookTX*LOOK_YAW:0)-lookX)*Math.min(1,dt*3.4); // classic clamped mouse-look (eases to centre when sway is off)
         lookY+=((cursorSway?-lookTY*LOOK_PITCH:0)-lookY)*Math.min(1,dt*3.4);
@@ -7218,7 +7208,7 @@ function frame(){
      departure/exit, so the ease-out rides the same frames as the flight. */
   dockZoom+=(dockZoomT-dockZoom)*Math.min(1,dt*7);
   if(Math.abs(dockZoom-dockZoomT)<1e-4) dockZoom=dockZoomT; // settle exactly (idle-skip needs a stable FOV)
-  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; camera.updateProjectionMatrix();
+  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT+(uiState==='entering'?enterKick:0))/dockZoom; camera.updateProjectionMatrix();
   bloom.strength=baseBloom.strength*(1-journeyT)*(processingAuto?Math.max(0,journeyT):processingBlend);
   bloom.radius=baseBloom.radius*(1-journeyT);
   bloom.threshold=baseBloom.threshold*(1-journeyT);
@@ -7241,7 +7231,8 @@ function frame(){
   if(vignetteEl) vignetteEl.style.opacity=String(processingBlend);
 
   updateEnter3D(now,dt);  // the word beside the face (overview only)
-  updateMorph(now);       // page change: old page -> landscape, then the new page's facets take over
+  updateWave(now);        // the ring of light through the face on the way in
+  updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   if(MOBILE_UI) mobileSyncPicks();
   updateContactForm();    // embedded contact inputs ride the final camera pose (no-op elsewhere)
@@ -7289,7 +7280,6 @@ const DEV_TIPS={
   welWaveSelect:'Changes the figure\'s greeting motion.', welCalSelect:'Changes how the GitHub contribution calendar is drawn and developed.',
   welTitleSelect:'Chooses a first-visit typewriter greeting or terrain assembly on every visit.', welBannerSelect:'Chooses how live commit statistics form beneath the calendar.',
   welHeadingSelect:'Chooses alignment and typography for the two Welcome column headings.',
-  welScrollSelect:'Chooses the ASCII scrollbar design for About me and Portfolio.',
   welSize:'Scales the complete Welcome composition inside the camera view.',
   welHalo:'Adds breathing room to the Welcome clearing around its content.', toggleInspect:'Colour-codes terrain glyphs by their assembly role.',
   inspectScene:'Selects which stop the glyph inspector is auditing.', inspectRole:'Shows only one assembly role in the inspector.', inspectHard:'Controls what fraction of a marquee selection is affected.'
@@ -7406,11 +7396,6 @@ welBannerSelect.addEventListener('change',()=>{
   welcomeBannerStyle=welBannerSelect.value; localStorage.setItem('pf_welcome_banner',welcomeBannerStyle);
   if(welcome.active&&welcome.banner){ restoreBannerGlyphs(); welcome.banner=null; }
 });
-const welScrollSelect=document.getElementById('welScrollSelect');
-welScrollSelect.value=welcomeScrollStyle;
-welScrollSelect.addEventListener('change',()=>{
-  welcomeScrollStyle=welScrollSelect.value; localStorage.setItem('pf_welcome_scroll',welcomeScrollStyle); reassembleWelcome();
-});
 const welHeadingSelect=document.getElementById('welHeadingSelect');
 welHeadingSelect.value=welcomeHeadingStyle;
 welHeadingSelect.addEventListener('change',()=>{
@@ -7496,14 +7481,13 @@ const CTRL_DEF={
   arrowSelect:['select','stream'],
   asmAdv:['range',0.60],
   welFigSelect:['select','scene'], welWaveSelect:['select','friendly'], welCalSelect:['select',WELCOME_CAL_DEFAULT], welSize:['range',1.12], welHalo:['range',0.05],
-  welTitleSelect:['select','type'], welBannerSelect:['select','burst'], welHeadingSelect:['select','bracket-center'],
-  welScrollSelect:['select','brackets']
+  welTitleSelect:['select','type'], welBannerSelect:['select','burst'], welHeadingSelect:['select','bracket-center']
 };
 const SECT_CTRLS={
   render:['bloomStrength','bloomRadius','bloomThreshold','fov','fogNear','fogFar','toggleVignette','toggleFullscreen','toggleInvert','toggleRaw','uiFontSelect'],
   journey:['jHeight','introSelect','stopInfoSelect','coverSpeed','toggleAutoTour','toggleCursorSway','toggleAbsorbView','timelineNavSelect','arrowSelect'],
   text:['asmAdv'],
-  welcome:['welFigSelect','welWaveSelect','welCalSelect','welTitleSelect','welBannerSelect','welHeadingSelect','welScrollSelect','welSize','welHalo']
+  welcome:['welFigSelect','welWaveSelect','welCalSelect','welTitleSelect','welBannerSelect','welHeadingSelect','welSize','welHalo']
 };
 const ALL_CTRLS=[].concat(SECT_CTRLS.render,SECT_CTRLS.journey,SECT_CTRLS.text,SECT_CTRLS.welcome);
 function ctrlGet(id){ const el=document.getElementById(id), k=CTRL_DEF[id][0]; return k==='check'?el.checked : k==='range'?parseFloat(el.value) : el.value; }
@@ -7645,7 +7629,7 @@ function genRun(){
   if(!FONT){ genEl('genCount').textContent='loading font…'; return; }
   if(!genImage){ genDrop.classList.add('over'); genDrop.textContent='Choose an image first'; return; }
   introActive=false; introCamActive=false; if(progActive){ progActive=false; progCleanup(); } // stop any running intro
-  landing=[]; disassemble(true); dropSideNav(); terrainHome(); morph=null; // and return any assembled page to the relief
+  disassemble(true); dropSideNav(); terrainHome(); morph=null; // and return any assembled page to the relief
   revealPortraitInstant(); // settle mid-animation glyphs so genRestore brings back the full portrait, not a frozen partial reveal
   uiState='overview'; depart=0; dockZoom=dockZoomT=1; hidePanel(); hideHint(); syncButtons(); mobileSync();
   controls.enabled=true; controls.target.copy(faceCenter); controls.update();

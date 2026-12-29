@@ -116,7 +116,7 @@ preference can no longer make a fresh roam view processed.
 
 Roam-to-journey travel now stays completely Raw. `dock()` clears the Raw control and calls `beginProcessingFade()` only at touchdown; `processingBlend` then uses its own 900 ms eased clock while the stop assembles. This avoids making the processed portrait appear abruptly during the visible descent while preserving processed typography and imagery throughout journey mode. The exit blend remains tied to `journeyT` before exact Raw restoration.
 
-All tile-development effects share **Image develop speed** (`coverSpeed`, factory **1.5x**, range 0.5x-3x). `photoStagger()` and `photoTileMs()` scale the base 550/260 ms timings for cover photos, GitHub calendar development, video stills, and both halves of the chess reveal. `PHOTO_DELAY` remains a fixed reading pause; the control changes the reveal itself, not when it begins.
+All tile-development effects share **Image develop speed** (`coverSpeed`, factory **1.5x**, range 0.5x-3x). `photoStagger()` and `photoTileMs()` scale the base 330/210 ms timings for cover photos, GitHub calendar development, video stills, and both halves of the chess reveal. `PHOTO_DELAY` remains a fixed reading pause; the control changes the reveal itself, not when it begins.
 
 ## v73: eased Raw-to-journey processing
 

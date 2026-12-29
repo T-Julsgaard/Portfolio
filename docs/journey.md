@@ -2,35 +2,49 @@
 
 Deep reference for the camera journey over the portrait-as-terrain. Read this before touching the path, docking/departing, flight styles, the auto tour, or the fullscreen toggle.
 
-## 2026-12-29: one station, pages built out of the landscape
+## 2026-12-29: one station, pages that turn into each other
 
 This supersedes every description of flights, travel styles, stop-to-stop poses and the visible
 rail below. The Catmull-Rom path remains only to compute one safe camera pose.
 
 - **Station.** `stationPose()` (the Welcome stop's pose, `stationS` on the path, looking down across
   the portrait) is where every page is read from. The camera never leaves it between pages.
-- **Page change.** `departTo(k)` / `openEntry(k,i)` / `goHome()` all call `turnPage(k,i)`:
-  `snapshotPage()` records every character that is not at rest, `disassemble(true)` + `terrainHome()`
-  put the portrait back, `landOn()` builds the new page's facets, and `startMorph()` drops the old
-  characters home in low arcs (`updateLanding`, `LAND_FLY` 500 ms + `LAND_STAG` 170 ms). Then
-  `facetIn()` builds the new page from the landscape (`PAGE_IN_MS`).
-- **Do not show the face between pages.** A version that gathered all glyphs into an upright face on
-  every change was tried and rejected by the user: the portrait stays lying down as a landscape.
-- **Interrupting is safe.** A click mid-change snapshots whatever is in the air; `assembleStop`,
-  exit and `beginIntro` clear `landing`; reaching the overview always ends in `terrainHome()`.
+- **Page change.** `departTo(k)` / `openEntry(k,i)` / `goHome()` all call `turnPage(k,i)`. The old page
+  turns straight into the new one: `assembleStop()` first takes `snapshotPage()` (the pose of every
+  character on screen), puts the portrait back, deals the new facets and arms `morph`; on the next frame
+  `flowIn()` puts the new page's own characters into the old poses and flies them to their places. Both
+  sets are ordered across the page and paired by rank (`flowOrder`), a wave runs away from the column
+  that was clicked, missing characters split off from a neighbour (a "twin", which must be `visible`
+  with opacity 0 at the start) and surplus ones melt into theirs. `FLOW_PAGE`: 560 ms flight + 260 ms wave.
+- **Entry change.** `timelineTo(i)` uses the same hand-over (`FLOW_ITEM`: 430 + 190 ms), the wave running
+  down or up the page. It can be interrupted at any time; there is no busy lock.
+- **Show neither the face nor the landscape between pages.** Both were tried and rejected by the user.
+  Terrain inside the view is parked unseen in the new facet's `extras`, and the commit banner's reserved
+  glyphs wait at their place (`F.flowed`); without that a patch of face shows on the way to Welcome.
+- **Interrupting is safe.** The next snapshot reads poses in mid-air. Reaching the overview always ends
+  in `terrainHome()`.
 - **Homes are recorded once** (`userData.home` / `userData.geo`, set in `finishBuild`) and read through
   `homeOf()`. Copying homes from current positions made wrong homes permanent.
-- **Reduced motion** skips the landing and builds the page directly.
+- **Reduced motion** skips the flight and the wave: the page simply builds.
 - **Entering** is gated by `introRunning()`: the face must finish drawing first (click, key and touch).
   `introBegun` covers phones, which build the portrait over several frames after the font arrives.
 
 ### Getting around
-- **Wheel** on a list page steps one entry per notch or swipe (`wheelStep`), stops at both ends and
-  ignores the tail of a trackpad fling. Over a column whose list overflows it scrolls that list.
-  Welcome and Contact keep the wheel zoom. Arrow keys and vertical swipes step entries too.
+- **Wheel** zooms on every page (`dockZoomT`) and never changes page or entry; the user asked for this
+  twice. Entries change by clicking them in the column, with the arrow keys, or by a vertical swipe.
 - **Going back.** There is no BACK row. Both columns stay on screen, so every page is one click from
   every other. `#home-link` (the name, top left, hidden on Welcome and on phones) leads to Welcome;
   Roam or Esc leads to the portrait. Top right holds Roam only, never an Enter button.
+
+### The way in
+`beginEnter()` starts one movement of about two seconds. The word is drawn into a stream that strikes
+the nose (`findHit`) while the face dims; from there `updateWave()` runs a ring of light through the
+relief, lifting and rewriting characters; the camera (`enterPath`, `enterPose`) steps back a little,
+banks and rides down a cubic curve, keeping the face in view until it levels out. The first page then
+swirls together (`facetIn(F,now,true)`, `swirlCtrl`). `dock()` runs at 88% of the dive, practically at
+rest, and the docked pose eases out the remainder. `warmPages()` compiles the page shaders while the
+finished face stands still; without it the end of the dive stalls for about a third of a second. Asking
+for another page during the dive only changes the destination; Esc puts every glyph back.
 
 ### The ENTER word
 `enter3D` types `> ENTER` and a block cursor in small stencil letters, left of the face and above its
