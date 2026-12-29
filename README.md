@@ -17,7 +17,7 @@ account. Details, limits and how to preview it: `docs/visitor-counter.md`.
 
 The welcome stop shows live GitHub numbers: a commit ticker, the contribution
 calendar, a compact latest-repository README line, total stars across the public
-repositories, and per-project stars/language for the assembled in-scene project stage.
+repositories, and per-project stars/language.
 Because the site is static (GitHub Pages),
 the numbers are fetched **ahead of time** by a scheduled GitHub Actions
 workflow that writes them to `data/stats.json`. On each page load, the site reads

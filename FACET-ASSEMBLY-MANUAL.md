@@ -1,21 +1,20 @@
 # Facet Assembly Manual — how stops assemble content from the portrait's glyphs
 
-## 2026-12-29: pages from the face, columns with their own glyphs
+## 2026-12-29: list pages, columns with their own glyphs
 
-- Work, Education, Case studies, AI research and Interests are all `scrollOrder` lists read up and
-  down. `scrollOrder` on a stop is what selects the list; `nav` on a gallery entry is an optional
-  short label for it. The 360-degree ring survives only as a dev-panel option.
+- Work, Education, Interests, Software projects, AI research and Case studies are all `scrollOrder`
+  lists read up and down. Such a page holds only its entries: no title page, no index facet
+  (`timelineFacet` is gone; the side column is the index). `assembleStop(k,i)` opens at entry `i`, and a
+  rebuild keeps its place. The stop's `body` appears as a quiet line under each entry. `nav` on an entry
+  is an optional short label. The 360-degree ring survives only as a dev-panel option.
 - ABOUT ME and PORTFOLIO are `sideNav`: one persistent facet built from acquired glyphs, never from
-  terrain. It slides out on every page but Welcome (`slideSideNav`). Hit tests and hover use
-  `pageFacets()`, which includes it. All rows are visible, so the four-row window is unused.
-- A project is a page: `assembleStop(STATION_IDX)` builds the dossier when `projectStageState.id` is
-  set. The old donor pool and `projectStage` reserve are gone, and with them the reserve counts below.
+  terrain. Hit tests and hover use `pageFacets()`, which includes it. See `docs/welcome-stop.md`.
+- Project pages and their live scenes: `docs/facets.md`.
 - Terrain outside the view is taken in by a page change (`extras` with `far:true`) and passed silently
-  to the next entry in `facetOut`. The same goes for letters cast from outside the view: sending them
-  home left stray characters on the bottom edge of the screen.
-- Real-layout totals, measured in the browser with every request filled: Case studies 12,899 (369
-  spare), Work 7,622, AI research 6,939, Education 2,854, Interests 2,614, Contact 2,003. Largest
-  project page 1,614.
+  to the next entry in `facetOut`; the full-view absorb reaches 0.05 rad past the frustum. Both prevent
+  stray characters on the bottom edge of the screen.
+- Real-layout totals, measured in the browser with every request filled: Case studies 12,558 (710
+  spare), Software projects about 8,000, Work 7,242, AI research about 7,000, Interests 2,384.
 
 ## 2026-11-30: Featured portfolio projects
 

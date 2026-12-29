@@ -1,18 +1,33 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
-## 2026-12-29: AI research page, Utilr and Cairn
+## 2026-12-29: software projects, AI research, live scenes
 
-`PORTFOLIO_ORDER` sets the PORTFOLIO column (project ids and stop ids mixed): Chess Review, Utilr,
-AI research, Cairn, DocuRAG, Entropy Forge, Case studies. Danish Wind Mapper and its preview code are
-removed. AI research is one stop with four entries instead of four more rows; each has one plain
-sentence on the result plus paper and repository links (also shown in mobile Details).
+`PORTFOLIO_ORDER` is three pages, in this order: Software projects, AI research, Case studies. The
+`software` stop is created from `PORTFOLIO_PROJECTS` after it is declared, so a project is an ordinary
+entry of an ordinary list page (`gallery` entries with a `project`). `projectStageState`,
+`#project-live`, the dossiers, project screenshots/iframes and `projectStageArt()` are gone; every
+section below that describes them is history.
 
-Its figures come from `RESEARCH_ART`, which computes them and registers them in `ASCII_COVERS`:
-a ring of seven with five neighbours lit, a decision tree, an elliptic curve, and the real
-difference table of x^3 over GF(2^5) (entries 0 and 2 only, which is what APN means). They have no
-`COVER_PHOTOS` entry, so they never develop. Cairn has no screenshot and shows `cairnArt()`.
+**Project page** (`buildProjectLayout(p)`): stencil title, one sentence (`hook`), a live scene, facts
+(value over label, GitHub totals with a small bar chart of their history), then the buttons. No frame
+around anything: the user strongly disliked the boxed dossier.
 
-See the 2026-12-29 sections of `FACET-ASSEMBLY-MANUAL.md` and `journey.md` for the page mechanics.
+**Live scenes** (`DEMOS`): each is `{still, loop, draw(t,run)}` writing text into a shared 66 x 18 grid
+with `dText`. The layout samples a whole loop and claims one terrain glyph for every cell that is ever
+inked, so nothing pops in from nowhere and an idle cell is just hidden (`gh`). `updateDemo()` redraws
+every 70 ms while the facet holds, swapping geometry and brightness in place. Rules:
+- Text past column 66 is cut off. Print the grid as text at a few times `t` when changing a scene.
+- Brightness goes through `demoLum()`; plain `L` values never get dark enough to separate a chess
+  board's squares from its pieces.
+- `still` is the moment shown with reduced motion.
+- The chess scene replays a real game from `CHESS_GAMES` with the site's PGN code. Its bar and graph
+  come from counting material (`demoGame`); do not label them as Stockfish output.
+- WATCH plays Chess Review's film in the scene's place through the normal facet video (`vids`).
+
+**AI research** is one page with four entries. Its figures come from `RESEARCH_ART`, which computes
+them and registers them in `ASCII_COVERS`: a ring of seven with five neighbours lit, a decision tree,
+an elliptic curve, and the real difference table of x^3 over GF(2^5) (entries 0 and 2 only, which is
+what APN means). They have no `COVER_PHOTOS` entry, so they never develop.
 
 ## 2026-12-28: Five chess replays with clocks and game links
 
@@ -41,7 +56,7 @@ The shared Education ITU Software Design card reads "Specializing in artificial 
 
 Welcome’s DOWNLOAD CV stencil calls downloadCV on pointer or keyboard activation. The Welcome, Experience and Contact panels use the same CV_LINK and native download attribute. Other PDF actions still open in a new tab.
 
-## 2026-10-05: repository traffic row on Chess Review
+## 2026-10-05: repository traffic row on Chess Review (history; see 2026-12-29)
 
 The shared Chess Review project record owns `traffic.path`, `traffic.url`, and its
 Total GitHub clones / Total GitHub views labels. `projectTrafficInfo()` formats

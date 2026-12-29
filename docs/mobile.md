@@ -3,12 +3,16 @@
 The mobile portfolio is a responsive presentation of the same `index.html`, scene, journey state, and content objects as desktop. There is deliberately no `mobile.html` and no duplicate copy deck. `JOURNEY`, each stop's `gallery`, `PORTFOLIO_PROJECTS`, GitHub stats, links, PDFs, games, and recordings remain the source of truth for both profiles.
 
 
-## 2026-12-29: page changes, projects and the ENTER word on phones
+## 2026-12-29: pages, projects and the ENTER word on phones
 
-Pages change through the face as on desktop, with half the characters. A project page shows its own
-name in the bottom bar, and Prev returns to Welcome. Portrait keeps the DOM Enter bar, disabled until
-the face has finished; landscape shows the in-scene ENTER word. Landscape side columns slide 1.45x
-further out to clear the up/down list. Details cards include `kind:'link'` gallery buttons.
+Pages change as on desktop, without showing the face in between. The cards on Welcome lead to the three
+portfolio pages; list pages show no cards, since they already show one entry at a time. The bottom bar
+counts entries ("2 / 5") and updates on every step; Details opens at the current entry. Software
+projects is a normal section, so its cards, Prev/Next and browser history need no special case, and
+the full-screen project dialog (`#project-live`, `#pl-traffic`) is gone. Chess Review's film is a normal
+video in its Details card. Portrait project pages use a 21-unit layout with facts and buttons two to a row.
+Portrait keeps the DOM Enter bar, disabled until the face has finished; landscape shows the in-scene
+ENTER word. Landscape side columns slide 1.45x further out.
 
 ## 2026-10-05: shared project traffic display
 

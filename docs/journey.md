@@ -2,36 +2,44 @@
 
 Deep reference for the camera journey over the portrait-as-terrain. Read this before touching the path, docking/departing, flight styles, the auto tour, or the fullscreen toggle.
 
-## 2026-12-29: one station, pages rebuilt out of the face
+## 2026-12-29: one station, pages built out of the landscape
 
 This supersedes every description of flights, travel styles, stop-to-stop poses and the visible
 rail below. The Catmull-Rom path remains only to compute one safe camera pose.
 
-- **Station.** `stationPose()` (the Welcome stop's pose looking across the portrait) is where every
-  page is read from. `buildFlight`, the swoop styles and their two dev selects are gone.
-- **Page change.** `departTo(k)` / `showProjectStage(id)` / `goHome()` all call `turnPage(k,id)`:
-  `snapshotPage()` records every visible character, `disassemble(true)` + `terrainHome()` put the
-  whole portrait back, `landOn()` builds the new page's facets, then `startMorph()` places each
-  glyph where an old character was and flies all 13,268 into an upright face. After `MORPH_HOLD`
-  the page is built out of it with `facetIn(A,now,true)`. About 0.9 s to the face, 1.2 s to the page.
-  Phones cast every second character (`MORPH_STEP`).
-- **Interrupting is safe.** A click mid-change snapshots whatever is in the air. `beginExit()` during
-  the face phase first hands the face to the page so it can fly home, and reaching the overview
-  always ends in `terrainHome()`.
+- **Station.** `stationPose()` (the Welcome stop's pose, `stationS` on the path, looking down across
+  the portrait) is where every page is read from. The camera never leaves it between pages.
+- **Page change.** `departTo(k)` / `openEntry(k,i)` / `goHome()` all call `turnPage(k,i)`:
+  `snapshotPage()` records every character that is not at rest, `disassemble(true)` + `terrainHome()`
+  put the portrait back, `landOn()` builds the new page's facets, and `startMorph()` drops the old
+  characters home in low arcs (`updateLanding`, `LAND_FLY` 500 ms + `LAND_STAG` 170 ms). Then
+  `facetIn()` builds the new page from the landscape (`PAGE_IN_MS`).
+- **Do not show the face between pages.** A version that gathered all glyphs into an upright face on
+  every change was tried and rejected by the user: the portrait stays lying down as a landscape.
+- **Interrupting is safe.** A click mid-change snapshots whatever is in the air; `assembleStop`,
+  exit and `beginIntro` clear `landing`; reaching the overview always ends in `terrainHome()`.
 - **Homes are recorded once** (`userData.home` / `userData.geo`, set in `finishBuild`) and read through
-  `homeOf()`. Regression this fixed: homes used to be copied from the glyph's current position, so a
-  fast series of page changes made wrong homes permanent and Roam showed a collapsed face.
-- **Reduced motion** skips the face and builds the page directly.
+  `homeOf()`. Copying homes from current positions made wrong homes permanent.
+- **Reduced motion** skips the landing and builds the page directly.
 - **Entering** is gated by `introRunning()`: the face must finish drawing first (click, key and touch).
   `introBegun` covers phones, which build the portrait over several frames after the font arrives.
 
+### Getting around
+- **Wheel** on a list page steps one entry per notch or swipe (`wheelStep`), stops at both ends and
+  ignores the tail of a trackpad fling. Over a column whose list overflows it scrolls that list.
+  Welcome and Contact keep the wheel zoom. Arrow keys and vertical swipes step entries too.
+- **Going back.** There is no BACK row. Both columns stay on screen, so every page is one click from
+  every other. `#home-link` (the name, top left, hidden on Welcome and on phones) leads to Welcome;
+  Roam or Esc leads to the portrait. Top right holds Roam only, never an Enter button.
+
 ### The ENTER word
-`enter3D` is a relief-lit word on the portrait's 0.6 x 1 grid, left of the face, from its own
-acquired glyphs. `placeEnter()` fits it to the space between the view edge and the face; below
-`k=0.42` (portrait phones) it is not shown and the DOM `#enter-btn` is used. Otherwise that button is
-visually hidden and acts as the keyboard twin. The orbit target stays `faceCenter`. A press that
-moves more than 6 px is an orbit, not a click. It repaints only while assembling, hovered, or
-during the light sweep every 5 s, so the overview idle-skip still works.
+`enter3D` types `> ENTER` and a block cursor in small stencil letters, left of the face and above its
+middle, from its own acquired glyphs. At rest it only blinks its cursor and lets a few tiny characters
+(`ENTER_FLAKES`, 8 at most) fall and fade. Hover: white letters, steady cursor, one short re-typing
+sweep, slightly more flakes. Keep it that quiet; a large relief-lit version was rejected as overdone.
+`placeEnter()` fits it beside the face; when it does not fit (narrow windows, portrait phones) the DOM
+`#enter-btn` shows at the bottom centre instead. Otherwise that button is only the keyboard twin
+(`in-scene`). A press that moves more than 6 px is an orbit, not a click.
 
 ## 2026-10-05: restored viewing with resisted drag-look
 

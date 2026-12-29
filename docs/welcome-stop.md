@@ -2,11 +2,22 @@
 
 ## 2026-12-29: columns are the site navigation
 
-The two columns stay on screen on every page (see `sideNav` in `FACET-ASSEMBLY-MANUAL.md`). Off
-Welcome, a BACK TO WELCOME row fades in under ABOUT ME and both headings also lead home. The commit
-banner starts from wherever its glyphs are after a page change. `fetch-stats.js` now features Utilr
-and cairn-protocol instead of danish-wind-mapper. Sections below about the four-row window, column
-scrollbars and the project donor pool are history.
+The two columns stay on screen on every page (`sideNav`, built once from acquired glyphs) and work as
+lists: each row is a page, and the current page unfolds its entries under its row. On Welcome,
+SOFTWARE PROJECTS is unfolded. Clicking an entry opens it directly from anywhere (`openEntry(k,i)`).
+
+- A list shows `SIDE_WIN_HOME` (4) or `SIDE_WIN_PAGE` (6) entries at a time. A longer one gets the ASCII
+  scrollbar back and scrolls by wheel, by dragging the bar, or by itself to keep the current entry in
+  view. The user asked for this scrolling to return; keep it.
+- Each glyph keeps only its offset within its row. `sideY()` works out where rows and entries stand
+  every frame from `sideList[group]` (`u` unfolding, `pos` scroll offset, `win` window height), so
+  unfolding and scrolling need no rebuild. `sideAlpha()` fades entries at the window's edges.
+- The Welcome composition is fitted with a fixed width (41), so list contents never resize the page.
+- There is no BACK TO WELCOME row and the headings are plain headings; see "Getting around" in
+  `journey.md`. The dev-panel options for the scrollbar's side and the About Me scrollbar are gone.
+
+The commit banner starts from wherever its glyphs are after a page change. Sections below about column
+scrollbars, project rows and the project donor pool are history.
 
 ## 2026-11-30: Featured portfolio projects
 

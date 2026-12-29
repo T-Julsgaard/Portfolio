@@ -1,5 +1,9 @@
 # Repository traffic archive
 
+**On the site (2026-12-29):** the Chess Review page shows the two totals as facts, each with its history as
+a small bar chart made of characters. Totals that have not loaded are left out of the scene. The green SVG
+lines remain in the phone Details card.
+
 `scripts/fetch-traffic.js` collects the complete responses from the four GitHub
 traffic endpoints for `T-Julsgaard/Chess-Review`: daily views, daily clones,
 popular referrers, and popular paths. `.github/workflows/traffic.yml` runs at
