@@ -8,24 +8,34 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 - **Cells.** `buildWelcomeLayout()` tags each figure cell `me:[col,row]`; `facetItem` carries it over.
   `figRig()` assigns every cell to a body part from the grid and from `WFIG.scene.joints`. If the grid is
   ever redrawn, the column limits for the arms in `figRig` and the joints must follow it.
+- **He is rigid.** Asked for by the user after a first, flowing version was rejected. Every part is a stiff block that
+  turns at its joint: arms turn at shoulder and elbow within about two rows, a leg is a thigh and a shin of fixed
+  length with the knee worked out from hip and foot (`kx` says which way it points; what does not go sideways comes
+  towards the visitor). Nothing stretches, squashes or bends like rubber. His hands keep their shape: open hands,
+  fingers and a V at the eyes were all rejected.
 - **Poses.** `figPose(R,P)` turns a few named numbers (listed above the function) into positions. All are 0
-  at rest, so an empty pose is exactly the assembled picture. Limbs bend by a weight that ramps
-  across the joint, legs are one curve from hip to ankle, and 18 cells per hand can form an open hand,
-  two fingers, one finger or a fist (`FIG_HANDS`). Arms go in front: body cells behind a moving arm, and a
-  rim of one cell, fade out (`figCovered`). Without that a hand at the face cannot be read.
-- **Greeting.** `figWave()`: shoulder first, then the forearm, then the hand opens; the forearm swings from the
-  elbow, the wrist trails, he leans and tilts his head. `WAVE_STYLES` holds swing, speed, number of swings, height.
-  Still once per page session (`welcome.wavePlayed`); clicking him also counts as greeted.
-- **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds nine effects:
-  twist (*Pulp Fiction*: twist down and up, two fingers across the eyes, holding the nose), pop, fever (disco
-  pointing), flip, heart, hello, sand, ripple, glitch. The first round follows `FIG_FIRST`; later rounds are
+  at rest, so an empty pose is exactly the assembled picture. Arms go in front: body cells behind a moving arm, and a
+  rim of one cell, fade out (`figCovered`).
+- **Moves are key poses.** `figKeys(K,t)` plays `[second, seconds the move takes, pose]`: he snaps into a pose
+  (0.1 to 0.2 s, a hair too far, `figSnap`) and holds it. `figMir()` gives the same pose on the other side. Do not go
+  back to sine-driven bodies; the holds are what gives him character.
+- **Greeting.** `figWave()`: arm up, forearm up, then the forearm ticks from side to side (`figTick`) with his head tipped
+  over. `WAVE_STYLES` holds swing, speed, number of swings, height. Still once per page session
+  (`welcome.wavePlayed`); clicking him also counts as greeted.
+- **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds eight effects:
+  twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye), pop, fever (disco
+  pointing, a glance to either side, a turn in two jerks), flip (somersault, celebrates, slips and falls flat, waves from
+  the floor, hops up), heart, hello, sand, glitch (slices jump, he stands there twice; no colour and no glow
+  afterwards). A swell running through his body (`ripple`) was rejected. The first round follows `FIG_FIRST`; later rounds are
   shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending
   from the current pose over `FIG_BLEND` ms (clicks within 450 ms are ignored).
+- **Checking a dance.** Evaluate the block from `figS` to `FIG_FIRST` on an empty page and draw 40 moments of it
+  side by side on a canvas; poses that do not read as a still do not read in motion.
 - **Adding one.** An entry `{s, joints, go(R,t,o)}` in `FIG_FX` plus its name in `FIG_FIRST`. It must start and end at
   rest; `figRest()` then puts back exact positions, characters and colours. Everything uses the figure's own 1,120
   characters, so the glyph budget is untouched.
 - **Limits.** There are about 1.4 layout units between his head and the greeting and about 7 to either column.
-- Hover (desktop only): the pointer changes, he straightens up and tilts his head. No tooltip. With reduced motion
+- Hover (desktop only): the pointer changes, he tilts his head and lifts his arms a little. No tooltip. With reduced motion
   a click only plays the greeting. The classic headshot has no joints and plays only pop, heart, sand and glitch.
 - Leaving the page mid-effect is safe: `updateFigure()` lets go as soon as the facet is not in `hold`, and the page
   change starts from wherever his characters are.

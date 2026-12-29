@@ -4614,76 +4614,67 @@ function restoreBannerGlyphs(){ for(const rec of welcome.pool){ const m=rec.m; m
    picture. Units are layout units: x from his centre line, y up from the floor, z towards the
    visitor; angles are radians.
      whole body  x y, rot (about his middle), yaw (about the vertical), sx sy (stretch from the floor)
-     pelvis      hx hy, hr tilt, hw turn       chest  cx, ct tilt, cw turn       head  ht tilt, hs slide
-     arms L R    r raise outward (0 hanging, PI/2 level, PI up), f elbow the same way round, h wrist,
-                 s / e shorten upper arm / forearm (pointing at the visitor),
-                 o open hand, v two fingers, p one finger, k fist
-     legs L R    k knee sideways (kx), x y foot, w foot turned
-   L and R are the visitor's left and right. Joints bend by a weight that ramps across the joint, so
-   limbs curve and never tear. An effect (FIG_FX) is one function of the seconds since the click that
-   fills the figure's arrays; it starts and ends at rest. */
+     pelvis      hx hy, hr tilt, hw turn       chest  cx, ct tilt, cw turn       head  ht tilt
+     arms L R    r raise outward (0 hanging, PI/2 level, PI up), f elbow the same way round
+     legs L R    x y foot, w foot turned, kx which way a bent knee points (-1 left, 0 at the visitor, 1 right)
+   L and R are the visitor's left and right. He is a RIGID figure: every part is a stiff block that turns
+   at its joint, nothing stretches, and his hands keep their shape. An effect (FIG_FX) is one function of
+   the seconds since the click that fills the figure's arrays; it starts and ends at rest. Dances are
+   written as key poses (figKeys): he snaps into a pose and holds it. */
 const figS=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
 const figWin=(a,b,c,d,x)=>figS(a,b,x)*(1-figS(c,d,x)); // up over a..b, down over c..d
-const FIG_HANDS=(()=>{ // where the 18 finger cells go: [along the hand, inward across it], in cells
-  const o=[[2,-1.1],[2,0],[2,1.1]], v=[[2,-1],[2,0],[2,1],[1.4,0]], p=[[2,-1],[2,0],[2,1],[2.8,-1],[2.8,0],[2.8,1]];
-  for(const a of [-0.42,-0.14,0.14,0.42]) for(let i=0;i<3;i++) o.push([2.9+Math.cos(a)*(i+0.2)*1.05,a*3.1+Math.sin(a)*(i+0.2)*1.05]);
-  for(let i=0;i<3;i++) o.push([0.7+i*0.75,2.3+i*0.65]);
-  for(let i=0;i<7;i++) for(const s of [-1,1]) v.push([2.9+i*0.85,s*(0.55+i*0.36)]);
-  for(let i=0;i<6;i++) for(const s of [-1,1]) p.push([3.6+i*0.85,s*0.4]);
-  return {o,v,p};
-})();
+const figSnap=x=>x<=0?0:x>=1?1:x<0.7?1.07*figS(0,0.7,x):1.07-0.07*figS(0.7,1,x); // quick, a hair too far, and still
+const figTick=x=>Math.max(-1,Math.min(1,2.4*Math.sin(x))); // to and fro, stopping at either end
+function figKeys(K,t){ // K: [[second, seconds the move takes, pose], ...]; between moves he holds still
+  let i=-1; while(i<K.length-1&&t>=K[i+1][0]) i++; if(i<0) return {};
+  const a=i?K[i-1][2]:{}, b=K[i][2], k=figSnap((t-K[i][0])/K[i][1]), P={};
+  for(const n in a) P[n]=a[n]*(1-k); for(const n in b) P[n]=(P[n]||0)+b[n]*k; return P;
+}
+function figMir(P){ const Q={}; // the same pose, other side
+  for(const n in P) Q[n[0]==='L'?'R'+n.slice(1):n[0]==='R'?'L'+n.slice(1):n]=/^(x|hx|hr|hw|cx|ct|cw|ht|rot|yaw|[LR](x|w|kx))$/.test(n)?-P[n]:P[n]; return Q; }
 function figRig(list,W){ // list: [{c,r}] grid cells; W: the WFIG entry
   const G=W.grid, J=W.joints, ax=(G.cols-1)/2, X=c=>(c-ax)*W.cw, Y=r=>(G.rows-1-r)*W.ch, n=list.length;
   const R={n,W,top:Y(0),mid:Y(0)/2,cells:null,sides:null,x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),occ:new Uint8Array(96*110),hid:new Float32Array(n)};
   if(J) R.sides=[0,1].map(k=>({s:k?1:-1,sh:[X(J.shoulder[k][0]),Y(J.shoulder[k][1])],el:[X(J.elbow[k][0]),Y(J.elbow[k][1])],wr:[X(J.wrist[k][0]),Y(J.wrist[k][1])],
     hip:[X(J.hip[k][0]),Y(J.hip[k][1])],an:[X(J.ankle[k][0]),Y(J.ankle[k][1])]}));
   if(J){ R.neck=[X(J.neck[0]),Y(J.neck[1])]; R.waist=Y(J.waist); R.eye=Y(4.2); R.pel=Y(J.hip[0][1]); }
-  const fing=[0,0];
   R.cells=list.map(({c,r})=>{
-    const q={x:X(c),y:Y(r),arm:-1,leg:-1,ws:0,we:0,wh:0,fi:-1,sp:0,pe:0,hd:0,t:0,z:0,r};
+    const q={x:X(c),y:Y(r),arm:-1,leg:-1,ws:0,we:0,sp:0,pe:0,hd:0,t:0,z:0,r};
     if(!J) return q;
     if(r>=13&&r<=40){ if(c<=(r<28||r===38?4:3)) q.arm=0; else if(c>=(r<31||r>35?21:22)) q.arm=1; }
-    if(q.arm>=0){ q.ws=figS(12,17,r); q.we=figS(24.5,29.5,r); q.wh=figS(33,35,r); if(r>=36) q.fi=fing[q.arm]++; q.sp=1; q.z=0.12; return q; }
+    if(q.arm>=0){ q.ws=figS(12,14,r); q.we=figS(25.8,28.2,r); q.sp=1; q.z=0.12; return q; }
     if(r>J.hip[0][1]){ const S=R.sides[q.leg=c<12.5?0:1]; q.t=Math.min(1,(S.hip[1]-q.y)/(S.hip[1]-S.an[1])); q.dx=q.x-(S.hip[0]+(S.an[0]-S.hip[0])*q.t); q.dy=Math.min(0,q.y-S.an[1]); return q; }
-    q.sp=figS(J.waist,19,r); q.pe=figS(21,30,r); q.hd=1-figS(8.5,11,r);
+    q.sp=figS(J.waist,30,r); q.pe=figS(29,33,r); q.hd=1-figS(8.6,10.4,r);
     const hw=q.hd>0.5?0.62:1.15, u=(q.x-(q.hd>0.5?R.neck[0]:0))/hw; q.z=(q.hd>0.5?0.5:0.55)*Math.sqrt(Math.max(0,1-u*u)); // the rounded front of him, seen when he turns
     return q;
   });
   return R;
 }
-function figReach(R,out,y,s){ // raise and elbow that put the wrist `out` from the centre line at height y, elbow outward
-  const S=R.sides[1], a=(S.sh[1]-S.el[1])*(1-(s||0)), b=S.el[1]-S.wr[1], vx=out-S.sh[0], vy=y-S.sh[1];
-  const d=Math.max(Math.abs(a-b)+0.02,Math.min(a+b-0.02,Math.hypot(vx,vy))), f=Math.acos((d*d-a*a-b*b)/(2*a*b));
-  let g=Math.atan2(vx,-vy); if(g<-Math.PI/2) g+=2*Math.PI;
-  return {r:g-Math.atan2(b*Math.sin(f),a+b*Math.cos(f)),f};
-}
 function figPose(R,P){ // fills R.x R.y R.z
-  const p=k=>P[k]||0, U=0.137, cs=Math.cos, sn=Math.sin, cells=R.cells, X=R.x, Y=R.y, Z=R.z;
+  const p=k=>P[k]||0, cs=Math.cos, sn=Math.sin, cells=R.cells, X=R.x, Y=R.y, Z=R.z;
   const root=!!(p('rot')||p('yaw')||p('sx')||p('sy')||p('x')||p('y')), cr=cs(p('rot')), sr=sn(p('rot')), cy=cs(p('yaw')), sy=sn(p('yaw'));
-  const A=R.sides&&['L','R'].map((k,i)=>{ const S=R.sides[i], q=n=>P[k+n]||0, d=(S.sh[1]-S.el[1])*q('s'), d2=(S.el[1]-S.wr[1])*q('e');
-    return {S,r:q('r')*S.s,f:q('f')*S.s,h:q('h')*S.s,d,d2,o:q('o'),v:q('v'),p:q('p'),k:q('k'),kx:q('kx'),fx:q('x'),fy:q('y'),w:q('w')}; });
-  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw'), cx=p('cx'), ct=p('ct'), cw=p('cw'), ht=p('ht'), hs=p('hs');
+  const A=R.sides&&['L','R'].map((k,i)=>{ const S=R.sides[i], q=n=>P[k+n]||0, kx=P[k+'kx'];
+    return {S,r:q('r')*S.s,f:q('f')*S.s,kx:Math.max(-1,Math.min(1,kx===undefined?0.45*S.s:kx)),fx:q('x'),fy:q('y'),w:q('w')}; });
+  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw'), cx=p('cx'), ct=p('ct'), cw=p('cw'), ht=p('ht');
   if(A) for(const a of A){ const c=cs(hr), s=sn(hr), x=a.S.hip[0]; a.H=[x*c*cs(hw)+hx, R.pel+x*s+hy]; a.F=[a.S.an[0]+a.fx, a.S.an[1]+a.fy];
-    a.C=[(a.H[0]+a.F[0])/2+a.kx*2,(a.H[1]+a.F[1])/2]; }
+    const l=Math.hypot(a.S.hip[0]-a.S.an[0],a.S.hip[1]-a.S.an[1]); let dx=a.F[0]-a.H[0], dy=a.F[1]-a.H[1], d=Math.hypot(dx,dy)||0.01;
+    if(d>l){ dx*=l/d; dy*=l/d; d=l; a.F=[a.H[0]+dx,a.H[1]+dy]; } // a leg is as long as it is
+    const b=Math.sqrt(Math.max(0,l*l-d*d))/2; a.K=[(a.H[0]+a.F[0])/2-dy/d*b*a.kx,(a.H[1]+a.F[1])/2+dx/d*b*a.kx]; a.kz=b*Math.sqrt(1-a.kx*a.kx); }
   for(let i=0;i<R.n;i++){
     const q=cells[i]; let x=q.x, y=q.y, z=q.z, t, c, s, dx, dy;
-    if(A&&q.leg>=0){ // a leg is one soft curve from hip to ankle through the knee; the foot turns on the floor
-      const a=A[q.leg]; t=q.t; const u=1-t, tx=u*(a.C[0]-a.H[0])+t*(a.F[0]-a.C[0]), ty=u*(a.C[1]-a.H[1])+t*(a.F[1]-a.C[1]);
-      const rest=Math.atan2(a.S.an[0]-a.S.hip[0],a.S.hip[1]-a.S.an[1]), g=(Math.atan2(tx,-ty)-rest)*(1-figS(0.8,1,t));
-      x=u*u*a.H[0]+2*u*t*a.C[0]+t*t*a.F[0]+q.dx*cs(g); y=u*u*a.H[1]+2*u*t*a.C[1]+t*t*a.F[1]+q.dx*sn(g)+q.dy;
-      if(a.w) x+=a.w*(0.25-q.dy)*figS(0.86,1,t);
+    if(A&&q.leg>=0){ // thigh and shin are two stiff pieces; a knee that does not go sideways comes towards the visitor
+      const a=A[q.leg], S=a.S, up=q.t<0.5; t=up?q.t*2:q.t*2-1; const p0=up?a.H:a.K, p1=up?a.K:a.F, rest=Math.atan2(S.an[0]-S.hip[0],S.hip[1]-S.an[1]);
+      const g=q.t>=1?0:Math.atan2(p1[0]-p0[0],p0[1]-p1[1])-rest;
+      x=p0[0]+(p1[0]-p0[0])*t+q.dx*cs(g); y=p0[1]+(p1[1]-p0[1])*t+q.dx*sn(g)+q.dy; z+=a.kz*(up?t:1-t);
+      if(a.w&&q.t>=1) x+=a.w*(0.25-q.dy);
     } else if(A){
       if(q.arm>=0){
         const a=A[q.arm], S=a.S;
-        if(q.fi>=0){ let ax=x, ay=y; for(const k of ['o','v','p']) if(a[k]){ const h=FIG_HANDS[k][q.fi%18]; ax+=a[k]*(S.wr[0]-S.s*h[1]*U-x); ay+=a[k]*(S.wr[1]-h[0]*U-y); } x=ax; y=ay; }
-        if(a.k&&q.wh>0) y+=a.k*0.5*Math.max(0,S.wr[1]-y);
-        y+=a.d*Math.max(0,Math.min(1,(S.sh[1]-q.y)/(S.sh[1]-S.el[1])))+a.d2*Math.max(0,Math.min(1,(S.el[1]-q.y)/(S.el[1]-S.wr[1])));
-        if(a.h&&q.wh){ const wy=S.wr[1]+a.d+a.d2; c=cs(a.h*q.wh); s=sn(a.h*q.wh); dx=x-S.wr[0]; dy=y-wy; x=S.wr[0]+dx*c-dy*s; y=wy+dx*s+dy*c; }
-        if(a.f&&q.we){ const ey=S.el[1]+a.d; c=cs(a.f*q.we); s=sn(a.f*q.we); dx=x-S.el[0]; dy=y-ey; x=S.el[0]+dx*c-dy*s; y=ey+dx*s+dy*c; }
+        if(a.f&&q.we){ const ey=S.el[1]; c=cs(a.f*q.we); s=sn(a.f*q.we); dx=x-S.el[0]; dy=y-ey; x=S.el[0]+dx*c-dy*s; y=ey+dx*s+dy*c; }
         if(a.r&&q.ws){ c=cs(a.r*q.ws); s=sn(a.r*q.ws); dx=x-S.sh[0]; dy=y-S.sh[1]; x=S.sh[0]+dx*c-dy*s; y=S.sh[1]+dx*s+dy*c; }
       }
-      if(q.hd){ if(ht){ c=cs(ht*q.hd); s=sn(ht*q.hd); dx=x-R.neck[0]; dy=y-R.neck[1]; x=R.neck[0]+dx*c-dy*s; y=R.neck[1]+dx*s+dy*c; } x+=hs*q.hd; }
-      t=hw+(cw-hw)*q.sp; if(t){ dx=x; x=dx*cs(t)+z*sn(t); z=z*cs(t)-dx*sn(t); }
+      if(q.hd){ if(ht){ c=cs(ht*q.hd); s=sn(ht*q.hd); dx=x-R.neck[0]; dy=y-R.neck[1]; x=R.neck[0]+dx*c-dy*s; y=R.neck[1]+dx*s+dy*c; } }
+      t=(hw+(cw-hw)*q.sp)*(1-0.8*q.hd); if(t){ dx=x; x=dx*cs(t)+z*sn(t); z=z*cs(t)-dx*sn(t); }
       if(ct&&q.sp){ c=cs(ct*q.sp); s=sn(ct*q.sp); dy=y-R.waist; dx=x; x=dx*c-dy*s; y=R.waist+dx*s+dy*c; }
       if(hr&&q.pe){ c=cs(hr*q.pe); s=sn(hr*q.pe); dy=y-R.pel; dx=x; x=dx*c-dy*s; y=R.pel+dx*s+dy*c; }
       x+=hx+cx*q.sp; y+=hy;
@@ -4705,9 +4696,9 @@ function figPose(R,P){ // fills R.x R.y R.z
 }
 function figCovered(R,i){ const q=R.cells[i]; if(!R.cover||q.arm>=0) return false;
   const gx=Math.round(R.x[i]/0.13)+48, gy=Math.round(R.y[i]/0.144)+12; return gx>=0&&gx<96&&gy>=0&&gy<110&&R.occ[gy*96+gx]===1; }
-/* The greeting. The shoulder leads, the forearm unfolds a moment later and the hand opens last; then
-   the forearm swings from the elbow with the wrist trailing it, while he leans into it and tilts his head.
-   amp swing (rad), hz swings per second, n swings, reach how high, arm how much the whole arm joins in */
+/* The greeting: arm up, forearm up, and the forearm ticks from side to side like a pointer while his
+   head tips over. amp swing (rad), hz swings per second, n swings, reach how high, arm how much the
+   whole arm joins in */
 const WAVE_STYLES={
   friendly:{amp:0.36,hz:1.75,n:4,reach:1.00,arm:0.10}, // default
   gentle:  {amp:0.22,hz:1.30,n:3,reach:0.88,arm:0.06},
@@ -4715,47 +4706,35 @@ const WAVE_STYLES={
   arm:     {amp:0.24,hz:1.05,n:3,reach:1.12,arm:0.75},
   flap:    {amp:0.55,hz:2.10,n:5,reach:0.95,arm:0.30}
 };
-const figWaveMs=W=>(0.62+W.n/W.hz+0.95)*1000;
+const figWaveMs=W=>(0.42+W.n/W.hz+0.55)*1000;
 function figWave(P,t,W,k,lead){ // k: 'L' | 'R'; lead: 0 for a second arm, which does not steer the body
-  const a=0.62, b=a+W.n/W.hz, sg=k==='L'?1:-1;
-  const up=figWin(0.05,0.55,b+0.06,b+0.70,t), fore=figWin(0.20,0.72,b,b+0.52,t), hand=figWin(0.34,0.72,b+0.05,b+0.45,t);
-  const dip=-0.10*Math.sin(Math.PI*Math.max(0,Math.min(1,t/0.22))), land=t>b+0.55?0.07*Math.exp(-(t-b-0.55)*7)*Math.sin((t-b-0.55)*17):0;
-  const env=figWin(a-0.12,a+0.12,b-0.22,b+0.12,t)*(1-0.30*figS(a,b,t)), g=2*Math.PI*W.hz, sw=u=>Math.sin(g*(u-a+0.12));
-  P[k+'r']=1.40*W.reach*up+dip+land+env*W.amp*W.arm*sw(t+0.03);
-  P[k+'f']=1.55*W.reach*fore+env*W.amp*sw(t)+land*0.8;
-  P[k+'h']=env*W.amp*0.85*sw(t-0.09)+0.10*fore;
-  P[k+'o']=hand;
-  if(lead!==0){ P.ct=(P.ct||0)-sg*(0.035*up)+sg*0.012*env*sw(t-0.05); P.hx=(P.hx||0)+sg*0.10*up; P.ht=(P.ht||0)+sg*(0.11*up+0.03*env*sw(t-0.14)); P.hr=(P.hr||0)+sg*0.03*up; }
+  const a=0.42, b=a+W.n/W.hz, sg=k==='L'?1:-1, up=figSnap((t-0.04)/0.24)-figSnap((t-b-0.14)/0.26), fore=figSnap((t-0.16)/0.24)-figSnap((t-b)/0.24);
+  const sw=t>a&&t<b?figTick(2*Math.PI*W.hz*(t-a)):0;
+  P[k+'r']=1.40*W.reach*up+W.amp*W.arm*sw; P[k+'f']=1.55*W.reach*fore+W.amp*sw;
+  if(lead!==0){ P.ct=(P.ct||0)-sg*0.05*up; P.ht=(P.ht||0)+sg*0.15*up; }
 }
-const FIG_WHITE=0, FIG_RED=1, FIG_CYAN=2;
+const FIG_WHITE=0, FIG_RED=1;
 /* Every effect: s = length in seconds, joints = needs a jointed figure, go(R,t,o). o holds what it may
    set besides the pose: o.sc size, o.op opacity, o.tint amount of colour o.col, o.ch character (all per
    cell, reset every frame), and o.rnd, three random numbers per cell drawn at the click. */
 const FIG_FX={
-  /* the twist contest: twist down and up again, two fingers across the eyes, holding the nose and
-     sinking under water, back up for one last twist */
-  twist:{s:11.6,joints:true,go(R,t,o){
-    const P={}, on=figWin(0,0.5,10.7,11.5,t), g=2*Math.PI*1.25*t, s=Math.sin(g), c=Math.cos(g), TW=figWin(0.05,0.55,4.3,4.9,t)+figWin(9.3,9.8,10.7,11.4,t), V=figWin(4.3,4.9,7.3,7.8,t), N=figWin(7.3,7.9,9.0,9.45,t);
-    const low=figWin(1.7,2.7,3.1,4.1,t), sink=figWin(7.8,8.8,8.95,9.3,t), calm=1-0.45*V-0.5*N;
-    P.hw=0.62*s*on*calm; P.cw=-0.42*s*on*calm; P.hx=0.26*s*on*calm; P.hr=0.09*s*on*calm; P.cx=-0.20*s*on*calm; P.ct=0.05*s*on*calm;
-    P.hy=on*(-0.42-0.10*Math.cos(2*g))-1.15*low-1.35*sink; P.y=0.55*Math.sin(Math.PI*Math.max(0,Math.min(1,(t-9.25)/0.42)));
-    P.ht=-0.10*s*on+0.10*Math.sin(g/2)*on; P.hs=0.10*c*on*calm;
-    for(const [k,sg] of [['L',-1],['R',1]]){
-      const lift=k==='R'?figWin(3.9,4.2,4.4,4.7,t):figWin(10.0,10.2,10.4,10.7,t);
-      P[k+'kx']=on*(0.30*s*calm+sg*(0.10+0.24*low+0.34*sink)); P[k+'w']=-0.75*s*on*calm; P[k+'x']=on*(sg*0.10+0.05*c)+lift*sg*0.45; P[k+'y']=lift*0.75+(P.y>0?P.y*0.25:0);
-      const sw=s*0.42*-sg, r=[0.62+sw,-2.05+0.35*c*sg,0,0.12,0.45]; // twist: elbows by the ribs, fists swinging across
-      let q=(t-4.6)/1.36+(k==='R'?0:0.5); q-=Math.floor(q);      // eyes: out across the face, back round underneath
-      const u=q<0.55?figS(0,0.55,q):1-figS(0.55,1,q), y=q<0.55?R.eye+0.10*Math.sin(Math.PI*u):R.eye-2.1*Math.sin(Math.PI*(q-0.55)/0.45), v=figReach(R,0.42+1.75*u,y,0.12);
-      const nose=k==='L'?figReach(R,0.42,R.eye-0.42,0.2):{r:2.62+0.14*Math.sin(g),f:0.30+0.30*Math.sin(g+0.8)};
-      P[k+'r']=TW*r[0]+V*v.r+N*nose.r; P[k+'f']=TW*r[1]+V*v.f+N*nose.f; P[k+'s']=TW*r[3]+V*0.12+N*(k==='L'?0.2:0); P[k+'e']=TW*r[4];
-      P[k+'h']=V*(4.71-v.r-v.f)+N*(k==='L'?4.55-nose.r-nose.f:0.3*Math.sin(g-0.6)); P[k+'v']=V; P[k+'k']=TW+(k==='L'?N:0); P[k+'o']=k==='R'?N:0;
-    }
-    figPose(R,P); for(let i=0;i<R.n;i++) if(R.cells[i].fi>=0) o.tint[i]=0.8*V; }}, // bright fingers, or the V is lost against the face
+  /* the twist contest: twist down in steps and up again, thumb a lift both ways, then sink with
+     one hand on the hip while the other waves goodbye. No hands at the face: he has no fingers to show */
+  twist:(()=>{
+    const B=0.34, K=[], at=(n,P)=>K.push([n*B,0.17,P]);
+    const T=(hy,d)=>{ const P={hw:0.62,cw:-0.55,hx:0.26,hr:0.07,cx:-0.16,ct:0.07,ht:-0.16,hy,Lx:-0.12,Rx:0.12,Lw:-0.7,Rw:-0.7,Lkx:-0.1,Rkx:0.9,Lr:0.45,Lf:-2.0,Rr:0.75,Rf:0.95}; return d?figMir(P):P; };
+    [-0.35,-0.35,-0.35,-0.35,-0.75,-1.10,-1.45,-1.45,-0.9,-0.35].forEach((h,i)=>at(i,T(h,i%2)));
+    const H=(j,d)=>{ const P={hx:-0.28+0.12*j,hr:-0.07,ct:-0.06-0.07*j,ht:-0.10-0.16*j,hy:-0.25-0.18*j,Lx:-0.2,Rx:0.3,Lkx:-0.8,Rkx:0.8,Rr:0.55+0.35*j,Rf:2.05+0.35*j,Lr:0.75,Lf:-1.55}; return d?figMir(P):P; };
+    for(let i=0;i<4;i++) at(10+i,H(i%2,0)); for(let i=0;i<4;i++) at(14+i,H(i%2,1));
+    const N=(hy,s)=>({hy,ht:0.10*s,hx:0.16*s,Lkx:-0.75,Rkx:0.75,Lx:-0.2,Rx:0.2,Lr:0.8,Lf:-1.62,Rr:2.45,Rf:0.55*s+0.1}); // under he goes
+    [[-0.2,0],[-0.55,1],[-0.95,-1],[-1.35,1],[-1.7,-1],[-1.7,-1]].forEach(([h,s],i)=>at(18+i,N(h,s)));
+    [0,1,2,3].forEach(i=>at(24+i,T(-0.35,i%2))); K.push([28.6*B,0.24,{}]);
+    return {s:28.6*B+0.3,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })(),
   /* he takes a breath, and another, and one too many */
-  pop:{s:5.6,go(R,t,o){
+  pop:{s:5.1,go(R,t,o){
     const B=1.75, a=t<B?0.30*figS(0,0.38,t)+0.32*figS(0.55,0.93,t)+0.38*figS(1.08,1.6,t):0, tr=t<B?0.05*figS(1.1,1.7,t):0;
-    const P={Lr:0.75*a,Rr:0.75*a,Lf:0.2*a,Rf:0.2*a,Lo:a,Ro:a,y:0.35*a*a,ht:t>4.7?0.16*Math.exp(-(t-4.7)*3.2)*Math.sin((t-4.7)*21):0,sy:t>4.5?-0.05*Math.exp(-(t-4.5)*5)*Math.cos((t-4.5)*16)*figS(4.5,4.6,t)*(1-figS(5.2,5.6,t)):0};
-    P.ht*=1-figS(5.2,5.6,t); if(t<B) figPose(R,P); else { figPose(R,{Lr:0.75,Rr:0.75,Lf:0.2,Rf:0.2,Lo:1,Ro:1,y:0.35}); }
+    const P={Lr:0.75*a,Rr:0.75*a,Lf:0.2*a,Rf:0.2*a,y:0.35*a*a,ht:t>4.7?0.16*Math.exp(-(t-4.7)*3.2)*Math.sin((t-4.7)*21):0};
+    P.ht*=1-figS(4.85,5.1,t); if(t<B) figPose(R,P); else { figPose(R,{Lr:0.75,Rr:0.75,Lf:0.2,Rf:0.2,y:0.35}); }
     const puff=(i,g)=>{ const x=R.x[i], y=R.y[i], b=Math.exp(-Math.pow((y-5.6)/3.0,2)); R.x[i]=x+1.25*g*b*Math.max(-1.25,Math.min(1.25,x)); R.y[i]=5.6+(y-5.6)*(1+0.10*g); R.z[i]+=1.1*g*b*Math.max(0,1-Math.abs(x)/1.8); };
     if(t<B){ for(let i=0;i<R.n;i++){ puff(i,a); R.x[i]+=tr*Math.sin(t*95+i); R.y[i]+=tr*Math.cos(t*83+i*2); o.sc[i]=1+0.32*a; o.tint[i]=0.45*a; } return; }
     const e=t-B, T=B+1.5; // the bang, then he is swept up again from the feet
@@ -4772,17 +4751,25 @@ const FIG_FX={
       o.sc[i]=1+0.32*(1-k)*Math.exp(-e*2.5)+0.35*m; o.tint[i]=Math.max(0.6*Math.exp(-e*2.2)*(1-k),0.5*m);
     } }},
   /* hello with one arm, then with everything he has */
-  hello:{s:4.3,joints:true,go(R,t){
+  hello:{s:3.55,joints:true,go(R,t){
     const P={}, W={amp:0.40,hz:1.9,n:5,reach:1.04,arm:0.16}; figWave(P,t,W,'L');
     if(t>1.25) figWave(P,t-1.25,{amp:0.40,hz:1.9,n:2.6,reach:1.04,arm:0.16},'R',0);
-    const j=figWin(1.7,1.9,3.1,3.3,t), h=Math.abs(Math.sin(Math.PI*(t-1.7)/0.47)); P.y=0.55*h*j; P.hy=-0.30*(1-h)*j; P.Lkx=-0.16*(1-h)*j; P.Rkx=0.16*(1-h)*j;
+    const j=t>1.7&&t<3.11, h=j?Math.abs(Math.sin(Math.PI*(t-1.7)/0.47)):0; P.y=0.55*h; if(j) P.hy=-0.35*Math.max(0,1-2.5*h);
     figPose(R,P); }},
-  /* a somersault, landed */
-  flip:{s:3.4,joints:true,go(R,t){
-    const P={}, p=Math.max(0,Math.min(1,(t-0.5)/0.95)), air=4*p*(1-p), cr=figWin(0,0.38,0.44,0.56,t), tuck=figWin(0.55,0.8,1.12,1.42,t), hit=t>1.45?Math.exp(-(t-1.45)*5.5)*Math.cos((t-1.45)*11):0, tada=figWin(1.75,2.05,2.75,3.3,t);
-    P.y=2.0*air; P.rot=-2*Math.PI*(0.35*p+0.65*figS(0,1,p)); P.hy=-1.25*cr-1.0*hit*(1-figS(2.9,3.4,t)); P.sy=0.07*figWin(0.48,0.56,0.6,0.8,t)-0.10*tuck;
-    for(const [k,sg] of [['L',-1],['R',1]]){ P[k+'r']=-0.35*cr+2.3*figWin(0.42,0.56,0.62,0.85,t)+0.55*tuck+0.9*Math.max(0,hit)+2.28*tada; P[k+'f']=-0.9*tuck+0.25*tada; P[k+'e']=0.3*tuck; P[k+'o']=tada; P[k+'kx']=sg*(0.32*cr+0.30*Math.max(0,hit)+0.35*tuck); P[k+'y']=1.9*tuck; P[k+'x']=sg*0.12*tada; }
-    P.ht=0.10*Math.sin(t*9)*tada; figPose(R,P); }},
+  /* a somersault, landed, celebrated a moment too long: his feet slip away and he lies there. He is fine */
+  flip:(()=>{
+    const tuck={Lkx:-0.75,Rkx:0.75,Ly:1.7,Ry:1.7,Lr:0.5,Rr:0.5,Lf:-1.5,Rf:-1.5}, tada={Lr:2.25,Rr:2.25,Lf:0.2,Rf:0.2,Lx:-0.25,Rx:0.25,hy:-0.06};
+    const K=[[0,0.16,{hy:-0.55,Lr:0.3,Rr:0.3}],[0.24,0.14,{}],[0.42,0.18,{hy:-1.2,Lr:-0.25,Rr:-0.25,Lf:-0.3,Rf:-0.3}],[0.72,0.10,{Lr:2.7,Rr:2.7}],[0.86,0.16,tuck],[1.38,0.14,{Lr:1.2,Rr:1.2}],
+      [1.58,0.10,{hy:-1.1,Lr:0.9,Rr:0.9,Lf:-0.5,Rf:-0.5}],[1.86,0.18,tada],[2.20,0.12,{...tada,ht:0.18}],[2.46,0.12,{...tada,ht:-0.18}],
+      [2.78,0.12,{Lr:1.2,Rr:2.6,Lf:0.9,Rf:0.5,Rx:0.9,Ry:0.35,ht:0.2}],[2.96,0.14,{Lr:0.1,Rr:2.4,Rf:0.4,Rx:0.5,Lx:0.1}],[3.32,0.10,{Rr:0.15}],
+      [4.05,0.16,{Rr:1.5}],[4.27,0.12,{Rr:1.5,Rf:0.5}],[4.45,0.12,{Rr:1.5,Rf:-0.5}],[4.63,0.12,{Rr:1.5,Rf:0.5}],[4.81,0.12,{Rr:1.5,Rf:-0.5}],[5.02,0.14,{}],
+      [5.40,0.14,{Ly:0.9,Ry:0.9,Lkx:-0.7,Rkx:0.7}],[5.72,0.12,{hy:-0.8,Lr:0.8,Rr:0.8}],[5.95,0.16,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62}],[6.25,0.12,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62,ht:0.18}],[6.45,0.12,{Lr:0.8,Rr:0.8,Lf:-1.62,Rf:-1.62,ht:-0.12}],[6.8,0.22,{}]];
+    return {s:7.1,joints:true,go(R,t){
+      const P=figKeys(K,t), p=Math.max(0,Math.min(1,(t-0.74)/0.86)), low=1.62-R.mid; // low: his middle when he lies on his side
+      P.y=2.0*4*p*(1-p); P.rot=-2*Math.PI*p;
+      if(t>2.84){ const f=Math.min(1,(t-2.84)/0.46), b=(t-3.30)/0.26, b2=(t-3.56)/0.16; P.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); P.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
+      if(t>5.42){ const u=Math.min(1,(t-5.42)/0.32); P.rot=Math.PI/2*(1-u); P.y=low*(1-u)+4*1.3*u*(1-u); }
+      figPose(R,P); let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; }}; })(), // never through the floor
   /* he turns into a beating heart */
   heart:{s:5.2,go(R,t,o){
     figPose(R,{}); const H=R.heart||(R.heart=figHeart(R)), n=R.n;
@@ -4790,41 +4777,34 @@ const FIG_FX={
     for(let i=0;i<n;i++){ const r=o.rnd[i*3], d=0.45*H.o[i], k=figS(d,d+0.85,t)*(1-figS(3.75+d,4.6+d*0.9,t)), m=Math.sin(Math.PI*k), g=1+beat;
       const x=H.x[i]*g, y=5.0+(H.y[i])*g; R.x[i]+=(x-R.x[i])*k+m*(r-0.5)*0.7; R.y[i]+=(y-R.y[i])*k; R.z[i]=R.z[i]*(1-k)+k*H.z[i]*(1+2*beat)+m*1.1;
       o.tint[i]=k*(0.80+0.2*H.z[i]); o.col[i]=FIG_RED; o.sc[i]=1+beat*0.7*k; if(k>0.5) o.ch[i]=H.c[i]; } }},
-  /* Saturday night: point at the ceiling, point at the floor, turn, other arm */
-  fever:{s:7.6,joints:true,go(R,t){
-    const P={}, on=figWin(0,0.45,6.9,7.5,t), T=0.62, turn=figS(3.25,3.95,t), W=[figWin(0.1,0.5,3.2,3.6,t),figWin(3.65,4.0,6.8,7.4,t)];
-    P.yaw=turn<1?2*Math.PI*turn:0;
-    const b=(t-0.35)/T, f=b-Math.floor(b), e=figS(0,0.42,f), hi=Math.floor(b)%2===0?e:1-e, bump=Math.sin(Math.PI*Math.min(1,f/0.6)), at=on*(1-figWin(3.2,3.35,3.75,3.95,t));
-    P.hy=-on*(0.34+0.14*bump); P.Lx=-0.42*on; P.Rx=0.42*on;
-    [['R','L',1],['L','R',-1]].forEach(([k,j,sg],i)=>{ const w=W[i], a=hi*w; // k points, j rests on the hip
-      P[k+'r']=(P[k+'r']||0)+w*(-0.62+3.02*hi+0.10*bump*(hi*2-1)); P[k+'f']=(P[k+'f']||0)+w*(-0.45*(1-hi)+0.12*hi); P[k+'p']=(P[k+'p']||0)+w;
-      P[j+'r']=(P[j+'r']||0)+w*0.80; P[j+'f']=(P[j+'f']||0)-w*1.62; P[j+'k']=(P[j+'k']||0)+w*0.8;
-      P.hx=(P.hx||0)+sg*w*(-0.30+0.62*hi)*at; P.hr=(P.hr||0)+sg*w*(0.10-0.20*hi)*at; P.ct=(P.ct||0)+sg*w*(-0.10+0.22*hi)*at; P.ht=(P.ht||0)+sg*w*(0.04-0.20*hi)*at;
-      P[k+'kx']=(P[k+'kx']||0)+sg*(0.04+0.22*hi)*w; P[j+'kx']=(P[j+'kx']||0)-sg*(0.26-0.20*hi)*w; P[j+'y']=(P[j+'y']||0)+0.16*w*hi*bump; });
-    figPose(R,P); }},
+  /* Saturday night: point at the ceiling, point at the floor, look around whether anyone saw it, turn, other arm */
+  fever:(()=>{
+    const K=[], TAU=2*Math.PI, hip={Lr:0.8,Lf:-1.62}, base={...hip,hy:-0.36,Lx:-0.42,Rx:0.42};
+    const U={...base,Rr:2.5,hx:0.34,hr:-0.10,ct:0.10,ht:-0.20,Lkx:-0.2,Rkx:0.9}, D={...base,Rr:-0.50,Rf:-0.35,hx:-0.34,hr:0.10,ct:-0.08,ht:0.16,Lkx:-0.9,Rkx:0.2};
+    const side=(t0,y,m)=>{ const at=(t,P,d)=>K.push([t0+t,d||0.15,{...(m?figMir(P):P),yaw:y}]);
+      at(0,U); at(0.42,D); at(0.84,U); at(1.26,D); at(1.47,{...D,hy:-0.62},0.1); at(1.68,U); // the last one lands and stays
+      at(2.10,{...U,ht:0.22},0.1); at(2.40,{...U,ht:-0.20},0.1); at(2.62,{...U,hx:0.02,hr:0},0.1); at(2.80,U,0.1); };
+    side(0.05,0,false); K.push([3.20,0.14,{hy:-0.3}],[3.40,0.20,{hy:-0.12,yaw:TAU/2}],[3.68,0.20,{hy:-0.12,yaw:TAU}]); side(3.98,TAU,true); K.push([7.25,0.22,{yaw:TAU}]);
+    return {s:7.55,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })(),
   /* he runs out like sand and grows back out of the heap */
-  sand:{s:5.4,go(R,t,o){
-    figPose(R,{sy:t>4.6?0.045*Math.exp(-(t-4.6)*5)*Math.sin((t-4.6)*15)*(1-figS(5.0,5.4,t)):0});
+  sand:{s:4.7,go(R,t,o){
+    figPose(R,{});
     for(let i=0;i<R.n;i++){ const q=R.cells[i], r0=o.rnd[i*3], r1=o.rnd[i*3+1], r2=o.rnd[i*3+2], h=q.y/R.top;
       const px=q.x*0.55+(r0+r1-1)*2.9, py=-0.05+1.75*Math.exp(-px*px/2.1)*Math.pow(r2,0.8), d=0.15+1.15*(1-h)+0.30*r0, u=Math.max(0,t-d), fall=Math.min(1,u*u*2.6/Math.max(0.35,Math.sqrt(Math.max(0.1,q.y-py))/1.9));
       const up=2.75+0.95*h+0.16*r1, k=figS(up,up+0.72,t), sw=Math.sin(Math.PI*k), hx=R.x[i], hy=R.y[i];
       const x=q.x+(px-q.x)*fall*fall+0.05*Math.sin(t*30+i)*fall*(1-fall)*4, y=q.y+(py-q.y)*fall;
       R.x[i]=x+(hx-x)*k+sw*0.55*Math.sin(k*7+h*9); R.y[i]=y+(hy-y)*k; R.z[i]=R.z[i]*(1-fall)*(1-k)+R.z[i]*k+(1-k)*fall*r1*0.6;
       o.tint[i]=0.30*sw; } }},
-  /* a swell runs through him from the floor to the hair, three times */
-  ripple:{s:3.8,joints:true,go(R,t,o){
-    const e=figWin(0,0.6,2.9,3.7,t), g=2*Math.PI*1.05*t; figPose(R,{Lr:e*(0.95+0.45*Math.sin(g-3.4)),Rr:e*(0.95-0.45*Math.sin(g-3.4)),Lf:e*0.75*Math.sin(g-4.3),Rf:-e*0.75*Math.sin(g-4.3),Lh:e*0.6*Math.sin(g-5.1),Rh:-e*0.6*Math.sin(g-5.1),Lo:e*0.6,Ro:e*0.6,hy:-0.12*e});
-    for(let i=0;i<R.n;i++){ const y=R.cells[i].arm>=0?7.2:R.y[i], a=e*0.62*figS(0,2.4,y), w=Math.sin(g-y*0.72); R.x[i]+=a*w; R.z[i]+=a*0.8*Math.cos(g-y*0.72); o.tint[i]=0.35*e*Math.pow(Math.max(0,Math.sin(g-R.y[i]*0.72)),3); } }},
-  /* bad reception */
-  glitch:{s:2.9,go(R,t,o){
-    const e=figWin(0,0.15,1.9,2.2,t), st=Math.floor(t*8), H=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
-    figPose(R,{}); const split=figWin(0.9,1.1,1.6,1.9,t), scan=R.top*(1-figS(2.0,2.7,t));
-    for(let i=0;i<R.n;i++){ const q=R.cells[i], band=Math.floor(q.r/(3+Math.floor(H(st,1)*5))), k=H(st,band+7), r=o.rnd[i*3];
-      if(t<2.2){ if(k<0.42) R.x[i]+=e*(k/0.42-0.5)*3.4; if(k<0.42||split>0.5){ o.tint[i]=0.65*e; o.col[i]=(split>0.5?r<0.5:k<0.21)?FIG_RED:FIG_CYAN; }
-        R.x[i]+=split*(r<0.5?-1:1)*1.5; if(H(st,i)<0.10*e) o.ch[i]='01<>/?%#'[Math.floor(H(st+3,i)*8)]; }
-      const line=t>1.95&&t<2.75?Math.exp(-Math.pow((q.y-scan)/0.35,2)):0; if(line>0.05){ o.tint[i]=line; o.col[i]=FIG_WHITE; o.sc[i]=1+0.4*line; } } }}
+  /* bad reception: slices of him jump sideways, he stands there twice, and the picture catches itself */
+  glitch:{s:2.35,go(R,t,o){
+    const st=Math.floor(t*8), H=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); }, e=t<1.7?1:t<2.2?0.35:0, two=t>0.9&&t<1.6;
+    figPose(R,{}); if(!e) return;
+    for(let i=0;i<R.n;i++){ const q=R.cells[i], band=Math.floor(q.r/(4+Math.floor(H(st,1)*5))), k=H(st,band+7);
+      if(k<0.42) R.x[i]+=0.13*Math.round(e*(k/0.42-0.5)*24);
+      if(two) R.x[i]+=(q.r+Math.round(q.x/0.13+12.5))%2?-1.95:1.95;
+      if(H(st,i)<0.08*e) o.ch[i]='01<>/?%#'[Math.floor(H(st+3,i)*8)]; } }}
 };
-const FIG_FIRST=['twist','pop','fever','flip','heart','hello','sand','ripple','glitch']; // the first round; after that shuffled
+const FIG_FIRST=['twist','pop','fever','flip','heart','hello','sand','glitch']; // the first round; after that shuffled
 function figHeart(R){ // a filled heart with as many places as he has cells, and who goes where
   const pts=[], inside=(x,y)=>{ const a=x*x+y*y-1; return a*a*a-x*x*y*y*y<0; }; let H=0.142*Math.sqrt(R.n/3.66);
   for(let tr=0;tr<12;tr++){ pts.length=0; for(let y=1.3*H;y>=-1.1*H;y-=0.144) for(let x=-1.25*H;x<=1.25*H;x+=0.138) if(inside(x/H,y/H)) pts.push([x,y]); if(pts.length>=R.n) break; H*=1.012; }
@@ -4836,7 +4816,7 @@ function figHeart(R){ // a filled heart with as many places as he has cells, and
 }
 /* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
    characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
-const FIG_COLS=[new THREE.Color('#ffffff'),new THREE.Color('#ff4a63'),new THREE.Color('#55d6ff')], FIG_BLEND=240;
+const FIG_COLS=[new THREE.Color('#ffffff'),new THREE.Color('#ff4a63')], FIG_BLEND=240;
 const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,queue:[],rounds:0,last:''};
 function figBind(F){ // a freshly assembled Welcome page
   const its=F.items.filter(it=>it.me), n=its.length;
@@ -4874,12 +4854,12 @@ function updateFigure(now,dt){
   const R=figure.R, o=figure.o; if(!R) return;
   if(!figure.fx&&!welcome.wavePlayed&&R.sides&&WAVE_STYLES[welcomeWave]&&now>=figure.at){ figStart(figGreeting(),now); figure.greet=true; } // one greeting per page session
   if(figure.fx&&now-figure.t0>=figure.fx.s*1000){ if(figure.greet){ welcome.wavePlayed=true; figure.greet=false; } figure.fx=null; figRest(); }
-  const want=!figure.fx&&!MOBILE_UI&&!REDUCED_MOTION&&figure.btn&&figure.btn.hover?1:0; // under the pointer he straightens up and tilts his head
+  const want=!figure.fx&&!MOBILE_UI&&!REDUCED_MOTION&&figure.btn&&figure.btn.hover?1:0; // under the pointer he tilts his head and lifts his arms a little
   figure.hover+=(want-figure.hover)*Math.min(1,dt*9); if(Math.abs(want-figure.hover)<0.004) figure.hover=want;
   if(!figure.fx&&!figure.hover){ if(figure.moving) figRest(); return; }
   o.sc.fill(1); o.op.fill(1); o.tint.fill(0); o.col.fill(FIG_WHITE); o.ch.fill(null);
   if(figure.fx) figure.fx.go(R,Math.max(0,now-figure.t0)/1000,o);
-  else { const h=figure.hover; figPose(R,{ht:0.12*h,sy:0.018*h,Lr:0.13*h,Rr:0.13*h}); }
+  else { const h=figure.hover; figPose(R,{ht:0.12*h,Lr:0.13*h,Rr:0.13*h}); }
   const k=figure.from?figS(0,FIG_BLEND,now-figure.t0):1, from=figure.from, cur=figure.cur, hide=Math.min(1,dt*18), f=F.f;
   for(let i=0;i<R.n;i++){
     const it=figure.its[i], m=it.m, j=i*5; R.hid[i]+=((figCovered(R,i)?1:0)-R.hid[i])*hide;
