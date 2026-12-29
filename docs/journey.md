@@ -33,18 +33,21 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
 - **Wheel** zooms on every page (`dockZoomT`) and never changes page or entry; the user asked for this
   twice. Entries change by clicking them in the column, with the arrow keys, or by a vertical swipe.
 - **Going back.** There is no BACK row. Both columns stay on screen, so every page is one click from
-  every other. `#home-link` (the name, top left, hidden on Welcome and on phones) leads to Welcome;
+  every other. `#home-link` (the name, top left, hidden on Welcome and on phones) and the ABOUT ME heading lead to Welcome;
   Roam or Esc leads to the portrait. Top right holds Roam only, never an Enter button.
 
 ### The way in
-`beginEnter()` starts one movement of about two seconds. The word is drawn into a stream that strikes
-the nose (`findHit`) while the face dims; from there `updateWave()` runs a ring of light through the
-relief, lifting and rewriting characters; the camera (`enterPath`, `enterPose`) steps back a little,
-banks and rides down a cubic curve, keeping the face in view until it levels out. The first page then
-swirls together (`facetIn(F,now,true)`, `swirlCtrl`). `dock()` runs at 88% of the dive, practically at
-rest, and the docked pose eases out the remainder. `warmPages()` compiles the page shaders while the
-finished face stands still; without it the end of the dive stalls for about a third of a second. Asking
-for another page during the dive only changes the destination; Esc puts every glyph back.
+`beginEnter()` starts one even crane shot of about three and a half seconds. The word is drawn into a
+stream that sinks into the nose, and nothing else happens to the face: a dimming and a ring of light
+were tried and rejected, as were a banked curve and an FOV kick ("too wild"). Keep it calm. The station
+looks from the forehead towards the chin, so the camera has to turn about 155 degrees; `enterBase()`
+spreads that evenly while the gaze lifts from straight down to the horizon, and `enterPose()` places the
+camera behind a point that slides from the face to the station's view, closing in by a constant share.
+`enterRest` is whatever the visitor's own orbit adds; it fades out on the way. Measured: at least 6 units
+above the relief from every start. `dock()` runs at 94%, practically at rest. The first page then swirls
+together (`facetIn(F,now,true)`, `swirlCtrl`). `warmPages()` compiles the page shaders while the finished
+face stands still; without it the end of the dive stalls for about a third of a second. Asking for
+another page during the dive only changes the destination; Esc puts every glyph back.
 
 ### The ENTER word
 `enter3D` types `> ENTER` and a block cursor in small stencil letters, left of the face and above its

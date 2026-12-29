@@ -2299,9 +2299,9 @@ const JOURNEY=[
   {xf:-0.50, yf: 0.06, stop:{id:'research', label:'AI research', title:'AI research', scrollOrder:[0,1,2,3],
     body:'Open mathematics problems, worked on together with AI agents. Every result comes with a paper and checks that anyone can run.', media:[], links:[],
     gallery:[
-      {img:'art_ring', nav:'Secret sharing', title:'Secrets in a circle', sub:'Cyclic secret sharing', meta:'Information theory · 2026',
-        blurb:'Sharing a secret around a circle can cost more data per person than along a line. The code verifies an optimal linear scheme where any 5 neighbours out of 7 recover it.\nA follow-up paper is under way with Sarvesh Kapre, Member of Technical Staff at OpenAI.',
-        btns:[{t:'READ PAPER',kind:'link',data:'https://github.com/T-Julsgaard/Consecutive-5-7-secret-sharing/blob/main/src/paper/julsgaard-cyclic57.pdf'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Consecutive-5-7-secret-sharing'}]},
+      {img:'art_ring', nav:'Secret sharing', title:'Secrets in a circle', sub:'Finite share sizes in cyclic secret sharing', meta:'Published on arXiv · December 2026',
+        blurb:'Seven people in a circle share a secret, and any 5 neighbours can recover it. We prove that their shares must on average be more than 50/33 times the size of the secret.\nWritten together with Sarvesh Kapre, who works in cybersecurity at OpenAI.',
+        btns:[{t:'READ PAPER',kind:'link',data:'https://arxiv.org/abs/2612.42429'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Consecutive-5-7-secret-sharing'}]},
       {img:'art_tree', nav:'Erdős problem 45', title:'Erdős problem 45', sub:'The two-colour divisor-sum minimum', meta:'Combinatorics · 2026',
         blurb:'332,640 is the smallest number that always works: colour its proper divisors red and blue any way you like, and some divisors of one colour add up to it. Proved in Lean 4.',
         btns:[{t:'READ PAPER',kind:'link',data:'https://github.com/T-Julsgaard/Erdos45/blob/main/src/paper/julsgaard-erdos45.pdf'},{t:'OPEN REPO',kind:'link',data:'https://github.com/T-Julsgaard/Erdos45'}]},
@@ -4319,6 +4319,7 @@ function buildWelcomeLayout(){
     const col=sideCols[group]={x,top:sideTop,pitch:1.34,sub:0.90,gap:1.42,pad:0.62,counts:rows.map(r=>r.subs.length),pages:rows.map(r=>r.k===undefined?-2:r.k)};
     const S=sideState(group);
     addSideHeader(group==='about'?'ABOUT ME':'PORTFOLIO',x,10.72,colW,group);
+    if(group==='about') btns.push({kind:'side-home',home:true,ws:group,cx:x+colW/2,cy:10.72+0.16,hw:Math.max(2.4,colW/2),hh:0.62}); // the heading leads back to Welcome; it does not light up
     rows.forEach((row,h)=>{
       const kind=row.href?'wcv':'nav-'+group+h, y=sideY(col,S,h), w=layStencilLine(items,row.t,sideCell,x,y,{ws:group,welcomeSide:group,wsr:h,wsBaseY:y,btn:kind});
       btns.push({kind,nav:btns.length,data:row.href||row.k,ws:group,wsr:h,cx:x+w/2,cy:y-7*sideCell/2,wsDY:-7*sideCell/2,hw:w/2+0.45,hh:0.60});
@@ -4611,8 +4612,8 @@ function updateWelcomeWave(now){
   }
 }
 /* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
-   where it is: nothing on the page moves until an entry is chosen. One row per column is open at a
-   time. Turning a page folds everything except the row of the page that opened. */
+   where it is: nothing on the page moves until an entry is chosen. One row is open at a time, across
+   both columns. Turning a page folds everything except the row of the page that opened. */
 const sideList={}; // group -> {u:[unfolded 0..1 per row], open:row, seen:entry on screen, dock:page this was last set for}
 function sideState(group){ return sideList[group]||(sideList[group]={u:[],open:-1,seen:-1,dock:-2}); }
 function sideY(col,S,h,sub){ // baseline of row h, or of entry `sub` under it, in layout units
@@ -4627,7 +4628,9 @@ function sideRowClick(k){ // a row with a list opens it in place; a row without 
   if(!STOPS[k].scrollOrder){ departTo(k); return; }
   for(const group in sideNav.F?sideNav.F.lay.sideCols:{}){
     const h=sideNav.F.lay.sideCols[group].pages.indexOf(k); if(h<0) continue;
-    const S=sideState(group); S.open=S.open===h?-1:h; railFold(); glyphsDirty=renderDirty=true;
+    const S=sideState(group), open=S.open===h?-1:h;
+    for(const g in sideNav.F.lay.sideCols) sideState(g).open=-1; // one open list on the whole page, whichever column it is in
+    S.open=open; railFold(); glyphsDirty=renderDirty=true;
   }
 }
 function updateSideLists(dt){
@@ -4664,7 +4667,9 @@ function updateSideNav(now,dt){
   const holding=F.state==='hold', hover=new Set(F.btns.filter(b=>b.hover).map(b=>b.kind));
   for(const b of F.btns){
     const col=F.lay.sideCols[b.ws], S=sideState(b.ws);
-    b.cx=b.baseCx+sideShift(b.ws); b.cy=sideY(col,S,b.wsr,b.sub)+b.wsDY;
+    b.cx=b.baseCx+sideShift(b.ws);
+    if(b.home){ b.noHit=!holding||dockIdx===STATION_IDX; continue; }
+    b.cy=sideY(col,S,b.wsr,b.sub)+b.wsDY;
     b.shown=holding&&sideAlpha(S,b.wsr,b.sub)>0.35;
     for(const it of b.items) it.shown=b.shown;
   }
@@ -6302,67 +6307,48 @@ function beginEnter(toIdx,i){
   dockZoom=dockZoomT=1; // a fresh entry never inherits a stale scroll-zoom
   enterFromPos.copy(camera.position); enterFromQuat.copy(camera.quaternion);
   stationPose(_jPos,_jQuat);
-  enterDur=REDUCED_MOTION?0.24:1.45+Math.min(0.75,enterFromPos.distanceTo(_jPos)/260); enterPath(); // the dive scales with the distance
+  enterDur=REDUCED_MOTION?0.24:2.85+Math.min(0.8,enterFromPos.distanceTo(_jPos)/260); enterPath();
   revealPortraitInstant(); // settles every glyph, so the assembly at the arriving stop owns them cleanly
-  if(!REDUCED_MOTION&&!asmRetired.length) startWave(enterT0,enter3D.its?ENTER_HIT_MS:60);
   controls.enabled=false; hidePanel(); hideHint(); syncButtons();
   railSet(toIdx);
 }
 /* ===== THE WAY IN =============================================================
-   One movement in three beats. The word is drawn out into a stream that shoots into the middle of
-   the face while the face dims; where it strikes, a ring of light runs out through the relief,
-   lifting and rewriting the characters it passes; and the camera, after the smallest step back,
-   rides down behind that ring in a banked curve and levels out low over the portrait. The first
-   page then swirls up out of the characters below (facetIn's swirl). */
-const ENTER_HIT_MS=430, WAVE_MS=1250, WAVE_W=26, ENTER_FLY=800, ENTER_STAG=300; // strike; ring travel; ring width; first page
-const enterUp0=new THREE.Vector3(), enterUp1=new THREE.Vector3(), enterAim=new THREE.Vector3(), enterC1=new THREE.Vector3(), enterC2=new THREE.Vector3(), enterQ=new THREE.Quaternion();
-const waveHit=new THREE.Vector3(); let wave=null, waveR=null, enterKick=0, arriveT=-1e9;
-function enterPath(){ findHit(); // cubic from here to the station: back a little, over the side, in along the reading direction
-  const d=enterFromPos.distanceTo(_jPos), f=new THREE.Vector3(0,0,-1).applyQuaternion(enterFromQuat), r=new THREE.Vector3(1,0,0).applyQuaternion(enterFromQuat);
-  enterUp0.set(0,1,0).applyQuaternion(enterFromQuat); enterUp1.set(0,1,0).applyQuaternion(_jQuat);
-  enterC1.copy(enterFromPos).addScaledVector(f,-d*0.10).addScaledVector(r,-d*0.22);
-  f.set(0,0,-1).applyQuaternion(_jQuat); r.set(1,0,0).applyQuaternion(_jQuat);
-  enterAim.copy(_jPos).addScaledVector(f,d*0.35);
-  enterC2.copy(_jPos).addScaledVector(f,-d*0.24).addScaledVector(r,-d*0.12); enterC2.z=Math.max(enterC2.z,_jPos.z+d*0.20);
+   The word is drawn out into a stream that sinks into the face, and the camera comes down in one
+   even crane shot: it circles the portrait once, half way round, sinking and closing in at a steady
+   rate, so the face is seen to be a landscape of characters before the camera levels out over it.
+   No banking, no zoom effects, and nothing happens to the face itself. The first page then swirls
+   up out of the characters below (facetIn's swirl). */
+const ENTER_FLY=800, ENTER_STAG=300; // first page
+const enterHit3=new THREE.Vector3(), enterA=new THREE.Vector3(), enterB=new THREE.Vector3(), enterRest=new THREE.Quaternion(), enterQ=new THREE.Quaternion();
+let enterH0=0, enterH1=0, enterD0=1, enterD1=1, arriveT=-1e9;
+const ENTER_END=0.30; // how far ahead of the station the gaze rests at the end, relative to the way down
+function enterBase(e,out){ // level view at progress e: heading swings evenly, the gaze lifts from straight down to the horizon
+  const h=enterH0+(enterH1-enterH0)*e, el=Math.PI/2*Math.pow(1-e,1.3), c=Math.cos(el);
+  const f=_pv.set(Math.cos(h)*c,Math.sin(h)*c,-Math.sin(el)); // forward; up follows from heading and elevation, so it never rolls
+  _pd.position.set(0,0,0); _pd.up.set(Math.cos(h)*Math.sin(el),Math.sin(h)*Math.sin(el),c);
+  _pd.lookAt(f); _pd.updateMatrixWorld(); return out.copy(_pd.quaternion);
+}
+function enterPath(){ // from wherever the visitor has orbited to
+  let best=-1e9; // the word sinks in at the highest relief near the middle: the nose
+  for(const m of textMeshes){ const h=m.userData.home; if(h&&Math.abs(h.x-centerX)<spanX*0.12&&Math.abs(h.y-centerY)<spanY*0.15&&h.z>best){ best=h.z; enterHit3.copy(h); } }
+  const f0=new THREE.Vector3(0,0,-1).applyQuaternion(enterFromQuat), u0=new THREE.Vector3(0,1,0).applyQuaternion(enterFromQuat), f1=new THREE.Vector3(0,0,-1).applyQuaternion(_jQuat);
+  enterH0=Math.atan2(u0.y,u0.x); enterH1=enterH0+wrapAng(Math.atan2(f1.y,f1.x)-enterH0);
+  enterD0=Math.max(20,enterFromPos.distanceTo(faceCenter)); enterD1=enterD0*ENTER_END;
+  enterA.copy(enterFromPos).addScaledVector(f0,enterD0); enterB.copy(_jPos).addScaledVector(f1,enterD1); // what the camera looks at, first and last
+  enterRest.copy(enterBase(0,enterQ)).invert().multiply(enterFromQuat); // whatever the orbit adds to the plain view from above
+}
+function enterEase(k){ // gently off, evenly on, a long settle
+  const a=0.28, b=0.42, v=1/(1-(a+b)/2), S=x=>(x-Math.sin(Math.PI*x)/Math.PI)/2; // S: distance under a cosine ramp
+  return k<=0?0:k>=1?1:k<a?v*a*S(k/a):k<1-b?v*(k-a/2):1-v*b*S((1-k)/b);
 }
 function enterPose(k){ // k 0..1 -> camera; returns the eased progress
-  const e=k<=0?0:k>=1?1:(q=>q*q*q*(q*(q*6-15)+10))(Math.pow(k,0.86)), i=1-e;
-  camera.position.set(0,0,0).addScaledVector(enterFromPos,i*i*i).addScaledVector(enterC1,3*i*i*e).addScaledVector(enterC2,3*i*e*e).addScaledVector(_jPos,e*e*e);
-  // the gaze stays on the face, then sweeps up along the reading direction as the camera levels out
-  const s=(a,b)=>{ const x=Math.max(0,Math.min(1,(e-a)/(b-a))); return x*x*(3-2*x); };
-  _pd.position.copy(camera.position); _pd.up.copy(enterUp0).lerp(enterUp1,s(0.10,0.75)).normalize();
-  _pd.lookAt(_pv.copy(waveHit).lerp(enterAim,s(0.45,1))); _pd.updateMatrixWorld();
-  camera.quaternion.slerpQuaternions(enterFromQuat,_pd.quaternion,s(0,0.22)).slerp(_jQuat,s(0.62,1));
-  if(!REDUCED_MOTION){ const b=Math.sin(Math.PI*e); enterKick=b*b*9; camera.quaternion.multiply(enterQ.setFromAxisAngle(_v3e.set(0,0,1),-b*0.20)); } // lean into the turn, wider while fast
+  const e=enterEase(k), s=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+  if(REDUCED_MOTION){ camera.position.lerpVectors(enterFromPos,_jPos,e); camera.quaternion.slerpQuaternions(enterFromQuat,_jQuat,e); return e; }
+  enterBase(e,camera.quaternion).multiply(enterQ.identity().slerp(enterRest,1-s(e/0.6))).slerp(_jQuat,s((e-0.85)/0.15));
+  const d=enterD0*Math.pow(enterD1/enterD0,e); // closing in by the same share every moment reads as constant speed
+  _fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
+  camera.position.lerpVectors(enterA,enterB,e).addScaledVector(_fwd,-d);
   return e;
-}
-function findHit(){
-  let best=-1e9; // the strike lands on the highest relief near the middle: the nose
-  for(const m of textMeshes){ const h=m.userData.home; if(!h) continue; if(Math.abs(h.x-centerX)<spanX*0.12&&Math.abs(h.y-centerY)<spanY*0.15&&h.z>best){ best=h.z; waveHit.copy(h); } }
-}
-function startWave(t0,delay){
-  waveR=new Float32Array(textMeshes.length); let far=0;
-  textMeshes.forEach((m,i)=>{ const h=m.userData.home; waveR[i]=h?Math.hypot(h.x-waveHit.x,h.y-waveHit.y)+Math.random()*7:0; far=Math.max(far,waveR[i]); });
-  wave={t0:t0+delay,from:t0,far,delay};
-}
-const _waveA=new THREE.Color(), _waveB=new THREE.Color(), _waveC=new THREE.Color();
-function updateWave(now){
-  const W=wave; if(!W) return;
-  if(uiState!=='entering'){ wave=null; if(uiState==='exiting') for(const m of textMeshes) if(!m.userData.asm&&!m.userData.hold&&m.userData.home){ m.position.copy(m.userData.home); m.geometry=m.userData.geo; m.scale.setScalar(1); m.material.opacity=1; m.material.color.set(asmRestColor()); } return; }
-  const t=(now-W.t0)/WAVE_MS, q=Math.max(0,t), R=t<0?-1:(W.far+WAVE_W*2)*(1-Math.pow(1-Math.min(1,q),1.7)), dim=0.62*Math.min(1,(now-W.from)/Math.max(1,W.delay));
-  _waveA.set(asmRestColor()); _waveB.copy(_waveA).multiplyScalar(1-dim); if(inverted) _waveB.copy(_waveA).lerp(_waveC.set('#ffffff'),dim*0.7);
-  _waveC.set(INTRO_FLASH);
-  for(let i=0;i<textMeshes.length;i++){
-    const m=textMeshes[i], u=m.userData; if(!u.home) continue;
-    const d=R-waveR[i];
-    if(d<=0||R<0){ m.material.color.copy(_waveB); continue; } // still dark
-    if(d>=WAVE_W*2){ if(u.wv!==W){ u.wv=W; m.position.copy(u.home); m.geometry=u.geo; m.scale.setScalar(1); m.material.color.copy(_waveA); } continue; }
-    const p=d/(WAVE_W*2), a=Math.sin(Math.PI*Math.min(1,p*1.6))*(p<0.625?1:0), fade=1-0.45*waveR[i]/W.far;
-    m.position.z=u.home.z+a*9*fade; m.scale.setScalar(1+a*0.55*fade);
-    if(p<0.45){ if(Math.random()<0.25) m.geometry=glyphGeo(COVER_RAMP[1+(Math.random()*9|0)]); } else m.geometry=u.geo;
-    m.material.color.copy(p<0.2?_waveC:_waveA); if(p>=0.2&&p<0.6) m.material.color.lerpColors(_waveC,_waveA,(p-0.2)/0.4);
-  }
-  glyphsDirty=renderDirty=true;
 }
 let dockT0=0; const dockPos=new THREE.Vector3(), dockQuat=new THREE.Quaternion();
 function dock(k,i){ // touchdown of the entry dive
@@ -6575,7 +6561,7 @@ function updateEnter3D(now,dt){
     if(E.state==='out'){ // into the face
       const p=Math.max(0,Math.min(1,(T-(0.5-c.x/E.w)*210-it.b*50)/(ENTER_OUT_MS-260))), e=p*p*p, q=1-e; // nearest letters first, faster and faster
       const nx=E.cx+E.w*k*0.5+6, ny=E.cy+c.y*k*0.12+8, tight=2*q*e;
-      x=q*q*x+tight*nx+e*e*waveHit.x; y=q*q*y+tight*ny+e*e*waveHit.y; z=q*q*z+tight*(midZ+16)+e*e*waveHit.z;
+      x=q*q*x+tight*nx+e*e*enterHit3.x; y=q*q*y+tight*ny+e*e*enterHit3.y; z=q*q*z+tight*(midZ+16)+e*e*enterHit3.z;
       s*=1+0.35*Math.sin(Math.PI*p); if(p>=1) o=0; if(p>0&&Math.random()<0.3) m.geometry=glyphGeo('01#%*+='[(Math.random()*7)|0]);
       if(p>0) E.hov=1;
     }
@@ -6975,6 +6961,7 @@ addEventListener('pointerup',e=>{
       else if(hit.b.kind==='enext') facetStepEntry(hit.F,1);
       else if(hit.b.kind==='rotl'||hit.b.kind==='rotr') rotateDock(hit.b.data); // rotation-hint arrows: turn one facet step
       else if(hit.b.kind==='send') cformSubmit(); // the embedded contact form's stencil SEND
+      else if(hit.b.home) goHome();
       else if(hit.b.sub!==undefined) openEntry(hit.b.data,hit.b.sub);
       else if(hit.b.kind==='wcv') downloadCV(hit.b.data);
       else if(hit.b.kind==='copy'){ // Discord mark: no public profile URLs — copy the username
@@ -7131,10 +7118,10 @@ function frame(){
   } else if(uiState==='entering'){
     let k=(now-enterT0)/(enterDur*1000), done=false;
     if(k>=1){ k=1; done=true; }
-    if(k>0.88) done=true; // practically still: the page starts here and the docked pose takes up the last hair
+    if(k>0.94) done=true; // practically still: the page starts here and the docked pose takes up the last hair
     stationPose(_jPos,_jQuat); const ek=enterPose(k);
     journeyT=journeyFrom+(1-journeyFrom)*ek; // FOV/bloom ride the same dolly curve → seamless
-    if(done){ enterKick=0; uiState='journey'; arriveT=now; camera.up.set(0,0,1); syncButtons(); dock(enterToIdx,enterEntry); }
+    if(done){ uiState='journey'; arriveT=now; camera.up.set(0,0,1); syncButtons(); dock(enterToIdx,enterEntry); }
   } else if(uiState==='exiting'){
     let k=(now-exitT0)/(exitDur*1000), done=false;
     if(k>=1){ k=1; done=true; }
@@ -7208,7 +7195,7 @@ function frame(){
      departure/exit, so the ease-out rides the same frames as the flight. */
   dockZoom+=(dockZoomT-dockZoom)*Math.min(1,dt*7);
   if(Math.abs(dockZoom-dockZoomT)<1e-4) dockZoom=dockZoomT; // settle exactly (idle-skip needs a stable FOV)
-  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT+(uiState==='entering'?enterKick:0))/dockZoom; camera.updateProjectionMatrix();
+  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; camera.updateProjectionMatrix();
   bloom.strength=baseBloom.strength*(1-journeyT)*(processingAuto?Math.max(0,journeyT):processingBlend);
   bloom.radius=baseBloom.radius*(1-journeyT);
   bloom.threshold=baseBloom.threshold*(1-journeyT);
@@ -7231,7 +7218,6 @@ function frame(){
   if(vignetteEl) vignetteEl.style.opacity=String(processingBlend);
 
   updateEnter3D(now,dt);  // the word beside the face (overview only)
-  updateWave(now);        // the ring of light through the face on the way in
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   if(MOBILE_UI) mobileSyncPicks();

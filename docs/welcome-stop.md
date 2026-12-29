@@ -7,8 +7,9 @@ lists. A row with a `+` has entries behind it: clicking it unfolds them in place
 visitor stays on the page they are on. Only clicking an entry goes anywhere (`openEntry(k,i)`). Rows
 without a list (Contact, Download CV) act at once. The rule is the same on every page.
 
-- One row per column is open at a time; clicking it again folds it. On Welcome everything starts folded.
+- One row is open at a time across both columns: opening one closes the other; clicking it again folds it. On Welcome everything starts folded.
   After a page change only the row of the page on screen is open.
+- The ABOUT ME heading is a button back to Welcome (`side-home`). It shows the pointer but does not light up.
 - There is no scrollbar and no scrolling window: an open list shows all its entries. Scrolling was brought
   back once and then rejected; do not add it again.
 - The screen-reader/keyboard twins in the rails follow (`railFold`: `hidden`, `aria-expanded`).
