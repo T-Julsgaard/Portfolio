@@ -250,6 +250,10 @@ four corners in the projection path. A two-corner translate/scale approximation
 will make typed text swim outside its glyph frame as soon as drag-look introduces
 perspective. Formspree failures now render only `Could not send right now.`
 
+Keep the Contact silhouette mask on the shared `#cfields` wrapper. `cfShowThomas()` uses
+screen coordinates after the final camera update, independent of each input's transform.
+WebGL depth alone cannot put Thomas in front of HTML controls.
+
 Welcome project previews now retain the already-loaded iframe when the live surface
 folds back to ASCII. Returning to the same project reuses that document and applies
 a deterministic 12x7 CSS-mask tile reveal while the `projectScreen` glyphs dissolve.

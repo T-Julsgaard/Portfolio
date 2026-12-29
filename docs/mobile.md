@@ -140,6 +140,10 @@ Details also lists every game and the profile link.
 
 ### Contact
 
+`cfShowThomas()` offsets Thomas's screen silhouette by the current panel bounds. The mask covers
+the whole panel and its shadow so he stays visible across fields, even when the keyboard moves the form.
+The form keeps its native touch targets and scrolling.
+
 The glyph form still assembles behind the UI. Once settled, mobile shows a native fixed form with 16 px inputs, placeholders/autocomplete/input mode, a 108 px message area, 48 px Send, and an `aria-live` validation/submission note. Enter/Next advances through the single-line fields instead of submitting early; validation marks and focuses the first invalid field, and Send exposes its busy state. Landscape places name, email and subject beside the message and Send. The form scrolls locally when space is tight. Focusing an input adds `mobile-keyboard`, hides bottom chrome, and offsets the form from both `visualViewport` resize and scroll events; focusing Send does not enter keyboard mode.
 
 ### Read-more cards and piano

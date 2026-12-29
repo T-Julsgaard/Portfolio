@@ -118,13 +118,14 @@
   #cb-ctl button:focus-visible, #cb-link:focus-visible { outline:1px solid #fff; outline-offset:1px; }
 
 
-  /* the embedded contact form (v64): transparent HTML inputs floated over the assembled
+  /* the embedded contact form (v64): HTML inputs floated over the assembled
      glyph field-frames at the contact stop — updateContactForm() projects each field's
      facet rect to screen px every frame. The chrome (borders, labels, SEND) is glyphs;
      these carry only the typing: caret, text, focus tint. */
   #cfields { position:fixed; inset:0; z-index:4; pointer-events:none; visibility:hidden; opacity:0;
     transition:opacity 0.5s; }
   #cfields.on { visibility:visible; opacity:1; }
+  #cfields.behind-thomas { mask-image:url(#cf-thomas-mask); }
   #cfields input, #cfields textarea { position:absolute; left:0; top:0; transform-origin:top left;
     pointer-events:auto; box-sizing:border-box; overflow:hidden;
     background:#000; border:none; outline:none; border-radius:0; color:#fff; caret-color:#fff;
@@ -764,6 +765,15 @@
 </head>
 <body>
   <div id="app"><canvas id="three"></canvas></div>
+  <!-- Leave room around the contact form for the phone panel's shadow. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <mask id="cf-thomas-mask" x="-50%" y="-50%" width="200%" height="200%">
+        <rect x="-100" y="-100" width="200vw" height="200vh" fill="white"/>
+        <path fill="black"/>
+      </mask>
+    </defs>
+  </svg>
   <div id="vignette"></div>
   <button id="fs-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen" style="display:none">X</button>
   <button id="enter-btn" class="in-scene">Enter</button>
@@ -2346,7 +2356,7 @@ const JOURNEY=[
   {xf:-0.14, yf:-0.64},
   /* Contact (v59, form embedded v64): ONE facet. The message form
      is EMBEDDED in the scene: buildContactLayout assembles glyph field-frames + a SEND stencil
-     button, and #cfields hangs transparent HTML inputs over them (updateContactForm projects
+     button, and #cfields hangs HTML inputs over them (updateContactForm projects
      the rects every frame). Below it the social marks — GitHub / LinkedIn hyperlinks, Discord
      copies the username (no public profile URLs on Discord). No EMAIL anywhere: the address
      stays private, Formspree relays the mail. */
@@ -6966,7 +6976,7 @@ function updateChessBoard(){ // per-frame, camera final: position the board over
 
 /* ---- the embedded contact form (v64 — replaces the #contact-card overlay). The glyph
    layer (buildContactLayout) assembles the chrome: field frames, labels, the SEND stencil
-   button. This layer is four transparent HTML inputs + a status line in #cfields, floated
+   button. This layer is four HTML inputs + a status line in #cfields, floated
    over the frames: updateContactForm() (called every frame once the camera is final)
    projects each field's facet rect to screen px, so the inputs ride the breathing drift
    and drag-look exactly like the glyphs. Sending still POSTs the Formspree endpoint from
@@ -6981,6 +6991,7 @@ cfWrap.innerHTML=
   '<textarea id="cf-msg" name="message" placeholder="Message" aria-label="Message" required></textarea>'+
   '<div id="cf-note" role="status" aria-live="polite"></div><button id="cf-mobile-send" type="button">Send message</button>';
 document.body.appendChild(cfWrap);
+const cfThomasPath=document.querySelector('#cf-thomas-mask path');
 const cfEls={}; for(const id of ['cf-name','cf-email','cf-subject','cf-msg','cf-note']) cfEls[id]=cfWrap.querySelector('#'+id);
 let cfOn=false, cfBusy=false;
 function cfNote(t){ cfEls['cf-note'].textContent=t; }
@@ -7042,6 +7053,32 @@ const _cfC=new THREE.Vector3(), _cfE=new THREE.Vector3();
 function cfProject(v,out){ v.project(camera); out.x=(v.x*0.5+0.5)*innerWidth; out.y=(-v.y*0.5+0.5)*innerHeight; return out; }
 const _cfP0={x:0,y:0}, _cfP1={x:0,y:0}, _cfP2={x:0,y:0}, _cfP3={x:0,y:0};
 const CF_DOM_PPU=64; // stable internal pixels per layout unit; the homography maps them onto the 3D field plane
+// The native fields sit above WebGL. Cut his silhouette out of their paint while
+// keeping focus, selection and touch scrolling with the form.
+function cfShowThomas(top,bottom){
+  const B=BUD;
+  let path='';
+  if(B.its&&B.mode!=='gone'){
+    const panel=MOBILE_UI?cfWrap.getBoundingClientRect():null;
+    if(panel){ top=panel.top-100; bottom=panel.bottom+100; }
+    // His solid backing tiles are camera-facing unit squares, already posed by budDraw.
+    const cx=innerWidth/2, cy=innerHeight/2, focal=cy*camera.projectionMatrix.elements[5];
+    const tile=m=>{
+      if(!m.visible) return;
+      const p=_cfE.copy(m.position).applyMatrix4(camera.matrixWorldInverse);
+      if(p.z>=0) return;
+      const px=focal/-p.z, size=Math.ceil(m.scale.x*px)+1; // cover antialiased edges
+      const y=cy-p.y*px-size/2;
+      if(y>bottom||y+size<top) return;
+      const x=Math.round(cx+p.x*px-size/2-(panel?panel.left:0));
+      path+='M'+x+' '+Math.round(y-(panel?panel.top:0))+'h'+size+'v'+size+'h-'+size+'Z';
+    };
+    for(let i=BUD_R.own;i<B.its.length;i++) tile(B.its[i]);
+    if(B.sign) for(const e of B.sign.its) if(e.bg) tile(e.m);
+  }
+  if(path&&path!==cfThomasPath.getAttribute('d')) cfThomasPath.setAttribute('d',path);
+  cfWrap.classList.toggle('behind-thomas',!!path);
+}
 function updateContactForm(){
   let F=null;
   if(uiState==='journey'&&stopInfoMode==='assemble'&&stopFacets
@@ -7050,18 +7087,20 @@ function updateContactForm(){
     if(f0&&f0.fields&&f0.state==='hold') F=f0; // inputs appear only once the chrome has settled
   }
   if(!F){
-    if(cfOn){ cfOn=false; cfWrap.classList.remove('on');
+    if(cfOn){ cfOn=false; cfWrap.classList.remove('on','behind-thomas');
       ROOT.classList.remove('mobile-keyboard');
       if(cfWrap.contains(document.activeElement)) document.activeElement.blur(); }
     return;
   }
+  // Project against the same final camera as the WebGL frame below.
+  camera.updateMatrixWorld();
   if(MOBILE_UI){
     for(const id of ['cf-name','cf-email','cf-subject','cf-msg','cf-note']) cfEls[id].style.display='';
     if(!cfOn){ cfOn=true; cfWrap.classList.add('on'); mobileDismissCoach(); }
+    cfShowThomas();
     return;
   }
-  // project with THIS frame's camera (render hasn't run yet — refresh the inverse ourselves)
-  camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  let top=Infinity,bottom=-Infinity;
   for(const fd of F.fields){
     const el=cfEls[fd.id]; if(!el) continue;
     const inset=fd.id==='cf-note'?0:0.30; // keep the text off the glyph borders
@@ -7076,10 +7115,13 @@ function updateContactForm(){
     const boxW=iw*2*CF_DOM_PPU, boxH=ih*2*CF_DOM_PPU;
     const tf=cbQuadTransform(_cfP0,_cfP1,_cfP2,_cfP3,boxW,boxH);
     if(!tf){ el.style.display='none'; continue; }
+    top=Math.min(top,_cfP0.y,_cfP1.y);
+    bottom=Math.max(bottom,_cfP2.y,_cfP3.y);
     el.style.width=boxW+'px'; el.style.height=boxH+'px'; el.style.transform=tf;
     el.style.fontSize=(CF_DOM_PPU*(fd.id==='cf-note'?0.5:0.62)).toFixed(2)+'px';
     if(el.tagName!=='DIV') el.style.padding=(CF_DOM_PPU*0.12).toFixed(2)+'px '+(CF_DOM_PPU*0.3).toFixed(2)+'px';
   }
+  cfShowThomas(top,bottom);
   if(!cfOn){ cfOn=true; cfWrap.classList.add('on'); }
 }
 

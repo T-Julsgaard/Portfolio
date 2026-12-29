@@ -114,6 +114,9 @@ place (`budNew`); out of the big figure always to the title.
 - Reduced motion: he stands still near the end of the title, a click goes home, he cannot be dragged.
 - Light palette: he is drawn in ink like the big figure (`setImgColor`), without a flip of his shading.
 - The tiles behind H and ME must stop at the gap around his head, otherwise they cover half his face.
+- On Contact, `cfShowThomas()` uses the visible tiles from `BUD_R.own` onward and the HOME sign's
+  backing tiles to mask the HTML form. Keep this after `updateBuddy()` so the silhouette follows
+  the current pose, including when he is held or thrown.
 - He cannot reach the ground with his hands (short arms, as in the picture): no push-ups, no knocking by hand.
 - Phones: bigger touch area, 14 px before a press becomes a drag, no links to land on (sideways the two column headings are
   places for him, upright they are off the screen), and while he only stands, sits or lies he is redrawn ~20 times a second (`calm` clips). A swipe that starts on him lifts him and does not turn the page.
