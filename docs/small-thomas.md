@@ -73,10 +73,15 @@ is documented in `welcome-stop.md`.
 
 ## Between big and small
 
-- `snapshotPage(k)` gets the coming page and calls `budTake(k)`. The big figure's characters are left out of the page flow:
-  they stay together as him instead of turning into text. Differences in place fade within 0.26 s (`B.co`).
+- `snapshotPage(k)` calls `budTake(k)` to keep his characters out of the page flow. It records their positions and
+  opacity, plus his sideways movement on Welcome. `budLaunchPose()` starts the crouch where he stands and leaves
+  `B.big` at the centre for his return. The first draw uses the captured pose before the jump turns or brightens him.
+- During the first 0.26 s, `B.co` blends each character's position offset and starting opacity into the jump.
+  Each backing tile takes the average of its own characters (`BUD_R.list[n].members`). Without that link, the
+  brightening tiles briefly draw a second silhouette when he leaves mid-step or mid-dance.
 - On the way home `flowIn` sets `figure.wait` when `budComing(F)`: the big figure's items (`it.me`) stand in place, invisible,
-  until he lands. `updateFigure` then shows them (`figRest()`) and `budDrop()` removes the small one. While `figure.wait`
+  until he lands. The final rest clip calls `figRest()` and `budDrop()` in the same frame. Waiting for the next
+  `updateFigure()` leaves a frame with nobody there because it runs before `updateBuddy()`. While `figure.wait`
   is on, a click on the figure does nothing. There must never be two of him, and never none.
 - `B.lit`: while he changes size he is brighter and nearer than the flying letters, otherwise he drowns in them.
 - If he is `gone`, or the 'classic' figure is chosen, there is nothing to hand over and the page simply builds the big one.

@@ -5268,8 +5268,12 @@ const BUD_H=4.2, BUD_K=22/9.36; // his height; c per layout unit of the big figu
    After his characters come coarser background tiles, one for every 2x2 cells of a body part. */
 const BUD_R=(()=>{
   const list=[], tiles=new Map(); WFIG.scene.grid.g.forEach((row,r)=>{ for(let c=0;c<row.length;c++) if(row[c]!==' ') list.push({c,r,ch:row[c],L:COVER_RAMP.indexOf(row[c])/9}); });
-  const n=list.length; figRig(list,WFIG.scene).cells.forEach((q,i)=>{ const e=list[i], k=[q.arm,q.leg,q.arm>=0?q.we>0.5:q.leg>=0?q.t>0.5:q.hd>0.5,q.t>=1,e.c>>1,e.r>>1].join(), t=tiles.get(k)||tiles.set(k,{c:0,r:0,L:0,n:0}).get(k); t.c+=e.c; t.r+=e.r; t.L+=e.L; t.n++; });
-  for(const t of tiles.values()) list.push({c:t.c/t.n,r:t.r/t.n,L:t.L/t.n,bg:true});
+  const n=list.length; figRig(list,WFIG.scene).cells.forEach((q,i)=>{
+    const e=list[i], k=[q.arm,q.leg,q.arm>=0?q.we>0.5:q.leg>=0?q.t>0.5:q.hd>0.5,q.t>=1,e.c>>1,e.r>>1].join();
+    if(!tiles.has(k)) tiles.set(k,{c:0,r:0,L:0,members:[]});
+    const t=tiles.get(k); t.c+=e.c; t.r+=e.r; t.L+=e.L; t.members.push(i);
+  });
+  for(const t of tiles.values()){ const m=t.members.length; list.push({c:t.c/m,r:t.r/m,L:t.L/m,bg:true,members:t.members}); }
   const R=figRig(list,WFIG.scene); R.list=list; R.own=n; R.at=new Map(list.slice(0,n).map((e,i)=>[e.c+','+e.r,i])); return R;
 })();
 const BUD_J=BUD_R.sides.map(S=>{ // his joints at rest, in c, viewer's left and right; a: [upper arm, elbow] as he lets them hang
@@ -5428,7 +5432,9 @@ function budSkin(){
       const w0=q.arm>=0?q.w0:1; x+=(px-x)*w0; y+=(py-y)*w0; z=(e[14]+(e[15]-e[14])*k)*w0; w=e[19]; }
     X[n]=x; Y[n]=y; Z[n]=z; A[n]=a; W[n]=w; }
   const cl=B.clip, v=cl&&cl.cells||0; if(v){ const R=BUD_R, s=BUD_K*c; for(let n=0;n<R.n;n++){ X[n]+=(B.x+R.x[n]*s-X[n])*v; Y[n]+=(B.y+R.y[n]*s-Y[n])*v; Z[n]+=((R.cells[n].arm>=0?0.15:0)-Z[n])*v; A[n]+=(1-A[n])*v; W[n]+=(1-W[n])*v; } } // a dance of the big figure, character by character
-  if(B.co){ const k=1-figS(0,0.26,B.clock-B.coT); if(k<=0) B.co=null; else for(let n=0;n<BUD_R.n;n++){ X[n]+=B.co[n*2]*k; Y[n]+=B.co[n*2+1]*k; } } // out of whatever the big figure was doing
+  if(B.co){ const k=1-figS(0,0.26,B.clock-B.coT); if(k<=0) B.co=null;
+    else for(let n=0;n<BUD_R.n;n++){ X[n]+=B.co[3*n]*k; Y[n]+=B.co[3*n+1]*k; A[n]+=(B.co[3*n+2]-A[n])*k; }
+  }
 }
 function budDraw(now){
   const B=BUD, F=sideNav.F||B.F, O=B.O, R=F.right, U=F.up, D=F.dir, c=B.c, solid=PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
@@ -5713,7 +5719,27 @@ function budBig(F){ // where the big figure stands on Welcome, and how big he is
 function budTake(k){ // the visitor turns away from Welcome: the big figure's characters stay together as him, they do not become text
   const B=BUD; if(REDUCED_MOTION||B.its||k===undefined||k===STATION_IDX||welcomeFigure==='classic') return null; B.take=null;
   const its=stopFacets.facets.length===1?stopFacets.facets[0].items.filter(it=>it.me):[]; if(its.length!==BUD_R.own) return null;
-  B.take=its.map(it=>({n:BUD_R.at.get(it.me.join()),p:it.m.position.clone(),o:it.m.visible?it.m.material.opacity:0})); return new Set(its.map(it=>it.m));
+  const F=stopFacets.facets[0], dx=figure.F===F&&figure.moving?cat.bx*F.f/F.dist:0;
+  B.take={dx,cells:its.map(it=>({n:BUD_R.at.get(it.me.join()),p:it.m.position.clone(),o:it.m.visible?it.m.material.opacity:0}))};
+  return new Set(its.map(it=>it.m));
+}
+function budLaunchPose(take){
+  // Crouch where he was standing. Keep the centre of Welcome as the landing spot for the trip home.
+  const B=BUD, N=sideNav.F, v=new THREE.Vector3(), co=new Float32Array(BUD_R.n*3);
+  B.x=B.big.x+take.dx/B.U; B.y=B.big.y; budScale(B.big.g); B.turn=B.turnT=0; B.o=1;
+  BUD_CLIPS.rest(1).go(0); B.J.set(B.T); B.co=null; budSkin();
+  for(const e of take.cells){
+    v.copy(e.p).sub(B.O); const w=v.dot(N.dir)*B.U, j=3*e.n;
+    co[j]=v.dot(N.right)/w-B.X[e.n]; co[j+1]=v.dot(N.up)/w-B.Y[e.n]; co[j+2]=e.o;
+  }
+  // The backing tiles have no Welcome meshes. Carry them with the letters they shade,
+  // or the jump lights up a second silhouette at the resting pose.
+  for(let n=BUD_R.own;n<BUD_R.n;n++){
+    const members=BUD_R.list[n].members, j=3*n;
+    for(const i of members){ co[j]+=co[3*i]; co[j+1]+=co[3*i+1]; co[j+2]+=co[3*i+2]; }
+    co[j]/=members.length; co[j+1]/=members.length; co[j+2]/=members.length;
+  }
+  B.co=co; B.coT=B.clock;
 }
 const budComing=F=>!REDUCED_MOTION&&!!BUD.its&&/^(on|held|rag|home)$/.test(BUD.mode)&&welcomeFigure!=='classic'&&F.items.some(it=>it.me); // on his way to Welcome: his place there stays free until he lands
 function budFrame(F){ // the plane he lives in
@@ -5725,14 +5751,17 @@ function budPage(F){ // the page has just changed under him
   const take=B.take; B.take=null; B.more=false; if(home){ B.F=F; B.big=budBig(F); B.lines=[]; B.title=null; B.q.length=0;
     if(!figure.wait||!B.big||!B.its||B.mode==='gone'){ budDrop(); B.F=F; return; }
     B.mode='home'; B.ln=null; B.air=true; B.hover=false; budPlay(BUD_CLIPS.jump(null,B.big.x,{T,y1:B.big.y,h:1.4,crouch:0.12,land:0.40,grow:[B.g,B.big.g],hit(){}}),0.22);
-    B.clip.end=()=>{ budPlay(BUD_CLIPS.rest(0.42),0.17); B.clip.end=()=>{ budDrop(); B.F=F; }; }; return; } // updateFigure puts the big one in his place
+    B.clip.end=()=>{ budPlay(BUD_CLIPS.rest(0.42),0.17); B.clip.end=()=>{
+      // updateFigure already ran this frame. Reveal him before releasing the travelling glyphs.
+      if(figure.wait&&figure.F===F){ figure.wait=false; figRest(); }
+      budDrop(); B.F=F;
+    }; }; return; }
   B.F=F; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
   budShow(); B.q.length=0; B.tried=false; if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION) return; // he sits in a side column: that one stays, and so does he
   if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
   if(B.mode==='off'){
     if(take&&B.big){ // the big figure himself, from the very pose he is in
-      B.mode='on'; B.ln=null; B.air=true; B.x=B.big.x; B.y=B.big.y; budScale(B.big.g); B.turn=B.turnT=0; B.o=1; BUD_CLIPS.rest(1).go(0); B.J.set(B.T); B.co=null; budSkin(); const N=sideNav.F, v=new THREE.Vector3(), co=new Float32Array(BUD_R.n*2);
-      for(const e of take){ v.copy(e.p).sub(B.O); const w=v.dot(N.dir)*B.U; co[e.n*2]=v.dot(N.right)/w-B.X[e.n]; co[e.n*2+1]=v.dot(N.up)/w-B.Y[e.n]; } B.co=co; B.coT=B.clock;
+      B.mode='on'; B.ln=null; B.air=true; budLaunchPose(take);
       budPlay(BUD_CLIPS.jump(t,budIn(t,B.big.x*0.5,0.8),{T:T-0.02,h:1.3,crouch:0.20,grow:[B.big.g,1]})); budQueue(()=>Math.random()<0.6?BUD_CLIPS.small('kneel'):null,()=>budArrive()); }
     else { B.mode='gone'; B.goneT=B.clock+0.7; budScale(1); }
     return;
@@ -5756,11 +5785,12 @@ function budSky(){ // back from nowhere
   budPlay(BUD_CLIPS.jump(t,roll?x:B.x,{T:1.0,h:0.3,crouch:0,land:roll?0:0.5})); if(roll) budQueue(()=>BUD_CLIPS.roll(4.2,d),()=>BUD_CLIPS.run(B.x+d*0.6,4)); budQueue(()=>B.thrown?BUD_CLIPS.small('shake'):null,()=>{ B.thrown=false; return budArrive(); });
 }
 function updateBuddy(now){
-  const B=BUD, dt=Math.min(0.12,(now-(B.now||now))/1000); B.now=now; B.clock+=dt; // its own step: frame() caps dt lower, and he has to land with the text
+  const B=BUD; let dt=Math.min(0.12,(now-(B.now||now))/1000); B.now=now; B.clock+=dt; // its own step: frame() caps dt lower, and he has to land with the text
   if(uiState!=='journey'){ if(B.mode!=='off'||B.its){ if(uiState==='exiting'&&B.its){ budLeave(now); } else budDrop(); } B.F=null; B.wasHome=false; return; }
   const F=budFacet(); if(!F){ if(B.its) budDrop(); B.F=null; return; }
   if(F!==B.F&&!(morph&&morph.armed)){ budPage(F); B.wasHome=stopFacets.k===STATION_IDX; }
   if(B.F!==F||B.mode==='off') return;
+  if(B.co&&B.clock===B.coT) dt=0; // the elapsed frame belongs to Welcome, before he turned or lit up for the jump
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   if(B.mode==='gone'){ if(B.clock>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else return; }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
