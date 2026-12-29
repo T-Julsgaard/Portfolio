@@ -100,6 +100,24 @@ is documented in `welcome-stop.md`.
   link): then he goes somewhere else (`budGo`).
 - Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long), then `budSky()` drops him onto the title of whatever page is open by then.
 
+### Getting stuck between rows
+
+Dragging through closely spaced text opens a small gap. A gentle release (under 9 units/s)
+or a settled throw can start `budWedge()` if at least two rows overlap him. `budGrip()` checks
+the grabbed point first, then his body, so dangling from one hand still works. `budPacked()`
+checks for nearby ink on the page's typeset rows. Stencils, controls, captions, covers and
+the side navigation stay in place. A single line still catches him normally.
+
+He braces with his hands, the gap closes partway, then he pushes harder and springs up onto
+real letters. He can get caught twice more on the way out. Each shove and hop is an ordinary
+clip, so picking him up again or changing pages interrupts it. He can wriggle out while
+READ MORE is open, then settles down as usual.
+
+`budDips()` combines the sideways spring with landing dips. Only the displayed positions move.
+The targets and collision profile stay fixed. A row stays in `BUD.springs` until every letter
+has returned exactly to `it.to`. A new page or detail layout discards the old springs.
+To check, open a case study's READ MORE and drop him into Methods. Try closing it mid-shove.
+
 ## Modes
 
 `off` (Welcome, Roam: no characters allocated) · `on` · `held` · `rag` · `gone` · `home` (growing back) · `leave`

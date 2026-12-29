@@ -5289,7 +5289,7 @@ const BUD_CELLS=BUD_R.cells.map((q,n)=>{ // every cell as an offset from its bon
   else if(q.leg>=0){ const S=BUD_J[q.leg]; o.a=along(S.hip,S.an,BUD_L.th*2); o.w1=figS(0.43,0.57,o.a[0]); o.b=[o.a[0]*2-1,o.a[1]]; o.a=[o.a[0]*2,o.a[1]]; if(y<S.an[1]) o.foot=[x-S.an[0],y-S.an[1]]; }
   return o;
 });
-const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0,
+const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0, prose:[], springs:new Set(),
   T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, S:new Float32Array(8),
   its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:0, free:0, won:-1, drawT:0, side:[], sideOf:null, past:[], path:[], up:0, curl:0, mv:0, mvT:-9, sat:0, tried:false, more:false, thrown:false, q:[], lines:[], title:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
 const budSm=figS, budWin=figWin;
@@ -5325,6 +5325,11 @@ function budLines(F){
   for(const b of F.btns){ const w=b.plate?b.hw-0.4:b.hw-0.35, h=b.plate?b.hh-0.35:b.hh-0.35; if((b.plate||b.kind==='link'||b.kind==='copy')&&w>0.5) lines.push(budFlat((b.cx-w)*q,(b.cx+w)*q,(b.cy+h)*q,h*2*q,'button')); }
   lines.sort((a,b)=>b.top-a.top);
   BUD.lines=lines; BUD.pts=pts; BUD.title=lines.find(l=>l.x1-l.x0>1.6)||null;
+  // Only free typeset copy can part. Keep controls, captions, rules and stencil art solid.
+  BUD.prose=lines.filter(l=>l!==BUD.title&&l.kind==='text'&&l.items.length>=8&&
+    l.items.every(e=>e.it.en===undefined&&e.it.vcap===undefined&&e.it.gcap===undefined)&&
+    l.items.some(e=>/[a-zA-Z]/.test(e.it.geoA.userData.glyphChar)));
+  BUD.springs.clear();
 }
 function budFlat(x0,x1,top,h,kind){ return {x0,x1,ox:x0,top,h,dx:x1-x0,prof:null,segs:[[x0,x1]],kind,items:[]}; }
 function budTop(ln,x){ // height of the ground at x, wherever the letters are; dips under his feet included
@@ -5352,11 +5357,50 @@ const budIn=(ln,x,m)=>Math.max(Math.min(ln.x0+m,(ln.x0+ln.x1)/2),Math.min(Math.m
 function budDip(ln,x,a){ if(ln&&ln.items.length&&!REDUCED_MOTION) BUD.dips.push({F:BUD.F,ln,x,a,t0:BUD.clock}); }
 const budDipF=(d,x)=>{ const t=BUD.clock-d.t0, w=Math.max(0,1-Math.abs(x-d.x)/1.15); return t<0||t>0.9?0:d.a*w*w*(3-2*w)*Math.exp(-5.5*t)*Math.cos(t*17)*(t<0.05?t/0.05:1); };
 function budDipAt(ln,x){ let v=0; for(const d of BUD.dips) if(d.ln===ln) v+=budDipF(d,x); return v; }
+function budPacked(x,y){
+  const rows=BUD.prose.filter(l=>l.top-l.h*0.5>y+0.12&&l.top-l.h*0.5<y+BUD_H&&
+    x>l.x0+0.35&&x<l.x1-0.35&&budOver(l,x,0.55));
+  return rows.some((l,i)=>i>0&&rows[i-1].top-l.top<2.2)?rows:[];
+}
+// He might be dangling by one hand with his hips well below the pointer.
+// Prefer the rows at the grab, falling back to those against his body.
+function budGrip(){
+  const R=BUD_RAG, x=R.gx, y=R.gy-2.55, rows=budPacked(x,y);
+  return rows.length?{x,y,rows}:{x:BUD.x,y:BUD.y,rows:budPacked(BUD.x,BUD.y)};
+}
 function budDips(){
-  if(!BUD.dips.length) return; const done=BUD.dips.filter(d=>BUD.clock-d.t0>0.9);
-  const live=new Set(BUD.dips.map(d=>d.ln)); BUD.dips=BUD.dips.filter(d=>!done.includes(d));
-  const F=BUD.F; if(!F||F.state!=='hold'||F.moreSwap) return; // flights own the letters
-  for(const ln of live) for(const e of ln.items){ const v=budDipAt(ln,e.x); e.it.m.position.copy(e.it.to); if(v) e.it.m.position.addScaledVector(F.up,-v*BUD.U*F.dist); }
+  const B=BUD, F=B.F, held=B.mode==='held', push=B.mode==='on'&&B.clip&&B.clip.wedged;
+  if(!B.dips.length&&!B.springs.size&&!held&&!push) return;
+  if(!F||F.state!=='hold'||F.moreSwap) return; // flights own the letters
+  const grip=held?budGrip():null, rows=held?grip.rows:push||[];
+  const live=new Set(B.dips.map(d=>d.ln));
+  B.dips=B.dips.filter(d=>B.clock-d.t0<=0.9);
+  for(const ln of rows) B.springs.add(ln);
+  for(const ln of B.springs) live.add(ln);
+  // Exact damped spring step. The letters give under his palms, then overshoot
+  // a little as they close. Always start from the original assembled targets.
+  const w=17, t=w*B.dt, decay=Math.exp(-t), co=decay*Math.cos(t), sn=decay*Math.sin(t), unit=B.U*F.dist;
+  for(const ln of live){
+    const active=rows.includes(ln), mid=ln.top-ln.h/2;
+    let moving=false;
+    for(const e of ln.items){
+      const m=e.it.m, v=budDipAt(ln,e.x);
+      m.position.copy(e.it.to);
+      if(v) m.position.addScaledVector(F.up,-v*unit);
+      if(!active&&!e.shift&&!e.speed) continue;
+      const dx=e.x-(held?grip.x:B.x), side=dx<0?-1:1, hand=side<0?8:12;
+      const palm=held?0.55:Math.max(0.48,Math.min(1.85,(B.J[hand]-B.x)*side+0.12));
+      const gap=palm*(1-0.55*budSm(0.4,2.4,Math.abs(mid-(held?BUD_RAG.gy:B.J[hand+1]))));
+      const target=active?side*gap/(1+dx*dx/21):0;
+      const d=(e.shift||0)-target, speed=e.speed||0;
+      e.shift=target+d*co+(d+speed/w)*sn;
+      e.speed=speed*co-(speed+2*w*d)*sn;
+      if(!active&&Math.abs(e.shift)+Math.abs(e.speed)/w<0.001) e.shift=e.speed=0;
+      if(e.shift||e.speed){ moving=true; m.position.addScaledVector(F.right,e.shift*unit); }
+    }
+    if(!moving&&!active) B.springs.delete(ln);
+  }
+  glyphsDirty=renderDirty=true;
 }
 /* --- the skeleton --- */
 function budIK(ax,ay,tx,ty,l1,l2,side,out,k,amt){ // two bones from a towards t; the joint goes to `side` (+ right), by `amt` of the way: seen from the front a knee bends towards you
@@ -5747,6 +5791,7 @@ function budFrame(F){ // the plane he lives in
   B.vt=Math.tan(THREE.MathUtils.degToRad(JOURNEY_FOV/2))/B.U; B.vw=B.vt*camera.aspect; budSides();
 }
 function budPage(F){ // the page has just changed under him
+  BUD.springs.clear(); BUD.prose=[];
   const B=BUD, was=B.F, home=stopFacets.k===STATION_IDX, T=((morph&&morph.A===F?morph.T.fly+morph.T.stag:820)+30)/1000; budFrame(F); B.dips.length=0;
   const take=B.take; B.take=null; B.more=false; if(home){ B.F=F; B.big=budBig(F); B.lines=[]; B.title=null; B.q.length=0;
     if(!figure.wait||!B.big||!B.its||B.mode==='gone'){ budDrop(); B.F=F; return; }
@@ -5792,7 +5837,7 @@ function updateBuddy(now){
   if(B.F!==F||B.mode==='off') return;
   if(B.co&&B.clock===B.coT) dt=0; // the elapsed frame belongs to Welcome, before he turned or lit up for the jump
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
-  if(B.mode==='gone'){ if(B.clock>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else return; }
+  if(B.mode==='gone'){ if(B.clock>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else { budDips(); return; } }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
   if(B.hover&&!budHit(B.hx,B.hy)) B.hover=false; // he has left the pointer, not it him
   const cl=B.clip; if(!cl) return; let t=B.clock-B.t0;
@@ -5826,10 +5871,54 @@ function budGrab(){
   R.ox=R.P[R.pin*2]-budPX; R.oy=R.P[R.pin*2+1]-budPY; R.gx=budPX; R.gy=budPY; R.acc=R.t=0; R.hit=0; R.ln=null; R.tr.length=0;
   B.mode='held'; B.clip=null; B.q.length=0; B.ln=null; B.air=true; B.hover=false; B.signUntil=0; B.goneT=0;
 }
+// Wedged in a paragraph. He braces, loses a little ground, shoves again
+// and springs up onto a real line. A second bank of letters can catch him too.
+function budWedge(x,y,step=0){
+  const B=BUD;
+  if(REDUCED_MOTION||!B.F||B.F.state!=='hold'||B.F.moreSwap||B.g!==1) return false;
+  const rows=budPacked(x,y);
+  if(!rows.length) return false;
+  // Draw his shoulders level with the trapped rows as he squares up.
+  const middle=rows[rows.length>>1];
+  y+=Math.max(-1,Math.min(1,middle.top-middle.h/2-y-2.55));
+  const dir=x>1?-1:x<-1?1:budPick([-1,1]), c=B.c, s=step?0.86:1.26;
+  B.mode='on'; B.ln=null; B.x=x; B.y=y; B.q.length=0; B.signUntil=0;
+  budPlay({s,air:true,wedged:rows,go(t){
+    const u=t/s, first=budWin(0.08,0.27,0.33,0.51,u), last=budSm(0.51,0.76,u);
+    const force=0.76*first+last, shake=force*Math.sin(t*46), lean=dir*(first-last);
+    const hand=d=>[x+d*c*(3.25+5.6*force+0.22*shake),y+c*(13+1.6*force+d*lean)];
+    const foot=d=>[x+d*c*(2.3+1.5*force),y+(d===dir?2.6*first:1.8*last)*c];
+    B.turnT=0;
+    budPose({py:-2.7+1.7*force-2.2*budSm(0.81,1,u),px:0.65*lean,lean:-0.08*lean,
+      hd:0.25*lean+0.05*shake,hL:hand(-1),hR:hand(1),fL:foot(-1),fR:foot(1)});
+  },end(){
+    let ln=rows.find(l=>l.top-y<=3.35&&l.top>y+0.6)||rows[0], land=budOn(ln,x+dir*1.35);
+    // On the last hop find clear footing, even while READ MORE keeps him quiet.
+    if(step===2||!budPacked(land,ln.top).length){
+      let best=Infinity;
+      for(const l of B.lines){
+        if(!budCan(l)||l.top<=y+0.4||l.top>y+5.5) continue;
+        for(const at of [land,x-3,x+3,l.x0+0.6,l.x1-0.6]){
+          const p=budOn(l,at), cost=Math.abs(p-land)+Math.abs(l.top-y-3)+budCrowd(p,l.top+0.25,l.top+BUD_H,0.8)*1.5;
+          if(cost<best){ best=cost; ln=l; land=p; }
+        }
+      }
+    }
+    const hop=BUD_CLIPS.jump(ln,land,{crouch:0,h:0.48,land:0.18}), finish=hop.end;
+    hop.end=function(){
+      finish.call(this);
+      if(step<2&&budWedge(B.x,B.y,step+1)) return;
+      if(budCrowd(B.x,B.y+0.25,B.y+BUD_H,0.8)>4) B.q.push(budGo);
+    };
+    budPlay(hop,0.09);
+  }},step?0.1:0.19);
+  return true;
+}
 function budThrow(){ // let go: put down where there is ground right under his feet, otherwise he flies
   const B=BUD, R=BUD_RAG, P=R.P, now=performance.now(), tr=R.tr.filter(s=>now-s[0]<110), c=B.c; let vx=0, vy=0; R.pin=-1; R.t=0; R.hit=0; R.still=0; R.ln=null; R.vy.fill(0);
   if(tr.length>1){ const a=tr[0], b=tr[tr.length-1], d=Math.max(16,b[0]-a[0])/1000; vx=(b[1]-a[1])/d; vy=(b[2]-a[2])/d; }
   const v=Math.hypot(vx,vy), k=v>44?44/v:1, y=P[1]-BUD_L.stand*c; vx*=k; vy*=k;
+  if(v<9){ const grip=budGrip(); if(grip.rows.length&&budWedge(grip.x,grip.y)) return; }
   if(v<6&&P[3]>P[1]+3*c){ const ln=budSolids().find(l=>l.top<y+1.0&&l.top>y-2.6&&budOver(l,P[0],0.4)); if(ln){ B.mode='on'; B.x=P[0]; B.y=y; B.ln=null; budPlay(BUD_CLIPS.jump(ln,budIn(ln,P[0],0.3),{h:0,crouch:0,land:0.34})); return; } }
   B.mode='rag'; for(let i=0;i<11;i++) for(const [j,w] of [[i*2,vx],[i*2+1,vy]]) R.Q[j]=P[j]-((P[j]-R.Q[j])*0.35+w/120*0.65);
 }
@@ -5870,6 +5959,7 @@ function budRagdoll(now,dt){
   budDips(); budDraw(now); budSign(now,dt);
 }
 function budRagEnd(){ // he comes to: sits up, or finds himself hanging from a line
+  if(budWedge(BUD.x,BUD.y)) return;
   const B=BUD, R=BUD_RAG, ln=R.ln, C=BUD_CLIPS, x=budIn(ln,R.P[0],0.35), after=[()=>C.small('shake'),()=>!budCan(ln)||budCrowd(x,ln.top+0.25,ln.top+BUD_H*0.6,0.9)>7||(ln.row&&(ln.row.wsr>0||ln.row.sub!==undefined))?budGo():null]; // he stays where he fell, unless he is in the way there
   B.mode='on'; B.x=x; B.turn=B.turnT=0; B.q.length=0;
   if(R.P[1]>ln.top-0.2){ B.ln=ln; B.air=false; B.y=budStand(); B.q.push(...after); budPlay(C.sit(2.3,0,{dazed:true}),0.36); }
