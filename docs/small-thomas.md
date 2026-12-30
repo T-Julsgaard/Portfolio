@@ -243,8 +243,14 @@ the visitor and `FGT.him` is Thomas.
   Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
 - **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove` with the same speed, strength and
   weight. Only a tie, both blows landing in the same step, goes to Thomas (`fgtHits(him)` comes first). Every blow adds to a percentage, and the percentage makes the next one push further
-  (`fgtStrike`: `1+hurt*0.024`). Nobody has a life bar: a point is scored by getting the other one **off the screen**. Lines are
+  (`fgtStrike`: `1+hurt*0.024`). A point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
+- **Thomas's health** (`FGT.hp`, per cent, `fgtHp`). Only he has it; the visitor keeps the percentage. A point of damage costs
+  him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30) the last fight begins, see `final-fight.md`. If that cannot
+  start (the piece did not load) the bar runs out on the page: `FGT.over`, the blow throws him, and `fgtOver` ends the fight.
+  In the HUD the bar is a row of `#`: white is left, red has just been lost.
+  The bar only goes down, so patience alone gets even somebody mashing keys to the last fight, in about 2.5 to 3.5 minutes. It is
+  there that it has to be hard to win.
 - **Thomas's head** (`fgtThink`). He has to be very hard to beat, "only a true gamer should be able to" (the user's words; the
   first version went easy on people and lost 2:4 to somebody mashing keys). He does it by thinking ahead, not by cheating:
   - Close to the visitor (`fgtPlan`) he looks, weighs some two dozen ideas (`fgtIdeas`: a few keys at certain moments) and acts on the

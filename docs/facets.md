@@ -1,5 +1,17 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-30: Thomas's own piece on Piano
+
+The third `vids` entry is a sound file with `roll:true`. There is no film of it: `bindRoll` puts a canvas on
+the video plane and `rollDraw` draws the notes falling onto a keyboard, in the colours of the player the piece
+was written in. The sound file is the clock (`F.vEl` is an `<audio>` element, which has the same `play`,
+`paused`, `ended` and `currentTime` as a video), so pausing, switching and the end need nothing of their own.
+Notes, beats and sections come from `audio/wildfire-reverie.json` (`PIECE`, `loadPiece`), fetched when the
+picture is hovered or played. The plane waits for them in `facetPlayVideo` before it replaces the still.
+`scripts/import-piece.py` makes that file from a project saved in Play.html; the recording has to be made from
+the same notes. Its dance is put together from the beats (`BUD_OWN`, `budOwnBallet`).
+Captions of a tracklist (`switchArrows:false`) share one size, that of the longest line.
+
 ## 2026-12-30: Small Thomas on Piano and Chess
 
 The two Piano entries point to separate routines through `vids[].ballet`. The in-scene video
