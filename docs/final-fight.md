@@ -15,7 +15,9 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 4. `end`: K.O., or THOMAS WINS. The music dies away and the notes stop. `back`: out to the page, where he claps and bows, or cheers.
 
 Esc, 30 idle seconds, another page and Roam all end it. Esc and idling take the way `back`; a page change and Roam put everything away
-at once (`finKill`). If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
+at once (`finKill`). A page change has to end the whole fight with it (`finLeave`): his health is still low, so `finCall` would take the visitor
+straight back to Piano. It did until 2026-12-30. The same goes for leaving Piano before the camera zooms in; whoever leaves on the way there is
+let go after 8 s. In the picture keys, wheel and buttons cannot turn the page, only the browser can. If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
 Loading starts when his health is under 85 (`finPrep`).
 
 ## One world
