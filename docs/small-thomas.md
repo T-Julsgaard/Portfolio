@@ -12,10 +12,12 @@ is documented in `welcome-stop.md`.
   leaps and shrinks in the air. Coming home is the same in reverse; he lands in the big figure's place and settles into
   the picture (clips `jump` with `grow`, then `rest`). His flight lasts exactly as long as the page's own flow
   (`morph.T.fly+morph.T.stag`). Between pages he jumps from the old title to the new one, in varying ways.
-- **A click on him goes home** (`goHome()`). The first desktop hover opens one five-second window per page load
-  for HOME (`budSign`). H and ME flank his head, which serves as the O. Leaving hides it, and coming back can
-  use only the remaining time. `signUntil` uses `performance.now()` because the animation clock caps long frames.
-  Keep the deadline through grabs, page changes, Home and Roam. Landing and touch never trigger the sign.
+- **A click on him goes home** (`goHome()`). To say so, HOME (`budSign`) is there for the first five seconds he stands on a page,
+  once per page load and **wherever the pointer is** (the user's wish; it used to need a hover). H and ME flank his head, which
+  serves as the O. He keeps still for it (`budTold()`, the same as while the pointer is on him), so it can be read; a dance he is
+  already in runs on. `signUntil` uses `performance.now()` because the animation clock caps long frames. The deadline stays through
+  grabs, page changes, Home and Roam; in the air and in somebody's hand the letters are away. The five seconds do not begin
+  before he can be seen: not during a flight, not before a fight that has been asked for, and on phones not under the touch guide.
   The cursor, click, tap and drag still work after expiry. Only his face brightens a little. If he
   was lying down he sits up. He does **not** raise an arm (the user asked for that to go). **A drag picks him up**. A button under him always wins.
 - **What he does by himself** (`budIdle()`). He picks five activities in random order before repeating the set.

@@ -6081,8 +6081,8 @@ function budWon(){ // the little chess game on the page has just been won
 function budCheer(){ // the message is on its way
   const B=BUD, C=BUD_CLIPS; if(B.mode!=='on'||REDUCED_MOTION||!B.ln||B.air) return; B.free=B.clock+9; B.q.length=0; B.q.push(()=>C.small('cheer'),()=>C.dance('hello'),()=>C.small('cheer')); budNext(); // free: the cursor may still be in a field
 }
-function budNext(){ // the next step; while the pointer is on him he stands still, so he can be caught
-  const B=BUD; if(B.ln&&!B.air){ if(B.hover){ budPlay(BUD_CLIPS.stand(0.5)); return; }
+function budNext(){ // the next step; while the pointer is on him he stands still, so he can be caught, and while HOME is there
+  const B=BUD; if(B.ln&&!B.air){ if(B.hover||budTold()){ budPlay(BUD_CLIPS.stand(0.5)); return; }
     if(budQuiet()&&!REDUCED_MOTION){ B.q.length=0; B.q.push(!budCan(B.ln)?budGo:()=>budSit(6,0)); } }
   for(let n=0;n<40;n++){ if(!B.q.length) budIdle(); const c=B.q.shift()(); if(c){ budPlay(c); return; } } budPlay(BUD_CLIPS.stand(1.2)); }
 /* Keep the remaining choices across page changes, never the old page's footholds. */
@@ -6389,10 +6389,14 @@ const BUD_ACTS={ // name -> list of steps from standing on a line
 };
 function budStand(){ const c=BUD.c; return BUD.ln?Math.max(budTop(BUD.ln,BUD.x-0.9*c),budTop(BUD.ln,BUD.x+0.9*c),budTop(BUD.ln,BUD.x))-0.02:BUD.y; }
 function budScale(g){ BUD.g=g; BUD.c=BUD_H/22*g; }
-/* --- HOME, what a click on him does: H on one side of his head, M E on the other, and his head is the O --- */
+/* --- HOME, what a click on him does: H on one side of his head, M E on the other, and his head is the O. It is there for the first
+   five seconds he stands on a page, wherever the pointer is, once per visit. He keeps still for it, so it can be read --- */
+const BUD_TELL=5000;
+function budTold(){ return BUD.signUntil!==null&&performance.now()<BUD.signUntil; }
 function budSignDrop(){ if(BUD.sign) for(const e of BUD.sign.its){ releaseGlyph(e.m); } BUD.sign=null; }
 function budSign(now,dt){
-  const B=BUD, want=B.hover&&B.signUntil!==null&&B.mode==='on'&&uiState==='journey'?1:0; let S=B.sign;
+  const B=BUD; if(B.signUntil===null&&B.mode==='on'&&B.ln&&!B.air&&B.g===1&&B.F.state==='hold'&&!morph&&!(FGT.call>now-9000)&&!(MOBILE_UI&&mobileCoach.getClientRects().length)) B.signUntil=performance.now()+BUD_TELL; // he has landed. On phones the touch guide lies over his head at first, so it waits for that
+  const want=B.signUntil!==null&&B.mode==='on'&&!B.air&&uiState==='journey'?1:0; let S=B.sign;
   // A single real-time window, even across grabs, page changes and a sleeping tab.
   if(B.signUntil!==null&&now>=B.signUntil){ if(S){ budSignDrop(); glyphsDirty=renderDirty=true; } return; }
   if(!S){ if(!want) return; const its=[], rows=stGlyph('H').length, cell=3.5*BUD_H/22/rows, gap=1.35*BUD_H/22+cell*1.1, T=String.fromCharCode(BTN_TILE+15); // as high as his head
@@ -6521,10 +6525,10 @@ function updateBuddy(now){
   if(B.mode==='on'&&clgWatch(F,dt)){ budRagdoll(now,dt); return; }
   if(B.hover&&!budHit(B.hx,B.hy)) B.hover=false; // he has left the pointer, not it him
   budPerform(F);
-  const cl=B.clip; if(!cl) return; let t=B.clock-B.t0;
+  const cl=B.clip, still=B.hover||budTold(); if(!cl) return; let t=B.clock-B.t0;
   if(cl.calm&&B.mode==='on'&&B.ln&&!B.press&&budWon()){ B.q.length=0; budPlay(BUD_CLIPS.small('cheer'),0.3); t=0; }
-  else if(B.hover&&cl.stop&&!cl.over&&t>0.12&&B.mode==='on'){ B.q.length=0; budPlay(BUD_CLIPS.stand(0.6),0.22); t=0; } // stopping mid-run invalidates the takeoff point
-  else if(B.hover&&cl.rise&&t>1.4&&t<cl.s-1.5){ budPlay(BUD_CLIPS.sit(budRnd(3,6),0,{seated:true,keep:budQuiet}),0.36); t=0; } // he was lying there: up he sits
+  else if(still&&cl.stop&&!cl.over&&t>0.12&&B.mode==='on'){ B.q.length=0; budPlay(BUD_CLIPS.stand(0.6),0.22); t=0; } // stopping mid-run invalidates the takeoff point
+  else if(still&&cl.rise&&t>1.4&&t<cl.s-1.5){ budPlay(BUD_CLIPS.sit(budRnd(3,6),0,{seated:true,keep:budQuiet}),0.36); t=0; } // he was lying there: up he sits
   else if(t>=cl.s){ if(cl.end){ cl.end(); if(!B.its) return; } if(B.clip===cl&&B.mode==='on') budNext(); t=B.clock-B.t0; }
   B.turn+=(B.turnT-B.turn)*Math.min(1,dt*13); B.look+=(budGaze()-B.look)*Math.min(1,dt*4);
   if(B.ln&&B.ln.row&&!budRide()) t=0;
@@ -6784,7 +6788,6 @@ addEventListener('pointercancel',budCancel); addEventListener('lostpointercaptur
 function budHover(e,hit){
   const B=BUD; B.hx=e.clientX; B.hy=e.clientY;
   B.hover=!hit&&!MOBILE_UI&&e.pointerType!=='touch'&&budHit(B.hx,B.hy);
-  if(B.hover&&B.mode==='on'&&B.signUntil===null) B.signUntil=performance.now()+5000;
   return B.hover;
 }
 document.documentElement.addEventListener('pointerleave',()=>{ BUD.hover=false; });
@@ -6809,7 +6812,7 @@ function clgWatch(F,dt){
   if(cl.leap){ cl.at=p; if(!cl.flies||cl.miss) return false; const J=B.J, d=Math.hypot((J[8]+J[12])/2-p[0],(J[9]+J[13])/2-p[1]); if(d<(cl.u>0.9?1.0:0.6)){ clgCatch(); return true; } return false; }
   const dx=p[0]-B.x, dy=p[1]-B.y, near=Math.hypot(dx,dy-2.4)<4.6;
   C.tease=near?C.tease+dt*(C.sp0>1.2?1:0.2):Math.max(0,C.tease-dt*0.7);
-  if(C.tease<C.need||B.clock<C.next||F.state!=='hold'||morph||F.moreSwap||budQuiet()) return false;
+  if(C.tease<C.need||B.clock<C.next||F.state!=='hold'||morph||F.moreSwap||budQuiet()||budTold()) return false;
   if(!B.ln||B.air||B.co||cl.board||cl.score||cl.salute||cl.approach||cl.wedged||cl.lit||Math.hypot(dx,dy-2.4)>6||dy<1.0) return false; // waits for a moment when he can
   C.tease=0; C.need=budRnd(1.2,2.6); if(Math.random()>=CLG_ODDS[Math.min(CLG_ODDS.length-1,C.tries++)]){ C.next=B.clock+1.5; return false; }
   B.q.length=0; B.hover=false; budSignDrop(); budPlay(clgLeap(p),0.14); return false;
