@@ -2,9 +2,14 @@
 
 ## 2026-12-30: Thomas's own piece on Piano
 
-The third `vids` entry is a sound file with `roll:true`. There is no film of it: `bindRoll` puts a canvas on
-the video plane and `rollDraw` draws the notes falling onto a keyboard, in the colours of the player the piece
-was written in. The sound file is the clock (`F.vEl` is an `<audio>` element, which has the same `play`,
+The third `vids` entry is a sound file with `roll:true`. There is no film of it. `bindRoll` gives the video plane a
+render target (1280x720, 854x480 on phones). `rollShow` draws the same mesh as the last fight into it with an
+orthographic camera. Disposing the map frees the target and mesh. Only the little sheet of letters (`rollAtlas`,
+Share Tech Mono if ready, otherwise monospace) stays. At page size a note is three letters across on a white
+key, two on a black one. The left hand has cooler, quieter ink. The keys have a coarser grid here too, with
+extra room between them on phones. A played key lights up in `@#` for the length of the sound. Three loose
+letters rise from each strike and burn out in 0.4 s. Reduced motion leaves out the sparks and holds the letters still.
+The sound file is the clock (`F.vEl` is an `<audio>` element, which has the same `play`,
 `paused`, `ended` and `currentTime` as a video), so pausing, switching and the end need nothing of their own.
 Notes, beats and sections come from `audio/wildfire-reverie.json` (`PIECE`, `loadPiece`), fetched when the
 picture is hovered or played. The plane waits for them in `facetPlayVideo` before it replaces the still.

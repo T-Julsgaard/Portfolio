@@ -29,7 +29,16 @@ Loading starts when his health is under 85 (`finPrep`).
 The picture never moves. The mesh of the last fight is laid exactly over the page's (`finPlace`, from `F.vPlane`), and at `FIN.p` = 0
 it looks like it: same colours, same keyboard height, same 3.4 seconds of music (`FIN_SHOW`, `rollDraw`). While the camera zooms in (`finZoom`,
 through the tangent of half the angle, not by dividing the angle; `finCamera` slides it in front of the picture) the picture opens upwards,
-the keys get lower and 6 seconds fit in. A black sheet (`finMesh`) grows with it and writes depth, so the page's letters disappear behind it.
+the keys get lower and 6 seconds fit in. A sheet in the background colour (`finMesh`) grows with it and writes depth, so the page's letters disappear behind it.
+
+`rollDraw` fills one instanced mesh (`rollMesh`) for either view. On the way in the page already uses `FIN.tau` and the
+dimensions at p = 0. In the fight `finDraw` uses the real ledges. The bright lip runs from `l.x0` to `l.x1` at `l.top`.
+Count the rows of letters from there even when the top is out of sight or the foot has sunk into the keys. From
+p = 0 to 0.4 the page grids give way to finer ones (`uFine`, five letters across a white note, four a black one).
+Take the pixel size before wrapping to the next letter, or the rows shimmer. The key and start time seed the
+gaps in a long note's tail. Each letter can change by one step on the portrait's ramp without moving the gaps.
+Short notes stay dense. Red Xs flash on `l.hit`, `press` overrides played keys and `floor` lights the line above them.
+The three sparks share one extra quad per struck key, with no ledge of their own.
 
 - **Arena units**: the fighters' own, 4.2 to a head. The view is `FIN_WIDE`*2 wide, or more if that would make it lower than `FIN_HALF`*2.
   On the page it is about 73 wide, so they come a little closer. `BUD.vt/vw` hold the arena's size until `finReturn` puts the page's back.
