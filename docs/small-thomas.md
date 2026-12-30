@@ -276,16 +276,17 @@ A slipped hand reaches back by force and is pinned only once it is there; pinned
 **TIRED OF ME?**, the last row under ABOUT ME on every page, turns into DOWN FOR A FIGHT? with ✓ YES and ✗ NO under it
 (`DARE`, `layDare`, `dareClick`; see `welcome-stop.md`). YES (`fgtCall`) starts the fight, and nothing else does: until
 2026-12-30 it was W, A, S or D, which people pressed by accident or never. It begins on the page one is on. From Welcome (he is
-too big there) and from the Piano page (that is where it ends) it first opens a page from the list below. `updateBuddy` starts it once
-the page holds and Thomas has landed; after 9 s the call lapses. **He need not be there:** thrown off the page (`gone`, up to 30 s) he drops in from the sky at once,
+too big there) and from the Piano page (that is where it ends) it first opens a page from the list below. `updateBuddy` starts it in the
+next frame, wherever he is and even while the page is still changing (`fgtCan`); after 9 s the call lapses. It used to wait for the page and for him to land, 1 to 3 s in which nothing
+happened. The new page's letters then fly behind the first picture instead of towards the visitor (`morph.T.deep`, `flowIn`), and he shrinks from his size on Welcome on the way (`fgtFrame`). **He need not be there:** thrown off the page (`gone`, up to 30 s) he drops in from the sky at once,
 and from the cursor he lets go. `B.air` stays set while he is gone, so do not wait for it: until 2026-12-30 YES did nothing then. Then a **solid white fighter** drops from the sky onto the title.
 The visitor plays the white one and Thomas is the opponent (the user's decision; the first version had it the other way round). All of it is in the
 `fgt*`/`FGT*` block after his pointer code; the rest of the page only knows the hooks listed below. In the code `FGT.me` is
 the visitor and `FGT.him` is Thomas.
 
-- **The way in** (`FGI`, `fgiStep`; Esc leaves). `wait` until he stands on a line, then
+- **The way in** (`FGI`, `fgiStep`; only Esc leaves). `wait` lasts a frame or two, then
   `him`: the camera rushes up to Thomas while the page is slashed away behind him, red lines shoot past, the red outline climbs up him,
-  thicker than later, and THOMAS slams in; a key or a click goes on to the next picture. `me`: a cut, and the white one crashes down, YOU,
+  thicker than later, and THOMAS slams in. No key or click skips it (the user's wish, 2026-12-30; before, any of them led on). `me`, once the page holds and he stands on a line: a cut, and the white one crashes down, YOU,
   and there it waits for the keys (below). `out`: back to the page, FIGHT!, the
   HUD comes, and for 5 s a small YOU with an arrow hangs over the white one (`fgiTag`). Thomas waits 1.5 s before he moves (`FGT.from`).
   - **The keys** (`FGI.keys`, `fgiKeys`, `fgiKeysDraw`). 0.62 s after YOU the camera goes back a little, YOU moves up, and W A S D N M slam in
@@ -299,7 +300,8 @@ the visitor and `FGT.him` is Thomas.
     A camera that really moves sideways pulls the figures apart: their characters, tiles and outline lie at different depths.
   - The lines are one plane over the whole window right behind the figures (`fgiMesh`, `renderOrder` -4, writes depth). Its shader
     fills a grid with characters from a small canvas (`fgiAtlas`) and keeps it dark round the figure and behind the word.
-    The outline is drawn without depth meanwhile, as in the last fight.
+    The outline is drawn without depth meanwhile, as in the last fight. The shader is compiled while the question is open (`fgiWarm`) and `FGI.mat` is kept,
+    or the first picture would hang for a moment.
   - Neither of them can do anything until it is over. The CSS class `fight-intro` hides the HUD, music, links, chess board and form.
   - `fgiEnd` clears everything and is called by `fgtDrop`, on a page change and at the end. A page change in the middle of it drops
     the white one in on the new page.
@@ -318,8 +320,8 @@ the visitor and `FGT.him` is Thomas.
   In the HUD the bar is a row of 16 `#`: white is left, red has just been lost.
 - **The HUD** (`#fight-hud`, `fgtHud`) shows the score and his health, nothing else (2026-12-30, the user's wish). The visitor's percentage and the line with the keys are gone:
   the percentage only decides how far a blow throws, and everybody has pressed every key on the way in. So the combinations (N N N, slide, flying kick, stomp) are
-  explained nowhere on the site. `.fh-note` (`fgtHudNext`) is empty except for a moment: the page they are off to, and two lines in the last fight. It
-  lies above the row, below it in the last fight, and takes no room while it is empty.
+  explained nowhere on the site. `.fh-note` (`fgtHudNext`) under the row is for two short lines in the last fight and takes no room. It also
+  counted down to the next page and named it; that was filler (the user), so the page simply changes.
   The bar only goes down, so everybody gets to the last fight: on the 4th to 6th page, a beginner on the 7th or 8th (1.5 to 2.5 minutes).
 - **The red line round him** (`FGT_RIM`, `fgtRimStep`, `fgtRim`). He is dark on black and was hard to follow. When a fight starts a red
   outline climbs from his feet to his head (`on` 1.1 s), and when it ends it goes back down (`off`). A light keeps running round it, faster
@@ -387,8 +389,7 @@ the visitor and `FGT.him` is Thomas.
   followed each other in 29 %. So `fgtDeal` picks the best of up to 80 shuffles: nothing that was among the last three (`FGT.past`, kept from one
   fight to the next) and never two entries of the same page in a row, if possible not with one page between them either. **Never Piano**: that page is kept for the last fight (the user's wish, twice).
   The two chess pages count as one page for this (`fgtKind`), so they do not follow each other. The last fight waits until they have been on 4 pages (`FGT.seen`).
-  Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
-  the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
+  Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. Nothing announces the change. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
   `budDrop` end it (`fgtStop`, `fgtDrop`).
 - **The camera looks up after him** (`FGT_LOOK`, `fgtLook`, added to the pitch in `frame()`), but only when the visitor's fighter would leave the picture at the top:
