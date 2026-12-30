@@ -75,6 +75,11 @@ go back to 0.
   so in the quiet parts the loudest note around is red too, `FIN_APART` seconds from any other. In their own place and at the same speed as the rest. Not to stand on, and
   touching one throws a fighter down (or up, if he came from above).
 - **The keys** squash (`finSquash`, `finBurst`): a point for the other one, and `FIN_HP_OUT` if it was Thomas. The sides are walls (`finEdge`).
+- **The upper edge is a ceiling** (`finTop`, `finRoof`, 2026-12-30; the user's wish: nobody gets out of the picture, and it is harder that way). Heads stop `FIN_ROOF` under
+  the edge. A jump simply ends there; whoever is knocked against it hard comes back down with a bump. Before, the visitor's stand-in had
+  his head out of sight 12 to 27 % of the time at 16:9, and both could be out of it completely. Only going up is stopped: `finSpawn` still drops them in from above. The same rule for
+  both, and Thomas reckons with it: in `fgtSim`, in `finGhost`, and in `finLedge` (no catching hold of a note whose top is above it). For the ghosts it rises with the
+  keys, as their notes stand still. It follows `BUD.vt`, so it fits every window (feet at most 13.65 at 16:9, 11.65 at 2560 x 1080).
 - **The last bars**: in the last `FIN_SAFE` seconds there is hardly a note left to land on, so the keys become a line like any other (`FIN.floor`), and the
   line above them glows. Otherwise both would be squashed at the end of every song, whatever they did.
 
@@ -85,7 +90,7 @@ are different in here.
 
 - **The ghosts know the notes.** `finFrozen` copies those within reach as they are when he looks, the red ones too (`L.sky.hot`), because the
   real ones move on while he thinks. All notes fall at one speed, so for the ghosts they stand still, the keys come up instead, and whoever is
-  in the air falls `FIN.v` slower (`finGhost`, `fgtSim`). Walls, keys and red notes hit them as they hit the fighters (`finBurns`, `finBurn`).
+  in the air falls `FIN.v` slower (`finGhost`, `fgtSim`). Walls, ceiling, keys and red notes hit them as they hit the fighters (`finBurns`, `finBurn`).
   **A new rule in `finTops`, `finEdge` or `finHot` has to go into `finGhost` too**, or he misjudges it. Nothing that can be seen, heard or
   counted may happen while `FGT.dry` is set.
 - **Climbing.** `finWays` lists every jump from where he is, the best first: how long that note will last, then how near it is to the

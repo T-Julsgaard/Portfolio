@@ -7325,8 +7325,8 @@ function fgtApart(me,him,h){ // two bodies, not one
    He sees bodies and blows that have begun, never the keys, and acts FGT_MIND.see seconds after he looked: that is the way to beat him.
    Further off he goes after them line by line. fgtSim flies him ahead of time, so he knows where a jump ends */
 function fgtSim(x,y,vx,vy,d,again,skip){
-  const h=1/45, fall=finSky()?FIN.v:0, S=fall?FIN.near:FGT.solid, sky=S.sky, hot=sky?sky.hot:FIN.hot, keys=fall?finKeys():0, v=BUD.vt; for(let n=0;n<120;n++){ if(again&&vy<=0){ vy=FGT_JUMP2; again=false; } // fall: the notes of the last fight stand still here, and he comes down that much slower
-    vx+=Math.max(-FGT_AIR*h,Math.min(FGT_AIR*h,d*FGT_RUN-vx)); vy=Math.max(-FGT_FALL,vy-FGT_G*h); const y0=y; x+=vx*h; y+=(vy+fall)*h;
+  const h=1/45, fall=finSky()?FIN.v:0, S=fall?FIN.near:FGT.solid, sky=S.sky, hot=sky?sky.hot:FIN.hot, keys=fall?finKeys():0, v=BUD.vt, roof=finHigh()?finTop():1e9; for(let n=0;n<120;n++){ if(again&&vy<=0){ vy=FGT_JUMP2; again=false; } // fall: the notes of the last fight stand still here, and he comes down that much slower
+    vx+=Math.max(-FGT_AIR*h,Math.min(FGT_AIR*h,d*FGT_RUN-vx)); vy=Math.max(-FGT_FALL,vy-FGT_G*h); const y0=y; x+=vx*h; y+=(vy+fall)*h; if(vy>0&&y>roof+fall*n*h){ y=Math.min(y,Math.max(y0,roof+fall*n*h)); vy=0; }
     if(fall){ if(vy<0) for(const l of S) if(y<=l.top&&y0>=l.top-0.02&&l!==skip&&x>l.x0-0.25&&x<l.x1+0.25) return {ln:l,x,y:l.top,t:n*h,edge:false};
       if(vy<FIN_GRAB.vy&&!again){ const l=finLedge(x,y,d,S,skip); if(l) return {ln:l,x:budIn(l,x,0.3),y:l.top,t:n*h+FIN_GRAB.s(l.top-y),edge:false}; }
       for(const l of hot) if(x>l.x0-0.8&&x<l.x1+0.8&&l.top>y&&l.top-l.h<y+4.1) return null; if(y<keys+fall*n*h) return null; continue; }
@@ -7811,7 +7811,7 @@ function finKill(){ // everything is put away
    jump any more, and only when his jumps are spent or W is held: anybody else may still want his second jump --- */
 const FIN_GRAB={up:2.1, side:0.95, vy:-5.5, s:up=>0.17+0.1*up, left:0.9}; // how far below its top his feet may be; how far past its ends he may be; he has to be on the way down, this fast; how long it takes, from a quick step to a real pull; so many seconds the note must still have
 function finLedge(x,y,d,S,skip){ // the note he would get hold of here, the highest one. Also asked by fgtSim, so Thomas reckons with it
-  let to=null; for(const l of S){ const up=l.top-y; if(up<=0.02||up>FIN_GRAB.up||l===skip||l===FIN.floor||x<l.x0-FIN_GRAB.side||x>l.x1+FIN_GRAB.side||(x<l.x0?d<-0.2:x>l.x1&&d>0.2)||finLeft(l.top)<FIN_GRAB.left) continue; if(!to||l.top>to.top) to=l; } return to; }
+  const roof=finTop(); let to=null; for(const l of S){ const up=l.top-y; if(up<=0.02||up>FIN_GRAB.up||l===skip||l===FIN.floor||x<l.x0-FIN_GRAB.side||x>l.x1+FIN_GRAB.side||(x<l.x0?d<-0.2:x>l.x1&&d>0.2)||l.top>roof||finLeft(l.top)<FIN_GRAB.left) continue; if(!to||l.top>to.top) to=l; } return to; }
 function finReach(f){
   if(f.vy>FIN_GRAB.vy||f.jumps>0&&!f.in.up||!finHigh()) return; const l=finLedge(f.x,f.y,f.in.x,FGT.solid,f.drop); if(!l) return;
   const x0=f.x, x1=budIn(l,x0,0.3), up=l.top-f.y, s=FIN_GRAB.s(up); if(Math.abs(x1-x0)>0.1) f.dir=x1<x0?-1:1; f.hang={ln:l}; f.vx=f.vy=0; f.jumps=1; f.flew=false; f.inv=Math.max(f.inv,s); f.flip=9;
@@ -7821,8 +7821,12 @@ const finPull=(f,l,s)=>t=>{ // both hands on the edge, a push, one foot, the oth
   const B=BUD, c=B.c, u=t/s, x=B.x, y=B.y, d=f.dir, top=l.top, mid=f.clip?f.clip.x1:x, rel=budSm(0.72,1,u), foot=(sg,a,b)=>{ const k=budSm(a,b,u); return [x+sg*(1.0+0.9*Math.sin(Math.PI*k))*c,y+(top-y)*k+1.3*c*Math.sin(Math.PI*k)-0.5*c*(1-k)]; }, hand=sg=>[mid+(x-mid)*rel+sg*(2.2+0.9*rel)*c,top+(y+9.8*c-top)*rel];
   B.turnT=d*0.45*(1-rel); budPose({x,y,brace:true,py:-1.5*budWin(0.30,0.55,0.70,1,u),lean:d*0.22*budWin(0,0.25,0.6,1,u),hd:-d*0.10*(1-rel),hL:hand(-1),hR:hand(1),fL:foot(-1,d>0?0.52:0.22,d>0?0.95:0.66),fR:foot(1,d>0?0.22:0.52,d>0?0.66:0.95)});
 };
-function finEdge(f){ // in the picture: walls at the sides, and the keys
+const FIN_ROOF=0.15, finTop=()=>{ const K=FGT.solid.sky; return BUD.vt-BUD_H-FIN_ROOF+(K?K.v*(FGT.time-K.T):0); }; // the highest his feet may get: his head just under the upper edge of the picture. For the ghosts it rises with the keys, because their notes stand still
+function finRoof(f){ // the upper edge is a ceiling: a jump ends there, and whoever is knocked against it comes back. true: that hurt. Who drops in from above it is left alone, he only cannot go up
+  const y=finTop(), v=f.vy; if(v<=0||f.y<y) return false; if(f.y<y+1) f.y=y; f.vy=f.st==='hurt'&&v>9?v*-0.45:0; return f.vy<0; }
+function finEdge(f){ // in the picture: walls at the sides, a ceiling, and the keys
   const Z=FIN, w=Z.vw-0.6; if(/^(out|arc|squish)$/.test(f.st)) return; if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0){ if(f.st==='hurt'&&Math.abs(f.vx)>9){ Z.shake=Math.max(Z.shake,0.25); fgtSpray(f.x,fgtMid(f),-Math.sign(f.x),12); fgtSnd('land',1.6); f.vx*=-0.55; } else f.vx=0; } }
+  if(finRoof(f)){ Z.shake=Math.max(Z.shake,0.25); for(const d of [-1,1]) fgtSpray(f.x,f.y+BUD_H,d,6); fgtSnd('land',1.6); }
   if(Z.floor){ if(f.y<Z.y0-0.05){ f.y=Z.y0; f.vy=0; f.ln=Z.floor; f.drop=null; } } else if(f.y<=Z.y0+0.02) finSquash(f);
 }
 /* --- squashed, and the red notes --- */
@@ -7855,7 +7859,7 @@ function finFrozen(near,who){ // the notes as they are at this moment, for the g
 function finThaw(g,K){ const q=l=>l&&K.of.get(l)||null; g.ln=q(g.ln); g.drop=q(g.drop); if(g.hang) g.hang.ln=q(g.hang.ln); }
 function finGhost(f,h){ // finTops, finEdge and finHot for somebody he only imagines
   const K=FGT.solid.sky, w=FIN.vw-0.6, keys=finKeys(); if(f.st==='out'||f.st==='arc') return; if(!f.ln) f.y+=K.v*h;
-  if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0) f.vx=f.st==='hurt'&&Math.abs(f.vx)>9?f.vx*-0.55:0; }
+  if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0) f.vx=f.st==='hurt'&&Math.abs(f.vx)>9?f.vx*-0.55:0; } finRoof(f);
   if(f.st==='squish'||f.y<=keys+0.02||f.ln&&f.ln.top<=keys+0.04){ f.st='out'; f.t=0; f.wait=99; f.ln=null; return; }
   for(const l of K.hot) if(finBurns(f,l)) finBurn(f,l);
 }
