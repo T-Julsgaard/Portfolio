@@ -174,10 +174,42 @@ The targets and collision profile stay fixed. A row stays in `BUD.springs` until
 has returned exactly to `it.to`. A new page or detail layout discards the old springs.
 To check, open a case study's READ MORE and drop him into Methods. Try closing it mid-shove.
 
+## The fight
+
+W, A, S or D on any page but Welcome drops a **solid white fighter** from the sky onto the title and gives Thomas to the
+visitor (the user's idea: "a small entirely like white character that would fight me"). All of it is in the `fgt*`/`FGT*` block
+after his pointer code; the rest of the page only knows the hooks listed below.
+
+- **Keys** (`fgtKey`, capture phase, by `e.code`): A/D run, W or Space jump (again in the air: second jump), S drop through a
+  line, H hit, K kick, Esc stop. H H H is jab, cross, uppercut; running + K a slide; W + K a flying kick; S + K in the air a
+  stomp that bounces. H, K, Space and Esc only belong to the fight while it is on. Nothing happens in a text field, with
+  Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
+- **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove`; the rival has no other
+  strength or speed. Every blow adds to a percentage, and the percentage makes the next one push further
+  (`fgtStrike`: `1+hurt*0.024`). Nobody has a life bar: a point is scored by getting the other one **off the screen**. Lines are
+  ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
+- **The rival's head** (`fgtThink`). He looks before he jumps: `fgtSim` flies a jump ahead of time by the numbers of `fgtMove`,
+  so he practically never falls off by himself, and when knocked away he steers and jumps back to the nearest line. To
+  somebody further off he takes the quickest chain of jumps (`fgtRoutes`, `fgtRoute`); after 7 s far apart he loses patience
+  and crosses the page in one leap. `FGT.level` starts at 1, goes up when he loses a point and down when Thomas does: it
+  shortens his reaction, makes him dodge and combine. He stops attacking after 9 s without a key, and the fight ends after 30 s.
+- **Two bodies, one skeleton.** `fgtBe(f,fn)` lends the rival's fields (`FGT_BODY`) to `BUD` while `fn` runs, so `budPose`,
+  `budSkin` and `budDraw` serve both. Thomas is drawn a little nearer (`BUD.fwd`) and brighter (`BUD.lit`) than usual.
+- **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
+  `budDrop` end it (`fgtStop`, `fgtDrop`). From the replay keys on Chess he gets his own size back first.
+- **Effects:** sparks are glyphs from the page's pool (`FGT.fx`), text near a blow is pushed aside (`fgtShock`), K.O. is built from
+  button tiles. Sounds (`fgtSnd`) are made on the spot and follow the music bar's mute button. Score and keys: `#fight-hud`.
+- **Hooks:** `budPage`, `updateBuddy` (before `budPerform`), `budDrop`, `budLeave`, `budDraw`, `budComing`, `budMask`.
+
+**Traps.** A jump must be reckoned exactly as it is made (`fgtLeap` is shared for that), or he believes he cannot reach what he
+can. After dropping through a line `noHang` keeps his hands off it, or he climbs straight back. Where an opponent will land
+is only trusted in the last 0.75 s of the jump. The line he is after is kept for 4 s (`ai.goal`); without that he turns round at every
+hop. New layouts: every line should be reachable from every other (`fgtRoute` between all pairs of `FGT.solid`).
+
 ## Modes
 
 `off` (Welcome, Roam: no characters allocated) · `on` · `held` · `rag` · `gone` · `home` (growing back) · `leave`
-(Roam: his characters fly into the portrait). Every page change goes through `budPage(F)` whatever the mode.
+(Roam: his characters fly into the portrait) · `fight` (`fgtFrame` moves and draws him, no clips). Every page change goes through `budPage(F)` whatever the mode.
 The columns outlive the page. If he stands or sits in one he stays there. Otherwise `budNew` favours the new
 title or a nearby foothold when the page changes mid-climb or mid-flight. He always leaves Welcome for the title.
 
@@ -205,5 +237,5 @@ title or a nearby foothold when the page changes mid-climb or mid-flight. He alw
 Feel and frame rate can only be judged in a real browser. For everything else, step the clock instead of
 watching: freeze `performance.now`/`requestAnimationFrame`, advance in 17–50 ms steps and look at `BUD.mode`, `BUD.ln`
 and the joints `BUD.J` (no NaN, never `on` without ground, never off screen). Test every entry in the list: a new title
-is new ground. Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling and gone, HOME cut short by another page, and
+is new ground. Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling, fighting and gone, HOME cut short by another page, and
 leaving Welcome in the middle of a dance. Look at the change of size as a strip of frames in both palettes.
