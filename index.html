@@ -6639,7 +6639,7 @@ function updateBuddy(now){
   if(B.co&&B.clock===B.coT) dt=0; // the elapsed frame belongs to Welcome, before he turned or lit up for the jump
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   budGround();
-  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&!B.air&&!(B.mode==='on'&&!B.ln&&!CLG.on)&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page
+  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&(B.mode==='gone'||CLG.on||!B.air&&!(B.mode==='on'&&!B.ln))&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page. Is he off the screen (B.air stays set then), he comes from the sky; from the cursor he lets go at once
   if(B.mode==='fight') fgtFrame(now,dt); if(FGT.fx.length) fgtFx(dt); if(B.mode==='fight') return;
   if(B.mode==='gone'){ if(performance.now()>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else { budDips(); return; } }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
@@ -7105,7 +7105,7 @@ function fgtCall(){ // "Down for a fight?", yes. It begins on the page one is on
   const G=FGT, s=stopFacets; if(G.on||!dareAble||uiState!=='journey'||!s) return; if(autoTour) applyAutoTour(false); G.seen=0; finPrep();
   if(s.k===STATION_IDX||fgtPiano(s.k,s.scrollIndex)){ const n=fgtArena(); if(n) openEntry(n.k,n.i); } G.call=performance.now(); }
 function fgtStart(){
-  const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); B.trip=null;
+  const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); B.trip=null; B.thrown=false;
   G.on=true; G.hp=100; G.lvl=Math.min(1,G.lvl+0.2*G.met); G.met=1; G.run=0; G.over=null; // he remembers how good they were, and begins a little above that
   G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
   B.mode='fight'; B.clip=null; B.co=null; B.q.length=0; B.path=[]; B.hover=false; B.o=1; renderer.domElement.style.cursor='';

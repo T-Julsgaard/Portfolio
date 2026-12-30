@@ -277,7 +277,8 @@ A slipped hand reaches back by force and is pinned only once it is there; pinned
 (`DARE`, `layDare`, `dareClick`; see `welcome-stop.md`). YES (`fgtCall`) starts the fight, and nothing else does: until
 2026-12-30 it was W, A, S or D, which people pressed by accident or never. It begins on the page one is on. From Welcome (he is
 too big there) and from the Piano page (that is where it ends) it first opens a page from the list below. `updateBuddy` starts it once
-the page holds and Thomas has landed; after 9 s the call lapses. Then a **solid white fighter** drops from the sky onto the title.
+the page holds and Thomas has landed; after 9 s the call lapses. **He need not be there:** thrown off the page (`gone`, up to 30 s) he drops in from the sky at once,
+and from the cursor he lets go. `B.air` stays set while he is gone, so do not wait for it: until 2026-12-30 YES did nothing then. Then a **solid white fighter** drops from the sky onto the title.
 The visitor plays the white one and Thomas is the opponent (the user's decision; the first version had it the other way round). All of it is in the
 `fgt*`/`FGT*` block after his pointer code; the rest of the page only knows the hooks listed below. In the code `FGT.me` is
 the visitor and `FGT.him` is Thomas.
