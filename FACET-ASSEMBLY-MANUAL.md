@@ -15,8 +15,9 @@
 - Page and entry changes do not pass through the portrait: `flowIn()` hands the old characters' poses to
   the new facet's own glyphs and parks the terrain in view unseen in `extras` (`docs/journey.md`). The
   full-view absorb reaches 0.05 rad past the frustum so no stray characters show at the screen edge.
-- Real-layout totals, measured in the browser with every request filled: Case studies 12,150 (1,118
-  spare), Software projects 7,319, Work 7,062, AI research 6,848, Interests 4,156.
+- The revised Wegovy title brings Case studies to 12,147 glyphs (1,121 spare), counting the larger
+  of each cover and its details. Browser totals for the other lists were 7,319 for Software projects,
+  7,062 for Work, 6,848 for AI research and 4,156 for Interests.
 
 ## 2026-11-30: Featured portfolio projects
 
