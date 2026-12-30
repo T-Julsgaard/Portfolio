@@ -6468,7 +6468,7 @@ function updateBuddy(now){
   if(B.co&&B.clock===B.coT) dt=0; // the elapsed frame belongs to Welcome, before he turned or lit up for the jump
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   budGround();
-  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&!B.air&&!(B.mode==='on'&&!B.ln&&!CLG.on)&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page
+  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&(!!B.clip&&!!B.clip.board||!B.air&&!(B.mode==='on'&&!B.ln&&!CLG.on))&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page. On the replay keys of Chess he has no line under him
   if(B.mode==='fight') fgtFrame(now,dt); if(FGT.fx.length) fgtFx(dt); if(B.mode==='fight') return;
   if(B.mode==='gone'){ if(performance.now()>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else { budDips(); return; } }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
@@ -6969,19 +6969,20 @@ function fgtSpawn(f){ // from the sky, over the title, away from the other one
   Object.assign(f,{x,y:B.vt+4.6,vx:0,vy:-10,ln:null,hurt:0,jumps:1,inv:FGI.st?0:1.7,rot:0,atk:null,hang:null,drop:null,arc:null,clip:null,tumble:false,flip:9,key:'',dir:at<x?-1:1}); fgtSay(f,'free'); fgtSnd('spawn');
 }
 /* --- another arena. Every so often the next page opens under them: all of them in turn, in an order of its own every time --- */
-const FGT_ARENAS=[['work'],['edu','itu'],['interests','piano1','Moonlight Sonata'],['cases','radiology'],['research','art_ring'],['research','art_tree'],['software','chess'],['contact']]; // page, the picture of the entry (any of them without one), and what to call it if not by its own name
-const FGT_STAY=[15,24], FGT_CALL=3, FGT_ROUND=4; // seconds in one place; how long before the next one is announced; so many other pages come before Piano, for the last fight as well
+const FGT_ARENAS=[['work'],['edu','itu'],['interests','chessboard','chess'],['cases','radiology'],['research','art_ring'],['research','art_tree'],['software','chess','chess'],['contact']]; // page, the picture of the entry (any of them without one), and what it counts as if not as its page: there are two chess boards. Never Piano: that is kept for the last fight
+const FGT_STAY=[15,24], FGT_CALL=3, FGT_ROUND=4; // seconds in one place; how long before the next one is announced; so many pages come before the last fight
 const fgtArt=g=>g.project?g.project.demo:g.vids&&g.vids[0]?g.vids[0].ascii:g.img, fgtPiano=(k,i)=>{ const st=STOPS[k], g=st&&st.scrollOrder&&st.gallery[st.scrollOrder[i]]; return !!(g&&g.vids&&g.vids.some(v=>v.roll)); };
+const fgtKind=a=>a[2]||a[0];
 function fgtDeal(){ // shuffled, and of many shuffles the one with the least to say against it: nothing comes back that was just there, not even another entry of the same page
   const G=FGT, past=G.past.slice(-3); let best=null, least=1e9;
   for(let n=0;n<80&&least>0;n++){ const q=FGT_ARENAS.map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]), row=[...past,...q]; let c=0;
-    for(let i=past.length;i<row.length;i++){ if(i&&row[i-1][0]===row[i][0]) c+=2; if(i>1&&row[i-2][0]===row[i][0]) c++; if(row.slice(Math.max(0,i-3),i).includes(row[i])) c+=3; } if(c<least){ least=c; best=q; } }
+    for(let i=past.length;i<row.length;i++){ if(i&&fgtKind(row[i-1])===fgtKind(row[i])) c+=2; if(i>1&&fgtKind(row[i-2])===fgtKind(row[i])) c++; if(row.slice(Math.max(0,i-3),i).includes(row[i])) c+=3; } if(c<least){ least=c; best=q; } }
   return best; }
-function fgtArena(){ // the next one: {k page, i entry on it, name}. Piano has to wait for the others, and near the end it is left for the last fight
+function fgtArena(){ // the next one: {k page, i entry on it, name}
   const G=FGT; for(let round=0;round<2;round++){ if(!G.bag.length) G.bag=fgtDeal();
-    for(let n=0;n<G.bag.length;n++){ const a=G.bag[n], [id,pic,name]=a, k=STOPS.findIndex(s=>s.id===id), st=STOPS[k], R=st.scrollOrder, i=!R?0:pic?R.findIndex(q=>fgtArt(st.gallery[q])===pic):Math.random()*R.length|0;
-      if(i<0||k===stopFacets.k&&(!round||!R||i===stopFacets.scrollIndex)||fgtPiano(k,i)&&(G.seen<FGT_ROUND||G.hp<FGT_LAST+20)) continue;
-      G.bag.splice(n,1); G.past.push(a); return {k,i,name:name||(R?entryLabel(st.gallery[R[i]]):st.label)}; }
+    for(let n=0;n<G.bag.length;n++){ const a=G.bag[n], [id,pic]=a, k=STOPS.findIndex(s=>s.id===id), st=STOPS[k], R=st.scrollOrder, i=!R?0:pic?R.findIndex(q=>fgtArt(st.gallery[q])===pic):Math.random()*R.length|0;
+      if(i<0||k===stopFacets.k&&(!round||!R||i===stopFacets.scrollIndex)) continue;
+      G.bag.splice(n,1); G.past.push(a); return {k,i,name:R?entryLabel(st.gallery[R[i]]):st.label}; }
     G.bag=[]; }
   return null;
 }
@@ -8894,11 +8895,11 @@ function budMask(layer,mask,top,bottom,panel){
   if(B.its&&B.mode!=='gone'){
     // His solid backing tiles are camera-facing unit squares, already posed by budDraw.
     const cx=innerWidth/2, cy=innerHeight/2, focal=cy*camera.projectionMatrix.elements[5];
-    const tile=m=>{
+    const tile=(m,edge=0)=>{
       if(!m.visible) return;
       const p=_cfE.copy(m.position).applyMatrix4(camera.matrixWorldInverse);
       if(p.z>=0) return;
-      const px=focal/-p.z, size=Math.ceil(m.scale.x*px)+1; // cover antialiased edges
+      const px=focal/-p.z, size=Math.ceil(m.scale.x*px)+1+2*edge; // cover antialiased edges
       const y=cy-p.y*px-size/2;
       if(y>bottom||y+size<top) return;
       const x=Math.round(cx+p.x*px-size/2-(panel?panel.left:0));
@@ -8906,7 +8907,7 @@ function budMask(layer,mask,top,bottom,panel){
     };
     for(let i=BUD_R.own;i<B.its.length;i++) tile(B.its[i]);
     if(B.sign) for(const e of B.sign.its) if(e.bg) tile(e.m);
-    if(FGT.on) for(let i=BUD_R.own;i<FGT.me.body.its.length;i++) tile(FGT.me.body.its[i]);
+    if(FGT.on) for(let i=BUD_R.own;i<FGT.me.body.its.length;i++) tile(FGT.me.body.its[i],layer===cbLayer?3:0); // a dark line round the white one, or he is lost on the light squares
     for(const f of FGT.fx) if(f.to) tile(f.m); // K.O.
   }
   if(path&&path!==mask.getAttribute('d')) mask.setAttribute('d',path);

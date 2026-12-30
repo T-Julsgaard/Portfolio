@@ -332,14 +332,18 @@ the visitor and `FGT.him` is Thomas.
 - **A hit** (`FGT_FLASH`, 0.22 s). The white one turns red and his pieces are knocked loose (`FGT_LOOSE`), then snap back. He must
   not get darker or show shading, or he looks like Thomas for a moment. Thomas's own characters take on some red, no more.
 - **The arena changes by itself** (`fgtTravel`) every 15–24 s (`FGT_STAY`), in rounds through `FGT_ARENAS`: any
-  Experience entry, ITU, Moonlight Sonata, AI in radiology, Secret sharing, Erdős problem 45, Chess Review, Contact (the user's list; never
+  Experience entry, ITU, Chess (Interests), AI in radiology, Secret sharing, Erdős problem 45, Chess Review, Contact (the user's list; never
   Download CV). Plain shuffling felt "always the same": Piano was among the first three in 43 % of the fights and the two research pages
   followed each other in 29 %. So `fgtDeal` picks the best of up to 80 shuffles: nothing that was among the last three (`FGT.past`, kept from one
-  fight to the next) and never two entries of the same page in a row, if possible not with one page between them either. `fgtArena` skips Piano until 4 pages are behind them (`FGT.seen`)
-  and again under 50 health, when the last fight is near. Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
+  fight to the next) and never two entries of the same page in a row, if possible not with one page between them either. **Never Piano**: that page is kept for the last fight (the user's wish, twice).
+  The two chess pages count as one page for this (`fgtKind`), so they do not follow each other. The last fight waits until they have been on 4 pages (`FGT.seen`).
+  Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
   the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
   `budDrop` end it (`fgtStop`, `fgtDrop`). From the replay keys on Chess he gets his own size back first.
+  On those keys he has no line under him and counts as in the air, so `updateBuddy` lets the fight start from there by `clip.board`; without that YES did nothing on Chess.
+- **On the Chess board** the pieces move under them and carry them along (`budCarried`). `budMask` cuts the white one out of the board 3 px wider all round:
+  that dark line is what keeps him apart from the light squares.
 - **Effects:** sparks are glyphs from the page's pool (`FGT.fx`), text near a blow is pushed aside (`fgtShock`), K.O. is built from
   button tiles. Sounds (`fgtSnd`) are made on the spot and follow the music bar's mute button. Score and keys: `#fight-hud`.
 - **Hooks:** `budPage`, `updateBuddy` (before `budPerform`), `budDrop`, `budLeave`, `budDraw`, `budComing`, `budMask`.
