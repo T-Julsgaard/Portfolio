@@ -258,6 +258,8 @@ the visitor and `FGT.him` is Thomas.
     line's width smaller. Only the silhouette shows, in any pose. One `InstancedMesh` of its own, so it takes nothing from the glyph pool;
     it exists only while the line does. `budDraw` draws it, so whoever is not drawn has no line.
   - Not `GLYPH_MAT`: that turns a shape towards the camera before the instance matrix scales it, which bends boxes that are not square.
+  - In the last fight it takes its scale and place from `FV`, like the figures. A black sheet lies close behind them there and writes depth,
+    so in there the boxes go without depth and are drawn after the sheet and the notes (`renderOrder` -1).
   - About 0.13 ms a frame.
 - **Thomas's head** (`fgtThink`). He has to be very hard to beat, "only a true gamer should be able to" (the user's words; the
   first version went easy on people and lost 2:4 to somebody mashing keys). He does it by thinking ahead, not by cheating:
