@@ -97,7 +97,9 @@ that he lands and moves on, and that replay and track selection respect the inde
 
 - **The same characters.** `BUD_R` is the big figure's own picture (`WFIG.scene`, 1,120 characters) plus 355 tiles behind
   it, one per 2×2 cells. All come from `acquireGlyph`, never the portrait's pool: he costs no page any of its glyph
-  budget. The tiles hide the text behind him through the depth buffer.
+  budget. The tiles hide the text behind him through the depth buffer. They may never reach past his characters, or they show as a
+  dark edge round the chest and cover the red line there: tiles at the rim are moved inward when `BUD_R` is made, and since the
+  characters of chest and head move together when he turns while a tile keeps its size, `budTrunk`/`budTuck` hold the tiles inside them.
 - **Readable when small.** At 4.2 units (the big one: 9.36) his dots are smaller than a pixel and would vanish. `BUD_LOOK`
   makes the characters larger (`size`) and lets the tiles carry the picture's tone (`tone`, `base`), growing with `far` (0 at
   full size, 1 small), so nothing jumps while he shrinks. Larger characters give more light, and he used to look about
@@ -121,14 +123,29 @@ that he lands and moves on, and that replay and track selection respect the inde
   pull-up `budBrace()` lets the elbow fold out as his shoulder crosses the planted hand.
 - **Ground.** `budLines(F)` turns the page's items into strips with a height profile (`BUD.lines`, top to bottom;
   `BUD.title` is the first wide one). Stencil lines carry `ln` (`layStencilLine`), typeset lines are grouped by size
-  and baseline, buttons are flat, pictures and chess pieces have their own outline (see "Pictures and chess pieces"). The
-  rest of a live scene (`it.demo`) is not solid. `budTop(ln,x)` is the ground under
+  and baseline, buttons are flat, pictures and chess pieces have their own outline (see "Pictures and chess pieces"), and the
+  other live scenes (`it.demo`) are ground that changes (see "Project scenes"). `budTop(ln,x)` is the ground under
   a foot; `budDip()` lets letters give when he lands. `budTops(ln)` are the
   stretches at full height and `budSeat(ln,d)` puts his hips on one: the top row of an R stops short of the letter's width, so
   `ln.x1` is **not** where he can sit. `budWords(ln)` joins segments into words.
 - **The big figure's dances** (`joints:true` in `FIG_FX`: twist, hello, flip, fever) run on his characters directly, cell
   by cell; a second figure made of joints only (`budRig`) tells the clips where his joints are meanwhile. Effects without
   `joints` (pop) cannot be used here. `fx.lead` skips the wait for the disco ball, which exists on Welcome only.
+
+## Project scenes
+
+The scenes of Utilr, Cairn, DocuRAG and Entropy Forge are solid too, for him and in the fight, although they change all the time.
+
+- **What is solid** is decided where the scene is written (`DEMOS`). Every row of text carries him, unless it is written while `dMass` is 0:
+  what flickers, fills a box or hangs in the air. `dLedge(key,from,to,row,ch,lift)` adds the upper edge of a thing that is more than a row:
+  a stone, a waveform, Utilr's screenshot. `ch` is the character whose height counts. A new scene needs a look at both.
+- **`budScene`** turns the current picture into lines of kind `'scene'` after each `updateDemo` (every 70 ms). A thing keeps its line
+  object from picture to picture (by `key`), so whoever stands on it notices nothing. Gaps of up to four characters are closed.
+- **What moves takes him along** (`budCarried`, shared with the chess pieces). A stone (`lift`) that comes down where he stands lifts him
+  onto itself. Where the ground is gone, for example when the scene starts again, he jumps to something else; the fighters fall.
+- Thomas's ways across the page (`FGT.routes`) are only reckoned again when a line has gone or has changed by more than 1.6 units.
+  Doing it every 70 ms would cost too much.
+- To check: draw `BUD.lines` over the page at a few times of the scene and compare with what is written there.
 
 ## Between big and small
 
@@ -253,10 +270,18 @@ The visitor plays the white one and Thomas is the opponent (the user's decision;
 `fgt*`/`FGT*` block after his pointer code; the rest of the page only knows the hooks listed below. In the code `FGT.me` is
 the visitor and `FGT.him` is Thomas.
 
-- **The way in** (`FGI`, `fgiStep`; 4.5 s, any key or a click skips to its end, Esc leaves). `wait` until he stands on a line, then
+- **The way in** (`FGI`, `fgiStep`; Esc leaves). `wait` until he stands on a line, then
   `him`: the camera rushes up to Thomas while the page is slashed away behind him, red lines shoot past, the red outline climbs up him,
-  thicker than later, and THOMAS slams in. `me`: a cut, and the white one crashes down, YOU. `out`: back to the page, FIGHT!, the
+  thicker than later, and THOMAS slams in; a key or a click goes on to the next picture. `me`: a cut, and the white one crashes down, YOU,
+  and there it waits for the keys (below). `out`: back to the page, FIGHT!, the
   HUD comes, and for 5 s a small YOU with an arrow hangs over the white one (`fgiTag`). Thomas waits 1.5 s before he moves (`FGT.from`).
+  - **The keys** (`FGI.keys`, `fgiKeys`, `fgiKeysDraw`). 0.62 s after YOU the camera goes back a little, YOU moves up, and W A S D N M slam in
+    one after the other, drawn in characters, each with what it is for. Every one has to be pressed once (Space counts as W); nothing else
+    leads on, neither a click nor the arrows. A press stamps the key full, with the letter left out as on the page's buttons, and the
+    white one does it on the spot (`fgiHands`): he runs, jumps, goes down, hits and kicks, stays on the title and comes back to his place.
+    `fgiPress` keeps the score, 0.66 s after the last one it goes on. 30 s without a key and Thomas leaves, as in the fight.
+    The jump is lower than in the fight and the camera goes up with it, so his head stays in the picture. In the light palette the
+    waiting keys need far more ink to look the same (`tone`). The window may change size meanwhile: `fgiDraw` follows it.
   - The camera does not move. `fgiLens` cuts a piece out of the page's own view (`camera.setViewOffset`), `fgiCamera` only tips it over.
     A camera that really moves sideways pulls the figures apart: their characters, tiles and outline lie at different depths.
   - The lines are one plane over the whole window right behind the figures (`fgiMesh`, `renderOrder` -4, writes depth). Its shader
@@ -266,7 +291,7 @@ the visitor and `FGT.him` is Thomas.
   - `fgiEnd` clears everything and is called by `fgtDrop`, on a page change and at the end. A page change in the middle of it drops
     the white one in on the new page.
 - **Keys** (`fgtKey`, capture phase, by `e.code`): A/D run, W or Space jump (again in the air: second jump), S drop through a
-  line, H hit, K kick, Esc stop. H H H is jab, cross, uppercut; running + K a slide; W + K a flying kick; S + K in the air a
+  line, N hit, M kick, Esc stop. N N N is jab, cross, uppercut; running + M a slide; W + M a flying kick; S + M in the air a
   stomp that bounces. All of them only belong to the fight while it is on. Nothing happens in a text field, with
   Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
 - **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove` with the same speed and
@@ -335,6 +360,8 @@ the visitor and `FGT.him` is Thomas.
   `fn` runs, so `budPose`, `budSkin` and `budDraw` serve both.
 - **Looks.** Thomas looks exactly as he does the rest of the time (the user's wish): no `BUD.lit`, no brighter tiles, not moved
   forward. The white one is one flat tone, characters and tiles alike, and is drawn 0.55 nearer. In the light palette he is ink.
+  Nothing dark may show inside him, it looks like an outline: his tiles are larger (`FGT_TILE`), `seam` closes the slit between a
+  hanging sleeve and the chest, and characters that are half faded at the rim are left out (they drew a dotted line).
 - **A hit** (`FGT_FLASH`, 0.22 s). The white one turns red and his pieces are knocked loose (`FGT_LOOSE`), then snap back. He must
   not get darker or show shading, or he looks like Thomas for a moment. Thomas's own characters take on some red, no more.
 - **The arena changes by itself** (`fgtTravel`) every 15–24 s (`FGT_STAY`), in rounds through `FGT_ARENAS`: any
@@ -390,5 +417,6 @@ title or a nearby foothold when the page changes mid-climb or mid-flight. He alw
 Feel and frame rate can only be judged in a real browser. For everything else, step the clock instead of
 watching: freeze `performance.now`/`requestAnimationFrame`, advance in 17–50 ms steps and look at `BUD.mode`, `BUD.ln`
 and the joints `BUD.J` (no NaN, never `on` without ground, never off screen). Test every entry in the list: a new title
-is new ground. Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling, fighting and gone, HOME cut short by another page, and
+is new ground. On the project pages let a whole scene run, start again included. In the way in: every key, Esc, no key at all, a page change and a new window size while it waits.
+Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling, fighting and gone, HOME cut short by another page, and
 leaving Welcome in the middle of a dance. Look at the change of size as a strip of frames in both palettes.

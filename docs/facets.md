@@ -121,6 +121,8 @@ every 70 ms while the facet holds, swapping geometry and brightness in place. Ru
 - Brightness goes through `demoLum()`; plain `L` values never get dark enough to separate a chess
   board's squares from its pieces.
 - `still` is the moment shown with reduced motion.
+- The small Thomas stands on what is written. Write what should not carry him with `dMass=0`, and give things that are more than a
+  row of text an upper edge with `dLedge` (`small-thomas.md`, "Project scenes").
 - The chess scene replays a real game from `CHESS_GAMES` with the site's PGN code. Its bar and graph
   come from counting material (`demoGame`); do not label them as Stockfish output.
 - WATCH plays Chess Review's film in the scene's place through the normal facet video (`vids`).

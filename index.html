@@ -4065,9 +4065,14 @@ function buildWelcomeTypeSpec(t,cell,x0,yTop){
    out of the landscape and the rest simply plays on those characters. */
 const DEMO_COLS=66, DEMO_ROWS=18, DEMO_TICK=70;
 const demoCh=new Array(DEMO_COLS*DEMO_ROWS).fill(' '), demoL=new Float32Array(DEMO_COLS*DEMO_ROWS);
+/* What the small Thomas can stand on in a scene (budScene). A row of characters carries him like any line of text, unless it
+   is written while dMass is 0: what only flickers, hangs in the air or fills something. dLedge adds the upper edge of a thing
+   that is more than a row of text. */
+const demoM=new Uint8Array(DEMO_COLS*DEMO_ROWS), demoLedges=[]; let dMass=1;
+function dLedge(k,a,b,r,ch='#',lift=false){ demoLedges.push({k,a,b,r,ch,lift}); } // k: its name, from one frame to the next; columns a to b of row r, as high as the character ch; lift: it comes down on whoever stands there and takes him up
 function dText(x,y,s,L){ // write a string; a space leaves what is under it alone
   x=Math.round(x); y=Math.round(y); if(y<0||y>=DEMO_ROWS) return;
-  for(let i=0;i<s.length;i++) if(s[i]!==' '&&x+i>=0&&x+i<DEMO_COLS){ demoCh[y*DEMO_COLS+x+i]=s[i]; demoL[y*DEMO_COLS+x+i]=L; }
+  for(let i=0;i<s.length;i++) if(s[i]!==' '&&x+i>=0&&x+i<DEMO_COLS){ const n=y*DEMO_COLS+x+i; demoCh[n]=s[i]; demoL[n]=L; demoM[n]=dMass; }
 }
 function dType(x,y,s,L,t,cps){ // typed out from t=0; returns true once complete
   if(t<=0) return false; const n=Math.floor(t*cps); dText(x,y,s.slice(0,n),L);
@@ -4112,26 +4117,27 @@ const DEMOS={
     const T=[['notr','tiny notes that stay on top',['____','=== ','==  ']],['snipr','press, drag, it is on your clipboard',["+' '","    ",". .+"]],['clipr','everything you copied today',[' [] ','====','====']],
              ['measr','point at it, know its size',['    ','|--|','    ']],['paletr','click any pixel, copy its colour',[' .:-','-=+*','*#%@']],['findr','every file on every drive, at once',[' ()  ','(  )','  \\\\']]];
     const a=Math.min(5,Math.floor(t/4)), u=t-a*4, press=u<0.35;
-    T.forEach((q,i)=>{ const x=i*11, on=i===a; dBox(x,0,11,6,on?1:0.22); dText(x+1,1,String(i+1),on?1:0.3);
-      q[2].forEach((s,r)=>dText(x+4,1+r,s,on?1:0.32)); dText(x+Math.floor((11-q[0].length)/2),4,q[0],on?1:0.4); });
+    T.forEach((q,i)=>{ const x=i*11, on=i===a; dMass=1; dBox(x,0,11,6,on?1:0.22); dMass=0; dText(x+1,1,String(i+1),on?1:0.3);
+      q[2].forEach((s,r)=>dText(x+4,1+r,s,on?1:0.32)); dText(x+Math.floor((11-q[0].length)/2),4,q[0],on?1:0.4); }); dMass=1; // the boxes carry by their edges, not by what is drawn in them
     dText(33-Math.floor(T[a][1].length/2),17,T[a][1],0.62); if(press) return; const v=u-0.35;
     if(a===0){ dBox(20,7,26,8,0.6); dText(43,7,'[^]',1); dType(23,9,'call Mette back',1,v,16); dType(23,11,'milk, coffee, stamps',1,v-1.3,16); }
-    else if(a===1){ for(let r=0;r<9;r++) for(let c=0;c<44;c++){ const s=Math.sin(c*0.23+1)+Math.cos(r*0.6+c*0.07); dText(11+c,7+r,COVER_RAMP[Math.max(1,Math.min(5,Math.round(2.5+s*1.4)))],0.2); }
+    else if(a===1){ dMass=0; dLedge('shot',11,55,7); for(let r=0;r<9;r++) for(let c=0;c<44;c++){ const s=Math.sin(c*0.23+1)+Math.cos(r*0.6+c*0.07); dText(11+c,7+r,COVER_RAMP[Math.max(1,Math.min(5,Math.round(2.5+s*1.4)))],0.2); }
       const p=dEase(v/1.7), w=Math.round(4+22*p), h=Math.round(2+5*p); for(let r=0;r<h;r++) for(let c=0;c<w;c++){ const s=Math.sin((c+7)*0.23+1)+Math.cos((r+1)*0.6+(c+7)*0.07); dText(18+c,8+r,COVER_RAMP[Math.max(1,Math.min(9,Math.round(5+s*2)))],0.95); }
-      dBox(17,7,w+2,h+2,1); if(p>=1) dText(46,14,'copied',1); }
+      dBox(17,7,w+2,h+2,1); dMass=1; dText(17,8+h,'+'+'-'.repeat(w)+'+',1); if(p>=1) dText(46,14,'copied',1); }
     else if(a===2){ ['https://julsgaard.dev','#c3c7cf','Tuesday, 14:30','npm test','See you there!'].forEach((s,i)=>{ const q=v*1.7-(4-i)*0.8; if(q<0) return; const y=7+i*2-Math.max(0,1-q)*2; dText(20,y,(i===0?'> ':'  ')+s,i===0?1:0.72-i*0.1); }); }
     else if(a===3){ const w=Math.round(6+38*dEase(v/2.2)), x=33-Math.floor(w/2); for(let r=0;r<5;r++){ dText(x,8+r,'|',0.5); dText(x+w,8+r,'|',0.5); } dText(x+1,10,'-'.repeat(w-1),1); const s=' '+(w*16)+' px '; dText(33-Math.floor(s.length/2),12,s.trim(),1); }
-    else if(a===4){ const c=Math.min(8,Math.floor(v*2.6)); for(let i=0;i<9;i++) for(let r=0;r<4;r++) dText(6+i*6,8+r,COVER_RAMP[i+1].repeat(5),i===c?1:0.45);
-      dText(8+c*6,12,'^',1); const h=(24+c*26).toString(16).padStart(2,'0'); dText(28,14,'#'+h+h+h+'  copied',1); }
+    else if(a===4){ const c=Math.min(8,Math.floor(v*2.6)); dMass=0; dLedge('swatches',6,59,8); for(let i=0;i<9;i++) for(let r=0;r<4;r++) dText(6+i*6,8+r,COVER_RAMP[i+1].repeat(5),i===c?1:0.45);
+      dText(8+c*6,12,'^',1); dMass=1; const h=(24+c*26).toString(16).padStart(2,'0'); dText(28,14,'#'+h+h+h+'  copied',1); }
     else { const q='report'.slice(0,Math.floor(v*4)); dText(14,7,'> '+q+'#',1); ['report-final.pdf','report-2.docx','field-report.md','photos','reporting.xlsx','notes.txt','export.csv'].filter(s=>s.includes(q)).slice(0,6).forEach((s,i)=>{ dText(16,9+i,s,0.7); dText(44,9+i,['C:','D:','C:','E:','D:','C:','C:'][i],0.35); }); }
   }},
   cairn:{ still:13, loop:17, draw(t){
     const S=[[14,15.4,13,2.0],[13,11.9,10.5,1.8],[15,8.8,8,1.6],[13.4,6.1,5.8,1.35],[14.6,3.9,3.9,1.1],[14,2.1,2.2,0.85]];
-    S.forEach(([cx,cy,rx,ry],i)=>{ const q=(t-0.4-i*1.75)/0.42; if(q<=0) return; // each one drops, and settles
+    dMass=0; S.forEach(([cx,cy,rx,ry],i)=>{ const q=(t-0.4-i*1.75)/0.42; if(q<=0) return; // each one drops, and settles
+      if(q>=1){ const r=Math.floor(cy-ry)+1, v=(r-cy)/ry, w=rx*Math.pow(1-v*v,0.25); dLedge('stone'+i,Math.ceil(cx-w),Math.floor(cx+w)+1,r,'#',true); } // once it lies there it carries whoever stands on it
       const y0=cy-(q<1?(1-q*q)*(cy+3):0)+(q>=1&&q<1.5?Math.sin((q-1)*Math.PI*2)*0.22:0);
       for(let r=Math.floor(y0-ry);r<=Math.ceil(y0+ry);r++) for(let c=0;c<30;c++){ const u=(c-cx)/rx, v=(r-y0)/ry, d=u*u*u*u+v*v; if(d>=1) continue;
         const lum=0.14+0.86*Math.max(0,-0.45*u-0.6*v+0.62*Math.sqrt(1-d))+(((c*7+(r-Math.round(y0))*13+i*5)%5)-2)*0.02;
-        const k=Math.max(1,Math.min(9,Math.round(lum*9))); dText(c,r,COVER_RAMP[k],0.12+0.88*k/9); } });
+        const k=Math.max(1,Math.min(9,Math.round(lum*9))); dText(c,r,COVER_RAMP[k],0.12+0.88*k/9); } }); dMass=1;
     dText(0,17,'.'.repeat(30),0.2);
     dType(33,1,'what has already been tried?',1,t-0.2,22);
     const R=[['tried','a parity argument'],['dead end','breaks when n is even'],['tried','search up to 10^9'],['dead end','it proves nothing'],['tried','induction on divisors'],['dead end','the base case fails']];
@@ -4142,9 +4148,9 @@ const DEMOS={
     const F=['welcome.md','accounts.md','billing.md','security.md','importing.md','sharing.md','shortcuts.md','mobile.md'], hit={1:1,3:2}, scan=(t-2.2)/1.8;
     F.forEach((f,i)=>{ const y=1+i*2, here=scan>=0&&scan<1&&Math.floor(scan*8)===i, on=hit[i]&&t>2.2+(i+1)*1.8/8;
       dText(0,y,'[=]',on||here?1:0.3); dText(4,y,f,on||here?1:0.42);
-      if(on&&t<8.4){ const len=30-(4+f.length+1); for(let c=0;c<len;c++) if(((c-Math.floor(t*14))%6+6)%6<2) dText(5+f.length+c,y,'-',0.55); } // what it read, on its way to the answer
+      if(on&&t<8.4){ dMass=0; const len=30-(4+f.length+1); for(let c=0;c<len;c++) if(((c-Math.floor(t*14))%6+6)%6<2) dText(5+f.length+c,y,'-',0.55); dMass=1; } // what it read, on its way to the answer
       if(on) dText(17,y,'['+hit[i]+']',1); });
-    for(let r=0;r<17;r++) dText(24,r,':',0.16);
+    dMass=0; for(let r=0;r<17;r++) dText(24,r,':',0.16); dMass=1;
     dText(28,1,'>',0.5); dType(30,1,'how do I reset my password?',1,t-0.2,17);
     if(t>2.2&&t<4.2) dText(28,4,'reading'+'.'.repeat(1+Math.floor(t*4)%3),0.5);
     const A=['Open Settings, choose Security and','press Reset password. You get a link','by mail that works for 30 minutes.','Forgot which mail? Ask the owner of','the account.'];
@@ -4154,21 +4160,21 @@ const DEMOS={
   }},
   entropy:{ still:7, loop:11, draw(t,run){
     const N=['earthquakes','weather','river levels','tides','mempool','markets','solar wind','your cursor'], fill=dEase((t-0.5)/5), tick=Math.floor(t*14);
-    N.forEach((s,i)=>{ const y=1+i*2; dText(0,y,s,0.5+0.4*(dHash(i,tick>>2)>0.6)); // a live reading, never the same twice
+    dMass=0; N.forEach((s,i)=>{ const y=1+i*2, near=s.length>9; if(!near) dLedge('name'+i,0,s.length,y,'x'); dLedge('wave'+i,near?0:13,27,y,'x'); dText(0,y,s,0.5+0.4*(dHash(i,tick>>2)>0.6)); // a live reading, never the same twice
       for(let c=0;c<14;c++){ const h=dHash(i,tick-c,run); dText(13+c,y,"_.-=+*'^"[Math.floor(h*8)],0.25+0.6*h*(1-c/18)); }
       if(t>0.4&&t<6) for(let c=0;c<3;c++) if((c+tick+i)%3===0) dText(28+c,y,'-',0.6); });
     for(let r=0;r<16;r++) for(let c=0;c<11;c++){ const lv=16-r<=fill*16, h=dHash(c,r+(lv?tick*0.37:0),run+tick*(lv?1:0)); if(lv) dText(32+c,1+r,COVER_RAMP[1+Math.floor(h*9)],0.2+0.8*h); else dText(32+c,1+r,'.',0.1); }
-    dText(31,0,'+-----------+',0.3); dText(31,17,'+-----------+',0.3); for(let r=1;r<17;r++){ dText(31,r,'|',0.3); dText(43,r,'|',0.3); }
-    dText(47,2,'sha-256',0.42);
-    for(let i=0;i<32;i++){ const lock=5.6+i*0.055, x=47+(i%8)*2+(i%8>3?1:0), y=4+Math.floor(i/8)*2; if(t<5.2) { dText(x,y,'..',0.14); continue; }
+    dMass=1; dText(31,0,'+-----------+',0.3); dText(31,17,'+-----------+',0.3); dMass=0; for(let r=1;r<17;r++){ dText(31,r,'|',0.3); dText(43,r,'|',0.3); }
+    dMass=1; dText(47,2,'sha-256',0.42); dMass=0;
+    for(let i=0;i<32;i++){ const lock=5.6+i*0.055, x=47+(i%8)*2+(i%8>3?1:0), y=4+Math.floor(i/8)*2; if(t<5.2) { dText(x,y,'..',0.14); continue; } dMass=1;
       const on=t>lock, v=Math.floor(dHash(i,on?run*7+3:tick,on?9:run)*256).toString(16).padStart(2,'0'); dText(x,y,v,on?1:0.35); }
-    if(t>7.6) dText(47,13,'32 bytes, forged',0.75);
+    dMass=1; if(t>7.6) dText(47,13,'32 bytes, forged',0.75);
   }}
 };
 function demoLum(l){ // scene brightness 0..1 as the eye sees it, in setImgColor's terms (which never go this dark)
   return inverted?(0.72-Math.pow(0.86-0.78*l,2.2))/0.58:(Math.pow(0.10+0.90*l,2.2)-0.30)/0.70;
 }
-function demoFrame(id,t,run){ demoCh.fill(' '); DEMOS[id].draw(t,run||0); }
+function demoFrame(id,t,run){ demoCh.fill(' '); demoLedges.length=0; dMass=1; DEMOS[id].draw(t,run||0); }
 function buildProjectLayout(p){
   const narrow=MOBILE_UI&&camera.aspect<1, W=narrow?21:30, items=[], btns=[]; let y=0;
   const line=(t,s,x,L)=>{ const q=layoutLine(t,s); for(let i=0;i<t.length;i++) if(t[i]!==' ') items.push({ch:t[i],x:x-q.w/2+q.xs[i],y:y+chBase(t[i])*s,s,L,tf:1}); return q.w; };
@@ -5403,7 +5409,11 @@ const BUD_R=(()=>{
     if(!tiles.has(k)) tiles.set(k,{c:0,r:0,L:0,members:[]});
     const t=tiles.get(k); t.c+=e.c; t.r+=e.r; t.L+=e.L; t.members.push(i);
   });
-  for(const t of tiles.values()){ const m=t.members.length; list.push({c:t.c/m,r:t.r/m,L:t.L/m,bg:true,members:t.members}); }
+  const own=list.slice(0,n), beyond=f=>own.some(f); // a tile that only half covers something at the rim of him moves in by half a character, so that it does not stick out
+  for(const t of tiles.values()){ const m=t.members.length, M=t.members.map(i=>list[i]), cs=M.map(e=>e.c), rs=M.map(e=>e.r), c0=Math.min(...cs), c1=Math.max(...cs), r0=Math.min(...rs), r1=Math.max(...rs); let c=t.c/m, r=t.r/m;
+    if(c0===c1){ const row=e=>e.r>=r0&&e.r<=r1, a=beyond(e=>row(e)&&e.c<c0), b=beyond(e=>row(e)&&e.c>c0); if(a!==b) c+=a?-0.5:0.5; }
+    if(r0===r1){ const col=e=>e.c>=c0&&e.c<=c1, a=beyond(e=>col(e)&&e.r<r0), b=beyond(e=>col(e)&&e.r>r0); if(a!==b) r+=a?-0.5:0.5; }
+    list.push({c,r,L:t.L/m,bg:true,members:t.members}); }
   const R=figRig(list,WFIG.scene); R.list=list; R.own=n; R.at=new Map(list.slice(0,n).map((e,i)=>[e.c+','+e.r,i])); return R;
 })();
 const BUD_J=BUD_R.sides.map(S=>{ // his joints at rest, in c, viewer's left and right; a: [upper arm, elbow] as he lets them hang
@@ -5419,10 +5429,19 @@ const BUD_CELLS=BUD_R.cells.map((q,n)=>{ // every cell as an offset from its bon
   else if(q.leg>=0){ const S=BUD_J[q.leg]; o.a=along(S.hip,S.an,BUD_L.th*2); o.w1=figS(0.43,0.57,o.a[0]); o.b=[o.a[0]*2-1,o.a[1]]; o.a=[o.a[0]*2,o.a[1]]; if(y<S.an[1]) o.foot=[x-S.an[0],y-S.an[1]]; }
   return o;
 });
+/* When he turns, the characters of his chest and head move closer together, and the tiles behind them, which keep their size, would stick out
+   at the sides as a dark edge. budSkin keeps them inside: for every row, how far the characters reach at this turn */
+const BUD_TRUNK=(()=>{ const rows=new Map(); BUD_CELLS.forEach((q,i)=>{ if(q.bg||q.arm>=0||q.leg>=0) return; const r=BUD_R.list[i].r; if(!rows.has(r)) rows.set(r,rows.size); });
+  const cells=BUD_CELLS.map((q,i)=>[q,rows.get(BUD_R.list[i].r)]).filter(([q])=>!q.bg&&q.arm<0&&q.leg<0);
+  BUD_CELLS.forEach((q,i)=>{ if(q.bg&&q.arm<0&&q.leg<0) q.rows=[...new Set(BUD_R.list[i].members.map(m=>rows.get(BUD_R.list[m].r)))]; });
+  return {cells,to:new Float32Array(rows.size*4),lo:0,hi:0,in:0.17}; })(); // to: per row left and right end of the body, then of the head; lo hi: of the whole chest; in: half a tile less what a character covers
+function budTrunk(cT,sT,cH,sH,pT,pH){ const K=BUD_TRUNK, E=K.to; for(let i=0;i<E.length;i+=2){ E[i]=1e6; E[i+1]=-1e6; } K.lo=1e6; K.hi=-1e6;
+  for(const [q,r] of K.cells){ const head=q.hd>0.5; if(Math.abs(q.fi+(head?pH:pT))>1.46) continue; const u=q.x*cT+q.z*sT, v=q.x*cH+q.z*sH, o=r*4; if(u<E[o]) E[o]=u; if(u>E[o+1]) E[o+1]=u; if(v<E[o+2]) E[o+2]=v; if(v>E[o+3]) E[o+3]=v; if(!q.hd){ if(u<K.lo) K.lo=u; if(u>K.hi) K.hi=u; } } }
+function budTuck(q,u,k){ let a=1e6, b=-1e6; const E=BUD_TRUNK.to; for(const r of q.rows){ a=Math.min(a,E[r*4+k]); b=Math.max(b,E[r*4+k+1]); } if(a>b) return u; a+=BUD_TRUNK.in; b-=BUD_TRUNK.in; return a>b?(a+b)/2:Math.max(a,Math.min(b,u)); }
 const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0, prose:[], springs:new Set(),
   plans:[], lastPlan:'', lastSide:0, lastBow:-Infinity,
   T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, S:new Float32Array(8),
-  its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:null, free:0, won:-1, drawT:0, side:[], sideOf:null, past:[], path:[], up:0, curl:0, mv:0, mvT:-9, tried:false, more:false, thrown:false, away:'', q:[], lines:[], title:null, cover:null, men:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
+  its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:null, free:0, won:-1, drawT:0, side:[], sideOf:null, past:[], path:[], up:0, curl:0, mv:0, mvT:-9, tried:false, more:false, thrown:false, away:'', q:[], lines:[], title:null, cover:null, men:null, scene:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
 const budSm=figS, budWin=figWin;
 /* --- the page as ground: every line of text becomes a strip with the height of its letters --- */
 const budInk=(it,F,q,dx=0)=>{ if(!it.geoA.boundingBox) it.geoA.computeBoundingBox(); const b=it.geoA.boundingBox, s=it.s1/F.f; return {it,x:(it.lx+dx)*q,y:it.ly*q,hw:(b.max.x-b.min.x)/2*s*q,hh:(b.max.y-b.min.y)/2*s*q}; };
@@ -5493,6 +5512,30 @@ function budBoard(){ // every frame; there is nothing to do until a piece moves
     const f=Math.max(0,Math.min(7,Math.floor((x-x0)/S))), t=to.get(l.rank*8+f); if(t===undefined) return {ln:now.find(q=>q.rank===l.rank&&budOver(q,x,0.45))||null,x};
     return {ln:now.find(q=>q.rank===t>>3&&q.f0<=(t&7)&&q.f1>=(t&7)),x:x+((t&7)-f)*S,moved:true}; });
 }
+/* --- the scenes of the other projects as ground: the stones of the cairn, the boxes of Utilr, every row that is written. They change
+   while he stands on them. A thing keeps its line object from one frame to the next, so whoever stands on it goes along; what is gone lets him fall --- */
+function budSceneOf(F){ // what is needed to measure this page's scene; null where there is none, and for Chess, which has its pieces
+  const D=F.demo; if(!D||D.id==='chess') return null; const q=F.f/F.dist/BUD.U, cw=D.chh/1.5*q, its=[]; for(const it of F.items) if(it.demo!==undefined) its[it.demo]=it;
+  return {F,its,lines:[],at:null,cw,ch:D.chh*q,s:D.s*q,x0:-(DEMOS[D.id].cols||DEMO_COLS)/2*cw,y0:D.top*q}; }
+function budScene(first){ // every frame; there is nothing to do until updateDemo has drawn the next picture
+  const B=BUD, F=B.F, S=B.scene; if(!S||S.F!==F) return; const D=F.demo, hold=F.state==='hold'&&D.at!==undefined;
+  if(first) demoFrame(D.id,hold?D.at:REDUCED_MOTION?DEMOS[D.id].still:0); else if(!hold||D.at===S.at) return; S.at=hold?D.at:null;
+  const ink=ch=>{ const g=glyphGeoT(ch); if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox; return [(b.max.x-b.min.x)/2*S.s,(b.max.y-b.min.y)/2*S.s]; }, base=r=>S.y0-(r+0.72)*S.ch;
+  const cell=(r,c)=>{ const i=r*DEMO_COLS+c, ch=demoCh[i]; if(ch===' '||!S.its[i]) return null; const [hw,hh]=ink(ch); return {it:S.its[i],x:S.x0+(c+0.5)*S.cw,y:base(r)+chBase(ch)*S.s,hw,hh}; };
+  const was=S.lines, now=S.lines=[], came=[], keep=(l,same)=>{ const old=was.find(o=>!now.includes(o)&&same(o)); l=Object.assign(old||{},l,{words:null,tops:null}); now.push(l); return !old; };
+  for(const q of demoLedges){ const l=budFlat(S.x0+q.a*S.cw,S.x0+q.b*S.cw,base(q.r)+chBase(q.ch)*S.s+ink(q.ch)[1],0.8,'scene'); l.key=q.k; for(let c=q.a;c<q.b;c++){ const e=cell(q.r,c); if(e) l.items.push(e); }
+    if(keep(l,o=>o.key===q.k)&&q.lift) came.push(now[now.length-1]); }
+  for(let r=0;r<DEMO_ROWS;r++){ let g=[], last=-9; const done=()=>{ const l=budStrip(g,'scene'); g=[]; if(!l) return; l.key='row'+r; // a gap of more than four characters is a gap, a smaller one he does not fall into
+      const segs=[]; for(const q of l.segs){ const p=segs[segs.length-1]; if(p&&q[0]-p[1]<S.cw*2.6) p[1]=q[1]; else segs.push([q[0],q[1]]); } l.segs=segs; keep(l,o=>o.key===l.key&&o.x0<=l.x1&&o.x1>=l.x0); };
+    for(let c=0;c<DEMO_COLS;c++){ if(!demoM[r*DEMO_COLS+c]) continue; const e=cell(r,c); if(!e) continue; if(c-last>5) done(); g.push(e); last=c; } done(); }
+  const rest=B.lines.filter(l=>l.kind!=='scene'); B.lines.length=0; B.lines.push(...rest,...now); B.lines.sort((p,q)=>q.top-p.top); if(first) return;
+  if(B.dips.length) for(const it of S.its) if(it) it.m.position.copy(it.to); // a row may let go of a letter in the middle of a dip
+  if(BUD_RAG.hook&&BUD_RAG.hook.ln.kind==='scene'&&!now.includes(BUD_RAG.hook.ln)) BUD_RAG.hook=null;
+  const lost=was.some(l=>!now.includes(l)), wide=l=>l.x1-l.x0; if(lost||now.some(l=>Math.abs(wide(l)-(l.told||0))>1.6)){ FGT.routes.clear(); for(const l of now) l.told=wide(l); } // worth reckoning the ways across the page again
+  if(lost||came.length) budCarried((l,x)=>{ if(!l||l.kind!=='scene') return null;
+    const up=came.find(s=>budOver(s,x,0.2)&&s.top>l.top&&s.top<l.top+BUD_H); if(up) return {ln:up,x,moved:true}; // a stone has come down where he stands: now he stands on the stone
+    return {ln:now.includes(l)?l:now.find(q=>Math.abs(q.top-l.top)<0.35&&budOver(q,x,0.3))||null,x}; });
+}
 function budCarried(find){ // the pieces have moved: everybody who stood on one
   const B=BUD, G=FGT;
   if(G.on){ G.routes.clear(); for(const f of [G.me,G.him]){ const p=find(f.ln,f.x); if(f.hang){ const h=find(f.hang.ln,f.x); if(h&&(h.moved||!h.ln)) f.hang.ln=null; } if(f.arc){ const a=find(f.arc.ln,f.arc.x1); if(a&&!a.moved&&a.ln) f.arc.ln=a.ln; else if(a){ const n=fgtNear(f.arc.x1,f.arc.ln.top)||{ln:B.title,x:budMid(B.title)}; f.arc.ln=n.ln; f.arc.x1=n.x; } }
@@ -5511,7 +5554,7 @@ function budLines(F){
   for(const it of F.items){
     if(it.caseHidden||it.gh||it.gmark) continue;
     pts.push(it.lx*q,it.ly*q);
-    if(it.demo!==undefined) continue;                                             // a live scene is not solid, except for the chess pieces (budBoard)
+    if(it.demo!==undefined) continue;                                             // a live scene moves: budScene and, for the chess pieces, budBoard see to it
     const s=it.s1/F.f, ch=it.geoA.userData.glyphChar;
     let key; if(it.gr!==undefined) key='cover'; else if(it.ln!==undefined) key='n'+it.ln; else if(it.tf&&s>0.32&&it.btnKind!=='pdf') key=s.toFixed(3)+'|'+(it.ly-chBase(ch)*s).toFixed(2); else continue;
     let g=groups.get(key); if(!g) groups.set(key,g=[]); g.push(budInk(it,F,q));
@@ -5526,10 +5569,10 @@ function budLines(F){
   BUD.prose=lines.filter(l=>l!==BUD.title&&l.kind==='text'&&l.items.length>=8&&
     l.items.every(e=>e.it.en===undefined&&e.it.vcap===undefined&&e.it.gcap===undefined)&&
     l.items.some(e=>/[a-zA-Z]/.test(e.it.geoA.userData.glyphChar)));
-  BUD.springs.clear(); BUD.men=budMen(F); budBoard();
+  BUD.springs.clear(); BUD.men=budMen(F); budBoard(); BUD.scene=budSceneOf(F); budScene(true);
 }
 function budGround(){ // every frame: what the ground does on its own
-  const B=BUD, F=B.F, l=B.cover, k=F.photoKey; budBoard();
+  const B=BUD, F=B.F, l=B.cover, k=F.photoKey; budBoard(); budScene();
   if(l&&k&&l.rim!==k&&budRim(k)&&B.lines.includes(l)) Object.assign(l,budCover(F,l.ink,F.f/F.dist/B.U)); // the photo has been decoded, or there is another one now
 }
 function budFlat(x0,x1,top,h,kind){ return {x0,x1,ox:x0,top,h,dx:x1-x0,prof:null,segs:[[x0,x1]],kind,items:[]}; }
@@ -5691,7 +5734,7 @@ function budSkin(){
   let hx=J[4]-J[2], hy=J[5]-J[3]; l=c/(Math.hypot(hx,hy)||1); hx*=l; hy*=l;
   // A gesturing arm stays in front of the jacket until he turns into profile.
   const armSide=figS(0.42,0.72,Math.abs(tn));
-  const pT=BUD_YAW*tn, pH=0.85*tn, cT=Math.cos(pT), sT=Math.sin(pT), cH=Math.cos(pH), sH=Math.sin(pH);
+  const pT=BUD_YAW*tn, pH=0.85*tn, cT=Math.cos(pT), sT=Math.sin(pT), cH=Math.cos(pH), sH=Math.sin(pH), turned=Math.abs(tn)>0.02; budTrunk(cT,sT,cH,sH,pT,pH);
   for(let i=0;i<4;i++){ // arms, legs: root, bone, across; the same for the lower piece; depth of both, light, foot
     const e=_budE[i], k=6+i*4, r=i*2, turn=i<2?armSide:side, near=(i&1?-1:1)*dir*turn, ax=S[r], ay=S[r+1], bx=J[k], by=J[k+1], ex=J[k+2], ey=J[k+3], l1=c/(Math.hypot(bx-ax,by-ay)||1), l2=c/(Math.hypot(ex-bx,ey-by)||1);
     e[0]=ax; e[1]=ay; e[2]=bx-ax; e[3]=by-ay; e[4]=-e[3]*l1; e[5]=e[2]*l1; e[6]=bx; e[7]=by; e[8]=ex-bx; e[9]=ey-by; e[10]=-e[9]*l2; e[11]=e[8]*l2; e[12]=ex; e[13]=ey;
@@ -5700,8 +5743,8 @@ function budSkin(){
     e[19]=near<0?1+0.38*near:1; }
   for(let n=0;n<BUD_CELLS.length;n++){ const q=BUD_CELLS[n]; let x=0, y=0, z=0, a=1, w=1;
     if(q.leg<0){ // body and head
-      const u=q.x*cT+q.z*sT-(B.curl?B.curl*Math.sin(Math.PI*Math.max(0,Math.min(1,q.t))):0); x=J[0]+vx*q.t+nx*u; y=J[1]+vy*q.t+ny*u;
-      if(q.hd){ const v=q.x*cH+q.z*sH, k=q.hd; x+=(J[2]+hx*q.h+hy*v-x)*k; y+=(J[3]+hy*q.h-hx*v-y)*k; }
+      const tuck=turned&&!!q.rows, u=(tuck?budTuck(q,q.x*cT+q.z*sT,0):q.x*cT+q.z*sT)-(B.curl?B.curl*Math.sin(Math.PI*Math.max(0,Math.min(1,q.t))):0); x=J[0]+vx*q.t+nx*u; y=J[1]+vy*q.t+ny*u;
+      if(q.hd){ const v=tuck?budTuck(q,q.x*cH+q.z*sH,2):q.x*cH+q.z*sH, k=q.hd; x+=(J[2]+hx*q.h+hy*v-x)*k; y+=(J[3]+hy*q.h-hx*v-y)*k; }
       a=q.arm<0?1-figS(1.40,1.52,Math.abs(q.fi+(q.hd>0.5?pH:pT))):1; w=1+glow*q.hd; }
     if(q.arm>=0||q.leg>=0){ const e=_budE[q.arm>=0?q.arm:2+q.leg], k=q.w1; let px, py;
       if(q.foot){ const fx=q.foot[0]*e[18], fy=q.foot[1]; px=e[12]+fx*e[16]-fy*e[17]; py=e[13]+fx*e[17]+fy*e[16]; }
@@ -6485,7 +6528,7 @@ function updateBuddy(now){
   else if(t>=cl.s){ if(cl.end){ cl.end(); if(!B.its) return; } if(B.clip===cl&&B.mode==='on') budNext(); t=B.clock-B.t0; }
   B.turn+=(B.turnT-B.turn)*Math.min(1,dt*13); B.look+=(budGaze()-B.look)*Math.min(1,dt*4);
   if(B.ln&&B.ln.row&&!budRide()) t=0;
-  if(B.ln&&B.ln.kind==='piece'&&!B.air&&B.mode==='on'&&(!B.lines.includes(B.ln)||!budOver(B.ln,B.x,0.6))){ budShift(budNew(),0); t=0; } // he came down where a piece was a moment ago
+  if(B.ln&&(B.ln.kind==='piece'||B.ln.kind==='scene')&&!B.air&&B.mode==='on'&&(!B.lines.includes(B.ln)||!budOver(B.ln,B.x,0.6))){ budShift(budNew(),0); t=0; } // he came down where a piece, or a row of a scene, was a moment ago
   B.flat=false; B.up=B.curl=0; B.clip.go(Math.min(t,B.clip.s)); B.lit+=((B.clip.lit?1:0)-B.lit)*Math.min(1,dt*(B.clip.lit?14:9)); if(B.lit<0.01) B.lit=0;
   const e=B.offS?Math.max(0,1-(B.clock-B.offT)/(B.offS*2)):0, k=e*e*(3-2*e); B.J0.set(B.J); for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; if(k>0) budLimbs(B.J); B.dt=dt;
   budDips(); if(!MOBILE_UI||!B.clip.calm||k>0||B.sign||B.dips.length||now-(B.drawT||0)>48){ B.drawT=now; budDraw(now); } budSign(now,dt);
@@ -6575,7 +6618,7 @@ function budThrow(){ // let go: put down where there is ground right under his f
   R.x0=P[0]; R.y0=P[1]; R.vx=vx; R.lastTouch=0; R.reach=Math.random()<0.86;
   const feet=Math.max(P[17],P[21])-P[1], upright=v<6&&P[3]>P[1]+3*c&&feet<0, put=ln=>{ B.mode='on'; B.x=P[0]; B.y=y; B.ln=null; budPlay(BUD_CLIPS.jump(ln,budIn(ln,P[0],0.3),{h:0,crouch:0,land:0.34})); if(budOff(B.F)) budQueue(budSitOut); };
   // Set down on a picture or a chess piece, legs still swinging or not: before the text above it gets hold of his arms.
-  if(upright||v<6&&P[3]>P[1]+3*c&&feet<4*c){ const over=l=>y-Math.max(budHigh(l,P[0]-0.6),budHigh(l,P[0]),budHigh(l,P[0]+0.6)), ln=budSolids().find(l=>(l.kind==='cover'||l.kind==='piece')&&budOver(l,P[0],0.4)&&Math.abs(over(l))<1.6); if(ln){ put(ln); return; } }
+  if(upright||v<6&&P[3]>P[1]+3*c&&feet<4*c){ const over=l=>y-Math.max(budHigh(l,P[0]-0.6),budHigh(l,P[0]),budHigh(l,P[0]+0.6)), ln=budSolids().find(l=>(l.kind==='cover'||l.kind==='piece'||l.kind==='scene')&&budOver(l,P[0],0.4)&&Math.abs(over(l))<1.6); if(ln){ put(ln); return; } }
   // A leg held above the hips has to fall onto the letters before he can brace.
   if(v<9&&Math.max(P[15],P[17],P[19],P[21])<P[1]+c){ const grip=budGrip(); if(grip.rows.length&&budWedge(grip.x,grip.y)) return; }
   if(upright){ const ln=budSolids().find(l=>l.top<y+1.0&&l.top>y-2.6&&budOver(l,P[0],0.4)); if(ln){ put(ln); return; } }
@@ -6866,7 +6909,7 @@ addEventListener('pointerdown',()=>{ if(CLG.on) CLG.vj+=90; },true);
 document.documentElement.addEventListener('pointerleave',clgGone); addEventListener('blur',clgGone); document.addEventListener('visibilitychange',()=>{ if(document.hidden) clgGone(); });
 /* ===== THE FIGHT ================================================================
    TIRED OF ME? under ABOUT ME, yes (fgtCall), and the visitor drops in, somebody entirely white, to fight the small
-   Thomas. First the camera shows who is who (THE WAY IN). A D run, W jumps (twice), S drops through a line, H hits, K kicks, Esc ends it. The page is the arena:
+   Thomas. First the camera shows who is who (THE WAY IN). A D run, W jumps (twice), S drops through a line, N hits, M kicks, Esc ends it. The page is the arena:
    the same lines he always stands on (budSolids), solid from above only, and every so often another page
    opens under them (fgtArena). Every hit makes the next push harder; whoever leaves the screen loses the point.
    Both are fighters (fgtNew) under one set of rules (fgtMove): `me` has the visitor's keys, `him` is Thomas and
@@ -6874,7 +6917,7 @@ document.documentElement.addEventListener('pointerleave',clgGone); addEventListe
    figure, and it stays Thomas; fgtBe(f) lends its skeleton to the visitor while he is posed and drawn.
    Units and joints as above. docs/small-thomas.md */
 const FGT_H=1/120, FGT_RUN=11.5, FGT_AIR=48, FGT_G=54, FGT_JUMP=23, FGT_JUMP2=20.5, FGT_FALL=27;
-const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; reach, y0..y1: where; at: height of the fist or foot; step: his own push; next: what another H makes of it
+const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; reach, y0..y1: where; at: height of the fist or foot; step: his own push; next: what another N makes of it
   jab:  {s:0.24,on:0.06,off:0.13,dmg:4, kx:5,  ky:0,  reach:2.35,y0:1.4,y1:4.6,at:3.1,stun:0.26,step:6,light:true,next:'cross'},
   cross:{s:0.27,on:0.07,off:0.14,dmg:5, kx:6,  ky:0,  reach:2.5, y0:1.4,y1:4.6,at:3.1,stun:0.30,step:7,light:true,next:'upper'},
   upper:{s:0.46,on:0.09,off:0.21,dmg:9, kx:7,  ky:17, reach:2.3, y0:1.0,y1:6.2,at:4.0,stun:0.34,step:5},
@@ -6884,7 +6927,7 @@ const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; r
   fly:  {s:0.50,on:0.07,off:0.42,dmg:10,kx:14, ky:8,  reach:2.3, y0:0.0,y1:3.6,at:1.8,stun:0.30,air:true},
   stomp:{s:0.95,on:0.12,off:0.95,dmg:11,kx:3,  ky:-20,reach:1.1, y0:-1.0,y1:2.0,at:0.2,stun:0.36,air:true}
 };
-const FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // a hit: how long it shows, and how far each piece of the white one is knocked loose
+const FGT_TILE=0.88, FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // the white one's tiles, large enough to leave no gaps between chest, collar and hips; a hit: how long it shows, and how far each piece of the white one is knocked loose
 const FGT_LAST=30, FGT_FLOOR=24, FGT_HP_HIT=0.4, FGT_HP_OUT=12; // Thomas's health, in per cent: when the last fight begins, and what he keeps for it; what a point of damage costs him, and leaving the page
 const FGT={on:false, hp:100, over:null, lvl:0.75, run:0, met:0, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, call:-1e9, from:0, seen:0, past:[], solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
 /* --- the red line round Thomas while he is the enemy; without it he is hard to see. Two flat boxes lie behind each of his characters, a red one and, in front of
@@ -7103,7 +7146,7 @@ function fgtOut(f){ // off the page
 function fgtStep(h){
   const G=FGT; if(G.stop>0){ G.stop-=h; return; } G.time+=h; const me=G.me, him=G.him, K=G.down;
   me.in.x=K.has('KeyA')&&K.has('KeyD')?G.lastX:(K.has('KeyD')?1:0)-(K.has('KeyA')?1:0); me.in.up=K.has('KeyW')||K.has('Space'); me.in.down=K.has('KeyS');
-  if(FGI.st){ for(const f of [me,him]){ f.in.x=0; f.in.up=f.in.down=false; f.want.jump=f.want.hit=f.want.kick=-9; } } else fgtThink(him,h); fgtMove(me,h); fgtMove(him,h); if(FIN.in){ finEdge(me); finEdge(him); } fgtHits(him); fgtHits(me); // both at the same instant: his counts
+  if(FGI.st) fgiHands(me,him,h); else fgtThink(him,h); fgtMove(me,h); fgtMove(him,h); if(FIN.in){ finEdge(me); finEdge(him); } fgtHits(him); fgtHits(me); // both at the same instant: his counts
   fgtApart(me,him,h);
 }
 function fgtApart(me,him,h){ // two bodies, not one
@@ -7278,8 +7321,10 @@ function fgtShow(f,now,dt){ // inside fgtBe
   const hit=Math.max(0,Math.min(1,f.flash/FGT_FLASH)); // whoever is hit goes red for a moment
   if(!f.body){ B.lit=0; B.o=blink?0.35:1; budDraw(now); if(hit>0) for(let n=0;n<B.its.length;n++) B.its[n].material.color.lerp(FGT_RED,(BUD_CELLS[n].bg?0.22:0.75)*hit); return; } // Thomas, as he always looks
   budSkin(); const N=sideNav.F, O=B.O, D=N.dir, r=N.right, u=N.up, c=B.c, near=B.D-0.55, ink=inverted?FIG_INK:FIG_LIGHT, bg=scene.background, sc=0.3055*1.5, off=hit*hit;
-  for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], a=B.A[n], j=FGT_LOOSE[n]; m.visible=q.bg?a>0.6&&!blink:a>0.05; if(!m.visible) continue; // one flat white, characters and tiles alike, so nobody's face or suit shows through; a shade less on the far side, so his arms can be told apart
-    const z=near-B.Z[n]+(q.bg?0.015:0), w=B.U*z*FV.k, x=(B.X[n]-f.dir*off*j[0])*w+FV.x, y=(B.Y[n]+off*j[1])*w+FV.y; m.position.set(O.x+D.x*z+r.x*x+u.x*y,O.y+D.y*z+r.y*x+u.y*y,O.z+D.z*z+r.z*x+u.z*y); m.scale.setScalar((q.bg?0.74:sc)*c*w); m.material.opacity=q.bg?1:blink?0.7*a:a;
+  const J=B.J, sl=Math.hypot(J[2]-J[0],J[3]-J[1])||1, sx=(J[2]-J[0])/sl, sy=(J[3]-J[1])/sl, half=FGT_TILE/2; // along his spine
+  const seam=n=>{ const x=B.X[n]-J[0], y=B.Y[n]-J[1], t=(x*sx+y*sy)/sl, u=(x*sy-y*sx)/c; if(t<0||t>1) return 0; const g=u>0?u-half-BUD_TRUNK.hi-half+BUD_TRUNK.in:BUD_TRUNK.lo-half+BUD_TRUNK.in-u-half; return g<=0||g>=0.8?0:(u>0?-1:1)*g*(1-figS(0.35,0.8,g)); }; // the slit between a hanging sleeve and his chest: black on white it drew a line round the chest
+  for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], a=B.A[n], j=FGT_LOOSE[n]; m.visible=q.bg?a>0.6&&!blink:a>0.9; /* half faded ones at the rim of his chest showed as a dotted line on the tiles */ if(!m.visible) continue; const e=q.bg&&q.arm>=0?seam(n):0; // one flat white, characters and tiles alike, so nobody's face or suit shows through; a shade less on the far side, so his arms can be told apart
+    const z=near-B.Z[n]+(q.bg?0.015:0), w=B.U*z*FV.k, x=(B.X[n]-f.dir*off*j[0]+sy*e/2*c)*w+FV.x, y=(B.Y[n]+off*j[1]-sx*e/2*c)*w+FV.y; m.position.set(O.x+D.x*z+r.x*x+u.x*y,O.y+D.y*z+r.y*x+u.y*y,O.z+D.z*z+r.z*x+u.z*y); m.scale.setScalar((q.bg?FGT_TILE+Math.abs(e):sc)*c*w); m.material.opacity=q.bg?1:blink?0.7*a:a;
     m.material.color.copy(bg).lerp(ink,0.86*(inverted?0.78+0.22*Math.min(1,B.W[n]):0.42+0.58*Math.min(1,B.W[n]))).lerp(FGT_RED,0.9*hit); }
 }
 /* --- sparks, dust and letters that feel it --- */
@@ -7308,7 +7353,7 @@ function fgtSnd(kind,p=1){ if(FGT.dry) return;
     const hiss=(f,q,s,v)=>{ const n=A.createBufferSource(), b=A.createBiquadFilter(), g=A.createGain(); n.buffer=G.noise; b.type='bandpass'; b.frequency.value=f; b.Q.value=q; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0008,t+s); n.connect(b).connect(g).connect(A.destination); n.start(t); n.stop(t+s); };
     if(kind==='hit'){ tone(210-30*p,48,0.10+0.05*p,0.13+0.05*p); hiss(1500-300*p,0.8,0.05+0.03*p,0.10+0.05*p); }
     else if(kind==='whoosh') hiss(900*p,1.4,0.09,0.030); else if(kind==='jump') tone(190,330,0.08,0.022,'triangle'); else if(kind==='land') tone(110,55,0.08,0.05*p);
-    else if(kind==='spawn') tone(620,120,0.34,0.030,'triangle'); else { tone(420,38,0.55,0.12,'triangle'); hiss(500,0.6,0.38,0.11); }
+    else if(kind==='key'){ tone(150*p,64*p,0.11,0.10,'triangle'); hiss(2600,1.2,0.035,0.07); } else if(kind==='spawn') tone(620,120,0.34,0.030,'triangle'); else { tone(420,38,0.55,0.12,'triangle'); hiss(500,0.6,0.38,0.11); }
   }catch(err){ /* no sound, no harm */ }
 }
 /* --- the line at the foot of the page: who is ahead, how battered each one is, and the keys --- */
@@ -7317,7 +7362,7 @@ function fgtHud(on){
     el.innerHTML='<div class="fh-row"><span class="fh-who">You <b></b></span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><span class="fh-hp"><span>'+'#'.repeat(20)+'</span><u>'+'#'.repeat(20)+'</u><i>'+'#'.repeat(20)+'</i></span>&ensp;Thomas</span></div><div class="fh-keys"></div>'; document.body.appendChild(el);
     H=G.hud={el, hurt:[el.querySelector('b'),el.querySelector('.fh-hp')],hp:[...el.querySelectorAll('.fh-hp > :is(i,u)')],score:[...el.querySelectorAll('.fh-score i')],keys:el.querySelector('.fh-keys'),next:''}; }
   H.el.classList.toggle('on',on); clearTimeout(H.timer); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; }); fgtHudHp();
-  const key=k=>'<kbd>'+k+'</kbd>', tips=[key('A')+key('D')+' run '+key('W')+' jump, twice '+key('S')+' down '+key('H')+' hit '+key('K')+' kick '+key('Esc')+' stop', key('H')+key('H')+key('H')+' combo '+key('D')+'+'+key('K')+' slide '+key('W')+'+'+key('K')+' flying kick '+key('S')+'+'+key('K')+' in the air: stomp'];
+  const key=k=>'<kbd>'+k+'</kbd>', tips=[key('A')+key('D')+' run '+key('W')+' jump, twice '+key('S')+' down '+key('N')+' hit '+key('M')+' kick '+key('Esc')+' stop', key('N')+key('N')+key('N')+' combo '+key('D')+'+'+key('M')+' slide '+key('W')+'+'+key('M')+' flying kick '+key('S')+'+'+key('M')+' in the air: stomp'];
   H.next=''; H.n=-1; H.tip=()=>{ const n=H.n; H.keys.classList.toggle('on',n<4); if(n<4) H.keys.innerHTML=tips[n%2]; };
   const show=()=>{ H.n++; if(!H.next) H.tip(); if(H.n<4) H.timer=setTimeout(show,9000); }; show();
 }
@@ -7334,7 +7379,7 @@ function fgtFrame(now,dt){
   const row=l=>l&&l.row?G.solid.find(q=>q.row===l.row)||null:l; for(const f of two){ if(f.ln) f.ln=row(f.ln); if(f.hang) f.hang.ln=row(f.hang.ln); if(f.arc&&f.arc.ln.row) f.arc.ln=row(f.arc.ln)||B.title; } // the rows of the side lists move as they unfold
   if(G.rows!==G.solid.length){ G.rows=G.solid.length; G.routes.clear(); } G.think=6;
   G.idle+=dt; if(G.idle>30&&!FIN.on||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){ G.idle=0; fgtStop(); if(!G.on) return; } // nobody at the keys, or they are writing: he leaves. The last fight ends with the piece, so there one may just listen
-  if(FGI.st){ G.idle=0; fgiStep(dt); } else if(FIN.in) G.stay=99; else if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
+  if(FGI.st){ if(!FGI.keys) G.idle=0; fgiStep(dt); } else if(FIN.in) G.stay=99; else if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
   const rate=G.slow>0?0.32:1; G.slow-=dt; G.acc=Math.min(0.1,G.acc+dt*rate); while(G.acc>=FGT_H){ G.acc-=FGT_H; fgtStep(FGT_H); }
   for(const f of two) fgtBe(f,()=>{ if(f.st==='out'){ for(const m of B.its) m.visible=false; } else fgtShow(f,now,dt*(G.stop>0?0.2:rate)); });
   fgiTagStep(dt); B.x=G.him.x; B.y=G.him.y; budDips(); const s=G.me.st==='out'?'':G.me.hurt+'%'; if(G.hud.hurt[0].textContent!==s) G.hud.hurt[0].textContent=s; glyphsDirty=renderDirty=true;
@@ -7342,29 +7387,32 @@ function fgtFrame(now,dt){
 /* --- the keys. In a fight they belong to it; arrows, wheel and the lists still turn the page, and the fight goes along --- */
 function fgtKey(e){
   const G=FGT, k=e.code, t=e.target; if(e.ctrlKey||e.metaKey||e.altKey||t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable)) return;
-  if(FIN.in&&/^(Arrow|Page|Home|End|Enter|Tab)/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
-  const move=k==='KeyW'||k==='KeyA'||k==='KeyS'||k==='KeyD'; if(!move&&!(G.on&&(k==='KeyH'||k==='KeyK'||k==='Space'||k==='Escape'))) return;
+  if((FIN.in||FGI.st&&FGI.st!=='wait')&&/^(Arrow|Page|Home|End|Enter|Tab)/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  const move=k==='KeyW'||k==='KeyA'||k==='KeyS'||k==='KeyD'; if(!move&&!(G.on&&(k==='KeyN'||k==='KeyM'||k==='Space'||k==='Escape'))) return;
   if(!G.on) return; e.preventDefault(); e.stopImmediatePropagation(); if(e.repeat) return;
   if(k==='Escape'){ G.down.clear(); fgtStop(); return; }
   G.down.add(k); G.idle=0; if(k==='KeyA') G.lastX=-1; if(k==='KeyD') G.lastX=1;
-  if(FGI.st){ fgiSkip(); return; } const W=G.me.want; if(k==='KeyW'||k==='Space') W.jump=G.time; else if(k==='KeyH') W.hit=G.time; else if(k==='KeyK') W.kick=G.time;
+  if(FGI.st){ fgiPress(k); return; } const W=G.me.want; if(k==='KeyW'||k==='Space') W.jump=G.time; else if(k==='KeyN') W.hit=G.time; else if(k==='KeyM') W.kick=G.time;
 }
 addEventListener('keydown',fgtKey,true); addEventListener('keyup',e=>{ FGT.down.delete(e.code); },true); addEventListener('blur',()=>FGT.down.clear());
 /* ===== THE WAY IN ===============================================================
    Before the first blow the camera shows who is who, the way an anime does it: it rushes up to Thomas while the page
    is slashed away behind him, red lines shoot past and the red outline climbs up him; a cut, and the white one crashes
-   down in front of it, YOU; then out again, and it begins. Any key or a click goes straight to the end of it.
+   down in front of it, YOU. There it waits: the keys slam in beside him, drawn in characters, and every one of them has to be
+   pressed once (fgiKeys). Each press fills its key in and he does what it is for. After the last one it is out again,
+   and it begins. A key or a click during Thomas's picture goes on to the visitor's.
    FGI.st: 'wait' (he is still landing), 'him', 'me', 'out'. z is the camera's zoom, x y what it looks at, in units of
    the page, h half of what it sees, roll how far it is tipped over. The lines are one plane right behind the figures,
    filled with characters by its shader (fgiMesh). docs/small-thomas.md */
-const FGI_T={him:1.9, me:2.0, out:0.62, band:0.20}; // seconds
-const FGI={st:'', t:0, k:0, z:1, x:0, y:0, h:1, roll:0, side:1, shake:0, band:0, mesh:null, atlas:null, word:null, tag:null, glint:null, land:9, u:null};
+const FGI_T={him:1.9, keys:0.62, done:0.66, out:0.62, band:0.20}; // seconds; keys: from YOU to the keys; done: from the last key to the way out
+const FGI_KEYS=[['KeyW','W','JUMP',1,0],['KeyA','A','LEFT',0,1],['KeyS','S','DOWN',1,1],['KeyD','D','RIGHT',2,1],['KeyN','N','HIT',3.4,1],['KeyM','M','KICK',4.4,1]]; // code, letter, what for, and where it lies: column, row
+const FGI={st:'', t:0, k:0, z:1, x:0, y:0, h:1, roll:0, side:1, shake:0, band:0, mesh:null, atlas:null, word:null, tag:null, glint:null, keys:null, land:9, u:null};
 function fgiStart(){ Object.assign(FGI,{st:'wait',t:0,k:0,z:1,shake:0,band:0,land:9}); }
 function fgiGo(st){ const I=FGI; I.st=st; I.t=0; }
 function fgiSpot(){ // the white one comes down on the title, on the side where there is more room
   const G=FGT, t=BUD.title, x=G.him.x, room=s=>s>0?t.x1-x:x-t.x0, s=room(1)>=Math.min(5,room(-1))?1:-1; FGI.side=s; G.him.dir=s; return budOn(t,budIn(t,x+s*Math.min(8,Math.max(3.4,room(s)*0.7)),1.2),0.6); }
 function fgiDrop(x,up){ const G=FGT, m=G.me; fgtSpawn(m); m.x=x; m.y=budHigh(BUD.title,x)+up; m.vy=-26; m.dir=-FGI.side; m.entry=true; }
-function fgiSkip(){ const I=FGI, G=FGT; if(I.st==='wait'||I.st==='out') return; if(G.me.st==='out') fgiDrop(fgiSpot(),4); fgiGo('out'); I.word&&fgiDropWord('word'); }
+function fgiSkip(){ const I=FGI; if(I.st==='him') I.t=Math.max(I.t,FGI_T.him); } // on to the visitor's picture. From there only the keys lead on
 function fgiStep(dt){ // from fgtFrame, every frame until it is over
   const I=FGI, G=FGT, him=G.him, me=G.me, F=BUD.F, S=figS; I.t+=dt; I.shake*=Math.exp(-dt*9);
   if(I.st==='wait'){ if(him.st==='free'&&him.ln&&F.state==='hold'&&!morph){ I.sx=fgiSpot(); fgiGo('him'); dockZoomT=1; resetDockLook(); document.documentElement.classList.add('fight-intro'); fgiMesh(); fgiWord('THOMAS',FGT_RED); fgtSnd('ko'); fgtSnd('whoosh',2); I.shake=0.5; }
@@ -7373,7 +7421,9 @@ function fgiStep(dt){ // from fgtFrame, every frame until it is over
   if(I.st==='him'){ I.x=him.x+s*1.7*Math.min(1,t*5); I.y=him.y+3.15; I.h=BUD.vt*Math.pow(2.4/BUD.vt,out)*(1-0.07*t); I.roll=-s*0.10*out; I.band=S(0,FGI_T.band,t); if(!I.lit&&t>1.02){ I.lit=true; him.flash=FGT_FLASH; I.shake=0.35; fgiGlint(); fgtSnd('hit',1.4); }
     if(t>FGI_T.him){ I.lit=false; fgiDrop(I.sx,9); I.land=9; fgiGo('me'); fgiDropWord('word'); fgtSnd('whoosh',2); } }
   else if(I.st==='me'){ const y=budHigh(BUD.title,I.sx); if(I.land===9&&me.st!=='free'){ I.land=t; I.shake=0.9; fgiWord('YOU',null); fgtSnd('ko'); fgtSnd('hit',2); }
-    const q=I.land<9?1-Math.exp(-(t-I.land)*7):0; I.x=I.sx-s*(0.9+0.95*q); I.y=y+2.9+0.1*q; I.h=4.3-1.55*q-0.10*t; I.roll=s*0.08; I.band=1; if(t>FGI_T.me){ fgiGo('out'); fgiDropWord('word'); } }
+    if(!I.keys&&I.land<9&&t>I.land+FGI_T.keys) fgiKeys(); const K=I.keys, e=K?S(0,0.5,K.t+=dt):0; if(K) K.lift+=((me.y-y)*0.42-K.lift)*Math.min(1,dt*14); // back a little, to make room for the keys and for what he does; up with him when he jumps
+    const q=I.land<9?1-Math.exp(-(t-I.land)*7):0; I.x=I.sx-s*(0.9+0.95*q+1.25*e); I.y=y+2.9+0.1*q-0.15*e+(K?K.lift:0); I.h=4.3-1.55*q-0.10*Math.min(t,2)+e*(0.72+0.03*Math.sin(t*0.9)); I.roll=s*(0.08-0.02*e); I.band=1;
+    if(K&&K.done&&(K.done+=dt)>FGI_T.done){ fgiGo('out'); fgiDropWord('word'); fgiDropKeys(); him.inv=0; } }
   if(I.st==='out'){ const u=Math.min(1,I.t/FGI_T.out), e=easeInOut(Math.min(1,u*1.15)); if(!I.from) I.from={h:I.h,x:I.x,y:I.y,roll:I.roll}; I.h=I.from.h*Math.pow(BUD.vt/I.from.h,e); I.x=I.from.x; I.y=I.from.y; I.roll=I.from.roll*(1-e); I.band=1-S(0.12,0.62,u); I.k=1-u; if(u>=1){ const f=I.from; fgiEnd(); fgtHud(true); fgtWord('FIGHT!'); fgtSnd('ko'); fgiTag(); G.from=G.time+1.5; /* time to find the keys */ return; } }
   I.z=Math.max(1,BUD.vt/I.h); fgiDraw(dt);
 }
@@ -7392,15 +7442,15 @@ function fgiAtlas(px){ // the characters, as large as they will be on screen
   const tex=new THREE.CanvasTexture(c); tex.generateMipmaps=false; tex.minFilter=tex.magFilter=THREE.LinearFilter; I.atlas={key,tex,w,h:px}; return tex; }
 function fgiMesh(){
   const I=FGI, R=renderer.getDrawingBufferSize(new THREE.Vector2()), px=Math.max(12,Math.round(R.y/46)), tex=fgiAtlas(px);
-  const m=new THREE.ShaderMaterial({transparent:true,uniforms:{uMap:{value:tex},uR:{value:R},uCell:{value:new THREE.Vector2(I.atlas.w,px)},uT:{value:0},uBand:{value:0},uAng:{value:0},uMode:{value:0},uFlash:{value:0},uAt:{value:new THREE.Vector2()},uWord:{value:new THREE.Vector4()},uFar:{value:1},uTone:{value:new THREE.Color()},uBg:{value:scene.background}},
+  const m=new THREE.ShaderMaterial({transparent:true,uniforms:{uMap:{value:tex},uR:{value:R},uCell:{value:new THREE.Vector2(I.atlas.w,px)},uT:{value:0},uBand:{value:0},uAng:{value:0},uMode:{value:0},uFlash:{value:0},uAt:{value:new THREE.Vector2()},uWord:{value:new THREE.Vector4()},uNear:{value:0},uFar:{value:1},uTone:{value:new THREE.Color()},uBg:{value:scene.background}},
     vertexShader:`uniform float uFar; void main(){ vec4 p=projectionMatrix*vec4(0.0,0.0,-uFar,1.0); gl_Position=vec4(position.xy*2.0*p.w,p.z,p.w); }`, // all of the window, at the depth right behind the figures
-    fragmentShader:`uniform sampler2D uMap; uniform vec2 uR, uCell, uAt; uniform vec4 uWord; uniform float uT, uBand, uAng, uMode, uFlash; uniform vec3 uTone, uBg;
+    fragmentShader:`uniform sampler2D uMap; uniform vec2 uR, uCell, uAt; uniform vec4 uWord; uniform float uT, uBand, uAng, uMode, uFlash, uNear; uniform vec3 uTone, uBg;
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
 void main(){ vec2 c=gl_FragCoord.xy-uR*0.5; float ca=cos(uAng), sa=sin(uAng); vec2 p=vec2(c.x*ca+c.y*sa,c.y*ca-c.x*sa), id=floor(p/uCell), q=fract(p/uCell), m=(id+0.5)*uCell;
 if(abs(m.y+m.x*0.22)>uBand*uR.y*1.05+(h1(id.x)-0.5)*uCell.y*3.0) discard; // the slash, open that far
 vec2 v=(m-vec2(uAt.x*ca+uAt.y*sa,uAt.y*ca-uAt.x*sa))/uR.y; float r=length(v), b=0.0, line, n, s;
 if(uMode<1.5){ bool fall=uMode>0.5; line=fall?id.x:id.y; s=mix(34.0,95.0,h1(line+3.0)); n=(fall?id.y/uCell.x*uCell.y*0.6:id.x)/mix(22.0,64.0,h1(line*1.7))+uT*s/40.0+h1(line*9.1)*17.0; b=step(h1(floor(n)*3.1+line*7.7),0.36)*pow(1.0-fract(n),1.6); } // streaks: a bright head and a tail
-float a=floor((atan(v.y,v.x)/6.28318+0.5)*230.0), tick=floor(uT*12.0), r0=0.40+0.50*h1(a*1.3+tick*5.7), f=step(0.70,h1(a*7.3+tick*3.1))*smoothstep(r0,r0+0.55,r); // lines that close in on the figure, new ones twelve times a second
+float a=floor((atan(v.y,v.x)/6.28318+0.5)*230.0), tick=floor(uT*12.0), r0=0.40-0.20*uNear+(0.50-0.18*uNear)*h1(a*1.3+tick*5.7), f=step(0.70,h1(a*7.3+tick*3.1))*smoothstep(r0,r0+0.55,r); // lines that close in on the figure, new ones twelve times a second
 b=uMode<0.5?max(b*0.75,f):uMode<1.5?b:f; b*=smoothstep(0.20,0.46,length(v*vec2(1.25,0.8)))*smoothstep(0.75,1.35,length((c/uR.y-uWord.xy)/uWord.zw));
 float i=floor(clamp(b,0.0,1.0)*9.99), k=texture2D(uMap,vec2((i+q.x)/10.0,q.y)).a;
 gl_FragColor=vec4(mix(mix(uBg,uTone,k*(0.35+0.65*b)),uTone,uFlash),1.0); }`});
@@ -7408,10 +7458,15 @@ gl_FragColor=vec4(mix(mix(uBg,uTone,k*(0.35+0.65*b)),uTone,uFlash),1.0); }`});
 }
 function fgiDraw(dt){
   const I=FGI, u=I.u, me=I.st==='me'||I.st==='out'&&I.word===null&&FGT.me.st!=='out', ink=inverted?FIG_INK:FIG_LIGHT; if(!u||!I.tan) return; const tan=I.tan, f=me?FGT.me:FGT.him, R=u.uR.value;
+  if(!renderer.getDrawingBufferSize(_fgiR).equals(R)){ R.copy(_fgiR); const px=Math.max(12,Math.round(R.y/46)); u.uMap.value=fgiAtlas(px); u.uCell.value.set(I.atlas.w,px); } // the window has changed size meanwhile
   u.uT.value+=dt; u.uBand.value=I.band; u.uAng.value=-0.16*I.side*(me?-1:1); u.uMode.value=me?(I.land===9?1:2):0; u.uFlash.value=Math.max(0,1-(me&&I.land<9&&I.st==='me'?I.t-I.land:I.st==='him'?I.t:9)/0.09); if(me) u.uTone.value.copy(scene.background).lerp(ink,0.55); else u.uTone.value.copy(FGT_RED);
   u.uFar.value=_finX.copy(BUD.O).addScaledVector(sideNav.F.dir,BUD.D+0.2).sub(camera.position).dot(sideNav.F.dir); u.uAt.value.set((f.x-I.x)/I.h*R.y/2,(f.y+2.6-I.y)/I.h*R.y/2);
   const z=BUD.D-1.6, w=z*tan, cx=I.cx/tan, cy=I.cy/tan, r=_finX.set(1,0,0).applyQuaternion(camera.quaternion), up=_finY.set(0,1,0).applyQuaternion(camera.quaternion), d=_finZ.set(0,0,-1).applyQuaternion(camera.quaternion), a=camera.aspect; // the word lies flat on the window
+  const put=(m,x,y,s,o,c)=>{ m.visible=o>0.01; if(!m.visible) return; m.position.copy(camera.position).addScaledVector(d,z).addScaledVector(r,(cx+x)*w).addScaledVector(up,(cy+y)*w); m.scale.setScalar(s*w); m.material.opacity=o; m.material.color.copy(c); };
+  if(I.keys&&I.word){ const W=I.word, e=easeInOut(Math.min(1,I.keys.t/0.38)); W.x=-I.side*(0.44+0.035*e); W.y=-0.30+0.88*e; W.cell=0.045-0.017*e; }
   if(I.word) u.uWord.value.set(I.word.x*a/2,I.word.y/2,I.word.w*I.word.cell*a/4+0.05,I.word.cell*a*2.2+0.03); else u.uWord.value.set(9,9,0.1,0.1);
+  if(I.keys){ const e=easeInOut(Math.min(1,I.keys.t/0.38)); _fgiV.set(-I.side*0.475*a/2,-0.02,0.30*a,0.55); u.uWord.value.lerp(_fgiV,e); u.uNear.value=e; } // the camera is further back now, so the lines come closer
+  if(I.keys) fgiKeysDraw(dt,put,a,ink);
   if(I.word){ const W=I.word, t=(W.t+=dt), k=1+2.2*Math.exp(-t*16), cell=W.cell*a, jolt=I.shake*0.03; for(const q of W.its){ const m=q.m, x=(W.x*a+q.x*cell*k+(Math.random()-0.5)*jolt), y=W.y+q.y*cell*k+(Math.random()-0.5)*jolt; m.position.copy(camera.position).addScaledVector(d,z).addScaledVector(r,(cx+x)*w).addScaledVector(up,(cy+y)*w); m.scale.setScalar(cell*k*1.03*w); m.material.opacity=Math.min(1,t*18); m.material.color.copy(W.c||ink); m.visible=true; } }
   if(I.glint){ const t=(I.glint.t+=dt)/0.42, m=I.glint.m, h=FGT.him, g=BUD.U*(BUD.D-1.2), N=sideNav.F; if(t>=1){ releaseGlyph(m); I.glint=null; } else { m.position.copy(BUD.O).addScaledVector(N.dir,BUD.D-1.2).addScaledVector(N.right,(h.x+h.dir*0.42)*g).addScaledVector(N.up,(h.y+3.72)*g); m.scale.setScalar(Math.sin(Math.PI*t)*0.62*g); m.material.opacity=1; m.material.color.copy(ink); m.visible=true; } }
   glyphsDirty=renderDirty=true;
@@ -7419,6 +7474,44 @@ function fgiDraw(dt){
 function fgiWord(w,c){ // a name in stencil letters, leaning, on the free side of the picture. Cells in shares of the window's width
   const I=FGI, its=[], cols=stCols(w), cell=Math.min(0.86/cols,0.045), T=String.fromCharCode(BTN_TILE+15); fgiDropWord('word'); let at=-cols/2; for(const ch of w){ const g=stGlyph(ch); g.forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#'){ const m=acquireGlyph(T); m.visible=false; its.push({m,x:at+k+0.5+(3-r)*0.28,y:3-r}); } }); at+=g[0].length+1; }
   I.word={its,t:0,cell,c,w:cols,x:(c?1:-1)*I.side*0.44,y:-0.30}; }
+/* --- the keys. A key is drawn in characters like everything here, a frame with the letter in it, leaning like the names, with a light running round it. A press
+   stamps it full: a solid plate with the letter left out, as the buttons of the page are. Sizes in cells of a key (KEY of them each way) --- */
+const FGI_KEY=11;
+function fgiKeys(){
+  const I=FGI, say=(t,s)=>{ const q=layoutLine(t,s); return [...t].map((ch,i)=>{ if(ch===' ') return null; const m=acquireGlyph(ch); m.geometry=glyphGeoT(ch); m.visible=false; return {m,x:q.xs[i]-q.w/2,y:chBase(ch)*s,i}; }).filter(Boolean); };
+  const caps=FGI_KEYS.map(([code,ch,what,x,y],n)=>{ const g=stGlyph(ch), its=[], w=FGI_KEY-1; for(let r=0;r<=w;r++) for(let k=0;k<=w;k++){ const row=g[r-2], ink=!!row&&row[k-3]==='#', rim=!r||r===w||!k||k===w; its.push({m:null,ink,rim,ch:ink?'#':(!r||r===w)?(!k||k===w?'+':'-'):'/',x:k-w/2+(w/2-r)*0.28,y:w/2-r,a:Math.atan2(w/2-r,k-w/2)/(2*Math.PI)+0.5,d:Math.hypot(k-w/2,r-w/2)}); }
+    for(const q of its) if(q.ink||q.rim){ q.m=acquireGlyph(q.ch); q.m.geometry=glyphGeoT(q.ch); q.m.visible=false; } return {code,ch,x,y,n,its,label:say(what,1),on:false,t:0,down:0}; });
+  I.keys={t:0,done:0,lift:0,rest:0,caps,bits:[],todo:[],line:say('PRESS EVERY KEY',1),esc:say('ESC TO LEAVE',1),wide:(FGI_KEYS[5][3])*(FGI_KEY+1.6)+FGI_KEY}; I.shake=Math.max(I.shake,0.25); fgtSnd('whoosh',1.4);
+}
+function fgiDropKeys(){ const K=FGI.keys; if(!K) return; for(const q of [...K.caps.flatMap(c=>[...c.its,...c.label]),...K.line,...K.esc,...K.bits]) if(q.m) releaseGlyph(q.m); FGI.keys=null; glyphsDirty=true; }
+function fgiPress(k){ // a key has gone down
+  const I=FGI, K=I.keys; if(I.st==='him'){ fgiSkip(); return; } if(I.st!=='me'||!K||K.done) return; const c=K.caps.find(q=>q.code===(k==='Space'?'KeyW':k)); if(!c||K.t<0.05+c.n*0.06) return;
+  if(c.ch==='W'||c.ch==='N'||c.ch==='M') K.todo=[c.ch]; if(c.on){ fgtSnd('key',0.8); return; }
+  c.on=true; c.t=0; for(const q of c.its){ if(q.m) releaseGlyph(q.m); q.m=null; if(!q.ink){ q.m=acquireGlyph(String.fromCharCode(BTN_TILE+15)); q.m.visible=false; } }
+  const n=K.caps.filter(q=>q.on).length; for(let i=0;i<18;i++){ const m=acquireGlyph('*+x#%=:.'[i%8]), a=Math.random()*2*Math.PI, v=budRnd(14,46); m.visible=false; K.bits.push({m,c,x:Math.cos(a)*5.5,y:Math.sin(a)*5.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v+8,t:0,s:budRnd(0.28,0.6),z:budRnd(0.9,1.9)}); }
+  I.shake=Math.max(I.shake,0.32); fgtSnd('key',0.9+n*0.14); if(n===K.caps.length){ K.done=1e-6; I.shake=0.8; fgtSnd('ko'); fgtSnd('hit',1.6); }
+}
+function fgiHands(me,him,h){ // before the fight neither of them can do anything, except that the white one tries his keys out where he stands
+  const I=FGI, K=I.keys, D=FGT.down; for(const f of [me,him]){ f.in.x=0; f.in.up=f.in.down=false; f.want.jump=f.want.hit=f.want.kick=-9; } if(!K||I.st!=='me') return;
+  him.inv=0.05; const t=BUD.title, lo=Math.max(I.sx-1.8,t.x0+0.4), hi=Math.min(I.sx+1.8,t.x1-0.4), run=(D.has('KeyD')?1:0)-(D.has('KeyA')?1:0), off=me.x-I.sx;
+  if(me.x<lo||me.x>hi){ me.x=Math.max(lo,Math.min(hi,me.x)); me.vx=0; } // not off the title, and not out of the picture
+  if(me.st==='clip'&&(run||K.todo.length||D.has('KeyS'))&&me.t>0.15){ me.clip=null; fgtSay(me,'free'); } if(me.st!=='free') return;
+  if(run&&!K.done){ K.rest=0.3; if(run>0?me.x<hi-0.05:me.x>lo+0.05) me.in.x=run; else me.dir=run; }
+  else if((K.rest-=h)<0){ if(Math.abs(off)>0.15) me.in.x=-Math.sign(off)*Math.min(0.6,0.15+Math.abs(off)*0.5); else me.dir=-I.side; } // and back to his place
+  if(!me.ln) return; if(D.has('KeyS')){ if(!K.low){ me.land=0; me.landV=40; } K.low=true; me.land=Math.min(me.land,0.09); } else K.low=false; // S: down on his knees, there is nothing here to drop through
+  const a=K.todo.shift(); if(!a) return; me.in.x=0; if(a==='W'){ me.ln=null; me.coy=0; me.vy=12.5; me.hop=false; me.jumps=0; me.flip=9; fgtSnd('jump'); } else { if(!run) me.dir=-I.side; fgtAttack(me,a==='N'?'hit':'kick'); }
+}
+function fgiKeysDraw(dt,put,a,ink){ // put(glyph, x, y, size, opacity, colour) places something flat on the window, in halves of its height
+  const I=FGI, K=I.keys, bg=scene.background, C=_fgiC, cell=Math.min(0.94*a/K.wide,0.0262), X=-I.side*0.475*a, Y=0.25, step=FGI_KEY+1.6, S=figS, tone=b=>C.copy(bg).lerp(ink,inverted?Math.pow(b,0.42):b), end=K.done?S(0.34,0.62,K.done):0, fade=1-end; // tone: on white the same share of ink looks much fainter
+  for(const c of K.caps){ const t=K.t-c.n*0.06; if(t<=0) continue; const held=FGT.down.has(c.code)||c.ch==='W'&&FGT.down.has('Space'); c.down+=((held?1:0)-c.down)*Math.min(1,dt*30); if(c.on) c.t+=dt;
+    const wave=K.done?Math.exp(-(((K.done-0.05-c.x*0.045)/0.05)**2)):0, k=1+1.9*Math.exp(-t*17)+(c.on?0.16*Math.exp(-c.t*15):0)+0.10*wave+0.35*end-0.05*c.down, u=cell*k, x0=X+(c.x*step+FGI_KEY/2-K.wide/2)*cell, y0=Y-(c.y*(FGI_KEY+4.2)+FGI_KEY/2)*cell-0.55*cell*c.down, on=Math.min(1,t*14)*fade;
+    for(const q of c.its){ if(!q.m) continue; if(c.on){ const e=S(0,0.05,c.t-q.d*0.010); put(q.m,x0+q.x*u,y0+q.y*u,u*1.04*e,on*(e>0?1:0),ink); continue; }
+      let b; if(q.rim){ const w=Math.abs(((q.a+K.t*0.55+c.n*0.13+100.5)%1)-0.5); b=0.40+0.60*Math.exp(-w*w*160); } else b=0.62+0.22*Math.sin(K.t*3.4-c.n*0.8); put(q.m,x0+q.x*u,y0+(q.y+(q.ch==='-'?0.05:0))*u,u*1.42,on,tone(b)); }
+    const s=cell*2.05, yl=Y-(c.y*(FGI_KEY+4.2)+FGI_KEY+1.9)*cell; for(const q of c.label) put(q.m,x0+q.x*s,yl+q.y*s,s,on,tone(c.on?1:0.55)); }
+  K.bits=K.bits.filter(p=>{ p.t+=dt; if(p.t>=p.s){ releaseGlyph(p.m); return false; } p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=1-Math.min(1,dt*3); p.vy-=60*dt; put(p.m,X+(p.c.x*step+FGI_KEY/2-K.wide/2+p.x)*cell,Y-(p.c.y*(FGI_KEY+4.2)+FGI_KEY/2-p.y)*cell,cell*p.z,1-p.t/p.s,ink); return true; });
+  const s=0.052, y=Y-(2*FGI_KEY+4.2+6.4)*cell, n=Math.floor((K.t-0.45)*34), pulse=0.74+0.26*Math.cos(K.t*3.4); for(const q of K.line) put(q.m,X+q.x*s,y+q.y*s,s,q.i<n?fade:0,tone(pulse)); for(const q of K.esc) put(q.m,X+q.x*0.034,y-0.085+q.y*0.034,0.034,(K.t>1.1?1:0)*fade,tone(0.42));
+}
+const _fgiC=new THREE.Color(), _fgiV=new THREE.Vector4(), _fgiR=new THREE.Vector2();
 function fgiDropWord(k){ const W=FGI[k]; if(W) for(const q of W.its) releaseGlyph(q.m); FGI[k]=null; glyphsDirty=true; }
 function fgiGlint(){ const m=acquireGlyph('+'); m.visible=false; FGI.glint={m,t:0}; }
 function fgiTag(){ // YOU, over the white one's head for the first seconds of the fight
@@ -7427,7 +7520,7 @@ function fgiTag(){ // YOU, over the white one's head for the first seconds of th
 function fgiTagStep(dt){ const W=FGI.tag, f=FGT.me, N=sideNav.F; if(!W) return; W.t+=dt; const a=Math.min(1,W.t*5,(5-W.t)*2.5); if(a<=0||!FGT.on||FIN.on||!N){ fgiDropWord('tag'); return; }
   const z=BUD.D-1.3, g=BUD.U*z, c=0.15, y=f.y+5.0+0.12*Math.sin(W.t*6), ink=inverted?FIG_INK:FIG_LIGHT; for(const q of W.its){ const m=q.m; m.visible=f.st!=='out'; m.position.copy(BUD.O).addScaledVector(N.dir,z).addScaledVector(N.right,(f.x+q.x*c)*g).addScaledVector(N.up,(y+q.y*c)*g); m.scale.setScalar(c*1.03*g); m.material.opacity=a; m.material.color.copy(ink); } }
 function fgiEnd(){ // the page is back, and nothing of this is left
-  const I=FGI, me=FGT.me; if(I.st&&me&&me.st==='out'&&me.wait>9){ me.wait=0; me.t=0; } /* cut short by another page: he drops in there */ if(I.mesh){ scene.remove(I.mesh); I.mesh.geometry.dispose(); I.mesh.material.dispose(); I.mesh=null; I.u=null; } fgiDropWord('word'); fgiDropWord('tag'); if(I.glint){ releaseGlyph(I.glint.m); I.glint=null; } document.documentElement.classList.remove('fight-intro'); I.st=''; I.k=0; I.z=1; I.lit=false; I.from=null; renderDirty=true; }
+  const I=FGI, me=FGT.me; if(I.st&&me&&me.st==='out'&&me.wait>9){ me.wait=0; me.t=0; } /* cut short by another page: he drops in there */ if(I.mesh){ scene.remove(I.mesh); I.mesh.geometry.dispose(); I.mesh.material.dispose(); I.mesh=null; I.u=null; } fgiDropWord('word'); fgiDropWord('tag'); if(I.glint){ releaseGlyph(I.glint.m); I.glint=null; } fgiDropKeys(); document.documentElement.classList.remove('fight-intro'); I.st=''; I.k=0; I.z=1; I.lit=false; I.from=null; renderDirty=true; }
 for(const n of ['pointerdown','wheel']) addEventListener(n,e=>{ if(!FGI.st||e.target!==renderer.domElement) return; e.stopImmediatePropagation(); if(n==='pointerdown') fgiSkip(); },{capture:true,passive:true});
 /* ===== THE LAST FIGHT ===========================================================
    When Thomas's health is low the fight moves to the Piano page and his own piece begins (PIECE). The camera
