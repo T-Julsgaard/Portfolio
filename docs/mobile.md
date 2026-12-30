@@ -161,7 +161,7 @@ Legacy read-more cards become bottom sheets with readable 13 px minimum copy and
 
 ## Music on phones
 
-Desktop retains its established autoplay gamble. Mobile prewarms only the YouTube API script; it creates no player and attempts no audio at startup. If the API is ready, Play or speaker intent creates the player synchronously inside the activating gesture. If it is still loading, the first tap clearly becomes a prepare step and the ready state asks for a second Play tap, rather than spending the transient iOS activation. Script failures expose retry UI. All four controls and the revealed volume range are true 48 px targets; touch/focus or the speaker reveals volume without relying on hover. See `docs/music-bar.md` for the player state machine.
+Desktop retains its established autoplay gamble. Mobile prewarms only the YouTube API script; it creates no player and attempts no audio at startup. If the API is ready, Play or speaker intent creates the player synchronously inside the activating gesture. If it is still loading, the first tap clearly becomes a prepare step and the ready state asks for a second Play tap, rather than spending the transient iOS activation. Script failures expose retry UI. The controls have 48 px targets. Tapping the speaker or using keyboard focus reveals a 48 px-wide vertical volume slider directly below it. The bar stays in place. Tapping outside dismisses the slider. See `docs/music-bar.md` for the player state machine.
 
 ## Mobile rendering and lifecycle
 

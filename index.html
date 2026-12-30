@@ -450,16 +450,22 @@
   }
   #music button:hover { color:#fff; }
   #music svg { display:block; fill:currentColor; }
-  #m-vol { display:flex; align-items:center; flex:none; }
+  /* The range touches the full-height speaker hit area, so hovering down never crosses a gap. */
+  #m-vol { position:relative; display:flex; align-items:center; flex:none; height:100%; }
   #m-vol input {
-    -webkit-appearance:none; appearance:none; width:0; height:2px; margin:0; opacity:0;
-    background:rgba(255,255,255,0.3); outline:none; cursor:pointer;
-    transition:width 0.25s ease, opacity 0.25s ease, margin 0.25s ease;
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    -webkit-appearance:none; appearance:none; writing-mode:vertical-lr; direction:rtl;
+    width:38px; height:126px; padding:10px 0; margin:0; cursor:pointer; touch-action:none;
+    background:linear-gradient(#ffffff60,#ffffff60) center / 2px calc(100% - 28px) no-repeat rgba(0,0,0,.92);
+    border:1px solid rgba(255,255,255,.28); outline-offset:-3px;
+    opacity:0; pointer-events:none; transition:opacity .15s ease;
   }
-  #m-vol:hover input, #music.volshow #m-vol input { width:54px; opacity:1; margin-left:5px; }
-  #m-vol input::-webkit-slider-thumb { -webkit-appearance:none; width:8px; height:8px; border-radius:50%; background:#fff; }
-  #m-vol input::-moz-range-thumb { width:8px; height:8px; border:none; border-radius:50%; background:#fff; }
-  #m-vol input::-moz-range-track { height:2px; background:rgba(255,255,255,0.3); }
+  html:not(.mobile-ui) #m-vol:hover input, #music.volshow #m-vol input,
+  #m-vol:has(:focus-visible) input, #m-vol input:active { opacity:1; pointer-events:auto; }
+  #m-vol input:focus-visible { outline:1px solid #fff; }
+  #m-vol input::-webkit-slider-thumb { -webkit-appearance:none; width:10px; height:10px; border-radius:50%; background:#fff; }
+  #m-vol input::-moz-range-thumb { width:10px; height:10px; border:none; border-radius:50%; background:#fff; }
+  #m-vol input::-moz-range-track { background:transparent; }
   #yt-audio-wrap { position:fixed; right:0; bottom:0; width:2px; height:2px; overflow:hidden; opacity:0; pointer-events:none; }
   @media (max-width:680px) { #m-title { max-width:96px; } }
 
@@ -540,12 +546,7 @@
   html.mobile-ui #m-ctl { gap:0; }
   html.mobile-ui #music button { width:48px; height:48px; color:rgba(255,255,255,.78); }
   html.mobile-ui #music svg { width:16px; height:16px; }
-  html.mobile-ui #m-vol { position:relative; }
-  html.mobile-ui #m-vol input { position:absolute; right:0; top:52px; width:112px; height:48px; opacity:0;
-    padding:22px 8px; background-clip:content-box; pointer-events:none; }
-  html.mobile-ui #music.volshow #m-vol input,html.mobile-ui #m-vol:focus-within input {
-    width:112px; opacity:1; margin:0; pointer-events:auto; background-color:rgba(255,255,255,.45);
-  }
+  html.mobile-ui #m-vol input { width:48px; height:144px; }
   html.mobile-ui #fs-btn { left:calc(var(--safe-left) + var(--mobile-edge)); top:calc(var(--safe-top) + 68px); width:48px; height:48px; }
   html.mobile-ui #enter-btn {
     top:auto; bottom:calc(var(--safe-bottom) + 16px); left:calc(var(--safe-left) + 16px); right:calc(var(--safe-right) + 16px); transform:none;
@@ -804,23 +805,23 @@
   <button id="home-link" type="button" title="To the front page">Thomas Julsgaard</button>
 
   <div id="music">
-    <button id="m-eq" title="Song list" aria-label="Show the song list" aria-expanded="false" aria-controls="m-list"><span><i></i><i></i><i></i><i></i></span></button>
-    <a id="m-title" target="_blank" rel="noopener" title="Open on YouTube"><span>—</span></a>
+    <button id="m-eq" aria-label="Show the song list" aria-expanded="false" aria-controls="m-list"><span><i></i><i></i><i></i><i></i></span></button>
+    <a id="m-title" target="_blank" rel="noopener" aria-description="Open on YouTube"><span>—</span></a>
     <div class="m-sep"></div>
     <div id="m-ctl">
-      <button id="m-prev" title="Previous" aria-label="Previous track"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.2 1h1.5v8H1.2zM9 1v8L3.4 5z"/></svg></button>
-      <button id="m-play" title="Play / pause" aria-label="Play music">
+      <button id="m-prev" aria-label="Previous track"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.2 1h1.5v8H1.2zM9 1v8L3.4 5z"/></svg></button>
+      <button id="m-play" aria-label="Play music">
         <svg id="m-i-play" width="10" height="10" viewBox="0 0 10 10"><path d="M2 .9 9 5 2 9.1z"/></svg>
         <svg id="m-i-pause" width="10" height="10" viewBox="0 0 10 10" style="display:none"><path d="M1.8 1h2.1v8H1.8zM6.1 1h2.1v8H6.1z"/></svg>
       </button>
-      <button id="m-next" title="Next" aria-label="Next track"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M7.3 1h1.5v8H7.3zM1 1v8l5.6-4z"/></svg></button>
+      <button id="m-next" aria-label="Next track"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M7.3 1h1.5v8H7.3zM1 1v8l5.6-4z"/></svg></button>
     </div>
     <div id="m-vol">
-      <button id="m-mute" title="Mute" aria-label="Mute music">
+      <button id="m-mute" aria-label="Mute music">
         <svg id="m-i-vol" width="11" height="11" viewBox="0 0 11 11"><path d="M1 4v3h2l2.6 2.4V1.6L3 4z"/><path d="M7.4 3.1a2.8 2.8 0 0 1 0 4.8l-.6-.9a1.75 1.75 0 0 0 0-3z"/></svg>
         <svg id="m-i-muted" width="11" height="11" viewBox="0 0 11 11" style="display:none"><path d="M1 4v3h2l2.6 2.4V1.6L3 4z"/><path d="m7.2 3.8.7-.7 1.2 1.2 1.2-1.2.7.7L9.8 5 11 6.2l-.7.7-1.2-1.2-1.2 1.2-.7-.7L8.4 5z"/></svg>
       </button>
-      <input type="range" id="m-slider" min="0" max="100" step="1" value="10" aria-label="Volume">
+      <input type="range" id="m-slider" min="0" max="100" step="1" value="10" aria-label="Volume" aria-orientation="vertical">
     </div>
   </div>
   <div id="visits" hidden><span id="v-n" aria-hidden="true"></span><span id="v-l">visitors</span></div>
@@ -1327,7 +1328,7 @@
       events: {
         onReady: e => {
           ready = true;
-          e.target.setVolume(Math.round(vol * fadeP)); effMute() ? e.target.mute() : e.target.unMute(); // vol*fadeP: never louder than the fade ramp — full vol before PLAYING fired was the start-blip
+          e.target.setVolume(playerVolume()); effMute() ? e.target.mute() : e.target.unMute();
           if (wantPlay) e.target.playVideo();
           if (audibleTry) setTimeout(audibleVerdict, 900); // v51: resolve the audible gamble (shortened from 1800: cut the muted-fallback wait so first-visit/blocked browsers hear the equalizer sooner; PLAYING already flips audibleTry the instant an audible start succeeds)
         },
@@ -1388,22 +1389,27 @@
      set level with no re-fade at all. (It used to restart from 0 on every audible edge —
      but the player keeps the OLD volume until the PLAYING event arrives, so a quick
      pause/resume or a fresh start blipped loud for a beat, then dropped to the restarted
-     ramp. Every setVolume below now rides vol*fadeP, so no path ever outruns the ramp.)
+     ramp. Every setVolume uses the same level and fade progress.)
      A manual volume change still cancels the ramp and snaps to the chosen level. */
   let fadeRAF = 0, audible = false, fadeP = 0; // fadeP: 0 = not yet audible ever, 1 = ramp done
   const FADE_MS = 3000;
+  function playerVolume() {
+    // Fine control up to the midpoint (15), then more headroom up to a ceiling of 45.
+    const level = vol <= 50 ? vol * 0.3 : 15 + (vol - 50) * 0.6;
+    return Math.round((vol > 0 ? Math.max(1, level) : 0) * fadeP);
+  }
   function stopFade() { if (fadeRAF) { cancelAnimationFrame(fadeRAF); fadeRAF = 0; } }
   function fadeInVolume() {
     if (!player || !ready) return;
     stopFade();
-    if (fadeP >= 1) { try { player.setVolume(vol); } catch (e) {} return; } // ramp long done — straight to level
+    try { player.setVolume(playerVolume()); } catch (e) {}
+    if (fadeP >= 1) return;
     const t0 = performance.now() - fadeP * FADE_MS; // continue where a pause froze it
-    try { player.setVolume(Math.round(vol * fadeP)); } catch (e) {}
     const step = now => {
-      fadeP = Math.min(1, (now - t0) / FADE_MS);
-      try { player.setVolume(Math.round(vol * fadeP)); } catch (e) {} // vol read live: default may change
+      fadeP = Math.max(0, Math.min(1, (now - t0) / FADE_MS));
+      try { player.setVolume(playerVolume()); } catch (e) {}
       if (fadeP < 1) fadeRAF = requestAnimationFrame(step);
-      else { fadeRAF = 0; try { player.setVolume(vol); } catch (e) {} }
+      else fadeRAF = 0;
     };
     fadeRAF = requestAnimationFrame(step);
   }
@@ -1418,7 +1424,7 @@
     try { localStorage.setItem('pf_music_vol', String(vol)); } catch (e) {}
     if (player && ready) {
       stopFade(); fadeP = 1;      // a manual volume change takes over any in-progress fade
-      player.setVolume(vol);
+      player.setVolume(playerVolume());
       effMute() ? player.mute() : player.unMute();
       audible = playing && !effMute();
     }
@@ -1497,7 +1503,7 @@
     engaged = true;                 // effMute() now honours the user's own mute pref only
     if (!player) { autostart(); return; }
     if (!ready) { wantPlay = true; return; }
-    if (!muted) { player.unMute(); if (!fadeRAF) player.setVolume(Math.round(vol * fadeP)); } // never clobber or outrun the ramp (a frozen ramp has fadeRAF 0 but fadeP<1)
+    if (!effMute()) { if (!fadeRAF) player.setVolume(playerVolume()); player.unMute(); }
     if (!playing) { wantPlay = true; player.playVideo(); }
     refreshFade();
     syncUI();
