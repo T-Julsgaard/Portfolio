@@ -7247,22 +7247,21 @@ addEventListener('keydown',fgtKey,true); addEventListener('keyup',e=>{ FGT.down.
    The picture never moves in the page: FIN.k is its scale (one unit of the arena in page units), FIN.cx cy its
    middle, FIN.z the camera's zoom. The two fighters are as large as on the page at first and as large as
    the picture's units at the end (FV). FIN.p goes from 0, the page, to 1, the picture. docs/final-fight.md */
-const FIN_HALF=16, FIN_WIDE=32, FIN_V=5.2, FIN_KEYS=5, FIN_SHOW=3.4, FIN_RISE=2.7, FIN_BACK=2.0, FIN_LIVES=3; // half the view, in units of the arena: at least this high, and this wide (on the page it is 37 wide); how fast notes fall; how tall the keys are; the seconds of music the picture on the page shows (rollDraw); the way in and back
+const FIN_HALF=16, FIN_WIDE=32, FIN_V=5.2, FIN_KEYS=5, FIN_SHOW=3.4, FIN_RISE=2.7, FIN_BACK=2.0, FIN_LIVES=3, FIN_LOUD=48, FIN_APART=5; // half the view, in units of the arena: at least this high, and this wide (on the page it is 37 wide); how fast notes fall; how tall the keys are; the seconds of music the picture on the page shows (rollDraw); the way in and back; lives; so many loud notes may be red, and seconds between two red ones in a quiet part
 const FIN_HP_HIT=0.3, FIN_HP_OUT=5, FIN_HP_HOT=2; // what he loses here: per point of damage, on the keys, from a red one
 const FIN={on:false, in:false, st:'', t:0, p:0, tau:0, base:0, rate:1, v:FIN_V, y0:0, top:0, z:1, zoom:1, k:1, cx:0, cy:0, d:1, vt:FIN_HALF, vw:FIN_HALF, lives:FIN_LIVES, pic:null, plan:null, keep:null, K:[], live:[], near:[], a:[], cur:0, vol:1, shake:0, mesh:null, made:0, play:false, press:new Map(), aspect:0};
 const FV={k:1,x:0,y:0}; // how the figures and sparks are put on the page: their scale, and where their middle is, in the world. Only the last fight changes it
 const finSm=figS, finHigh=()=>FIN.in&&FIN.st!=='back'; // finHigh: the notes are the arena
 function finPrep(){ // a fight has begun: everything the end of it needs is fetched in good time
   loadPiece().catch(()=>{}); const Z=FIN, a=getVideoEl(PIECE.src); if(Z.a.length||Z.busy||!a.paused||location.protocol==='file:') return; Z.busy=true;
-  fetch(PIECE.src).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{ Z.busy=false; if(!a.paused) return; // all of it, in memory: the music starts in the middle, and a plain local server cannot send a file from there
+  fetch(PIECE.src).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{ Z.busy=false; if(!a.paused) return; // all of it, in memory: the music has to follow the notes, and a plain local server cannot send a file from the middle
     const u=URL.createObjectURL(new Blob([b],{type:'audio/mp4'})), t=a.currentTime; Z.a=[a,new Audio()]; for(const q of Z.a){ q.preload='auto'; q.src=u; q.load(); } if(t) a.currentTime=t; }).catch(()=>{ Z.busy=false; }); // the next blow tries again
 }
 const finReady=()=>!!PIECE.data&&FIN.a.length>0&&FIN.a[0].readyState>=1;
-function finPlan(){ // the last part of the piece, from Agitato on, note by note
-  const d=PIECE.data, a=d.sections.find(s=>s[0]==='Agitato')[1]-0.06, last=d.notes[d.notes.length-1][0]/1000, len=last+0.75-a;
-  const N=d.notes.filter(n=>n[0]/1000>=a).map(([ms,k,l,v,h])=>({t:ms/1000-a,k,d:l/1000,v,h})), loud=N.map(n=>n.v).sort((p,q)=>q-p)[Math.min(N.length-1,48)]; let was=-9;
-  for(const n of N) if(n.v>=loud&&n.t>8&&n.t<len-3&&n.t-was>0.9){ n.hot=true; was=n.t; }
-  return {a,len,N,beats:d.beats.filter(b=>b>=a).map(b=>b-a)};
+function finPlan(){ // the whole piece, note by note, and which of them are red: the loudest, and in the quiet parts the loudest one around
+  const d=PIECE.data, len=d.notes[d.notes.length-1][0]/1000+0.75, N=d.notes.map(([ms,k,l,v,h])=>({t:ms/1000,k,d:l/1000,v,h})), by=N.filter(n=>n.t>8&&n.t<len-3).sort((p,q)=>q.v-p.v), loud=by[Math.min(by.length-1,FIN_LOUD)].v, red=[];
+  for(const n of by) if(red.every(q=>Math.abs(q.t-n.t)>(n.v>=loud?0.9:FIN_APART))) red.push(n); for(const n of red) n.hot=true;
+  return {len,N,beats:d.beats};
 }
 function finLayout(){ // the picture on the page, and the arena in it, for the shape of the window
   const Z=FIN, B=BUD, r=camera.aspect, vw0=Z.vw; Z.vt=B.vt=Math.max(FIN_HALF,FIN_WIDE/r); Z.vw=B.vw=Z.vt*r; Z.k=Z.pic.w/Z.vw; Z.zoom=Math.max(1.01,Z.keep.vt*r/Z.pic.w); Z.cx=Z.pic.x; Z.cy=Z.pic.y-Z.pic.h+Z.k*Z.vt; Z.ph=2*Z.pic.h/Z.k; // the foot of the picture will be the foot of the window
@@ -7286,8 +7285,8 @@ function finTops(){ // the notes where they are now; new ones above, and those t
 /* --- the music --- */
 function finSound(dt){
   const Z=FIN, P=Z.plan, a=Z.a[Z.cur], b=Z.a[1-Z.cur], mute=document.getElementById('m-mute'), off=!!mute&&mute.getAttribute('aria-pressed')==='true';
-  Z.tau+=dt*Z.rate; if(Z.rate===1&&!a.paused&&!a.seeking){ const e=Z.base+a.currentTime-P.a-0.015-Z.tau; if(Math.abs(e)<1.5) Z.tau+=e*Math.min(1,dt*2.5); else a.currentTime=Z.tau-Z.base+P.a; } // without sound it simply goes on by itself
-  if(Z.rate===1){ const left=Z.base+P.len-Z.tau; if(left<2&&b.paused&&Math.abs(b.currentTime-P.a)>0.05&&!b.seeking) b.currentTime=P.a; // once more from Agitato, while the last chord dies away
+  Z.tau+=dt*Z.rate; if(Z.rate===1&&!a.paused&&!a.seeking){ const e=Z.base+a.currentTime-0.015-Z.tau; if(Math.abs(e)<1.5) Z.tau+=e*Math.min(1,dt*2.5); else a.currentTime=Z.tau-Z.base; } // without sound it simply goes on by itself
+  if(Z.rate===1){ const left=Z.base+P.len-Z.tau; if(left<2&&b.paused&&b.currentTime>0.05&&!b.seeking) b.currentTime=0; // once more from the start, while the last chord dies away
     if(left<=0){ Z.base+=P.len; Z.cur=1-Z.cur; b.volume=Z.vol; b.play().catch(()=>{}); } }
   const on=Z.a[Z.cur], old=Z.a[1-Z.cur]; on.volume=Math.max(0,Math.min(1,Z.vol)); on.muted=old.muted=off; if(!old.paused){ const v=old.volume-dt/0.7; if(v>0) old.volume=v; else { old.pause(); old.volume=1; } }
 }
@@ -7307,7 +7306,7 @@ function finTick(now){ // every frame, before the camera is set
   if(Z.play) finSound(dt);
   if(Z.st==='page'){
     const i=F&&F.vids?F.vids.findIndex(v=>v.roll):-1; if(i<0||morph||F.state!=='hold'){ if(Z.t>8) finKill(); return; }
-    if(!Z.play){ if(F.vOn) stopFacetVideo(F); if(F.vIdx!==i) facetGoVideo(F,i); Z.a[0].currentTime=Z.plan.a; facetPlayVideo(F); Z.play=true; Z.t=0; } // the still turns into the notes, and the music starts
+    if(!Z.play){ if(F.vOn) stopFacetVideo(F); if(F.vIdx!==i) facetGoVideo(F,i); Z.a[0].currentTime=0; facetPlayVideo(F); Z.play=true; Z.t=0; } // the still turns into the notes, and the music starts
     else if(Z.t>1.8&&[G.me,G.him].every(f=>f.st!=='out'&&f.st!=='arc'&&f.st!=='pull')||Z.t>6) finRise();
     return;
   }
