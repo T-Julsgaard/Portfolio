@@ -213,6 +213,8 @@
   .fh-hp > * { font-style:normal; text-decoration:none; } .fh-hp i, .fh-hp u { position:absolute; left:0; top:0; width:100%; overflow:hidden; }
   .fh-hp u { color:#ff2a1c; transition:width .5s ease .3s; } .fh-hp i { color:#fff; transition:width .08s linear; } .fh-hp.low i { color:#ffb678; }
   #fight-hud .hit { animation:fh-hit .28s ease-out; } #fight-hud .fh-hp.hit { animation-name:fh-hp; } @keyframes fh-hp { 0% { transform:scale(1.12,1.5); } 100% { transform:none; } }
+  .fh-who em { color:#ffb678; font-style:normal; font-size:12px; letter-spacing:.12em; } /* the visitor's three lives, in the last fight only */
+  html.last-fight #fight-hud { top:26px; bottom:auto; text-shadow:0 0 5px #000,0 0 9px #000; } html.last-fight :is(#home-link,#music,#explore-btn,#visits,#fs-btn) { visibility:hidden; } /* up there only the two of them, the keys and the notes */
   @keyframes fh-hit { 0% { transform:scale(1.7); } 100% { transform:none; } }
   .fh-keys { height:18px; margin-top:10px; font-size:10px; letter-spacing:.08em; opacity:0; transition:opacity .5s ease; }
   .fh-keys.on { opacity:1; }
@@ -5696,12 +5698,12 @@ function budSkin(){
   }
 }
 function budDraw(now){
-  const B=BUD, F=sideNav.F||B.F, O=B.O, R=F.right, U=F.up, D=F.dir, c=B.c, solid=PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
+  const B=BUD, F=FIN.up||sideNav.F||B.F, O=B.O, R=F.right, U=F.up, D=F.dir, c=B.c, solid=PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
   budSkin(); const X=B.X, Y=B.Y, Z=B.Z, A=B.A, W=B.W, lit=B.lit, far=B.big?1-figS(1,B.big.g,B.g):1, body=Math.max(far,0.8*lit), near=B.D-4.5*lit, K=inverted?BUD_LOOK_INV:BUD_LOOK, sc=0.3055*(1+K.size*far), bg=scene.background, ink=inverted?FIG_INK:FIG_LIGHT; // far: 0 as big as on Welcome, 1 small. lit: he is changing size, brighter then and in front of the letters that fly about
   for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], o=q.bg?(solid&&A[n]>0.6?1:0):B.o*A[n]; m.visible=o>0.02; if(!m.visible) continue;
     const d=near-Z[n]+(q.bg?0.015:0), w=B.U*d, x=X[n]*w, y=Y[n]*w; m.position.set(O.x+D.x*d+R.x*x+U.x*y,O.y+D.y*d+R.y*x+U.y*y,O.z+D.z*d+R.z*x+U.z*y);
     m.scale.setScalar((q.bg?0.72:sc)*c*w); m.material.opacity=o; const C=m.material.color;
-    if(q.bg) C.copy(bg).lerp(ink,K.tone*(K.base+q.L)*body*(1+0.6*lit)*Math.min(1,W[n])); else { setImgColor(C,q.L); if(body>0) C.lerp(ink,K.lift*body+0.25*lit).lerp(bg,K.dim*body*(1-lit)); if(W[n]<1) C.lerp(bg,1-W[n]); else if(W[n]>1) C.lerp(ink,W[n]-1); } }
+    if(q.bg) C.copy(bg).lerp(ink,K.tone*(K.base+q.L)*body*(1+0.6*lit)*Math.min(1,W[n])); else { setImgColor(C,q.L); if(body>0) C.lerp(ink,K.lift*body+0.25*lit).lerp(bg,K.dim*body*(1-lit)); if(FIN.p) C.lerp(ink,0.30*FIN.p); if(W[n]<1) C.lerp(bg,1-W[n]); else if(W[n]>1) C.lerp(ink,W[n]-1); } } // on black, among the notes, he is a little brighter
   if(FGT_RIM.k>0) fgtRim(F,near); glyphsDirty=renderDirty=true;
 }
 function budShow(){ if(BUD.its) return; const T=String.fromCharCode(BTN_TILE+15); BUD.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.bg?T:q.ch); m.visible=false; m.material.opacity=0; return m; }); }
@@ -5984,7 +5986,7 @@ function budPerform(F){
     const started=F.vOn&&F.vLive, ended=started&&F.vEl.ended, playing=started&&!ended;
     if(ended&&cl.score===piano){ budPlay(budCurtain(piano),0.09); return; }
     if(ended&&cl.salute===piano) return;
-    if((playing&&cl.score===piano)||(!playing&&(cl.ready||cl.waiting))||(cl.approach&&B.air)||B.g!==1) return;
+    if((playing&&cl.score===piano)||(!playing&&(cl.ready||cl.waiting||cl.bow))||(cl.approach&&B.air)||B.g!==1) return;
     B.q.length=0;
     const x=budMid(B.title);
     if(B.air||B.ln!==B.title||Math.abs(B.x-x)>0.35){
@@ -5994,6 +5996,7 @@ function budPerform(F){
     }
     B.x=x;
     if(playing) budPlay({s:Infinity,score:piano,go(){ budBallet(piano,F.vEl.currentTime); }},0.12);
+    else if(B.applaud){ B.applaud=false; budPlay(Object.assign(budCurtain(piano),{bow:true}),0.09); } // the visitor has won the last fight: he claps, and bows
     else budReady();
   }
 }
@@ -6384,7 +6387,7 @@ function budFrame(F){ // the plane he lives in
 function budPage(F){ // the page has just changed under him
   BUD.springs.clear(); BUD.prose=[];
   const B=BUD, was=B.F, home=stopFacets.k===STATION_IDX, T=((morph&&morph.A===F?morph.T.fly+morph.T.stag:820)+30)/1000; budFrame(F); B.dips.length=0;
-  if(home) fgtStop(); // the fight does not follow him to Welcome
+  if(FIN.up) finKill(); if(home) fgtStop(); // the fight does not follow him to Welcome
   const take=B.take; B.take=null; B.more=false; if(home){ B.F=F; B.big=budBig(F); B.lines=[]; B.title=null; B.q.length=0;
     if(!figure.wait||!B.big||!B.its||B.mode==='gone'){ budDrop(); B.F=F; return; }
     B.mode='home'; B.ln=null; B.air=true; B.hover=false; budPlay(BUD_CLIPS.jump(null,B.big.x,{T,y1:B.big.y,h:1.4,crouch:0.12,land:0.40,grow:[B.g,B.big.g],hit(){}}),0.22);
@@ -6873,7 +6876,7 @@ const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; r
   stomp:{s:0.95,on:0.12,off:0.95,dmg:11,kx:3,  ky:-20,reach:1.1, y0:-1.0,y1:2.0,at:0.2,stun:0.36,air:true}
 };
 const FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // a hit: how long it shows, and how far each piece of the white one is knocked loose
-const FGT_LAST=30, FGT_HP_HIT=0.5, FGT_HP_OUT=15; // Thomas's health, in per cent: when the last fight begins; what a point of damage costs him, and leaving the page
+const FGT_LAST=30, FGT_FLOOR=24, FGT_HP_HIT=0.5, FGT_HP_OUT=15; // Thomas's health, in per cent: when the last fight begins, and what he keeps for it; what a point of damage costs him, and leaving the page
 const FGT={on:false, hp:100, over:null, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, want:-1e9, solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
 /* --- the red line round Thomas while he is the enemy; without it he is hard to see. Two flat boxes lie behind each of his characters, a red one and, in front of
    it, one in the colour of the page, a pixel or two smaller on every side: only the outline of him is left. It has its own mesh, the characters are needed elsewhere --- */
@@ -6934,15 +6937,15 @@ function fgtStart(){
   fgtHud(true);
 }
 function fgtDrop(){ // at once, without a word: the page is going away
-  const G=FGT; for(const p of G.fx) releaseGlyph(p.m); G.fx.length=0; if(!G.on) return;
+  const G=FGT; finKill(); for(const p of G.fx) releaseGlyph(p.m); G.fx.length=0; if(!G.on) return;
   for(const m of G.me.body.its) releaseGlyph(m); G.me.body.its=null; G.on=false; if(BUD.mode==='fight') BUD.mode='on'; fgtHud(false); glyphsDirty=renderDirty=true;
 }
 function fgtStop(){ // the visitor falls apart, and Thomas is himself again
-  const B=BUD, G=FGT, f=G.him, h=G.me; if(!G.on) return;
+  const B=BUD, G=FGT, f=G.him, h=G.me; if(!G.on) return; if(FIN.up){ if(finHigh()){ if(!G.over) G.over={t:0,win:false,quit:true}; finReturn(FIN_BACK); } return; } // from up there the way leads over the page
   const fx=G.fx; G.fx=[]; fgtDrop(); G.fx=fx; if(h.st!=='out') for(let i=0;i<46;i++) fgtSpark(h.x+budRnd(-0.7,0.7),h.y+budRnd(0,4.2),budRnd(-7,7),budRnd(1,13),budRnd(0.4,0.9),0.24,24);
   B.x=f.x; B.y=f.y; B.lit=0; B.q.length=0; B.hover=false;
   if(f.st==='out'){ B.mode='gone'; B.goneT=performance.now()+400; B.thrown=false; for(const m of B.its) m.visible=false; return; }
-  B.mode='on'; if(f.ln){ B.ln=f.ln; B.air=false; budPlay(G.over&&G.over.win?BUD_CLIPS.small('shake'):f.score>h.score?BUD_CLIPS.small('cheer'):BUD_CLIPS.stand(0.8)); }
+  B.mode='on'; if(f.ln){ B.ln=f.ln; B.air=false; budPlay(G.over&&G.over.win?BUD_CLIPS.small('shake'):G.over&&!G.over.quit?Object.assign(BUD_CLIPS.small('cheer'),{bow:true}):f.score>h.score?BUD_CLIPS.small('cheer'):BUD_CLIPS.stand(0.8)); }
   else { B.ln=null; B.air=true; const p=fgtNear(f.x,f.y)||{ln:B.title,x:budMid(B.title)}; budPlay(BUD_CLIPS.jump(p.ln,p.x,{h:0.3,crouch:0})); }
 }
 function fgtArc(f,ln,x,T){ const top=Math.max(f.y,budHigh(ln,x)), hi=top+1.4+Math.random()*0.8; f.arc={x0:f.x,y0:f.y,x1:x,ln,T:Math.max(0.3,T),hi:Math.max(top+0.3,Math.min(hi,BUD.vt-1))}; f.ln=null; f.hang=f.atk=f.drop=null; f.dir=x<f.x?-1:1; f.flip=Math.random()<0.5?0:9; fgtSay(f,'arc'); }
@@ -6965,7 +6968,7 @@ function fgtArena(){ // the next one: {k page, i entry on it, name}
   return null;
 }
 function fgtTravel(dt){ // waits while somebody reads on, watches the film or has let go of the keys, and then for a quiet moment: nobody out, nobody between two pages
-  const G=FGT, F=BUD.F; if(autoTour||F.vOn||F.moreDetail||F.moreSwap||G.idle>6){ G.stay=Math.max(G.stay,FGT_CALL); fgtHudNext(''); return; }
+  const G=FGT, F=BUD.F; if(FIN.on||finCall()) return; if(autoTour||F.vOn||F.moreDetail||F.moreSwap||G.idle>6){ G.stay=Math.max(G.stay,FGT_CALL); fgtHudNext(''); return; }
   G.stay-=dt; if(G.stay>FGT_CALL) return; if(!G.next&&!(G.next=fgtArena())) return;
   if(G.stay>0){ fgtHudNext(G.next.name+' in '+Math.ceil(G.stay)); return; }
   if(morph||F.state!=='hold'||G.me.st==='out'||G.him.st==='out'||G.me.st==='arc'||G.him.st==='arc') return;
@@ -6977,7 +6980,8 @@ const fgtLeap=(vx,d)=>d?Math.max(Math.abs(vx),FGT_RUN*0.8)*Math.sign(d)*Math.min
 function fgtMove(f,h){
   const G=FGT, B=BUD, I=f.in, W=f.want, T=G.time, asked=(k,w)=>{ if(T-W[k]>w) return false; W[k]=-9; return true; };
   f.t+=h; f.inv-=h; f.flip+=h; f.land+=h; f.flash-=h; f.noHang-=h; f.downT=I.down?f.downT+h:0;
-  if(f.st==='out'){ if(f.t>f.wait&&!FGT.over) fgtSpawn(f); return; }
+  if(f.st==='out'){ if(f.t>f.wait&&!G.over) (FIN.up?finSpawn:fgtSpawn)(f); return; }
+  if(f.st==='squish'){ if(f.t>0.55) finBurst(f); return; }
   if(f.st==='arc'){ const a=f.arc, y1=Math.min(a.hi-0.1,budHigh(a.ln,a.x1)), u=Math.min(1,f.t/a.T), p=Math.sqrt(a.hi-a.y0), q=Math.sqrt(a.hi-y1), k=p/(p+q); f.x=a.x0+(a.x1-a.x0)*u; f.y=u<k?a.hi-(a.hi-a.y0)*(1-u/k)**2:a.hi-(a.hi-y1)*((u-k)/(1-k))**2; f.vx=0; f.vy=-14; if(u>=1){ fgtSay(f,'free'); fgtLand(f,a.ln); } return; }
   if(f.st==='hang'){ f.vx=f.vy=0; if(!f.hang.ln){ fgtSay(f,'free'); return; }
     if(f.t>0.16){ if(I.down||f.t>4){ f.noHang=0.45; f.hang=null; fgtSay(f,'free'); } else if(I.up||T-W.jump<0.2||I.x*f.dir>0.5&&f.t>0.3){ W.jump=-9; f.clip=G.dry?{s:0.46}:BUD_CLIPS.pull(f.hang.ln,f.x,0.46); f.inv=Math.max(f.inv,0.5); fgtSay(f,'pull'); } } return; }
@@ -7019,7 +7023,7 @@ function fgtMove(f,h){
     if(!f.ln&&f.st==='free'&&f.vy<1.5&&!I.down&&f.noHang<=0) fgtReach(f);
     if(f.st==='hurt'&&Math.hypot(f.vx,f.vy)>15&&(f.trail-=h)<0){ f.trail=0.022; fgtSpark(f.x+budRnd(-0.4,0.4),fgtMid(f)+budRnd(-0.6,0.6),f.vx*0.12,f.vy*0.12,0.34,0.15,0); }
   }
-  if(f.y<-B.vt-4.4||Math.abs(f.x)>B.vw+2.6) fgtOut(f);
+  if(!FIN.up&&(f.y<-B.vt-4.4||Math.abs(f.x)>B.vw+2.6)) fgtOut(f);
 }
 function fgtReach(f){ // his hands find an edge: beside the end of a line when there is nothing under him, or right above when his jumps are spent
   const G=FGT; let none=null; for(const l of G.solid){ if(l.top<f.y+3||f.x<l.x0-1.25||f.x>l.x1+1.25||l.top>f.y+4.95&&l.kind!=='cover'||l.x1-l.x0<1.2) continue; const d=budHigh(l,budIn(l,f.x,0.45))-f.y; if(d<3.0||d>4.95) continue;
@@ -7028,7 +7032,7 @@ function fgtReach(f){ // his hands find an edge: beside the end of a line when t
     f.x=budIn(l,f.x,0.45); f.hang={ln:l}; f.dir=s||f.dir; f.y=budTop(l,f.x)-BUD_L.hang*BUD.c; f.vx=f.vy=0; f.jumps=1; f.flew=false; f.atk=null; f.clip=G.dry?{s:9}:BUD_CLIPS.hang(l,f.x,9,0.32*f.dir); fgtSay(f,'hang'); fgtSnd('land'); return; }
 }
 function fgtLand(f,ln){
-  const G=FGT, v=-f.vy; f.ln=ln; f.last=fgtId(ln); f.y=budHigh(ln,f.x); f.vy=0; f.drop=null; f.coy=0.1; fgtDip(ln,f.x,Math.min(0.45,0.06+v*0.011));
+  const G=FGT, v=-f.vy; f.ln=ln; if(ln.t!==undefined&&v>9&&!G.dry) ln.hit=FIN.tau; f.last=fgtId(ln); f.y=budHigh(ln,f.x); f.vy=0; f.drop=null; f.coy=0.1; fgtDip(ln,f.x,Math.min(0.45,0.06+v*0.011));
   if(f.st==='hurt'&&f.tumble){ fgtShock(f.x,ln.top-0.3,v*0.55); fgtDust(f.x,ln.top,7); fgtSnd('land',1.6);
     if(v>13&&!f.bounced){ f.bounced=true; f.ln=null; f.vy=v*0.36; f.vx*=0.72; return; } f.rot=0; f.tumble=false; fgtSay(f,'down'); }
   else { f.land=0; f.landV=v; if(v>16) fgtDust(f.x,ln.top,v>24?6:3); if(v>12) fgtSnd('land');
@@ -7050,13 +7054,13 @@ function fgtHits(f){
   f.struck=true; fgtStrike(f,foe,a);
 }
 function fgtHp(d){ // Thomas has lost some health. At nothing left he is beaten
-  const G=FGT; if(G.over||G.dry) return; G.hp=Math.max(0,G.hp-d); fgtHudHp(); if(G.hp<=0) G.over={t:0,win:true};
+  const G=FGT; if(G.over||G.dry) return; if(G.hp<85) finPrep(); G.hp=Math.max(!FIN.up&&finReady()?FGT_FLOOR:0,G.hp-d); fgtHudHp(); if(G.hp<=0) G.over={t:0,win:true};
 }
 function fgtOver(dt){ // the end is played out, then the page is his again
   const G=FGT, O=G.over; O.t+=dt; if(O.t>(G.him.st==='out'?1.9:2.6)){ G.want=-1e9; G.down.clear(); fgtStop(); return true; } return false;
 }
 function fgtStrike(f,foe,a){
-  const G=FGT; foe.hurt=Math.min(250,foe.hurt+a.dmg); if(!foe.me) fgtHp(a.dmg*FGT_HP_HIT); const last=!foe.me&&G.over;
+  const G=FGT; foe.hurt=Math.min(250,foe.hurt+a.dmg); if(!foe.me) fgtHp(a.dmg*(FIN.up?FIN_HP_HIT:FGT_HP_HIT)); const last=!foe.me&&G.over;
   const m=1+foe.hurt*0.024; let vx=f.dir*a.kx*m, vy=a.ky*m; const light=a.light&&foe.ln&&foe.hurt<150&&!last;
   foe.atk=foe.hang=foe.clip=null; foe.dir=-f.dir; foe.jumps=Math.max(1,foe.jumps); foe.flew=false; foe.bounced=false; foe.flash=FGT_FLASH; foe.rot=0; foe.flip=9; foe.hop=false; foe.ai.plan=foe.ai.play=foe.ai.look=null;
   if(light){ foe.tumble=false; foe.vx=f.dir*a.kx*(1+foe.hurt*0.003); foe.stun=a.stun; }
@@ -7076,7 +7080,7 @@ function fgtOut(f){ // off the page
 function fgtStep(h){
   const G=FGT; if(G.stop>0){ G.stop-=h; return; } G.time+=h; const me=G.me, him=G.him, K=G.down;
   me.in.x=K.has('KeyA')&&K.has('KeyD')?G.lastX:(K.has('KeyD')?1:0)-(K.has('KeyA')?1:0); me.in.up=K.has('KeyW')||K.has('Space'); me.in.down=K.has('KeyS');
-  fgtThink(him,h); fgtMove(me,h); fgtMove(him,h); fgtHits(him); fgtHits(me); // both at the same instant: his counts
+  fgtThink(him,h); fgtMove(me,h); fgtMove(him,h); if(FIN.up){ finEdge(me); finEdge(him); } fgtHits(him); fgtHits(me); // both at the same instant: his counts
   fgtApart(me,him,h);
 }
 function fgtApart(me,him,h){ // two bodies, not one
@@ -7088,11 +7092,11 @@ function fgtApart(me,him,h){ // two bodies, not one
    He sees bodies and blows that have begun, never the keys, and acts FGT_MIND.see seconds after he looked: that is the way to beat him.
    Further off he goes after them line by line. fgtSim flies him ahead of time, so he knows where a jump ends */
 function fgtSim(x,y,vx,vy,d,again,skip){
-  const h=1/45, S=FGT.solid, v=BUD.vt; for(let n=0;n<120;n++){ if(again&&vy<=0){ vy=FGT_JUMP2; again=false; }
-    vx+=Math.max(-FGT_AIR*h,Math.min(FGT_AIR*h,d*FGT_RUN-vx)); vy=Math.max(-FGT_FALL,vy-FGT_G*h); const y0=y; x+=vx*h; y+=vy*h;
+  const h=1/45, S=FGT.solid, v=BUD.vt, fall=finHigh()?FIN.v:0; for(let n=0;n<120;n++){ if(again&&vy<=0){ vy=FGT_JUMP2; again=false; } // fall: the steps of the last fight stand still here, and he comes down that much slower
+    vx+=Math.max(-FGT_AIR*h,Math.min(FGT_AIR*h,d*FGT_RUN-vx)); vy=Math.max(-FGT_FALL,vy-FGT_G*h); const y0=y; x+=vx*h; y+=(vy+fall)*h;
     if(vy<0) for(const l of S){ if(l===skip) continue; if(y<=l.top&&budOver(l,x,0.25)){ const top=budHigh(l,x); if(y0>=top-0.02&&y<=top) return {ln:l,x,y:top,t:n*h,edge:false}; }
       const u=(l.kind==='cover'?budTop(l,budIn(l,x,0.45)):l.top)-y; if(!again&&u>3.1&&u<4.8&&l.x1-l.x0>1.2&&(x>l.x0-1.1&&x<l.x0+0.3&&d>=0||x<l.x1+1.1&&x>l.x1-0.3&&d<=0)&&!S.some(q=>q.top<y+0.5&&q.top>y-6&&budOver(q,x,0.3))) return {ln:l,x,y:l.top,t:n*h,edge:true}; }
-    if(y<-v-2) return null; }
+    if(y<(fall?FIN.y0+fall*n*h:-v-2)) return null; }
   return null; }
 const FGT_WAYS=[-1,1,-0.5,0.5,0];
 function fgtBest(f,to,again){ let best=null; for(const d of FGT_WAYS){ const r=fgtSim(f.x,f.y,f.vx,f.vy,d,again,f.drop); if(!r) continue; const s=Math.abs(r.x-to.x)+1.6*Math.abs(r.y-to.y)+(r.edge?4:0); if(!best||s<best.s) best={d,s,r}; } return best; }
@@ -7111,7 +7115,7 @@ function fgtRoute(from,to,x){
   return null; }
 const FGT_MIND={see:0.06,ideas:24,ahead:0.62,pain:1.5,worst:0.2,near:0.75,edge:6,guesses:4,own:210,open:9,off:8}; // see: how late he acts on what he sees; ideas: how many he weighs each time; ahead: how far he plays them through
 /* --- playing it through --- */
-const FGT_SAME=['me','x','y','vx','vy','dir','ln','st','t','hurt','jumps','coy','inv','ph','rot','spin','flip','land','landV','downT','noHang','atk','atkN','struck','flew','hop','stun','tumble','bounced','drop','last','fall','arc','wait','entry'];
+const FGT_SAME=['me','x','y','vx','vy','dir','ln','st','t','hurt','jumps','coy','inv','ph','rot','spin','flip','land','landV','downT','noHang','atk','atkN','struck','flew','hop','stun','tumble','bounced','drop','last','fall','arc','wait','entry','burnt'];
 const fgtGhost=()=>({in:{x:0,up:false,down:false},want:{jump:-9,hit:-9,kick:-9},ai:{},flash:0,trail:9,hang:null,clip:null,car:null,score:0}), FGT_GHOSTS=[fgtGhost(),fgtGhost()];
 function fgtCopy(g,f){ for(const k of FGT_SAME) g[k]=f[k]; g.hang=f.hang?{ln:f.hang.ln}:null; g.clip=f.clip?{s:f.clip.s}:null; Object.assign(g.in,f.in); Object.assign(g.want,f.want); return g; }
 function fgtDry(a,b,near,go){ // go() with these two as the fighters and these lines around them, and the world none the wiser
@@ -7123,16 +7127,16 @@ function fgtDo(f,p,t,h){
   if(p.more&&f.st==='atk'&&f.struck&&f.atk.next&&f.t>f.atk.on+0.02) W[p.more===3||p.more===2&&f.atk===FGT_ATK.cross?'kick':'hit']=T;
 }
 function fgtPlay(M,a,b,p,q,ta,tb,s){ // both go on for s seconds, ta and tb into what they are doing. What it brought him
-  const G=FGT, h=1/60; let v=0; for(let t=0;t<s-1e-6;t+=h){ G.time+=h; const ha=a.hurt, hb=b.hurt; if(p) fgtDo(a,p,ta+t,h); if(q) fgtDo(b,q,tb+t,h); fgtMove(G.me,h); fgtMove(G.him,h); fgtHits(G.him); fgtHits(G.me); fgtApart(G.me,G.him,h);
+  const G=FGT, h=1/60; let v=0; for(let t=0;t<s-1e-6;t+=h){ G.time+=h; const ha=a.hurt, hb=b.hurt; if(p) fgtDo(a,p,ta+t,h); if(q) fgtDo(b,q,tb+t,h); fgtMove(G.me,h); fgtMove(G.him,h); if(G.solid.sky){ finGhost(G.me,h); finGhost(G.him,h); } fgtHits(G.him); fgtHits(G.me); fgtApart(G.me,G.him,h);
     v+=(b.hurt-hb)*(1.15-0.5*t)-(a.hurt-ha)*M.pain; if(a.st==='out'||b.st==='out'&&q) break; } return v; }
 function fgtFate(f){ // on his own from here, doing what he can: does he get back?
-  const G=FGT, I=f.in, h=1/45; for(let n=0;n<70;n++){ if(f.st==='out') return false; if(f.ln||f.st==='hang'||f.st==='pull') return true; if(n%10===0){ const p=fgtNear(f.x,f.y); I.up=true; I.down=false; I.x=p?Math.sign(p.x-f.x):0; if(f.jumps>0&&f.vy<-6&&f.st==='free'&&!fgtBelow(f.x,f.y)) f.want.jump=G.time; } G.time+=h; fgtMove(f,h); } return fgtBelow(f.x,f.y); }
+  const G=FGT, I=f.in, h=1/45, sky=G.solid.sky; if(sky&&f.st!=='hurt'&&f.st!=='out'){ const b=finWays(f,null)[0]; if(b){ f.x=b.r.x; f.y=b.r.y; G.time+=b.r.t; } return !!b; } for(let n=0;n<70;n++){ if(f.st==='out') return false; if(f.ln||f.st==='hang'||f.st==='pull') return true; if(n%10===0){ const p=fgtNear(f.x,f.y); I.up=true; I.down=false; I.x=p?Math.sign(p.x-f.x):0; if(f.jumps>0&&f.vy<-6&&f.st==='free'&&!fgtBelow(f.x,f.y)) f.want.jump=G.time; } G.time+=h; fgtMove(f,h); if(sky) finGhost(f,h); } return fgtBelow(f.x,f.y); }
 function fgtWorth(M,a,b){ // how he likes what he sees at the end of it
   let v=0; const w=BUD.vw, lost=f=>f.st==='out'||!f.ln&&f.st!=='hang'&&f.st!=='pull'&&f.st!=='arc'&&(f===a||!fgtBelow(f.x,f.y)||f.st==='hurt'&&Math.hypot(f.vx,f.vy)>13)&&!fgtFate(f); // about himself he wants to know for certain: a kick carries him on
   const dx=b.x-a.x, dy=b.y-a.y, far=Math.hypot(dx,dy), aln=a.ln, bln=b.ln, ast=a.st, bst=b.st, bt=b.stun-b.t, fa=a.dir*dx>0, ax=a.x, bx=b.x, open=!bln&&!fgtBelow(bx,b.y), hangs=!aln&&!fgtBelow(ax,a.y);
-  if(lost(a)) v-=M.own; if(lost(b)) return v+150;
+  if(lost(a)) v-=M.own; if(lost(b)) return v+150; const sky=FGT.solid.sky; if(sky) v+=finWorth(a,b);
   if(bst==='hurt') v+=2.5+6*Math.max(0,bt); else if(bst==='down') v+=4; if(ast==='hurt'||ast==='down') v-=5; else if(ast==='atk'&&far<4) v-=2;
-  return v-M.near*Math.max(0,far-2.7)+M.edge*(Math.abs(bx)-Math.abs(ax))/w-(aln?0:1)+(fa?0.5:0)+(open?M.open:0)-(hangs?M.off:0); }
+  return v-M.near*Math.max(0,far-2.7)+(sky?0:M.edge*(Math.abs(bx)-Math.abs(ax))/w)-(aln?0:1)+(fa?0.5:0)+(open?M.open:0)-(hangs?M.off:0); }
 /* --- his ideas --- */
 function fgtIdeas(f,foe,n,carry){
   const r=Math.random, d=foe.x<f.x?-1:1, dy=foe.y-f.y, L=[], add=(x,tx,x2,o)=>L.push({x,tx,x2,...o}), pick=(...k)=>k[r()*k.length|0], R=budRnd; if(carry) L.push(carry);
@@ -7144,6 +7148,7 @@ function fgtIdeas(f,foe,n,carry){
     add(d,9,d); add(0,9,0); add(-d,9,-d); add(d,9,d,{hit:0}); add(d,9,d,{kick:0}); add(d,9,d,{jump:0,hit:R(0.05,0.25)}); add(-d,9,-d,{jump:0}); add(d,9,d,{jump:0,kick:R(0.05,0.25)}); add(0,9,0,{low:0,kick:0.02}); add(d,R(0.05,0.3),0,{low:R(0.05,0.3)});
     while(L.length<n){ const t=R(0,0.4), k=r(); add(pick(d,d,d,0,-d),R(0.05,0.35),pick(d,d,0,-d),k<0.3?{hit:t}:k<0.55?{kick:t}:k<0.7?{jump:t,kick:t+R(0.05,0.3)}:k<0.85?{jump:t,hit:t+R(0.05,0.3)}:k<0.95?{low:t,kick:t+0.02}:{}); }
   }
+  if(finHigh()) for(const q of finWays(f,foe).slice(0,f.ln?6:4)) L.push(finIdea(f,q));
   return L; }
 /* --- what the visitor may do: go on as they are, or one of the two things they do most --- */
 function fgtGuess(A,foe,f){
@@ -7155,8 +7160,8 @@ function fgtWatch(A,foe,f,h){ // what they do near him, the last quarter of a mi
 function fgtPlan(f,h){ // a look, then a few ideas per step until it is time to act on the best
   const G=FGT, A=f.ai, M=A.mind, foe=fgtOther(f), T=G.time; let S=A.look;
   if(!S){ const el=T+M.see-A.t0, P=A.play, late=k=>P[k]===undefined?undefined:P[k]-el, carry=P&&{...P,tx:P.tx-el,jump:late('jump'),again:late('again'),hit:late('hit'),kick:late('kick'),low:late('low'),fall:late('fall')};
-    S=A.look={T,i:0,top:null,done:[],L:fgtIdeas(f,foe,M.ideas,carry),G:fgtGuess(A,foe,f), near:G.solid.filter(l=>[f,foe].some(q=>l.x1>q.x-15&&l.x0<q.x+15&&l.top>q.y-16&&l.top<q.y+11))};
-    for(const g of S.G){ g.a=fgtCopy(fgtGhost(),f); g.b=fgtCopy(fgtGhost(),foe); Object.assign(g.b.want,{jump:-9,hit:-9,kick:-9}); fgtDry(g.a,g.b,S.near,()=>fgtPlay(M,g.a,g.b,P,g.p,T-A.t0,0,M.see)); } }
+    S=A.look={T,i:0,top:null,done:[],L:fgtIdeas(f,foe,M.ideas,carry),G:fgtGuess(A,foe,f), near:G.solid.filter(l=>[f,foe].some(q=>l.x1>q.x-15&&l.x0<q.x+15&&l.top>q.y-16&&l.top<q.y+11))}; if(finHigh()) S.near=finFrozen(S.near);
+    for(const g of S.G){ g.a=fgtCopy(fgtGhost(),f); g.b=fgtCopy(fgtGhost(),foe); if(S.near.sky) for(const q of [g.a,g.b]) finThaw(q,S.near.sky); Object.assign(g.b.want,{jump:-9,hit:-9,kick:-9}); fgtDry(g.a,g.b,S.near,()=>fgtPlay(M,g.a,g.b,P,g.p,T-A.t0,0,M.see)); } }
   const [a,b]=FGT_GHOSTS, n=Math.ceil(S.L.length*h/M.see); for(let k=0;k<n&&S.i<S.L.length;k++){ const p=S.L[S.i++]; let v=0, low=1e9; for(const g of S.G){ fgtCopy(a,g.a); fgtCopy(b,g.b); const w=fgtDry(a,b,S.near,()=>{ G.time=S.T+M.see; return fgtPlay(M,a,b,p,g.p,0,M.see,M.ahead)+fgtWorth(M,a,b); }); v+=g.w*w; low=Math.min(low,w); if(S.top!==null&&w<S.top-30){ v=-1e6; break; } }
     v=(1-M.worst)*v+M.worst*low+(S.i===1&&A.play?0.6:0); if(v>-1e5) S.done.push({p,v}); if(S.top===null||v>S.top) S.top=v; }
   if(S.i>=S.L.length&&T-S.T>=M.see-1e-6){
@@ -7164,12 +7169,13 @@ function fgtPlan(f,h){ // a look, then a few ideas per step until it is time to 
     S.done.sort((p,q)=>q.v-p.v); const best=S.done.slice(0,8).find(q=>alone(q.p)); A.lost=!best||best.v<-110; A.play=(best||S.done[0]).p; A.t0=T; A.look=null; }
 }
 function fgtThink(f,h){
-  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, dx=foe.x-f.x, dy=foe.y-f.y, ax=Math.abs(dx), ay=Math.abs(dy), d=dx<0?-1:1, calm=G.idle>9||foe.st==='out'||foe.st==='arc'; I.down=false; if(G.over){ I.x=0; I.up=false; A.look=A.play=null; return; } A.lone=calm||ax+ay<7?0:A.lone+h;
-  if(f.st==='out'||f.st==='arc'||f.st==='pull'){ A.look=A.play=null; A.next=0; return; }
+  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, dx=foe.x-f.x, dy=foe.y-f.y, ax=Math.abs(dx), ay=Math.abs(dy), d=dx<0?-1:1, calm=G.idle>9||foe.st==='out'||foe.st==='arc'; I.down=false; if(G.over&&!FIN.up){ I.x=0; I.up=false; A.look=A.play=null; return; } A.lone=calm||ax+ay<7?0:A.lone+h;
+  if(f.st==='out'||f.st==='arc'||f.st==='pull'||f.st==='squish'){ A.look=A.play=null; A.next=0; return; }
   if(!calm) fgtWatch(A,foe,f,h);
-  const close=!calm&&(ax<9&&ay<3.4||ax<7&&ay<8&&(!foe.ln||!f.ln)); if(close) fgtPlan(f,h); else { A.look=A.play=null; A.lost=false; }
+  const high=!!FIN.up, close=!calm&&!(high&&(G.over||FIN.st!=='on'||foe.st==='squish'))&&(high?ax<11&&ay<11:ax<9&&ay<3.4||ax<7&&ay<8&&(!foe.ln||!f.ln)); if(close) fgtPlan(f,h); else { A.look=A.play=null; A.lost=false; }
   if(close&&!(A.lost&&!f.ln&&f.st==='free')){ A.air=!f.ln; A.next=T; A.plan=null; A.joy=false; // none of his ideas gets him back: then there is only one thing to think of, below
     if(f.st==='hurt'&&!f.ln){ const p=fgtNear(f.x,f.y); I.x=p?Math.sign(p.x-f.x):0; I.up=true; } else if(A.play) fgtDo(f,A.play,T-A.t0,h); else I.x=0; return; }
+  if(high){ finThink(f,h); return; }
   if(f.st==='hang'){ I.x=0; I.up=f.t>0.18; A.next=0; return; }
   if(f.st==='hurt'||f.st==='down'){ const p=f.ln?null:fgtNear(f.x,f.y); I.x=p?Math.sign(p.x-f.x):f.ln?d:0; I.up=false; A.next=0; return; } // leans back towards the letters all the way
   if(f.st==='atk'&&!f.ln&&T>=A.next){ A.next=T+0.05; const p=fgtNear(f.x,f.y), b=fgtBest(f,p?{x:p.x,y:p.ln.top}:foe,false); I.x=b?b.d:p?Math.sign(p.x-f.x):0; } // the visitor is gone in the middle of his blow: he still has to come down somewhere
@@ -7224,6 +7230,7 @@ function fgtPose(f){
     else { const q=budSm(0.03,0.13,t); B.turnT=d*0.6; o.lean=d*0.04; leg(true,1.35*(1-q)+0.04,-1.8*(1-q)); leg(false,1.25,-2.25); arm(true,1.2+1.2*q,0.3); arm(false,-1.2-1.2*q,-0.3); } }
   else if(f.st==='hurt'&&!f.tumble){ const e=budWin(0,0.05,f.stun*0.6,f.stun+0.1,t); if(ln){ guard(0); foot(true,1.4+1.2*e); foot(false,-2.6-0.8*e); } else { flying(-3,9); } B.turnT=d*0.6; o.px=-d*1.4*e; o.lean=-d*0.42*e; o.hd=-d*0.34*e; arm(true,0.8+0.5*e,0.6); arm(false,0.4+0.6*e,0.7); key='hurt'+f.stun+f.hurt; soft=0.03; }
   else if(f.st==='hurt'){ B.turnT=d*0.7; const s=T*19; o.lean=-d*0.15; o.hd=-d*0.25; arm(true,1.7+0.5*Math.sin(s),0.4); arm(false,-1.5+0.5*Math.sin(s+2),-0.3); leg(true,0.75+0.35*Math.sin(s+1),-0.5); leg(false,-0.15+0.35*Math.sin(s+3),-0.7); o.rot=f.rot; key='tumble'+f.hurt; soft=0.05; }
+  else if(f.st==='squish'){ B.turnT=0; arm(true,1.9,0.5); arm(false,-1.9,-0.5); leg(true,0.7,-0.2); leg(false,-0.7,0.2); set=[f.y,0,0]; soft=0.03; }
   else { const u=f.st==='up'?budSm(0,0.24,t):0, q=f.st==='up'?budWin(0,0.08,0.14,0.26,t):0; B.turnT=d*0.7; B.up=1-u; o.rot=d*Math.PI/2*(1-u); o.lean=-d*0.06*(1-u); leg(true,0.35+1.2*q,-0.7*(1-u)-1.2*q); leg(false,0.10+1.2*q,-0.25-1.4*q); arm(true,1.3-0.7*u,0.5+1.2*u); arm(false,-1.1+1.3*u,-0.4+2.4*u); set=[f.y,0,0]; soft=0.12; }
   if(!o.done) budPose(o); if(set) budSet(...set);
   if(key!==f.key){ const fresh=f.key===''; f.key=key; for(let i=0;i<22;i++) B.off[i]=fresh?0:B.J[i]-B.T[i]; f.offT=T; f.offS=soft; }
@@ -7232,10 +7239,11 @@ function fgtShow(f,now,dt){ // inside fgtBe
   const B=BUD, G=FGT; fgtPose(f); B.turn+=(B.turnT-B.turn)*Math.min(1,dt*20); const e=Math.max(0,1-(G.time-f.offT)/(f.offS*1.6)), k=e*e*(3-2*e), sh=G.stop>0&&f.flash>0?0.09*Math.sin(now*0.12):0;
   let cx=sh, cy=0; if(f.car){ const p=(f.car.t+=dt)/0.24, a=1-easeInOut(Math.min(1,p)); cx+=f.car.x*a; cy=f.car.y*a; if(p>=1) f.car=null; } // on a chess piece that moves
   B.J0.set(B.J); for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; if(k>0) budLimbs(B.J); if(cx||cy) for(let i=0;i<22;i+=2){ B.J[i]+=cx; B.J[i+1]+=cy; }
-  const blink=f.inv>0.02&&f.st!=='up'&&f.st!=='pull'&&Math.sin(now*0.03)<-0.2;
+  if(f.st==='squish'){ const q=1-0.9*budSm(0,0.06,f.t); for(let i=0;i<22;i+=2){ B.J[i]=f.x+(B.J[i]-f.x)*(1.9-0.9*q); B.J[i+1]=f.y+(B.J[i+1]-f.y)*q; } } // flat on the keys
+  const blink=f.inv>0.02&&f.st!=='squish'&&f.st!=='up'&&f.st!=='pull'&&Math.sin(now*0.03)<-0.2;
   const hit=Math.max(0,Math.min(1,f.flash/FGT_FLASH)); // whoever is hit goes red for a moment
   if(!f.body){ B.lit=0; B.o=blink?0.35:1; budDraw(now); if(hit>0) for(let n=0;n<B.its.length;n++) B.its[n].material.color.lerp(FGT_RED,(BUD_CELLS[n].bg?0.22:0.75)*hit); return; } // Thomas, as he always looks
-  budSkin(); const N=sideNav.F, O=B.O, D=N.dir, r=N.right, u=N.up, c=B.c, near=B.D-0.55, ink=inverted?FIG_INK:FIG_LIGHT, bg=scene.background, sc=0.3055*1.5, off=hit*hit;
+  budSkin(); const N=FIN.up||sideNav.F, O=B.O, D=N.dir, r=N.right, u=N.up, c=B.c, near=B.D-0.55, ink=inverted?FIG_INK:FIG_LIGHT, bg=scene.background, sc=0.3055*1.5, off=hit*hit;
   for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], a=B.A[n], j=FGT_LOOSE[n]; m.visible=q.bg?a>0.6&&!blink:a>0.05; if(!m.visible) continue; // one flat white, characters and tiles alike, so nobody's face or suit shows through; a shade less on the far side, so his arms can be told apart
     const z=near-B.Z[n]+(q.bg?0.015:0), w=B.U*z, x=(B.X[n]-f.dir*off*j[0])*w, y=(B.Y[n]+off*j[1])*w; m.position.set(O.x+D.x*z+r.x*x+u.x*y,O.y+D.y*z+r.y*x+u.y*y,O.z+D.z*z+r.z*x+u.z*y); m.scale.setScalar((q.bg?0.74:sc)*c*w); m.material.opacity=q.bg?1:blink?0.7*a:a;
     m.material.color.copy(bg).lerp(ink,0.86*(inverted?0.78+0.22*Math.min(1,B.W[n]):0.42+0.58*Math.min(1,B.W[n]))).lerp(FGT_RED,0.9*hit); }
@@ -7248,10 +7256,10 @@ function fgtShock(x,y,p){ if(FGT.dry) return; // the text around a blow is pushe
   const B=BUD; if(p<3||!B.F||B.F.state!=='hold'||B.F.moreSwap) return; for(const ln of B.prose){ const dy=Math.abs(ln.top-ln.h/2-y); if(dy>3.2) continue; B.springs.add(ln);
     for(const e of ln.items){ const q=e.x-x; e.speed=(e.speed||0)+(q<0?-1:1)*Math.min(26,p)*0.9*Math.exp(-Math.abs(q)/1.8-dy*0.7); } } }
 function fgtWord(w){ // sparks that come together as letters, stand for a moment and drop
-  const cell=0.95, rows=stGlyph('K').length, y=0; let W=0; for(const ch of w) W+=stGlyph(ch)[0].length+1; let at=-W*cell/2;
+  const rows=stGlyph('K').length, y=0; let W=0; for(const ch of w) W+=stGlyph(ch)[0].length+1; const cell=Math.min(0.95,BUD.vw*1.7/W); let at=-W*cell/2;
   for(const ch of w){ const g=stGlyph(ch); g.forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#') fgtSpark(budRnd(-22,22),y+budRnd(-14,14),0,0,1.25,cell*1.05,26,[at+(k+0.5)*cell,y+(rows/2-r)*cell]); }); at+=(g[0].length+1)*cell; } }
 function fgtFx(dt){
-  const G=FGT, B=BUD, N=sideNav.F; if(!G.fx.length||!N) return; const z=B.D-1.3, w=B.U*z, ink=inverted?FIG_INK:FIG_LIGHT;
+  const G=FGT, B=BUD, N=FIN.up||sideNav.F; if(!G.fx.length||!N) return; const z=B.D-1.3, w=B.U*z, ink=inverted?FIG_INK:FIG_LIGHT;
   G.fx=G.fx.filter(p=>{ p.t+=dt; if(p.t>=p.s){ releaseGlyph(p.m); return false; } let x=p.x, y=p.y, a=1-p.t/p.s;
     if(p.to){ const k=easeInOut(Math.min(1,p.t/0.28)), f=Math.max(0,p.t-0.85); x+=(p.to[0]-x)*k; y+=(p.to[1]-y)*k-f*f*p.g; a=Math.min(1,p.t/0.15)*(1-f/(p.s-0.85)); } else { p.vy-=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=1-Math.min(1,dt*2.5); }
     const m=p.m; m.position.copy(B.O).addScaledVector(N.dir,z).addScaledVector(N.right,x*w).addScaledVector(N.up,y*w); m.scale.setScalar(p.z*w*(p.to?1:0.6+0.6*a)); m.material.opacity=Math.max(0,Math.min(1,a*1.4)); m.material.color.copy(ink); m.visible=true; return true; });
@@ -7272,9 +7280,9 @@ function fgtSnd(kind,p=1){ if(FGT.dry) return;
 /* --- the line at the foot of the page: who is ahead, how battered each one is, and the keys --- */
 function fgtHud(on){
   const G=FGT; let H=G.hud; if(!H){ if(!on) return; const el=document.createElement('div'); el.id='fight-hud'; el.setAttribute('aria-hidden','true');
-    el.innerHTML='<div class="fh-row"><span class="fh-who">You <b></b></span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><span class="fh-hp"><span>'+'#'.repeat(20)+'</span><u>'+'#'.repeat(20)+'</u><i>'+'#'.repeat(20)+'</i></span>&ensp;Thomas</span></div><div class="fh-keys"></div>'; document.body.appendChild(el);
-    H=G.hud={el,hurt:[el.querySelector('b'),el.querySelector('.fh-hp')],hp:[...el.querySelectorAll('.fh-hp > :is(i,u)')],score:[...el.querySelectorAll('.fh-score i')],keys:el.querySelector('.fh-keys'),next:''}; }
-  H.el.classList.toggle('on',on); clearTimeout(H.timer); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; }); fgtHudHp();
+    el.innerHTML='<div class="fh-row"><span class="fh-who"><em></em>&ensp;You <b></b></span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><span class="fh-hp"><span>'+'#'.repeat(20)+'</span><u>'+'#'.repeat(20)+'</u><i>'+'#'.repeat(20)+'</i></span>&ensp;Thomas</span></div><div class="fh-keys"></div>'; document.body.appendChild(el);
+    H=G.hud={el,lives:el.querySelector('em'), hurt:[el.querySelector('b'),el.querySelector('.fh-hp')],hp:[...el.querySelectorAll('.fh-hp > :is(i,u)')],score:[...el.querySelectorAll('.fh-score i')],keys:el.querySelector('.fh-keys'),next:''}; }
+  H.el.classList.toggle('on',on); clearTimeout(H.timer); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; }); fgtHudHp(); fgtHudLives();
   const key=k=>'<kbd>'+k+'</kbd>', tips=[key('A')+key('D')+' run '+key('W')+' jump, twice '+key('S')+' down '+key('H')+' hit '+key('K')+' kick '+key('Esc')+' stop', key('H')+key('H')+key('H')+' combo '+key('D')+'+'+key('K')+' slide '+key('W')+'+'+key('K')+' flying kick '+key('S')+'+'+key('K')+' in the air: stomp'];
   H.next=''; H.n=-1; H.tip=()=>{ const n=H.n; H.keys.classList.toggle('on',n<4); if(n<4) H.keys.innerHTML=tips[n%2]; };
   const show=()=>{ H.n++; if(!H.next) H.tip(); if(H.n<4) H.timer=setTimeout(show,9000); }; show();
@@ -7283,16 +7291,17 @@ function fgtHudNext(s){ // where they are off to, in place of the keys for a mom
   const H=FGT.hud; if(!H||s===H.next) return; H.next=s; if(!s){ H.tip(); return; } H.keys.textContent=s; H.keys.classList.add('on');
 }
 function fgtHudHp(){ const H=FGT.hud, p=FGT.hp; if(!H) return; for(const e of H.hp) e.style.width=p.toFixed(1)+'%'; H.hurt[1].classList.toggle('low',p<=FGT_LAST); }
+function fgtHudLives(){ const H=FGT.hud, Z=FIN; if(H) H.lives.textContent=Z.up?'\u25cf'.repeat(Z.lives)+'\u25cb'.repeat(FIN_LIVES-Z.lives):''; }
 function fgtHudHit(f){ const e=FGT.hud.hurt[f.me?0:1]; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 function fgtHudScore(f){ const e=FGT.hud.score[f.me?0:1]; e.textContent=f.score; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 /* --- every frame --- */
 function fgtFrame(now,dt){
-  const B=BUD, G=FGT, two=[G.me,G.him]; B.dt=dt; G.solid=budSolids();
+  const B=BUD, G=FGT, two=[G.me,G.him]; B.dt=dt; if(!finHigh()) G.solid=budSolids(); // up there finTops has just set it
   if(G.lines!==B.lines) fgtPage((CASE_SWAP_MS+CASE_SWAP_STAGGER)/1000); // READ MORE has just moved the letters
   const row=l=>l&&l.row?G.solid.find(q=>q.row===l.row)||null:l; for(const f of two){ if(f.ln) f.ln=row(f.ln); if(f.hang) f.hang.ln=row(f.hang.ln); if(f.arc&&f.arc.ln.row) f.arc.ln=row(f.arc.ln)||B.title; } // the rows of the side lists move as they unfold
   if(G.rows!==G.solid.length){ G.rows=G.solid.length; G.routes.clear(); } G.think=6;
-  G.idle+=dt; if(G.idle>30||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){ fgtStop(); return; } // nobody at the keys, or they are writing: he leaves
-  if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
+  G.idle+=dt; if(G.idle>30||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){ G.idle=0; fgtStop(); if(!G.on) return; } // nobody at the keys, or they are writing: he leaves
+  if(FIN.up) G.stay=99; else if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
   const rate=G.slow>0?0.32:1; G.slow-=dt; G.acc=Math.min(0.1,G.acc+dt*rate); while(G.acc>=FGT_H){ G.acc-=FGT_H; fgtStep(FGT_H); }
   for(const f of two) fgtBe(f,()=>{ if(f.st==='out'){ for(const m of B.its) m.visible=false; } else fgtShow(f,now,dt*(G.stop>0?0.2:rate)); });
   B.x=G.him.x; B.y=G.him.y; budDips(); const s=G.me.st==='out'?'':G.me.hurt+'%'; if(G.hud.hurt[0].textContent!==s) G.hud.hurt[0].textContent=s; glyphsDirty=renderDirty=true;
@@ -7300,6 +7309,7 @@ function fgtFrame(now,dt){
 /* --- the keys. In a fight they belong to it; arrows, wheel and the lists still turn the page, and the fight goes along --- */
 function fgtKey(e){
   const G=FGT, k=e.code, t=e.target; if(e.ctrlKey||e.metaKey||e.altKey||t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable)) return;
+  if(FIN.up&&/^(Arrow|Page|Home|End|Enter|Tab)/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
   const move=k==='KeyW'||k==='KeyA'||k==='KeyS'||k==='KeyD'; if(!move&&!(G.on&&(k==='KeyH'||k==='KeyK'||k==='Space'||k==='Escape'))) return;
   if(!G.on&&(uiState!=='journey'||MOBILE_UI||REDUCED_MOTION)) return;
   if(G.on||fgtCan()){ e.preventDefault(); e.stopImmediatePropagation(); } if(e.repeat) return;
@@ -7308,6 +7318,216 @@ function fgtKey(e){
   if(!G.on){ G.want=performance.now(); return; } const W=G.me.want; if(k==='KeyW'||k==='Space') W.jump=G.time; else if(k==='KeyH') W.hit=G.time; else if(k==='KeyK') W.kick=G.time;
 }
 addEventListener('keydown',fgtKey,true); addEventListener('keyup',e=>{ FGT.down.delete(e.code); },true); addEventListener('blur',()=>FGT.down.clear());
+/* ===== THE LAST FIGHT ===========================================================
+   When Thomas's health is low the fight moves to the Piano page and his own piece begins (PIECE). The camera
+   goes in and up, away from the page, until there is only black, a keyboard and the notes that fall onto it.
+   Some of the notes are wide enough to stand on. They carry everybody down to the keys, and whoever gets there
+   is squashed. Red ones, the loudest of the music, fall faster and knock down whoever is under them.
+   FIN.tau is the time since the music began. The sound file corrects it, and everything that falls is a
+   function of it. The arena is a second plane in the sky, FIN_TILT above the page's: the fighters' own plane
+   (FIN.up) tilts together with the camera and lies in it once the camera is there. docs/final-fight.md */
+const FIN_TILT=1.27, FIN_HALF=16.5, FIN_V=4.2, FIN_ROW=0.72, FIN_FAST=2.6, FIN_RISE=2.5, FIN_BACK=1.9, FIN_LIVES=3; // how far up; half the height of the view, in page units; how fast notes fall; a row of steps, in seconds; the red ones, times as fast; the way up and back
+const FIN_HP_HIT=0.3, FIN_HP_OUT=5, FIN_HP_HOT=2, FIN_LO=28, FIN_HI=86, FIN_KEYS=4.4; // what he loses here; the keys of the piece, and how tall they are
+const FIN={on:false, st:'', t:0, p:0, tau:0, base:0, rate:1, v:FIN_V, y0:0, lives:FIN_LIVES, up:null, arena:null, plan:null, keep:null, K:[], live:[], hot:[], a:[], cur:0, vol:1, shake:0, mesh:null, made:0, play:false, press:new Map(), aspect:0};
+const finSm=figS, finHigh=()=>!!FIN.up&&FIN.st!=='back'; // finHigh: up there, the notes are the arena
+function finPrep(){ // a fight has begun: everything the end of it needs is fetched in good time
+  loadPiece().catch(()=>{}); const Z=FIN, a=getVideoEl(PIECE.src); if(Z.a.length||Z.busy||!a.paused||location.protocol==='file:') return; Z.busy=true;
+  fetch(PIECE.src).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{ Z.busy=false; if(!a.paused) return; // all of it, in memory: the music starts in the middle, and a plain local server cannot send a file from there
+    const u=URL.createObjectURL(new Blob([b],{type:'audio/mp4'})), t=a.currentTime; Z.a=[a,new Audio()]; for(const q of Z.a){ q.preload='auto'; q.src=u; q.load(); } if(t) a.currentTime=t; }).catch(()=>{ Z.busy=false; }); // the next blow tries again
+}
+const finReady=()=>!!PIECE.data&&FIN.a.length>0&&FIN.a[0].readyState>=1;
+function finPlan(){ // the last part of the piece, from Agitato on: every note, the steps to stand on and the red ones
+  const d=PIECE.data, a=d.sections.find(s=>s[0]==='Agitato')[1]-0.06, last=d.notes[d.notes.length-1][0]/1000, len=last+0.75-a;
+  const N=d.notes.filter(n=>n[0]/1000>=a).map(([ms,k,l,v,h])=>({t:ms/1000-a,k:Math.max(FIN_LO,Math.min(FIN_HI,k)),d:l/1000,v,h}));
+  const loud=Math.max(80,N.map(n=>n.v).sort((p,q)=>q-p)[Math.min(N.length-1,48)]), hot=[], steps=[];
+  for(const n of N) if(n.v>=loud&&n.t>7&&n.t<len-3&&(!hot.length||n.t-hot[hot.length-1].t>1.15)){ n.hot=true; hot.push(n); }
+  for(let r=0;r*FIN_ROW<len;r++) for(const h of [0,1]){ // a row holds a step for each hand. Every other row looks for one nearer the middle, or the two sides would be out of each other's reach
+    const row=N.filter(n=>n.h===h&&!n.hot&&n.t>=r*FIN_ROW&&n.t<(r+1)*FIN_ROW); if(!row.length) continue;
+    const of=n=>n.v+n.d*40-(r%2?4*Math.abs(n.k-57):0), m=row.reduce((p,q)=>of(q)>of(p)?q:p), g=row.filter(n=>Math.abs(n.t-m.t)<0.14&&Math.abs(n.k-m.k)<=9);
+    const lo=Math.min(...g.map(n=>n.k)), hi=Math.max(...g.map(n=>n.k)), near=steps[steps.length-1], t=Math.min(...g.map(n=>n.t));
+    if(near&&Math.abs(near.t-t)<0.5&&lo-near.hi<6&&near.lo-hi<6) continue; // two hands at the same place: one step is enough
+    steps.push({t,lo,hi,d:Math.max(...g.map(n=>n.d)),h}); }
+  return {a,len,N,hot,steps,beats:d.beats.filter(b=>b>=a).map(b=>b-a)};
+}
+function finLayout(){ // where every key is, for the width of the window
+  const Z=FIN; let w=0; for(let k=FIN_LO;k<=FIN_HI;k++) if(!rollBlack(k)) w++; const u=Math.min(2.3,2*Z.vw*0.985/w); let x=-w*u/2;
+  for(let k=FIN_LO;k<=FIN_HI;k++){ const dark=rollBlack(k); Z.K[k]={dark,x:dark?x:x+u/2,w:dark?u*0.6:u}; if(!dark) x+=u; }
+  Z.u=u; Z.y0=-Z.vt+FIN_KEYS; Z.aspect=camera.aspect; for(const l of Z.live) finStep(l);
+}
+function finStep(l){ const Z=FIN, a=Z.K[l.s.lo].x, b=Z.K[l.s.hi].x, m=(a+b)/2, w=Math.min(9.5,Math.max(5.2,b-a+Z.u)); l.x0=Math.max(-Z.vw+0.3,m-w/2); l.x1=Math.min(Z.vw-0.3,m+w/2); l.ox=l.x0; l.dx=l.x1-l.x0; l.segs=[[l.x0,l.x1]]; l.words=l.tops=null; }
+function finTops(){ // the steps where they are now; new ones above, and those that have reached the keys are gone
+  const Z=FIN, G=FGT, B=BUD, P=Z.plan, ahead=(B.vt+3-Z.y0)/FIN_V+FIN_RISE+0.4;
+  for(;;){ const n=P.steps.length, s=P.steps[Z.made%n], t=Math.floor(Z.made/n)*P.len+s.t; if(t-Z.tau>ahead) break; Z.made++; if(t<Z.tau) continue;
+    const l=budFlat(0,1,0,Math.max(0.85,Math.min(1.9,s.d*FIN_V)),'note'); l.s=s; l.t=t; l.top=Z.y0+l.h+(t-Z.tau)*FIN_V; l.hit=-9; finStep(l); Z.live.push(l); }
+  for(const l of Z.live){ const y=Z.y0+l.h+(l.t-Z.tau)*FIN_V; l.by=y-l.top; l.top=y; }
+  Z.live=Z.live.filter(l=>{ if(l.top>Z.y0+0.04) return true; for(const f of [G.me,G.him]){ if(!f) continue; if(f.ln===l){ f.ln=null; f.coy=0; f.y=Z.y0; } if(f.hang&&f.hang.ln===l) f.hang.ln=null; } return false; });
+  G.solid=Z.live.filter(l=>l.top<B.vt-1.4); if(G.on) for(const f of [G.me,G.him]) { const l=f.ln||f.hang&&f.hang.ln; if(l&&l.t!==undefined) f.y+=l.by; } // carried down
+}
+/* --- the music --- */
+function finSound(dt){
+  const Z=FIN, P=Z.plan, a=Z.a[Z.cur], b=Z.a[1-Z.cur], mute=document.getElementById('m-mute'), off=!!mute&&mute.getAttribute('aria-pressed')==='true';
+  Z.tau+=dt*Z.rate; if(Z.rate===1&&!a.paused&&!a.seeking){ const e=Z.base+a.currentTime-P.a-0.015-Z.tau; if(Math.abs(e)<1.5) Z.tau+=e*Math.min(1,dt*2.5); else a.currentTime=Z.tau-Z.base+P.a; } // without sound it simply goes on by itself
+  if(Z.rate===1){ const left=Z.base+P.len-Z.tau; if(left<2&&b.paused&&Math.abs(b.currentTime-P.a)>0.05&&!b.seeking) b.currentTime=P.a; // once more from Agitato, while the last chord dies away
+    if(left<=0){ Z.base+=P.len; Z.cur=1-Z.cur; b.volume=Z.vol; b.play().catch(()=>{}); } }
+  const on=Z.a[Z.cur], old=Z.a[1-Z.cur]; on.volume=Math.max(0,Math.min(1,Z.vol)); on.muted=old.muted=off; if(!old.paused){ const v=old.volume-dt/0.7; if(v>0) old.volume=v; else { old.pause(); old.volume=1; } }
+}
+function finQuiet(){ for(const a of FIN.a){ a.pause(); a.volume=1; a.muted=false; } }
+document.addEventListener('visibilitychange',()=>{ const Z=FIN; if(!Z.play||Z.st==='back') return; const a=Z.a[Z.cur]; if(document.hidden) a.pause(); else if(Z.rate===1) a.play().catch(()=>{}); });
+/* --- how it goes --- */
+function finCall(){ // his health is low. true: the last fight is on its way, no other page any more
+  const Z=FIN, G=FGT, F=BUD.F; if(G.hp>FGT_LAST||!finReady()||autoTour||G.idle>6) return false;
+  if(morph||F.state!=='hold'||F.moreDetail||F.moreSwap||[G.me,G.him].some(f=>f.st==='out'||f.st==='arc')) return true;
+  const k=STOPS.findIndex(s=>s.gallery&&s.gallery.some(g=>g.vids&&g.vids.some(v=>v.roll))), i=STOPS[k].scrollOrder.findIndex(n=>STOPS[k].gallery[n].vids);
+  Object.assign(Z,{on:true,st:'page',t:0,p:0,play:false,tau:0,base:0,made:0,cur:0,vol:1,rate:1,v:FIN_V,shake:0,lives:FIN_LIVES,live:[],plan:Z.plan||finPlan()}); Z.press.clear(); Z.hot=Z.plan.hot.map(n=>({n,t:n.t,on:new Set()})); G.next=null; fgtHudNext('The last fight');
+  if(k!==dockIdx||stopFacets.scrollIndex!==i) setTimeout(()=>{ if(Z.on&&Z.st==='page') openEntry(k,i); },0);
+  return true;
+}
+function finTick(now){ // every frame, before the camera is set
+  const Z=FIN, G=FGT, B=BUD, F=B.F, dt=Math.min(0.12,Math.max(0,now-(Z.now||now))/1000); Z.now=now; if(!Z.on) return; Z.t+=dt; if(!Z.up&&!G.on&&Z.st!=='back'){ finKill(); return; }
+  if(Z.play) finSound(dt);
+  if(Z.st==='page'){
+    const i=F&&F.vids?F.vids.findIndex(v=>v.roll):-1; if(i<0||morph||F.state!=='hold'){ if(Z.t>8) finKill(); return; }
+    if(!Z.play){ if(F.vOn) stopFacetVideo(F); if(F.vIdx!==i) facetGoVideo(F,i); Z.a[0].currentTime=Z.plan.a; facetPlayVideo(F); Z.play=true; Z.t=0; } // the still turns into the notes, and the music starts
+    else if(Z.t>1.8&&[G.me,G.him].every(f=>f.st!=='out'&&f.st!=='arc'&&f.st!=='pull')||Z.t>6) finRise();
+    return;
+  }
+  if(Z.aspect!==camera.aspect&&Z.st!=='back'){ Z.vw=B.vw=Z.vt*camera.aspect; Z.keep.vw=Z.keep.vt*camera.aspect; finLayout(); }
+  if(Z.st==='rise'){ Z.p=easeInOut(Math.min(1,Z.t/FIN_RISE)); if(!Z.said&&Z.t>FIN_RISE*0.62){ Z.said=true; fgtWord('LAST FIGHT'); fgtSnd('ko'); } if(Z.t>=FIN_RISE){ Z.st='on'; Z.t=0; Z.p=1; fgtHudNext('Keep climbing. Stay clear of the red notes'); } }
+  else if(Z.st==='on'){ if(Z.t>7) fgtHudNext(' '); if(G.over){ Z.st='end'; Z.t=0; } }
+  else if(Z.st==='end'){ if(Z.word>0&&(Z.word-=dt)<=0) fgtWord('THOMAS WINS'); Z.rate=1-finSm(0,1.3,Z.t); Z.vol=1-finSm(0.2,2.6,Z.t); if(Z.t>(G.over&&G.over.win?3.4:3.0)) finReturn(FIN_BACK); } // the music dies away, and the notes hang where they are
+  else if(Z.st==='back'){ Z.p=Z.from*(1-easeInOut(Math.min(1,Z.t/Z.T))); if(Z.t>=Z.T){ const O=G.on&&G.over; finKill(); if(O){ G.over=O; G.want=-1e9; G.down.clear(); fgtStop(); B.applaud=O.win; } renderDirty=true; return; } }
+  Z.v=FIN_V*Z.rate; Z.shake*=Math.exp(-dt*7); finTilt(Z.up,FIN_TILT*Z.p); if(Z.st!=='back') finTops(); if(Z.st==='on'||Z.st==='end') finHot(); finDraw(); renderDirty=true;
+}
+function finTilt(N,a){ const S=sideNav.F, c=Math.cos(a), s=Math.sin(a); N.right.copy(S.right); N.dir.copy(S.dir).multiplyScalar(c).addScaledVector(S.up,s); N.up.copy(S.up).multiplyScalar(c).addScaledVector(S.dir,-s); return N; }
+const finAxes=()=>({dir:new THREE.Vector3(),right:new THREE.Vector3(),up:new THREE.Vector3()});
+function finRise(){ // off they go. Both leap, and come down on the notes when the camera has arrived
+  const Z=FIN, G=FGT, B=BUD; Z.st='rise'; Z.t=0; Z.p=0; Z.said=false; Z.keep={vt:B.vt,vw:B.vw}; Z.zoom=Math.max(1,B.vt/FIN_HALF); Z.vt=B.vt/=Z.zoom; Z.vw=B.vw/=Z.zoom;
+  dockZoomT=1; resetDockLook(); document.documentElement.classList.add('last-fight'); fgtHudNext(' '); Z.up=finTilt(finAxes(),0); fgtHudLives(); Z.arena=finTilt(finAxes(),FIN_TILT); finLayout(); finTops(); finMesh();
+  G.me.hurt=Math.min(G.me.hurt,40); G.him.hurt=Math.min(G.him.hurt,60); let not=null;
+  for(const f of [G.me,G.him]){ const at=l=>l.top-FIN_RISE*FIN_V, of=l=>Math.abs(at(l)-3)*1.5+Math.abs(budMid(l))*0.25+(l===not?99:0)+(not&&Math.abs(budMid(l)-budMid(not))<6?20:0), l=Z.live.reduce((p,q)=>of(q)<of(p)?q:p);
+    not=l; if(f.st==='out'){ f.t=0; f.wait=FIN_RISE; } else { fgtArc(f,l,budMid(l),FIN_RISE); f.inv=FIN_RISE+0.8; } }
+}
+function finReturn(T){ // down to the page again
+  const Z=FIN, G=FGT, B=BUD; if(Z.st==='back') return; Z.st='back'; Z.t=0; Z.T=T*Math.max(0.35,Z.p); Z.from=Z.p; Z.rate=0; finQuiet(); Object.assign(B,Z.keep); if(B.F) stopFacetVideo(B.F); Z.a[0].currentTime=0; document.documentElement.classList.remove('last-fight');
+  if(!G.on) return; G.solid=budSolids(); const t=B.title; let x=budMid(t)-3; for(const f of [G.me,G.him]){ if(f.st==='out'||f.st==='squish'){ f.st='out'; f.t=0; f.wait=99; continue; } fgtArc(f,t,budIn(t,x,0.8),Z.T*0.9); x+=6; }
+}
+function finKill(){ // everything is put away
+  const Z=FIN, G=FGT; if(!Z.on) return; if(Z.st!=='back'){ if(Z.play){ finQuiet(); if(BUD.F&&BUD.F.vids) stopFacetVideo(BUD.F); } if(Z.keep) Object.assign(BUD,Z.keep); }
+  document.documentElement.classList.remove('last-fight'); if(Z.mesh){ scene.remove(Z.mesh); Z.mesh.geometry.dispose(); Z.mesh.material.uniforms.uText.value.dispose(); Z.mesh.material.dispose(); }
+  Object.assign(Z,{on:false,st:'',up:null,arena:null,mesh:null,keep:null,play:false,p:0}); Z.live=[]; Z.hot=[]; fgtHudLives(); renderDirty=true;
+  if(G.on){ G.solid=budSolids(); for(const f of [G.me,G.him]){ if(f.ln&&f.ln.t!==undefined) f.ln=null; if(f.hang&&f.hang.ln&&f.hang.ln.t!==undefined) f.hang.ln=null; if(f.st==='squish') fgtSay(f,'free'); } fgtHudNext(''); }
+}
+function finEdge(f){ // up there: walls at the sides, and the keys
+  const Z=FIN, w=Z.vw-0.6; if(/^(out|arc|squish)$/.test(f.st)) return; if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0){ if(f.st==='hurt'&&Math.abs(f.vx)>9){ Z.shake=Math.max(Z.shake,0.25); fgtSpray(f.x,fgtMid(f),-Math.sign(f.x),12); fgtSnd('land',1.6); f.vx*=-0.55; } else f.vx=0; } }
+  if(f.y<=Z.y0+0.02) finSquash(f);
+}
+/* --- squashed, and the red notes --- */
+function finFell(f){ // one life less, or some health
+  const Z=FIN, G=FGT; if(G.over) return; if(f.me){ Z.lives--; fgtHudLives(); if(Z.lives<=0){ G.over={t:0,win:false}; Z.word=0.5; } } else fgtHp(FIN_HP_OUT);
+}
+function finSquash(f){
+  const Z=FIN; f.y=Z.y0; f.vx=f.vy=f.rot=0; f.ln=f.atk=f.hang=f.clip=f.drop=null; f.tumble=false; f.flash=FGT_FLASH; f.inv=9; Z.shake=0.55; FGT.stop=0.05; fgtOther(f).score++; fgtHudScore(fgtOther(f)); fgtSay(f,'squish'); fgtSnd('hit',1.8); fgtSnd('ko');
+  for(let k=FIN_LO;k<=FIN_HI;k++) if(Math.abs(Z.K[k].x-f.x)<1.7) Z.press.set(k,Z.tau); fgtDust(f.x,Z.y0,12); finFell(f); fgtHudHit(f);
+}
+function finBurst(f){ for(let i=0;i<40;i++) fgtSpark(f.x+budRnd(-1.4,1.4),FIN.y0+0.3,budRnd(-13,13),budRnd(9,32),budRnd(0.5,1.0),budRnd(0.2,0.42),34); f.st='out'; f.t=0; f.wait=f.me?0.8:1.3; f.inv=0; }
+const finHotY=h=>FIN.y0+(h.t-FIN.tau)*FIN_V*FIN_FAST; // its lower edge
+function finHot(){
+  const Z=FIN, G=FGT, P=Z.plan; for(const h of Z.hot){ const y=finHotY(h), x=Z.K[h.n.k].x;
+    if(y<=Z.y0){ if(!h.done){ h.done=true; Z.press.set(h.n.k,Z.tau); Z.shake=Math.max(Z.shake,0.2); for(let i=0;i<9;i++) fgtSpark(x+budRnd(-0.5,0.5),Z.y0+0.2,budRnd(-8,8),budRnd(4,17),budRnd(0.25,0.5),0.22,30); } if(Z.tau>h.t+1){ h.t+=P.len; h.done=false; h.on.clear(); } continue; }
+    if(Z.rate<1) continue; for(const f of [G.me,G.him]) if(!h.on.has(f)&&finBurns(f,h,x,y)){ h.on.add(f); finBurn(f,x); } }
+}
+const finBurns=(f,h,x,y)=>!(f.inv>0||/^(out|arc|squish|pull)$/.test(f.st)||Math.abs(f.x-x)>1.35||y>f.y+4.1||y+2.2<f.y+0.4); // y: its lower edge
+function finBurn(f,x){ // knocked down, through the step he stood on
+  const G=FGT; f.hurt=Math.min(250,f.hurt+8); f.drop=f.ln; f.ln=f.atk=f.hang=f.clip=null; f.vy=-15; f.vx=(f.x<x?-1:1)*6; f.tumble=true; f.stun=0.42; f.spin=(f.x<x?1:-1)*7; f.flash=FGT_FLASH; f.bounced=true; f.jumps=1; f.noHang=0.3; f.ai.look=f.ai.play=null; fgtSay(f,'hurt'); if(G.dry) return;
+  G.stop=0.06; FIN.shake=0.4; fgtSpray(f.x,f.y+3.6,f.x<x?-1:1,16); fgtSnd('hit',1.5); fgtHudHit(f); if(!f.me) fgtHp(FIN_HP_HOT);
+}
+function finSpawn(f){ // from above, onto the step that lasts longest without being right next to the other one
+  const G=FGT, B=BUD, foe=fgtOther(f), of=l=>l.top-(l.top>B.vt-6?40:0)-Math.abs(budMid(l))*0.15-(foe.st!=='out'&&Math.abs(budMid(l)-foe.x)<6?8:0), l=G.solid.length?G.solid.reduce((p,q)=>of(q)>of(p)?q:p):null, x=l?budMid(l):0;
+  Object.assign(f,{x,y:B.vt+3,vx:0,vy:-6,ln:null,hurt:f.me?0:Math.round(f.hurt*0.6),jumps:1,inv:2.2,rot:0,atk:null,hang:null,drop:null,arc:null,clip:null,tumble:false,flip:9,key:'',dir:foe.x<x?-1:1}); fgtSay(f,'free'); fgtSnd('spawn');
+}
+/* --- his head up here: the same one (fgtPlan), with ghosts that know about the notes. In what he imagines the notes stand
+   still, the keys come up instead, and whoever is in the air falls that much slower --- */
+const FIN_MIND={left:3.0, low:7, high:0.35, theirs:2.5}; // how many seconds a step should still last; what a second less costs him; what being higher up is worth; and the visitor having little time left
+const finKeys=()=>{ const K=FGT.solid.sky; return K?K.y0+K.v*(FGT.time-K.T):FIN.y0; }, finLeft=y=>(y-finKeys())/Math.max(0.5,FIN.v); // how high the keys are; how many seconds until something at this height is squashed
+function finFrozen(near){ // the notes as they are at this moment, for the ghosts
+  const Z=FIN, of=new Map(), L=near.map(l=>{ const q={...l}; of.set(l,q); return q; }); L.sky={T:FGT.time,v:Z.v,y0:Z.y0,of,hot:Z.rate<1?[]:Z.hot.map(h=>({h,x:Z.K[h.n.k].x,y:finHotY(h)})).filter(q=>q.y>Z.y0&&q.y<BUD.vt+14)}; return L;
+}
+function finThaw(g,K){ const q=l=>l&&K.of.get(l)||null; g.ln=q(g.ln); g.drop=q(g.drop); if(g.hang) g.hang.ln=q(g.hang.ln); }
+function finGhost(f,h){ // finTops, finEdge and finHot for somebody he only imagines
+  const K=FGT.solid.sky, e=FGT.time-K.T, w=FIN.vw-0.6, keys=K.y0+K.v*e; if(f.st==='out'||f.st==='arc') return; if(!f.ln&&f.st!=='hang'&&f.st!=='pull') f.y+=K.v*h;
+  if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0) f.vx=f.st==='hurt'&&Math.abs(f.vx)>9?f.vx*-0.55:0; }
+  if(f.st==='squish'||f.y<=keys+0.02||f.ln&&f.ln.top<=keys+0.04){ f.st='out'; f.t=0; f.wait=99; f.ln=f.hang=null; return; }
+  for(const q of K.hot) if(f.burnt!==q.h&&finBurns(f,q.h,q.x,q.y-K.v*(FIN_FAST-1)*e)){ f.burnt=q.h; finBurn(f,q.x); }
+}
+function finWays(f,to){ // where he can jump to from here, the best first. to: whom he would like to be near
+  const B=BUD, ln=f.ln, out=[], add=(r,q)=>{ if(!r||r.ln===ln) return; const left=finLeft(r.y)-r.t-q.walk; if(left<0.25) return; out.push({...q,r,c:(to?Math.abs(r.x-to.x)*0.5+Math.abs(r.y-to.y)*0.6:0)+Math.max(0,3.4-left)*8+(r.y>B.vt-5?7:0)+(r.edge?3:0)+(q.again?0.5:0)+q.walk*4}); };
+  if(ln){ const n=ln.x1-ln.x0>3?5:3; for(let i=-1;i<n;i++){ const x=i<0?f.x:ln.x0+0.4+(ln.x1-ln.x0-0.8)*i/(n-1), walk=Math.abs(x-f.x)/FGT_RUN; for(const again of [false,true]) for(const w of FGT_WAYS) add(fgtSim(x,ln.top,fgtLeap(walk>0.05?0:f.vx,w),FGT_JUMP,w,again),{w,again,walk,x}); } }
+  else for(const again of f.jumps>0?[false,true]:[false]) for(const w of FGT_WAYS) add(fgtSim(f.x,f.y,f.vx,f.vy,w,again,f.drop),{w,again,walk:0,x:f.x});
+  return out.sort((a,b)=>a.c-b.c); }
+const finIdea=(f,q)=>{ const t=q.walk>0.05?q.walk+0.04:0, up=f.ln?FGT_JUMP:Math.max(0,f.vy); return {x:t?Math.sign(q.x-f.x):q.w,tx:t||9,x2:q.w,...(f.ln?{jump:t}:{}),...(q.again?{again:t+up/FGT_G+0.02}:{})}; };
+function finWorth(a,b){ // at the end of an idea: time left on the step he stands on, height, and how pressed the visitor is
+  const M=FIN_MIND, l=finLeft(a.y), k=finLeft(b.y); return -M.low*Math.max(0,M.left-l)+M.theirs*Math.max(0,M.left-k)+M.high*Math.max(-8,Math.min(8,a.y-b.y))-(a.y>BUD.vt-5?6:0); }
+function finThink(f,h){ // nobody near, or nothing he thought of gets him home: then it is only about the next step
+  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, d=foe.x<f.x?-1:1, calm=G.idle>9||/^(out|arc|squish)$/.test(foe.st), to=calm?{x:0,y:3}:foe;
+  if(G.over&&(G.over.win||f.ln)){ I.x=0; I.up=false; if(!G.over.win&&!G.over.quit&&f.st==='free'&&!A.joy){ A.joy=true; f.clip=BUD_CLIPS.small('cheer'); fgtSay(f,'clip'); } return; }
+  if(f.st==='hang'){ I.x=0; I.up=f.t>0.18; A.next=0; return; }
+  if(f.st==='hurt'||f.st==='down'){ const p=f.ln?null:fgtNear(f.x,f.y+1); I.x=p?Math.sign(p.x-f.x):0; I.up=false; A.next=0; return; }
+  if(f.st!=='free'&&!(f.st==='atk'&&!f.ln)) return; // the visitor may be gone in the middle of his blow: he still has to come down somewhere
+  if(!f.ln&&f.coy<=0){ I.up=A.air=true; if(T<A.next) return; A.next=T+0.05; const b=finWays(f,to)[0];
+    if(b){ I.x=b.w; if(b.again&&f.vy<=0) W.jump=T; } else { const p=fgtNear(f.x,f.y); if(p) I.x=Math.sign(p.x-f.x); if(f.jumps>0&&f.vy<-3) W.jump=T; } return; }
+  if(A.air){ A.air=false; A.next=T; } if(T<A.next) return; A.next=T+0.05; I.up=false; const ln=f.ln; if(!ln) return;
+  const left=finLeft(ln.top), red=FIN.hot.find(q=>{ const y=finHotY(q); return y>f.y+4&&y-f.y-4<FIN_V*(FIN_FAST-1)*0.75&&Math.abs(FIN.K[q.n.k].x-f.x)<1.8; }); // a red one, coming down on him
+  if(red){ const x=FIN.K[red.n.k].x; let s=x<f.x?1:-1; if(!budOver(ln,f.x+s*1.8,0.2)) s=-s; if(budOver(ln,f.x+s*1.8,0.2)){ I.x=s; A.next=T+0.03; return; } }
+  const b=finWays(f,to)[0], stay=Math.abs(f.x-to.x)*0.5+Math.abs(f.y-to.y)*0.6+Math.max(0,3.4-left+0.3)*8;
+  if(!b){ I.x=Math.abs(f.x)>1&&budOver(ln,f.x-Math.sign(f.x),0.1)?-Math.sign(f.x)*0.6:0; if(left<0.7){ W.jump=T; I.up=true; } return; }
+  if(b.c<stay-2.5||left<1.9||red){ const e=b.x-f.x; if(Math.abs(e)>0.35){ I.x=Math.sign(e)*Math.min(1,0.25+Math.abs(e)*0.5); A.next=T+0.03; return; } I.x=b.w; I.up=true; W.jump=T; return; } // counted from the jump, which takes about one of these seconds
+  I.x=0; f.dir=d;
+}
+/* --- the camera: from the page into the sky, a little below the notes and looking up at them --- */
+const _finV=new THREE.Vector3(), _finC=new THREE.Vector3(), _finZ=new THREE.Vector3(), _finX=new THREE.Vector3(), _finM=new THREE.Matrix4(), _finQ=new THREE.Quaternion();
+function finCamera(now){
+  const Z=FIN, N=Z.up, p=Z.p, w=finSm(0,0.3,p), s=now*0.001, k=Z.shake; if(!N) return;
+  _finC.copy(BUD.O).addScaledVector(N.dir,BUD.D).addScaledVector(N.up,-0.25*p);
+  _finV.copy(BUD.O).addScaledVector(N.up,(-3.0+0.25*Math.sin(s*0.5))*p+k*Math.sin(s*61)).addScaledVector(N.right,0.55*Math.sin(s*0.37)*p+k*Math.sin(s*73+1)).addScaledVector(N.dir,0.6*Math.sin(Math.PI*p));
+  _finZ.copy(_finV).sub(_finC).normalize(); _finX.copy(N.right).addScaledVector(N.up,0.012*Math.sin(s*0.31)*p+k*0.02*Math.sin(s*47)); const y=_finQY.crossVectors(_finZ,_finX).normalize(); _finX.crossVectors(y,_finZ);
+  _finQ.setFromRotationMatrix(_finM.makeBasis(_finX,y,_finZ)); camera.position.lerp(_finV,w); camera.quaternion.slerp(_finQ,w);
+}
+const _finQY=new THREE.Vector3();
+function finZoom(){ // how much closer; a hair more on every beat
+  const Z=FIN; let e=1; if(Z.p===1&&Z.rate===1){ const t=Z.tau%Z.plan.len; let b=-9; for(const q of Z.plan.beats){ if(q>t) break; b=q; } e=1+0.010*Math.exp(-(t-b)*7); } return (1+(Z.zoom-1)*Z.p)*e; }
+/* --- the picture: one mesh of rounded rectangles, everything in page units. kind 0 plain, 1 a step made of characters, 2 a beam --- */
+const FIN_MAX=700, FIN_COL={left:[new THREE.Color('#80dad2'),new THREE.Color('#42b5b4')],right:[new THREE.Color('#ffb678'),new THREE.Color('#ed8e52')],hot:new THREE.Color('#ff3a1e'),white:new THREE.Color('#e9e4da'),black:new THREE.Color('#0b0d10'),line:new THREE.Color('#dac5a6')};
+function finMesh(){
+  const Z=FIN, B=BUD, q=document.createElement('canvas'), x=q.getContext('2d'); q.width=q.height=512; x.fillStyle='#000'; x.fillRect(0,0,512,512); x.fillStyle='#fff'; x.font='700 66px "JetBrains Mono",Consolas,monospace'; x.textAlign='center'; x.textBaseline='middle';
+  for(let i=0;i<64;i++) x.fillText('##%#@#*#'[(i*5+(i>>3)*3)%8],(i%8+0.5)*64,((i>>3)+0.5)*64+4); const tex=new THREE.CanvasTexture(q); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.anisotropy=4;
+  const base=new THREE.PlaneGeometry(1,1), g=new THREE.InstancedBufferGeometry(); g.index=base.index; g.setAttribute('position',base.attributes.position); for(const n of ['iRect','iCol','iPar']) g.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(FIN_MAX*4),4).setUsage(THREE.DynamicDrawUsage));
+  const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uText:{value:tex},uFade:{value:1}},
+    vertexShader:`attribute vec4 iRect, iCol, iPar; varying vec2 vP, vHalf; varying vec4 vCol, vPar;
+void main(){ vHalf=iRect.zw*0.5; vCol=iCol; vPar=iPar; vP=position.xy*2.0*(vHalf+(iPar.z>0.0?2.4:0.1)); gl_Position=projectionMatrix*modelViewMatrix*vec4(iRect.xy+vP,0.0,1.0); }`,
+    fragmentShader:`uniform sampler2D uText; uniform float uFade; varying vec2 vP, vHalf; varying vec4 vCol, vPar;
+void main(){ float r=min(vPar.y,min(vHalf.x,vHalf.y)); vec2 q=abs(vP)-vHalf+r; float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-r, aa=max(fwidth(d),0.0001), on=1.0-smoothstep(-aa,aa,d), a=vCol.a*on; vec3 c=vCol.rgb;
+if(vPar.x>1.5){ a=vCol.a*max(0.0,1.0-abs(vP.x)/vHalf.x); }
+else if(vPar.x>0.5){ float g=texture2D(uText,(vP+vHalf)/4.4+vPar.w).r, lip=smoothstep(-0.36,-0.24,vP.y-vHalf.y); c*=mix(0.26+0.80*g,1.25,lip); }
+if(vPar.z>0.0){ c=mix(vCol.rgb,c,on); a=max(a,vCol.a*vPar.z*0.5*exp(-max(d,0.0)*1.9)*(1.0-smoothstep(1.4,2.4,d))); }
+gl_FragColor=vec4(c,a*uFade); }`});
+  const o=Z.mesh=new THREE.Mesh(g,m), A=Z.arena, D=B.D+0.25, s=B.U*D; o.frustumCulled=false; o.renderOrder=-3; o.matrixAutoUpdate=false; o.matrix.makeBasis(A.right.clone().multiplyScalar(s),A.up.clone().multiplyScalar(s),A.dir.clone().multiplyScalar(-1)).setPosition(_finV.copy(B.O).addScaledVector(A.dir,D)); o.matrixWorldNeedsUpdate=true; scene.add(o);
+}
+let finN=0; const _finW=new THREE.Color();
+function finBox(x,y,w,h,c,a,kind=0,r=0.2,glow=0,seed=0,up=1){ if(finN>=FIN_MAX||a<=0.003) return; const g=FIN.mesh.geometry.attributes, i=finN++*4, R=g.iRect.array, C=g.iCol.array, P=g.iPar.array; R[i]=x; R[i+1]=y; R[i+2]=w; R[i+3]=h; C[i]=c.r*up; C[i+1]=c.g*up; C[i+2]=c.b*up; C[i+3]=a; P[i]=kind; P[i+1]=r; P[i+2]=glow; P[i+3]=seed; }
+function finDraw(){
+  const Z=FIN, P=Z.plan, K=Z.K, y0=Z.y0, top=Z.vt+2.5, C=FIN_COL, span=(top-y0)/FIN_V, lit=new Map(); if(!Z.mesh) return; finN=0;
+  for(const h of Z.hot){ const s=h.t-Z.tau, x=K[h.n.k].x, y=finHotY(h), warn=finSm(-0.9,-0.2,(top-y)/(FIN_V*FIN_FAST)); if(s<0||warn<=0) continue; finBox(x,(top+y0)/2,2.7,top-y0,C.hot,0.12*warn,2); } // where a red one is about to come down
+  const n0=Math.floor(Z.tau/P.len); for(let n=Math.max(0,n0-1);n<=n0+1;n++) for(const q of P.N){ const s=n*P.len+q.t-Z.tau; if(s>span) break; if(s+q.d<0) continue; const k=K[q.k], c=(q.h?C.right:C.left)[k.dark?1:0]; if(s<=0){ lit.set(q.k,c); }
+      if(q.hot) continue; const a=Math.max(y0,y0+s*FIN_V), b=y0+(s+Math.max(q.d,0.11))*FIN_V-0.08; if(b>a) finBox(k.x,(a+b)/2,k.dark?k.w:k.w*0.62,b-a,c,0.09,0,0.16); } // the whole piece, faintly and true to scale
+  for(const l of Z.live){ const a=Math.max(y0,l.top-l.h); if(a>top||l.top-a<0.05) continue; const c=(l.s.h?C.right:C.left)[0], u=Z.tau-l.hit, f=u<0.35?1-u/0.35:0, low=l.top-y0<4?0.65+0.35*Math.sin(Z.tau*16):1; finBox(budMid(l),(a+l.top)/2,l.x1-l.x0,l.top-a,c,1,1,0.28,0.32+0.5*f,(l.t*7.13)%1,(1+0.7*f)*low); }
+  for(const h of Z.hot){ const y=finHotY(h); if(h.t<=Z.tau||y>top) continue; const x=K[h.n.k].x; finBox(x,y+3.6,1.1,5.0,C.hot,0.30,2); finBox(x,y+1.1,1.7,2.2,C.hot,1,0,0.4,1,0,1.5); }
+  for(const [k,t] of Z.press) if(Z.tau-t>0.35||Z.tau<t) Z.press.delete(k); else lit.set(k,C.hot);
+  finBox(0,y0-FIN_KEYS/2-1.2,4*Z.vw+6,FIN_KEYS+2.4,C.black,1,0,0); // nothing falls behind the keys
+  for(const dark of [false,true]) for(let k=FIN_LO;k<=FIN_HI;k++){ const q=K[k], c=lit.get(k), h=dark?FIN_KEYS*0.60:FIN_KEYS+1.6; if(q.dark!==dark) continue; if(c) finBox(q.x,y0-h/2,q.w-0.08,h,c,1,0,0.14,dark?0.5:0.9,0,1.15); else finBox(q.x,y0-h/2,q.w-0.08,h,dark?C.black:C.white,1,0,0.14,0,0,dark?1:0.80); }
+  finBox(0,y0,4*Z.vw+6,0.14,C.line,1,0,0.02); const g=Z.mesh.geometry; for(const n of ['iRect','iCol','iPar']) g.attributes[n].needsUpdate=true; g.instanceCount=finN; Z.mesh.material.uniforms.uFade.value=finSm(0,0.12,Z.p);
+}
+// Up there the page is out of reach: no dragging, no zooming, no buttons that cannot be seen.
+for(const n of ['pointerdown','wheel']) addEventListener(n,e=>{ if(FIN.up&&e.target===renderer.domElement) e.stopImmediatePropagation(); },{capture:true,passive:true});
 /* ---- the columns as lists. A row with entries behind it unfolds when it is clicked and stays
    where it is: nothing on the page moves until an entry is chosen. One row is open at a time, across
    both columns. Turning a page folds everything except the row of the page that opened. */
@@ -8953,7 +9173,7 @@ function rollDraw(x,W,H,t){ // the keyboard and the next few seconds above it, t
 function bindRoll(F){ // the plane shows a canvas in place of a film
   const c=document.createElement('canvas'); c.width=MOBILE_UI?854:1280; c.height=MOBILE_UI?480:720; F.vRoll={x:c.getContext('2d'),t:-1};
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.generateMipmaps=false; tex.minFilter=THREE.LinearFilter; return tex; }
-function rollShow(F){ const R=F.vRoll, t=F.vEl.currentTime; if(!R||!PIECE.data||t===R.t) return; R.t=t; rollDraw(R.x,R.x.canvas.width,R.x.canvas.height,t); F.vPlane.material.map.needsUpdate=true; }
+function rollShow(F){ const R=F.vRoll, t=F.vEl.currentTime; if(!R||!PIECE.data||t===R.t||FIN.p>0.3) return; R.t=t; rollDraw(R.x,R.x.canvas.width,R.x.canvas.height,t); F.vPlane.material.map.needsUpdate=true; }
 function bindVideoTex(F){ // (re)point the plane at the current recording
   const src=F.vids[F.vIdx].src, vEl=getVideoEl(src); F.vRoll=null;
   const tex=F.vids[F.vIdx].roll?bindRoll(F):new THREE.VideoTexture(vEl); tex.colorSpace=THREE.SRGBColorSpace;
@@ -10073,6 +10293,7 @@ function frame(){
   const dt=Math.min(0.05,clock.getDelta()), now=performance.now();
   updateIntroReveal(now);
 
+  if(FIN.on) finTick(now); else FIN.now=now;
   // Update once before aiming so pitch and FOV follow the same smoothed wheel/pinch zoom.
   const zoomFrame=welcome.F&&welcome.F.zoomFrame;
   if(zoomFrame) dockZoomT=Math.min(dockZoomT,zoomFrame.max);
@@ -10167,6 +10388,7 @@ function frame(){
       _fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
       camera.position.addScaledVector(_fwd,Math.sin(Math.PI*bk)*(1-bk)*1.6*bounceDir);
     }
+    if(FIN.up) finCamera(now);
     const dw=(Math.min(1,Math.abs(depart))*100).toFixed(1)+'%';
     if(dw!==_departW){ departFill.style.width=dw; _departW=dw; } // v50: unchanged width skips the style write
   }
@@ -10175,7 +10397,7 @@ function frame(){
      above set from its own eased transition progress — so they move in lockstep with the camera.
      The docked scroll-zoom (v63) divides in on top: its target snaps back to 1 on every
      departure/exit, so the ease-out rides the same frames as the flight. */
-  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; camera.updateProjectionMatrix();
+  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; if(FIN.up) camera.fov=2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/finZoom())); camera.updateProjectionMatrix();
   bloom.strength=baseBloom.strength*(1-journeyT)*(processingAuto?Math.max(0,journeyT):processingBlend);
   bloom.radius=baseBloom.radius*(1-journeyT);
   bloom.threshold=baseBloom.threshold*(1-journeyT);

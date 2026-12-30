@@ -246,7 +246,7 @@ the visitor and `FGT.him` is Thomas.
   (`fgtStrike`: `1+hurt*0.024`). A point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
 - **Thomas's health** (`FGT.hp`, per cent, `fgtHp`). Only he has it; the visitor keeps the percentage. A point of damage costs
-  him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30) the last fight begins, see `final-fight.md`. If that cannot
+  him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30) the last fight begins, see `final-fight.md`. He keeps `FGT_FLOOR` for it. If that cannot
   start (the piece did not load) the bar runs out on the page: `FGT.over`, the blow throws him, and `fgtOver` ends the fight.
   In the HUD the bar is a row of `#`: white is left, red has just been lost.
   The bar only goes down, so patience alone gets even somebody mashing keys to the last fight, in about 2.5 to 3.5 minutes. It is
