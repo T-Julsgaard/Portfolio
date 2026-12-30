@@ -81,17 +81,18 @@ JavaScript, so the syntax check says nothing. The symptom was that Thomas never 
 
 ## Checked how
 
-Run without drawing at 16:9, whole songs, Thomas starting with 27 health. The test players see him late, as people do, and think ahead like he does,
-only worse (`FGT_MIND` with other values). Six songs each, so these are rough:
+Run without drawing at 16:9, whole songs, counted for Thomas starting with 27 health (he comes in with 24 to 30). The test players see him late, as
+people do, and think ahead like he does, only worse (`FGT_MIND` with other values).
 
-| Player | Beat him | Song played out |
+| Player | Beat him | Score at the end |
 |---|---|---|
-| very strong (0.24 s late, 9 ideas) | 5, after 44 to 104 s | 1 |
-| strong (0.35 s late, 4 ideas) | 4, after 84 to 104 s | 2 |
-| does nothing | 0 | 1, at 0:15 |
+| very strong (0.24 s late, 9 ideas) | 2 of 19 songs, after 100 and 102 s | his in 18 of 19 |
+| strong (0.35 s late, 4 ideas) | 0 of 12 | his in 12 of 12 |
+| does nothing | 0 of 1 | 0:15 |
 
-They were mostly behind on points when they beat him. With three lives the first of them won 2 rounds of 20: coming back for ever makes him easier to
-beat, because his health does not come back. `FIN_HP_HIT`, `FIN_HP_OUT` and `FIN_HP_HOT` set how long he lasts.
+With 24 health the first of them beat him in 4 of 19, with 30 in 1 of 19. That is what `FIN_HP_HIT` 0.15, `FIN_HP_OUT` 4 and `FIN_HP_HOT` 1 are for: Thomas
+wants most fights to last the whole song. With 0.3, 5 and 2 (made for a visitor with three lives) the first beat him in 9 of 10, some after less than a
+minute; with 0.18, 4 and 1 in 4 of 10. Nearly all of what he loses is from blows, about 75 to 105 points of damage a song, so `FIN_HP_HIT` is the one to turn.
 In the browser: all three verdicts, K.O. by a kick and on the keys, Esc and leaving during the last chord, and the music to its last second. Thinking
 costs about 0.5 ms a step. How it feels for a person has not been measured.
 
