@@ -7761,8 +7761,8 @@ document.addEventListener('visibilitychange',()=>{ const Z=FIN; if(!Z.play||Z.st
 /* --- how it goes --- */
 function finCall(){ // his health is low. true: the last fight is on its way, no other page any more
   const Z=FIN, G=FGT, F=BUD.F; if(G.hp>FGT_LAST||G.seen<FGT_ROUND||!finReady()||autoTour||G.idle>6) return false; // not before they have been to a few pages (fgtTravel hurries then)
-  if(!(G.time-Z.ask<30)) Z.ask=G.time; const wait=G.time-Z.ask, in_=f=>Math.abs(f.x)<BUD.vw-2.5&&f.y>-BUD.vt+0.5&&f.y<BUD.vt-BUD_H-0.5;
-  if(morph||F.state!=='hold'||F.moreDetail||F.moreSwap||![G.me,G.him].every(f=>!/^(out|arc)$/.test(f.st)&&in_(f)&&(wait>3||f.ln&&/^(free|clip|atk)$/.test(f.st)))) return true; // both on their feet. After 3 s it is enough that both can be seen
+  if(!(G.time-Z.ask<30)) Z.ask=G.time; const wait=G.time-Z.ask, in_=f=>wait>6||Math.abs(f.x)<BUD.vw-2.5&&f.y>-BUD.vt+0.5&&f.y<BUD.vt-BUD_H-(f.ln?0:0.5);
+  if(morph||F.state!=='hold'||F.moreDetail||F.moreSwap||![G.me,G.him].every(f=>!/^(out|arc)$/.test(f.st)&&in_(f)&&(wait>3||f.ln&&/^(free|clip|atk)$/.test(f.st)))) return true; // both on their feet; some titles are so high that their heads nearly touch the edge. After 3 s it is enough that both can be seen, after 6 s that both are there
   const k=STOPS.findIndex(s=>s.gallery&&s.gallery.some(g=>g.vids&&g.vids.some(v=>v.roll))), i=STOPS[k].scrollOrder.findIndex(n=>STOPS[k].gallery[n].vids);
   Object.assign(Z,{on:true,st:'page',t:0,p:0,play:false,tau:0,made:0,vol:1,rate:1,v:FIN_V,shake:0,floor:null,song:false,live:[],plan:Z.plan||finPlan()}); Z.press.clear(); Z.hot=[]; Z.aspect=0; G.next=null;
   Object.assign(Z,{ask:-1e9,ride:null,s:0,ox:0,oy:0,d:BUD.D+0.2}); Object.assign(Z.eye,{x:0,y:0,z:1,w:0,l:0,on:1,dev:null}); dockZoomT=1; resetDockLook();
@@ -7798,7 +7798,7 @@ function finGo(T){ // onto the line above the picture in T seconds, or as long a
   const Z=FIN, G=FGT, B=BUD, F=B.F; if(!F||!F.vids||!F.vids.some(v=>v.roll)) return false;
   const ln=B.lines.find(l=>l.kind==='text'&&l.top<B.title.top&&l.x1-l.x0>7)||B.title, half=(ln.x1-ln.x0)/2*FIN_WAY.post; G.lines=B.lines; G.solid=budSolids(); G.routes.clear(); G.next=null; Z.d=B.D+0.2; Z.s=0;
   Z.ride=[G.me,G.him].sort((a,b)=>a.x-b.x).map((f,i)=>{ const d=i?-1:1, x1=budOn(ln,budMid(ln)-d*half); if(f.st==='out'){ f.x=x1; f.y=B.vt-BUD_H-1; } // each to the side he is on, and neither gets lost
-    const y1=budHigh(ln,x1), top=Math.max(f.y,y1), r={f,d,ln,x:f.x,y:f.y,x0:f.x,y0:f.y,x1,hi:Math.max(top+0.3,Math.min(top+2,B.vt-BUD_H-0.8)),t0:0,T:T||Math.max(FIN_WAY.hop,Math.min(0.9,Math.hypot(x1-f.x,y1-f.y)/28)),air:true,vy:0,spin:9,hop:0,note:null}; r.arc={r,ln,T:1e9,x0:0,x1:0,y0:0,hi:0};
+    const y1=budHigh(ln,x1), top=Math.max(f.y,y1), r={f,d,ln,x:f.x,y:f.y,x0:f.x,y0:f.y,x1,hi:Math.max(top+0.05,Math.min(top+2,B.vt-BUD_H-0.8)),t0:0,T:T||Math.max(FIN_WAY.hop,Math.min(0.9,Math.hypot(x1-f.x,y1-f.y)/28)),air:true,vy:0,spin:9,hop:0,note:null}; r.arc={r,ln,T:1e9,x0:0,x1:0,y0:0,hi:0};
     Object.assign(f,{ln:null,atk:null,hang:null,clip:null,drop:null,car:null,tumble:false,rot:0,inv:0,flip:9,vx:0,dir:x1<f.x-0.5?-1:x1>f.x+0.5?1:d}); f.ai.look=f.ai.play=f.ai.plan=null; fgtSay(f,'arc'); return r; });
   finFly(); return true;
 }

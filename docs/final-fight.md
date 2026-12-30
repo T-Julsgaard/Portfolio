@@ -8,7 +8,7 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 ## What happens
 
 1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. They must have fought on at least 4 pages before (`FGT_ROUND`). `finCall`, asked every frame by `fgtTravel`, waits until both stand somewhere inside the window
-   (after 3 s it is enough that both can be seen) and opens Interests > Piano. Both leap along with the letters and land on the line above the picture, one on each side
+   (on the title counts, however high it is; after 3 s it is enough that both can be seen, after 6 s that nobody is out) and opens Interests > Piano. Both leap along with the letters and land on the line above the picture, one on each side
    (`FIN.st` = `page`). The still turns into notes under them, and the recording starts, from the very beginning of the piece.
 2. After `FIN_WAY.look` seconds `finRise`: they jump off that line and dive into the picture, and the camera goes in with them (`rise`, `FIN_RISE` seconds) until the
    keyboard runs from one side of the window to the other. All of this is one shot (below, "The way in"). LAST FIGHT comes together in Thomas's red (`fgtWord` takes a colour): in white it was lost among the notes.
@@ -51,9 +51,10 @@ Measured at 60 frames a second, from the call to the notes, 1600x900, 1280x900 a
 |---|---|---|
 | Length | 4.6 to 5.5 s | 3.3 to 3.9 s |
 | Frames with one of them not wholly in the window | 110 to 264 | 0 |
-| Smallest distance to the edge | -413 to -1286 px | 4 to 143 px |
+| Smallest distance to the edge | -413 to -1286 px | 0 to 143 px |
 
-The small distances are at the top, in the first leap from a page whose title is high up (Case Studies, Interests). `FIN_WAY` holds all the numbers.
+The small distances are at the top, in the first leap from a page whose title is high up (Software, Research, Case Studies). `finCall` must count standing on such a title as
+inside the window: for an hour it did not, and in a 2560x1080 window the last fight never began there. To measure this without drawing, call `camera.updateMatrixWorld()` first, or the camera is an old one. `FIN_WAY` holds all the numbers.
 
 ## One world
 
