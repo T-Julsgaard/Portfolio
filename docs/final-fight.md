@@ -1,64 +1,66 @@
 # The last fight
 
-Built 2026-12-30. Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the block `THE LAST FIGHT` in
-`index.html`, everything called `FIN*` / `fin*`. The piece itself, its notes and the falling notes on the Piano page: `facets.md`,
-"Thomas's own piece on Piano".
+Built 2026-12-30, and redone the same day: the first version had wide made-up blocks to stand on and a second plane in the sky, and Thomas
+wanted neither. **What one stands on are the notes of the piece, every one of them, and it happens in the picture on the Piano page.**
+Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the block `THE LAST FIGHT` in `index.html`, everything called
+`FIN*` / `fin*`. The piece itself, its notes and the falling notes on the page: `facets.md`, "Thomas's own piece on Piano".
 
 ## What happens
 
 1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. `finCall`, asked every frame by `fgtTravel`, waits for a quiet moment and opens
    Interests > Piano. The recording starts at Agitato (`FIN.st` = `page`).
-2. After 1.8 s `finRise`: both leap, the camera goes in and up (`rise`, `FIN_RISE` seconds) until only the keys and the notes are left.
+2. After 1.8 s `finRise`: both leap into the picture, and the camera zooms in on it (`rise`, `FIN_RISE` seconds) until the keyboard runs from
+   one side of the window to the other.
 3. `on`: they fight on the notes. The visitor has three lives, Thomas what is left of his health.
-4. `end`: K.O., or THOMAS WINS. The music dies away and the notes stop. `back`: down to the page, where he claps and bows, or cheers.
+4. `end`: K.O., or THOMAS WINS. The music dies away and the notes stop. `back`: out to the page, where he claps and bows, or cheers.
 
-Esc, 30 idle seconds, another page and Roam all end it. From up there Esc and idling take the way `back`; a page change and Roam
-put everything away at once (`finKill`). If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs
-out on the page. Loading starts when his health is under 85 (`finPrep`).
+Esc, 30 idle seconds, another page and Roam all end it. Esc and idling take the way `back`; a page change and Roam put everything away
+at once (`finKill`). If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
+Loading starts when his health is under 85 (`finPrep`).
 
-## Two planes
+## One world
 
-Everything is reckoned in page units, as in the ordinary fight. The arena is a second plane through the same station, `FIN_TILT`
-(1.27 rad) above the page (`FIN.arena`, fixed). The fighters' plane is `FIN.up`, tilted by `FIN_TILT*p` along with the camera, so they lie in
-the page at p = 0 and in the arena at p = 1. **Whatever draws a fighter or a spark uses `FIN.up||sideNav.F`** (`budDraw`, `fgtShow`, `fgtFx`).
-The view is narrowed (`finZoom`, through the tangent, not by dividing the angle) until half its height is `FIN_HALF`; `BUD.vt/vw` hold the
-smaller values until `finReturn` puts the page's back from `FIN.keep`.
-The tilt has to be larger than half of both views together, or the page stays in the picture.
+The picture never moves. The mesh of the last fight is laid exactly over the page's (`finPlace`, from `F.vPlane`), and at `FIN.p` = 0
+it looks like it: same colours, same keyboard height, same 3.4 seconds of music (`FIN_SHOW`, `rollDraw`). While the camera zooms in (`finZoom`,
+through the tangent of half the angle, not by dividing the angle; `finCamera` slides it in front of the picture) the picture opens upwards,
+the keys get lower and 6 seconds fit in. A black sheet (`finMesh`) grows with it and writes depth, so the page's letters disappear behind it.
+
+- **Arena units**: the fighters' own, 4.2 to a head. The view is `FIN_WIDE`*2 wide, or more if that would make it lower than `FIN_HALF`*2.
+  On the page it is about 73 wide, so they come a little closer. `BUD.vt/vw` hold the arena's size until `finReturn` puts the page's back.
+- `FIN.k` is one arena unit in page units, `FIN.cx cy` the middle of the arena on the page.
+- **`FV`** is how figures and sparks get onto the page: their scale and where their middle is. It is 1, 0, 0 except here, and goes to
+  the arena's as p goes to 1, so both seem to keep their size while they shrink into the picture. Whatever draws a fighter or a spark has to use it
+  (`budDraw`, `fgtShow`, `fgtFx`).
 
 ## Time
 
-`FIN.tau` is seconds since Agitato. It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Every
-position is a function of it. After `plan.len` the last part starts again on a second `<audio>`, while the first lets its last chord ring.
+`FIN.tau` is seconds since Agitato. It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
+a note is follows from it. After `plan.len` the last part starts again on a second `<audio>`, while the first lets its last chord ring.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.
 
 ## The notes
 
-- **Steps** (`finPlan`, `finStep`): per `FIN_ROW` seconds and hand, the most important note, with close neighbours in one step, 5.2 to 9.5
-  units wide. They are `budFlat` lines of kind `note` with a time `t`, and their upper edge reaches the keys when the note
-  sounds. `finTops` moves them once per frame and carries whoever stands on one. Solid from above only, like all lines.
-- **The other notes** are drawn faintly and true to scale, and touch nobody.
-- **Red ones**: the loudest, at least 1.15 s apart, 15 per round. They fall `FIN_FAST` times as fast, or they could never reach somebody
-  who rides down on a step. Their lane lights up before they come.
+- **Every note is a line** (`finPlan`, `finKey`, `finTops`): `budFlat` of kind `note`, as wide as its key, as tall as it is long (at least 0.55),
+  and its lower edge reaches the keys when it sounds. Nothing is widened, merged, moved or left out. About 100 are on
+  screen. Solid from above only: up through them with a jump, down with S.
+- `finTops` moves them once per frame and carries whoever stands on one. Nobody hangs from an edge in here.
+- **Red ones**: 16 of the 49 loudest, at least 0.9 s apart, in their own place and at the same speed as the rest. Not to stand on, and
+  touching one throws a fighter down (or up, if he came from above).
 - **The keys** squash (`finSquash`, `finBurst`): a life, or `FIN_HP_OUT`. The sides are walls (`finEdge`).
 
 ## His head
 
-`finThink` replaces `fgtThink`. All steps fall at one speed, so `fgtSim` lets them stand still and makes him fall that much slower. A place is
-worth less the sooner it reaches the keys; after that, the nearer to the visitor the better.
-
-## The picture
-
-One instanced mesh (`finMesh`, `finBox`) of rounded rectangles with one shader, in page units; the glow is drawn by the shader, because the
-page runs without bloom. `renderOrder` -3 keeps it behind the figures. At most `FIN_MAX` boxes.
+`finThink` replaces `fgtThink`. All notes fall at one speed, so `fgtSim` lets them stand still, makes him fall that much slower, looks only
+at what a jump can reach (`FIN.near`) and keeps away from the red ones. A place is worth less the sooner it reaches the keys; after that,
+the nearer to the visitor the better.
 
 ## Checked how
 
-Rules and both heads were run without drawing, 300 s per case in a nearly square window (levels 1 to 6) and 180 s per case at 16:9
-(level 3). With nobody to fight him he was squashed 0 times in the first and twice in the second, where the two hands are further apart.
-Against his own head he was squashed 1 to 5 times per case and lost 28 to 41 health a minute, so what he has left lasts for
-35 to 60 s. A visitor who does nothing is squashed about every 6 s. Notes and sound stayed within 0.02 s of each other in the browser. Difficulty for a person, feel and frame rate have
-not been measured.
+Rules and both heads were run without drawing, 90 to 120 s per case, levels 1 to 6, windows from 4:3 to beyond 2:1. With nobody to fight him
+he was never squashed. Against his own head he was squashed 1 to 6 times per case (most often in the widest
+window) and lost 35 to 51 health a minute, so what he has left lasts for about 30 to 50 s. A visitor who does nothing is squashed about every 7 s. Notes and sound stayed within 0.02 s of each other in the
+browser (first version, same clock). Difficulty for a person, feel and frame rate have not been measured.
 
 ## Another version of the piece
 
