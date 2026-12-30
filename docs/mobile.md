@@ -131,8 +131,9 @@ and project-sheet repository links read Open repo, matching the terrain OPEN REP
 The 360 px board and unscaled controls share the silhouette mask on `#cb-layer`.
 The five replay buttons occupy one row in both orientations. `cbMeasure` refreshes their
 positions after layout changes so Small Thomas lands on the correct key even after rotation.
-Portrait reserves 53 px between player bars and the 112 px controls. In landscape up to 560 px
-high, the controls sit beside the board. The two clocks sit above Thomas, attached to
+Portrait keeps a 12 px gap between the lower player bar and the 112 px controls.
+Compact clock padding leaves room for Thomas on Next at his normal size.
+In landscape up to 560 px high, the controls sit beside the board. The two clocks sit above Thomas, attached to
 `#cb-ctl` so they stay still when the middle button depresses.
 
 The unscaled controls keep 48 px touch targets for the move buttons, play/pause
@@ -151,6 +152,7 @@ The glyph form still assembles behind the UI. Once settled, mobile shows a nativ
 ### Read-more cards and piano
 
 The in-scene Piano page uses the same video-timed choreography as desktop, scaled to the title.
+Dragging Thomas away seats him and disables that recording's routine until reload.
 The separate native players in Details retain their own controls and playback.
 
 Legacy read-more cards become bottom sheets with readable 13 px minimum copy and touch-sized close/download controls. The semantic stop sheet includes all shared marks/actions and both piano recordings with captions, `controls`, `playsinline`, and `preload="none"`; playing one pauses its sibling and holds the music player. Large media is fetched only after intent.

@@ -111,7 +111,7 @@
   #cboard .cb-bar .ck.on { opacity:1; }
   #cb-board { position:relative; width:360px; height:360px; }
   #cb-board canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  #cb-ctl { position:relative; height:32px; margin-top:54px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  #cb-ctl { position:relative; height:32px; margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
   #cb-ctl button, #cb-link { pointer-events:auto; background:#000; color:#bbb; border:1px solid #333;
     width:36px; height:28px; font:inherit; font-size:14px; line-height:1; cursor:pointer; padding:0; }
   #cb-link { display:flex; align-items:center; justify-content:center; width:92px; font-size:12px; text-decoration:none; }
@@ -688,6 +688,7 @@
 
   html.mobile-ui #cb-layer { z-index:20; }
   html.mobile-ui #cboard { z-index:20; background:#000; box-shadow:0 18px 54px rgba(0,0,0,.72); }
+  html.mobile-ui #cboard .cb-bar .ck { font-size:15px; padding:6px 5px; }
   html.mobile-ui #cb-ctl { position:fixed; left:0; top:0; z-index:21; margin:0; gap:6px; padding:4px;
     display:grid; grid-template-columns:48px 48px 1fr 48px 48px; grid-template-rows:48px 48px;
     visibility:hidden; opacity:0!important; pointer-events:none;
@@ -5612,59 +5613,103 @@ function budPlay(cl,soft){ // from wherever his joints are, into the new movemen
   const B=BUD; B.clip=cl; B.t0=B.clock; B.air=!!cl.air; B.flat=false; B.up=B.curl=0; cl.go(0); for(let i=0;i<22;i++) B.off[i]=B.J[i]-B.T[i]; B.offT=B.clock; B.offS=soft||0.18;
 }
 function budQueue(...list){ BUD.q.push(...list); }
-/* Phrase boundaries measured in each performance. End in media seconds, step,
-   landing across the title (-1..1), beat count and optional lead side. */
+/* End in media seconds, step, landing across the title, beats, optional lead side.
+   For uneven runs, list the interior beat times instead of dividing evenly. */
 const BUD_BALLET={
   moonlight:[
-    [2.61,'port',0],[3.25,'pique',0],[3.68,'kick',0,1,-1],
-    [4.37,'chasse',-0.8,2],[5.41,'shuffle',-0.8,4],[5.96,'turn',-0.8],
-    [6.45,'jete',0.85],[7.43,'bounce',0.85,4],[8.38,'shuffle',0.85,4],
-    [8.89,'jete',-0.8],[9.87,'arabesque',-0.8],[10.59,'chasse',0,3],
-    [11.33,'kick',0,2],[12.78,'pique',0,3],[13.48,'turn',0],
-    [14.20,'chasse',0.85,2],[15.51,'shuffle',0.85,4],[16.17,'jete',-0.8],
-    [16.94,'bounce',-0.8,3],[17.84,'kick',-0.8,2],[18.35,'jete',0.8],
-    [19.25,'turn',0.8,2],[19.85,'chasse',0,2],[20.75,'arabesque',0,1,-1],
-    [21.22,'pique',0],[22.00,'twist',0,2],[23.61,'shuffle',0,4],
-    [24.42,'chasse',-0.85,2],[25.44,'arabesque',-0.85],[26.33,'kick',-0.85,3],
-    [27.19,'chasse',0,3],[28.00,'twist',0,2],[28.67,'jete',0.85],
-    [29.46,'bounce',0.85,3],[30.21,'turn',0.85],[31.02,'shuffle',0.85,4],
-    [31.74,'jete',-0.85],[32.78,'bounce',-0.85,4],[33.24,'turn',-0.85],
-    [33.89,'jete',0.85],[34.88,'kick',0.85,3],[35.75,'twist',0.85,3],
-    [36.49,'chasse',0,3],[37.45,'pique',0,2],[38.75,'arabesque',0,1,1],
-    [39.60,'port',0],[42.81,'bow',0]
+    [1.34,'port',0],[2.61,'developpe',0,[1.94]],[3.25,'pique',0],[3.68,'kick',0,1,-1],
+    [4.37,'chasse',-0.8,[4.06]],[5.41,'shuffle',-0.8,[4.66,4.93,5.19]],[5.96,'turn',-0.8],
+    [6.45,'jete',0.85],[7.43,'bounce',0.85,4],[8.38,'sweep',0.85,[7.77,8.14]],
+    [8.89,'stag',-0.8],[9.87,'arabesque',-0.8],[10.59,'chasse',0,[10.21,10.36]],
+    [11.33,'kick',0,2],[12.78,'developpe',0,[11.82,12.28],-1],[13.48,'turn',0],
+    [14.20,'chasse',0.85,[13.87]],[15.51,'punch',0.85,[14.57,15.01,15.20]],[16.17,'flip',-0.8],
+    [16.94,'bounce',-0.8,[16.51,16.66]],[17.84,'beat',-0.8,[17.40]],[18.35,'jete',0.8],
+    [19.25,'turn',0.8,2],[19.85,'chasse',0,[19.49]],[20.75,'arabesque',0,1,-1],
+    [21.22,'pique',0],[22.00,'twist',0,[21.65]],[23.61,'sweep',0,[22.34,22.72,23.20]],
+    [24.42,'chasse',-0.85,[24.00]],[25.44,'developpe',-0.85,2],[26.33,'kick',-0.85,[25.75,25.96]],
+    [27.19,'chasse',0,[26.56,26.84]],[28.00,'punch',0,[27.55]],[28.67,'stag',0.85],
+    [29.46,'bounce',0.85,[29.01,29.22]],[30.21,'turn',0.85],[31.02,'shuffle',0.85,4],
+    [31.74,'flip',-0.85],[32.78,'beat',-0.85,[32.25]],[33.24,'turn',-0.85],
+    [33.89,'jete',0.85],[34.88,'punch',0.85,[34.21,34.54]],[35.75,'twist',0.85,[35.27]],
+    [36.49,'chasse',0,[36.10]],[37.45,'pique',0,[36.94]],[38.75,'arabesque',0,1,1],
+    [40.74,'port',0],[42.81,'finish',0]
   ],
   pathetique:[
-    [1.06,'port',0],[1.82,'pique',0,2],[2.50,'chasse',-0.85,2],
-    [3.82,'kick',-0.85,4],[4.52,'jete',0.85],[5.22,'bounce',0.85,2],
-    [6.62,'twist',0.85,4],[7.35,'turn',0.85],[8.05,'chasse',0,2],
-    [9.47,'shuffle',0,4],[10.15,'pique',0,2],[10.84,'jete',-0.85],
-    [11.52,'bounce',-0.85,2],[12.58,'arabesque',-0.85],[13.75,'chasse',0.85,4],
-    [15.08,'kick',0.85,4,-1],[15.77,'turn',0.85],[16.31,'jete',-0.7],
-    [17.01,'bounce',-0.7,2],[18.04,'shuffle',-0.7,3],[19.17,'arabesque',-0.7],
-    [19.99,'chasse',0,2],[21.37,'twist',0,4],[22.37,'pique',0,3],
-    [22.93,'jete',0.85],[23.72,'turn',0.85],[24.60,'bounce',0.85,3],
-    [25.91,'shuffle',0.85,4],[26.59,'jete',-0.85],[27.76,'arabesque',-0.85],
-    [28.44,'chasse',0,2],[29.94,'kick',0,5],[31.09,'twist',0,4],
-    [32.08,'chasse',-0.85,3],[33.03,'pique',-0.85,3],[33.68,'turn',-0.85],
-    [34.34,'jete',0],[35.69,'bounce',0,4],[37.32,'bow',0]
+    [1.06,'port',0],[1.82,'beat',0],[2.50,'chasse',-0.85,2],
+    [3.82,'sweep',-0.85,4],[4.52,'stag',0.85],[5.22,'bounce',0.85,2],
+    [6.62,'developpe',0.85,[5.58,5.90,6.30]],[7.35,'turn',0.85],[8.05,'chasse',0,2],
+    [9.47,'shuffle',0,[8.41,8.77,9.15]],[10.15,'pique',0,2],[10.84,'jete',-0.85],
+    [11.52,'bounce',-0.85,2],[12.58,'arabesque',-0.85],[13.75,'chasse',0.85,[12.91,13.34,13.58]],
+    [15.08,'punch',0.85,[14.08,14.42,14.82],-1],[15.77,'turn',0.85],[16.31,'stag',-0.7],
+    [17.01,'beat',-0.7],[18.04,'kick',-0.7,[17.55,17.86]],[19.17,'developpe',-0.7,3],
+    [19.99,'chasse',0,[19.60]],[21.37,'twist',0,[20.38,20.70,21.04]],[22.37,'sweep',0,3,-1],
+    [22.93,'jete',0.85],[23.72,'turn',0.85],[24.60,'bounce',0.85,[23.94,24.28]],
+    [25.91,'shuffle',0.85,4],[26.59,'flip',-0.85],[27.76,'arabesque',-0.85],
+    [28.44,'chasse',0,2],[29.94,'punch',0,[28.78,29.09,29.43,29.78]],[31.09,'beat',0,[30.59]],
+    [32.08,'chasse',-0.85,3],[33.03,'sweep',-0.85,3],[33.68,'turn',-0.85],
+    [34.34,'stag',0],[35.69,'bounce',0,4],[36.25,'pique',0],[37.32,'finish',0]
   ]
 };
 function budBallet(score,time){
   // Sample directly, including the turn and footwork. A pause holds even mid-leap.
   let start=0, from=0;
-  for(const [end,step,to,count=1,face] of score){
-    if(time>end&&step!=='bow'){ start=end; from=to; continue; }
+  for(const [end,step,to,beats=1,face] of score){
+    if(time>end&&step!=='finish'){ start=end; from=to; continue; }
     const B=BUD, ln=B.title, span=Math.max(0,(ln.x1-ln.x0)/2-0.55);
-    const phase=Math.min(1,(time-start)/(end-start))*count, i=Math.min(count-1,Math.floor(phase)), u=phase-i;
-    const d=(face||Math.sign(to-from)||Math.sign(-from)||1)*(i%2&&/^(pique|kick|twist|shuffle)$/.test(step)?-1:1);
-    const fly=step==='jete'||step==='chasse'||step==='bounce', p=Math.max(0,Math.min(1,(u-0.12)/0.76));
+    const marks=Array.isArray(beats), count=marks?beats.length+1:beats;
+    let phase=Math.min(1,(time-start)/(end-start))*count;
+    if(marks){
+      let prev=start, n=0;
+      while(n<beats.length&&time>beats[n]) prev=beats[n++];
+      phase=n+(time-prev)/((beats[n]||end)-prev);
+    }
+    const i=Math.min(count-1,Math.floor(phase)), u=phase-i, phrase=phase/count;
+    const d=(face||Math.sign(to-from)||Math.sign(-from)||1)*(i%2&&/^(pique|kick|twist|shuffle|punch)$/.test(step)?-1:1);
+    const fly=/^(jete|chasse|bounce|stag|beat|flip)$/.test(step), p=Math.max(0,Math.min(1,(u-0.12)/0.76));
     const arc=4*p*(1-p), open=budWin(0,0.36,0.66,1,u), high=budWin(0.08,0.44,0.65,0.96,u);
     B.x=budMid(ln)+span*(from+(to-from)*(i+budSm(0,1,p))/count);
     B.ln=ln; B.air=fly&&arc>0; B.y=ln.top; B.turnT=0;
     const o={py:-1.35*(1-open),aL:[-0.42,0.32],aR:[0.42,-0.32]};
     const arm=(s,a,b)=>{ o[s>0?'aR':'aL']=[s*a,s*b]; };
     const leg=(s,a,b)=>{ o[s>0?'lR':'lL']=[s*a,s*b]; };
-    if(fly){
+    let weight=fly?budSm(0,0.36,arc):budSm(0,0.85,open);
+    if(step==='stag'||step==='beat'||step==='flip'){
+      // Stag leap, beating the ankles together in midair, or a tucked somersault.
+      const flip=step==='flip', stag=step==='stag', tuck=budWin(0,0.36,0.64,1,p);
+      B.y+=arc*(flip?2.45:stag?1.95:1.55);
+      B.turnT=d*(stag?0.86:0.38)*arc;
+      if(flip) o.rot=-d*2*Math.PI*budSm(0.06,0.94,p);
+      for(const s of [-1,1]){
+        const lead=s===d;
+        arm(s,0.42+(flip?0.35:stag&&!lead?0.76:2.08)*open,0.32+(flip?-1.26:0.18)*tuck);
+        if(flip) leg(s,0.08+1.86*tuck,-2.36*tuck);
+        else if(stag) leg(s,0.08+(lead?1.74:1.17)*arc,(lead?-1.87:0.97)*tuck);
+        else leg(s,0.08+arc*(0.26-0.56*Math.cos(4*Math.PI*p)),0);
+      }
+    } else if(step==='developpe'){
+      // One long balance. Draw the knee up, unfold the foot high, then float it down.
+      const lift=budWin(0,0.32,0.65,1,phrase), extend=budSm(0.29,0.58,phrase);
+      weight=budSm(0,0.60,lift);
+      o.py=-1.35*(1-lift)-0.44*lift*(1-open); o.px=-d*0.94*lift;
+      o.lean=-d*0.32*lift*extend; B.turnT=d*0.44*lift;
+      leg(d,0.08+lift*(1.46+0.56*extend),-2.46*lift*(1-extend));
+      arm(d,0.42+1.04*lift,0.32-0.4*lift);
+      arm(-d,0.42+2.10*lift,0.32+0.56*lift);
+    } else if(step==='sweep'){
+      // Deep side pliés with a wave passing from wrist to wrist over the phrase.
+      const wide=budWin(0,0.18,0.82,1,phrase), rock=d*Math.sin(Math.PI*phase)*wide;
+      o.py-=2.22*wide; o.px=2.5*rock; o.lean=0.37*rock; o.hd=-0.29*rock;
+      for(const s of [-1,1]){
+        o[s>0?'fR':'fL']=budFoot(B.x+s*(1.22+3.75*wide)*B.c,B.y);
+        arm(s,0.42+wide*(1.42+0.96*s*rock),0.32+0.72*wide*Math.sin(Math.PI*(phase+0.33*s*d)));
+      }
+    } else if(step==='punch'){
+      const hit=budWin(0,0.29,0.47,1,u);
+      B.turnT=d*0.73*hit; o.lean=d*0.27*hit; o.hd=-d*0.24*hit;
+      arm(d,0.42+(i%2?1.12:1.98)*hit,0.32-0.34*hit);
+      arm(-d,0.42+0.40*open,0.32-2.45*open);
+      leg(-d,0.08+0.66*high,-1.34*high);
+    } else if(fly){
       const big=step==='jete', bounce=step==='bounce', split=big?1.42:bounce?0.25:0.48;
       B.y+=arc*(big?2.15:bounce?1.1:0.60); B.turnT=d*0.68*arc; o.lean=d*arc*0.13;
       arm(d,0.42+(big?1.85:1.04)*open,0.32-0.20*open);
@@ -5696,13 +5741,14 @@ function budBallet(score,time){
     } else if(step==='port'){
       arm(d,0.42+2.04*open,0.32+0.66*high);
       arm(-d,0.42+2.04*high,0.32+0.66*high); o.lean=-d*0.16*open; o.hd=d*0.23*high;
-    } else {
-      o.lean=1.08*high; o.hd=0.23*open; o.py=-1.35-0.7*open;
-      arm(-1,0.42+0.85*open,0.32-0.45*open); arm(1,0.42-0.54*high,0.32-1.6*open);
+    } else if(step==='finish'){
+      // Open into a high V, staying upright right through the last video frame.
+      const rise=budSm(0,0.46,u);
+      o.py=-1.35*(1-rise); o.hd=-0.16*rise;
+      for(const s of [-1,1]) arm(s,0.42+1.93*rise,0.32-0.25*rise);
     }
     B.turn=B.turnT; budPose(o);
     // Ease the lifted leg out of the same planted plié on both sides of every cut.
-    const weight=fly?budSm(0,0.36,arc):budSm(0,0.85,open);
     if(weight<1&&(o.lL||o.lR)){
       for(const j of [0,1]) if(j?o.lR:o.lL){
         const n=14+4*j, a=B.T.slice(n,n+4), c=B.c;
@@ -5727,17 +5773,21 @@ function cbMeasure(F){
 function budKey(F,a){
   const key=F.keys[a], B=BUD;
   if(MOBILE_UI){
-    const p=budPoint(key.x,key.y), q=budPoint(key.x,key.y-46);
-    return p&&q?{x:p[0],y:p[1],g:Math.min(1,Math.hypot(q[0]-p[0],q[1]-p[1])/BUD_H)}:null;
+    const p=budPoint(key.x,key.y);
+    return p?{x:p[0],y:p[1]}:null;
   }
   const L=F.lay, q=F.f/F.dist/B.U, unit=Math.min(L.imgW/CB_W,L.imgH/CB_H);
-  return {x:(L.imgCX+(key.x-CB_W/2)*unit)*q,y:(L.imgCY+(CB_H/2-key.y)*unit)*q,g:48*unit*q/BUD_H};
+  return {x:(L.imgCX+(key.x-CB_W/2)*unit)*q,y:(L.imgCY+(CB_H/2-key.y)*unit)*q};
 }
-function budChess(F){
+function budChess(F,flightTime=610){
+  // The hidden controls already have layout during the page morph. Aim there
+  // from takeoff, before the cover develops or the replay clock starts.
+  if(MOBILE_UI) cbMobileLayout(F);
+  cbMeasure(F);
   const B=BUD;
-  let target='next', start=cv.now, end=start+610, x=B.x,y=B.y,g=B.g, seen=null;
+  let target='next', start=B.now, end=start+flightTime, x=B.x,y=B.y,g=B.g, seen=null;
   return {s:Infinity,board:true,air:true,go(){
-    const now=cv.now, tap=cv.strike;
+    const tap=cv.strike, now=tap?cv.now:B.now;
     if(tap!==seen){
       seen=tap; x=B.x; y=B.y; g=B.g;
       start=now; end=now+260; target='next';
@@ -5749,7 +5799,7 @@ function budChess(F){
     const key=budKey(F,target); if(!key) return;
     const u=now>=end?1:Math.max(0,(now-start)/(end-start)), k=budSm(0,1,u);
     const flight=4*u*(1-u), dir=Math.sign(key.x-x), across=Math.abs(key.x-x)>0.6;
-    budScale(g+(key.g-g)*k);
+    if(g!==1) budScale(k===1?1:g+(1-g)*k); // only the big Welcome figure shrinks
     const c=B.c, elapsed=now-end, hit=budWin(-18,0,20,150,elapsed);
     if(tap&&tap.done&&u===1) B.offS=0; // the foot must reach the key even if he was still arriving
     const seated=cv.ply===cv.sans.length&&cv.ply>0&&u===1;
@@ -5773,18 +5823,53 @@ function budChess(F){
   }};
 }
 function budPiano(F){ return F.vids&&BUD_BALLET[F.vids[F.vIdx].ballet]; }
+// A drag opts out for this page load only. The two recordings are independent.
+const budStopped=new Set();
+function budActivity(F){ return F.games?'chess':F.vids&&F.vids[F.vIdx].ballet; }
+function budWait(ln){
+  const B=BUD;
+  B.mode='on'; B.ln=ln; B.q.length=0;
+  budPlay(Object.assign(BUD_CLIPS.sit(1e9,0,{seated:true}),{waiting:true}),0.22);
+}
+function budReady(){ budPlay(Object.assign(BUD_CLIPS.stand(Infinity),{ready:true})); }
+function budCurtain(piano){
+  // The media clock has stopped. Three claps, then turn, bow and rise on each side.
+  return {s:3.64,salute:piano,end:budReady,go(t){
+    const B=BUD, c=B.c;
+    if(t<1.04){
+      const clap=Math.pow(Math.max(0,Math.cos((t-0.25)*2*Math.PI/0.30)),2);
+      const lower=budSm(0.90,1.04,t);
+      const gap=(4.8-4.65*clap-1.6*lower)*c, y=B.y+(14+clap-5.5*lower)*c;
+      B.turnT=0;
+      budPose({py:-0.65*clap,hd:0.13*clap,hL:[B.x-gap,y],hR:[B.x+gap,y]});
+    } else {
+      const d=t<2.34?-1:1, u=(t-(d<0?1.04:2.34))/1.30;
+      const turn=budWin(0,0.22,0.78,1,u), bow=budWin(0.13,0.48,0.61,0.94,u);
+      B.turnT=d*0.94*turn;
+      const o={lean:d*1.12*bow,hd:d*0.26*bow,py:-1.45*bow,px:-d*0.85*bow};
+      o[d>0?'aL':'aR']=[-d*(0.2+1.35*turn),d*0.32*bow];
+      o[d>0?'aR':'aL']=[d*(0.2-0.72*turn),-d*1.85*turn];
+      budPose(o);
+    }
+  }};
+}
 function budPerform(F){
   const B=BUD, cl=B.clip;
   if(REDUCED_MOTION||B.mode!=='on'||B.press||!cl||cl.leap) return;
-  const live=F.state==='hold', board=live&&F.games&&cbOnDom&&F.keys;
-  if(board){
-    if(!cl.board){ B.q.length=0; budPlay(budChess(F),0.10); }
+  const live=F.state==='hold', piano=budPiano(F);
+  if(budStopped.has(budActivity(F))){
+    if(!cl.waiting&&B.ln&&B.g===1&&(!B.air||cl.score)) budWait(B.ln);
     return;
   }
-  const piano=budPiano(F);
+  if(F.games){
+    if(!cl.board&&live&&cbOnDom){ B.q.length=0; budPlay(budChess(F),0.10); }
+    return;
+  }
   if(live&&piano){
-    const playing=F.vOn&&F.vLive&&!F.vEl.ended;
-    if((playing&&cl.score===piano)||(!playing&&cl.ready)||(cl.approach&&B.air)||B.g!==1) return;
+    const started=F.vOn&&F.vLive, ended=started&&F.vEl.ended, playing=started&&!ended;
+    if(ended&&cl.score===piano){ budPlay(budCurtain(piano),0.09); return; }
+    if(ended&&cl.salute===piano) return;
+    if((playing&&cl.score===piano)||(!playing&&(cl.ready||cl.waiting))||(cl.approach&&B.air)||B.g!==1) return;
     B.q.length=0;
     const x=budMid(B.title);
     if(B.air||B.ln!==B.title||Math.abs(B.x-x)>0.35){
@@ -5794,12 +5879,7 @@ function budPerform(F){
     }
     B.x=x;
     if(playing) budPlay({s:Infinity,score:piano,go(){ budBallet(piano,F.vEl.currentTime); }},0.12);
-    else budPlay(Object.assign(BUD_CLIPS.stand(Infinity),{ready:true}));
-    return;
-  }
-  if(cl.board||cl.score||cl.ready){
-    B.q.length=0;
-    budPlay(BUD_CLIPS.jump(B.title,budMid(B.title),{T:0.68,h:1,crouch:0,grow:[B.g,1]}));
+    else budReady();
   }
 }
 function budFilm(){ const F=BUD.F; return !!(F&&F.vOn&&F.vEl&&!F.vEl.paused&&!F.vEl.ended); }
@@ -6200,8 +6280,13 @@ function budPage(F){ // the page has just changed under him
     }; }; return; }
   B.F=F; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
   if(B.mode==='fight'){ fgtPage(T); return; }
-  budShow(); B.q.length=0; B.tried=false; if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION&&!budPiano(F)) return; // he sits in a side column: that one stays, and so does he
+  budShow(); B.q.length=0; B.tried=false;
+  if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION&&!budPiano(F)&&!F.games&&!B.clip.waiting) return; // he sits in a side column: that one stays, and so does he
   if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
+  if(F.games&&!budStopped.has('chess')&&(B.mode==='on'||B.mode==='home'||(B.mode==='off'&&take&&B.big))){
+    if(B.mode==='off') budLaunchPose(take);
+    B.mode='on'; budPlay(budChess(F,T*1000),0.14); return;
+  }
   if(B.mode==='off'){
     if(take&&B.big){ // the big figure himself, from the very pose he is in
       B.mode='on'; B.ln=null; B.air=true; budLaunchPose(take);
@@ -6235,6 +6320,7 @@ function budArrive(){ // first thing on a new page
 }
 function budSky(){ // back from nowhere
   const B=BUD, t=B.title; B.mode='on'; B.ln=null; budScale(1); B.x=budIn(t,(Math.random()-0.5)*(t.x1-t.x0)*0.6,1); B.y=B.vt+5; B.o=1; B.turn=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
+  if(B.F.games&&!budStopped.has('chess')){ budPlay(budChess(B.F,850)); return; }
   if(budPiano(B.F)){ budPlay(BUD_CLIPS.jump(t,budMid(t),{T:0.85,h:0.3,crouch:0})); B.clip.approach=true; return; }
   const d=B.x>budMid(t)?-1:1, x=budIn(t,B.x+d*2.5,1), roll=(d>0?t.x1-x:x-t.x0)>5&&Math.random()<0.7; // he comes in at a slant and rolls it off
   budPlay(BUD_CLIPS.jump(t,roll?x:B.x,{T:1.0,h:0.3,crouch:0,land:roll?0:0.5})); if(roll) budQueue(()=>BUD_CLIPS.roll(4.2,d),()=>BUD_CLIPS.run(B.x+d*0.6,4)); budQueue(()=>B.thrown?BUD_CLIPS.small('shake'):null,()=>{ B.thrown=false; return budArrive(); });
@@ -6279,11 +6365,14 @@ const budRowTop=b=>b.sub===undefined?b.cy-b.wsDY:b.cy+b.wsDY;
 function budRide(){ // on a row of a side column: he goes up and down with it as the lists open and close; when his row folds away he hops off (false)
   const B=BUD, l=B.ln, b=l.row; if(l.of===sideNav.F&&(b.sub===undefined||b.shown)){ l.top=budRowTop(b); return true; }
   const to=B.side.filter(budSeen).sort((p,q)=>Math.abs(budMid(p)-B.x)-Math.abs(budMid(q)-B.x))[0]||B.title; B.q.length=0; budPlay(BUD_CLIPS.jump(to,budOn(to,B.x),{h:1.2,crouch:0})); B.ln=null; B.air=true; return false; }
-function budGrab(){
+function budGrab(start,self){
+  const x=start?start[0]:budPX, y=start?start[1]:budPY;
   const B=BUD, R=BUD_RAG; let best=1e9; R.P.set(B.J); for(let i=0;i<22;i++) R.Q[i]=B.J[i]-(B.J[i]-B.J0[i])*0.3;
-  for(let i=0;i<11;i++){ const d=Math.hypot(R.P[i*2]-budPX,R.P[i*2+1]-budPY); if(d<best){ best=d; R.pin=i; } }
-  R.ox=R.P[R.pin*2]-budPX; R.oy=R.P[R.pin*2+1]-budPY; R.gx=budPX; R.gy=budPY; R.acc=R.t=0; R.hit=0; R.ln=R.hook=R.slip=R.catchX=null; R.tr.length=0;
-  clgEnd(); R.pin2=-1; if(B.clip&&B.clip.board) budScale(1);
+  for(let i=0;i<11;i++){ const d=Math.hypot(R.P[i*2]-x,R.P[i*2+1]-y); if(d<best){ best=d; R.pin=i; } }
+  R.ox=R.P[R.pin*2]-x; R.oy=R.P[R.pin*2+1]-y; R.gx=x; R.gy=y; R.acc=R.t=0; R.hit=0; R.ln=R.hook=R.slip=R.catchX=null; R.tr.length=0;
+  const activity=budActivity(B.F);
+  if(activity){ if(!self) budStopped.add(activity); budScale(1); } // self: he took the cursor, nobody took him away from there
+  clgEnd(); R.pin2=-1;
   B.mode='held'; B.clip=null; B.q.length=0; B.ln=null; B.air=true; B.hover=false; B.goneT=0; budSignDrop();
 }
 // Wedged in a paragraph. He braces, loses a little ground, shoves again
@@ -6340,8 +6429,18 @@ function budWedge(x,y,step=0){
   }},step?0.1:0.19);
   return true;
 }
-function budThrow(){ // let go: put down where there is ground right under his feet, otherwise he flies
+function budThrow(e){ // let go: put down where there is ground right under his feet, otherwise he flies
   const B=BUD, R=BUD_RAG, P=R.P, now=performance.now(), tr=R.tr.filter(s=>now-s[0]<110), c=B.c; let vx=0, vy=0; R.pin=-1; R.t=0; R.hit=0; R.still=0; R.ln=null; R.vy.fill(0);
+  if(budStopped.has(budActivity(B.F))){
+    // Sit at the released hips, even in open space. A nearby ledge can support him.
+    // A quick release may precede the next physics step. Carry the grabbed
+    // joint to the last pointer position instead of using a stale frame.
+    const drop=e&&budPoint(e.clientX,e.clientY);
+    B.x=P[0]+(drop?drop[0]-R.gx:0);
+    const y=P[1]+(drop?drop[1]-R.gy:0)-1.35*c;
+    const ledge=budSolids().find(l=>!l.row&&Math.abs(l.top-y)<0.6&&budOver(l,B.x,0.25));
+    budWait(ledge||budFlat(B.x-1,B.x+1,y,0,'seat')); return;
+  }
   if(tr.length>1){ const a=tr[0], b=tr[tr.length-1], d=Math.max(16,b[0]-a[0])/1000; vx=(b[1]-a[1])/d; vy=(b[2]-a[2])/d; }
   const v=Math.hypot(vx,vy), k=v>44?44/v:1, y=P[1]-BUD_L.stand*c; vx*=k; vy*=k;
   R.x0=P[0]; R.y0=P[1]; R.vx=vx; R.lastTouch=0; R.reach=Math.random()<0.86;
@@ -6491,13 +6590,17 @@ function budDown(e){ // true: this press belongs to him, not to the look-around
 function budMove(e){ // true: he is being handled
   const B=BUD; budPT=performance.now(); if(B.its&&sideNav.F){ const p=budPoint(e.clientX,e.clientY); if(p){ budPX=p[0]; budPY=p[1]; } }
   const P=B.press, R=BUD_RAG; if(!P||P.id!==e.pointerId) return false;
-  if(!P.held&&!REDUCED_MOTION&&(B.mode==='on'||B.mode==='rag')&&B.its&&uiState==='journey'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>=(MOBILE_UI?14:6)){ P.held=true; budGrab(); renderer.domElement.style.cursor='grabbing'; }
+  if(!P.held&&!REDUCED_MOTION&&(B.mode==='on'||B.mode==='rag')&&B.its&&uiState==='journey'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>=(MOBILE_UI?14:6)){
+    // Pick the joint under the initial press even if the first move spans the screen.
+    const start=budActivity(B.F)&&budPoint(P.x,P.y);
+    P.held=true; budGrab(start); renderer.domElement.style.cursor='grabbing';
+  }
   if(P.held){ R.cx=e.clientX; R.cy=e.clientY; R.tr.push([budPT,budPX,budPY]); if(R.tr.length>24) R.tr.shift(); }
   return true;
 }
 function budUp(e){
   const B=BUD, P=B.press; if(!P||P.id!==e.pointerId) return false; B.press=null;
-  if(P.held){ renderer.domElement.style.cursor=''; if(B.mode==='held') budThrow(); return true; }
+  if(P.held){ renderer.domElement.style.cursor=''; if(B.mode==='held') budThrow(e); return true; }
   if(uiState==='journey'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<(MOBILE_UI?14:6)) goHome();
   return true;
 }
@@ -6532,7 +6635,7 @@ function clgWatch(F,dt){
   const dx=p[0]-B.x, dy=p[1]-B.y, near=Math.hypot(dx,dy-2.4)<4.6;
   C.tease=near?C.tease+dt*(C.sp0>1.2?1:0.2):Math.max(0,C.tease-dt*0.7);
   if(C.tease<C.need||B.clock<C.next||F.state!=='hold'||morph||F.moreSwap||budQuiet()) return false;
-  if(!B.ln||B.air||B.co||cl.board||cl.score||cl.approach||cl.wedged||cl.lit||Math.hypot(dx,dy-2.4)>6||dy<1.0) return false; // waits for a moment when he can
+  if(!B.ln||B.air||B.co||cl.board||cl.score||cl.salute||cl.waiting||cl.approach||cl.wedged||cl.lit||Math.hypot(dx,dy-2.4)>6||dy<1.0) return false; // waits for a moment when he can
   C.tease=0; C.need=budRnd(1.2,2.6); if(Math.random()>=CLG_ODDS[Math.min(CLG_ODDS.length-1,C.tries++)]){ C.next=B.clock+1.5; return false; }
   B.q.length=0; B.hover=false; budSignDrop(); budPlay(clgLeap(p),0.14); return false;
 }
@@ -6557,7 +6660,7 @@ function clgLeap(p){ // eyes on it, down, a wiggle, and up. at: where the cursor
 }
 function clgCatch(){
   const B=BUD, C=CLG, R=BUD_RAG, now=performance.now(), g=clgGrip(C.x,C.y,0), p=budPoint(g[0],g[1]);
-  budPX=p[0]; budPY=p[1]; budGrab(); R.pin=4; R.pin2=6; R.ox=R.P[8]-p[0]; R.oy=R.P[9]-p[1]; R.ox2=R.P[12]-p[0]; R.oy2=R.P[13]-p[1];
+  budPX=p[0]; budPY=p[1]; budGrab(p,true); R.pin=4; R.pin2=6; R.ox=R.P[8]-p[0]; R.oy=R.P[9]-p[1]; R.ox2=R.P[12]-p[0]; R.oy2=R.P[13]-p[1];
   Object.assign(C,{on:true,at:now,st:'hold',st0:now,hold:budRnd(3.6,6),px:C.x,py:C.y,v:{},jy:0,vj:210,load:0,rot:0,sp:0,shake:0,up:0,upT:0,knee:0,kick:1,slipT:0,back:false,seen:0,lost:0,nope:-9,to:null,free:0,tries:0,tease:0});
   document.documentElement.classList.add('bud-cling'); catEl.style.transformOrigin='0 0'; catFingers.style.display=''; catFingers.style.transform='scale(0.66)'; clgDraw();
 }
@@ -7781,7 +7884,7 @@ function cvTokens(pgn){ // strip comments / variations / NAGs / numbers / result
     .filter(t=>t&&!/^\d+\.+$/.test(t)&&!/^\$\d+$/.test(t)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t))
     .map(t=>t.replace(/^\d+\.+/,'')).filter(t=>t);
 }
-const CB_W=360, CB_H=470; // preserve the original board projection. The keys now extend 52 px below its fit box.
+const CB_W=360, CB_H=470; // preserve the original board projection. The keys extend 8 px below its fit box.
 const cbWrap=document.createElement('div'); cbWrap.id='cboard';
 cbWrap.setAttribute('role','region'); cbWrap.setAttribute('aria-label','Interactive chess board'); cbWrap.setAttribute('aria-hidden','true');
 cbWrap.innerHTML=
@@ -7983,7 +8086,7 @@ function cvTick(F,now){
   cv.now=now;
   if(!F.keys) cbMeasure(F);
   const manual=cv.taps[0], auto=!manual&&cv.auto&&F.cbRevealDone&&!document.hidden;
-  const performing=!REDUCED_MOTION&&BUD.F===F&&BUD.mode==='on'&&BUD.clip&&(!BUD.press||BUD.clip.board);
+  const performing=!REDUCED_MOTION&&!budStopped.has('chess')&&BUD.F===F&&BUD.mode==='on'&&BUD.clip&&(!BUD.press||BUD.clip.board);
   if(auto&&cv.ply===cv.sans.length&&now>=cv.next){
     facetChessGame(F,(cv.gi+1)%CHESS_GAMES.length); renderDirty=true;
   } else if(manual||(auto&&cv.ply<cv.sans.length&&now>=cv.next-110)){
@@ -8058,6 +8161,41 @@ function cbQuadTransform(p0,p1,p2,p3,boxW=CB_W,boxH=CB_H){ // CSS matrix3d mappi
   const m='matrix3d('+(a*iw)+','+(d*iw)+',0,'+(g*iw)+','+(b*ih)+','+(e*ih)+',0,'+(h*ih)+',0,0,1,0,'+c+','+f+',0,1)';
   return m.indexOf('NaN')<0?m:null;
 }
+function cbMobileLayout(F){
+  const landscape=innerWidth>innerHeight&&innerHeight<=560;
+  const navTop=Math.max(120,mobileNav.getBoundingClientRect().top-8);
+  const musicEl=document.getElementById('music');
+  const musicBottom=musicEl?musicEl.getBoundingClientRect().bottom:48;
+  const top=landscape?8:Math.max(64,musicBottom+8);
+  const regionH=Math.max(120,navTop-top);
+  // A single row for all five transport keys, with room for Thomas above it.
+  const ctlH=112;
+  let s,x,y,ctlX,ctlY,ctlW;
+  if(landscape){
+    ctlW=Math.min(340,Math.max(304,innerWidth-300));
+    const boardPx=Math.max(120,Math.min(CB_W,regionH,innerWidth-36-ctlW));
+    s=boardPx/CB_W;
+    const total=boardPx+12+ctlW;
+    x=(innerWidth-total)/2; y=top+(regionH-boardPx)/2;
+    ctlX=x+boardPx+12; ctlY=top+(regionH-ctlH+90)/2;
+  } else {
+    ctlW=Math.min(CB_W,innerWidth-16);
+    ctlX=(innerWidth-ctlW)/2; ctlY=navTop-ctlH;
+    const boardBottom=ctlY-12, stackH=CB_W+76;
+    s=Math.max(0.32,Math.min(1,(innerWidth-24)/CB_W,(boardBottom-top)/stackH));
+    x=(innerWidth-CB_W*s)/2; y=top+Math.max(0,(boardBottom-top-stackH*s)/2);
+    ctlY=y+stackH*s+12;
+  }
+  const layout=[landscape,s,x,y,ctlX,ctlY,ctlW,ctlH].map(v=>typeof v==='number'?v.toFixed(2):v).join('|');
+  if(layout!==mobileChessLayout){
+    mobileChessLayout=layout;
+    cbWrap.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
+    cbCtl.style.left=ctlX.toFixed(1)+'px'; cbCtl.style.top=ctlY.toFixed(1)+'px';
+    cbCtl.style.width=ctlW.toFixed(1)+'px'; cbCtl.style.height=ctlH.toFixed(1)+'px';
+    F.keys=null;
+  }
+  return s;
+}
 function updateChessBoard(){ // per-frame, camera final: position the board over the cover glyphs
   const F=activeChessFacet();
   if(!F){ cbHide(); return; }
@@ -8071,37 +8209,7 @@ function updateChessBoard(){ // per-frame, camera final: position the board over
   // project the cover-grid rect with THIS frame's camera (render hasn't run yet — refresh the inverse ourselves)
   if(MOBILE_UI){
     mobileDismissCoach(); ROOT.classList.add('mobile-chess-open');
-    const landscape=innerWidth>innerHeight&&innerHeight<=560;
-    const navTop=Math.max(120,mobileNav.getBoundingClientRect().top-8);
-    const musicEl=document.getElementById('music');
-    const musicBottom=musicEl?musicEl.getBoundingClientRect().bottom:48;
-    const top=landscape?8:Math.max(64,musicBottom+8);
-    const regionH=Math.max(120,navTop-top);
-    // A single row for all five transport keys, with room for Thomas above it.
-    const ctlH=112;
-    let s,x,y,ctlX,ctlY,ctlW;
-    if(landscape){
-      ctlW=Math.min(340,Math.max(304,innerWidth-300));
-      const boardPx=Math.max(120,Math.min(CB_W,regionH,innerWidth-36-ctlW));
-      s=boardPx/CB_W;
-      const total=boardPx+12+ctlW;
-      x=(innerWidth-total)/2; y=top+(regionH-boardPx)/2;
-      ctlX=x+boardPx+12; ctlY=top+(regionH-ctlH+90)/2;
-    } else {
-      ctlW=Math.min(CB_W,innerWidth-16);
-      ctlX=(innerWidth-ctlW)/2; ctlY=navTop-ctlH;
-      const boardBottom=ctlY-53, stackH=CB_W+76;
-      s=Math.max(0.32,Math.min(1,(innerWidth-24)/CB_W,(boardBottom-top)/stackH));
-      x=(innerWidth-CB_W*s)/2; y=top+Math.max(0,(boardBottom-top-stackH*s)/2);
-    }
-    const layout=[landscape,s,x,y,ctlX,ctlY,ctlW,ctlH].map(v=>typeof v==='number'?v.toFixed(2):v).join('|');
-    if(layout!==mobileChessLayout){
-      mobileChessLayout=layout;
-      cbWrap.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
-      cbCtl.style.left=ctlX.toFixed(1)+'px'; cbCtl.style.top=ctlY.toFixed(1)+'px';
-      cbCtl.style.width=ctlW.toFixed(1)+'px'; cbCtl.style.height=ctlH.toFixed(1)+'px';
-      F.keys=null;
-    }
+    const s=cbMobileLayout(F);
     if(!cbOnDom){
       cbOnDom=true; cbWrap.classList.add('on'); cbWrap.setAttribute('aria-hidden','false'); cbCtl.classList.add('mobile-on');
       for(const el of cbBars) el.style.opacity='1'; cbCtl.style.opacity='1';
@@ -9825,7 +9933,7 @@ function frame(){
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   updateCat(now,dt);      // the cursor in the figure's fist (Welcome)
   updateChessBoard();     // resolve the current key and its landing before posing Thomas
-  if(cbOnDom&&MOBILE_UI) camera.updateMatrixWorld();
+  if(MOBILE_UI&&(cbOnDom||(BUD.clip&&BUD.clip.board))) camera.updateMatrixWorld();
   updateBuddy(now);       // the small Thomas on the letters (every page but Welcome)
   if(cbOnDom&&!REDUCED_MOTION) budMask(cbLayer,cbThomasPath,0,innerHeight);
   if(MOBILE_UI) mobileSyncPicks();
