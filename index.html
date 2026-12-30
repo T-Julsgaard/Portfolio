@@ -200,7 +200,7 @@
   html.pf-invert #visits { color:rgba(0,0,0,.62); } html.pf-invert #v-n { color:#000; }
   html.mobile-ui #visits { left:calc(var(--safe-left) + 72px); bottom:auto; top:calc(var(--safe-top) + 82px); font-size:12px; }
   #enter-btn:disabled { opacity:.45; pointer-events:none; }
-  /* the fight with the white one (W A S D on any page with the small Thomas): score, damage and keys at the foot of the page */
+  /* the fight with the white one (TIRED OF ME? under ABOUT ME): score, damage and keys at the foot of the page */
   #fight-hud { position:fixed; left:50%; bottom:22px; transform:translate(-50%,10px); z-index:6; pointer-events:none; text-align:center; white-space:nowrap;
     color:rgba(255,255,255,.62); font-size:11px; letter-spacing:.14em; text-transform:uppercase; opacity:0; transition:opacity .3s ease, transform .3s ease; }
   #fight-hud.on { opacity:1; transform:translate(-50%,0); }
@@ -214,6 +214,7 @@
   .fh-hp u { color:#ff2a1c; transition:width .5s ease .3s; } .fh-hp i { color:#fff; transition:width .08s linear; } .fh-hp.low i { color:#ffb678; }
   #fight-hud .hit { animation:fh-hit .28s ease-out; } #fight-hud .fh-hp.hit { animation-name:fh-hp; } @keyframes fh-hp { 0% { transform:scale(1.12,1.5); } 100% { transform:none; } }
   html.last-fight #fight-hud { top:26px; bottom:auto; text-shadow:0 0 5px #000,0 0 9px #000; } html.last-fight :is(#home-link,#music,#explore-btn,#visits,#fs-btn) { visibility:hidden; } /* up there only the two of them, the keys and the notes */
+  html.fight-intro :is(#fight-hud,#home-link,#music,#explore-btn,#visits,#fs-btn,#cb-layer,#cfields) { opacity:0 !important; pointer-events:none !important; transition:none; } /* the way into the fight has the window to itself */
   @keyframes fh-hit { 0% { transform:scale(1.7); } 100% { transform:none; } }
   .fh-keys { height:18px; margin-top:10px; font-size:10px; letter-spacing:.08em; opacity:0; transition:opacity .5s ease; }
   .fh-keys.on { opacity:1; }
@@ -2392,6 +2393,9 @@ const JOURNEY=[
 const STOPS=[]; JOURNEY.forEach((w,i)=>{ if(w.stop){ w.stop._wp=i; STOPS.push(w.stop); } }); // Software projects joins below, then all get their reading order
 /* The two columns, top to bottom. Every row is a page; a page with a list unfolds it under its row. */
 const ABOUT_ORDER=['work','edu','interests','contact'], PORTFOLIO_ORDER=['software','research','cases'];
+/* The way into the fight (docs/small-thomas.md): the last row under ABOUT ME. A click turns its letters into the
+   question, with yes and no under it. Not where there is no fight: it needs a keyboard, and it moves a lot. */
+const DARE={t:'TIRED OF ME?', ask:'WANT TO BEAT ME UP?', yes:'\u2713 YES', no:'\u2717 NO', page:-3}, dareAble=!MOBILE_UI&&!REDUCED_MOTION;
 /* The software projects, one curated source for the scene and the phone sheets. `hook` is the one
    sentence beside the title, `demo` the small live scene that shows what the thing does (DEMOS),
    `facts` up to four [value,label] pairs; `blurb` is the longer text for the phone sheet. */
@@ -3015,18 +3019,19 @@ homeLink.addEventListener('click',()=>goHome());
 /* The visible navigation is the pair of in-scene columns. These visually hidden buttons are
    their keyboard / screen-reader twins; focusing one lights the matching letters. */
 const railAbout=document.getElementById('rail-about'), railPortfolio=document.getElementById('rail-portfolio');
-const railEls=[];
+const railEls=[], dareEls={};
 function addRailButton(nav,label,match,go,meta){
   const b=document.createElement('button'); b.type='button'; b.textContent=label;
   b.addEventListener('click',go);
   b.addEventListener('focus',()=>sideNavFocus(match,true)); b.addEventListener('blur',()=>sideNavFocus(match,false));
-  nav.appendChild(b); if(meta) railEls.push(Object.assign({el:b},meta));
+  nav.appendChild(b); if(meta) railEls.push(Object.assign({el:b},meta)); return b;
 }
 const railGo=k=>()=>{ if(uiState==='overview') beginEnter(k); else sideRowClick(k); };
 function railFold(){ // the DOM twins unfold together with the letters
   for(const r of railEls){ const k=r.k; let open=false;
     if(uiState!=='overview'&&sideNav.F) for(const g in sideNav.F.lay.sideCols) if(sideNav.F.lay.sideCols[g].pages[sideState(g).open]===k) open=true;
     if(r.i!==undefined) r.el.hidden=!open; else if(k!==STATION_IDX&&STOPS[k].scrollOrder) r.el.setAttribute('aria-expanded',String(open)); }
+  if(dareEls.ask){ const at=dareAt(), open=!!at&&at.S.open===at.h; dareEls.ask.setAttribute('aria-expanded',String(open)); dareEls.yes.hidden=dareEls.no.hidden=!open; }
 }
 addRailButton(railAbout,'Welcome',()=>false,()=>goHome(),{k:STATION_IDX});
 for(const [nav,order] of [[railAbout,ABOUT_ORDER],[railPortfolio,PORTFOLIO_ORDER]]) for(const id of order){
@@ -3034,7 +3039,8 @@ for(const [nav,order] of [[railAbout,ABOUT_ORDER],[railPortfolio,PORTFOLIO_ORDER
   addRailButton(nav,st.label,b=>b.data===k&&b.sub===undefined,railGo(k),{k});
   (st.scrollOrder||[]).forEach((gi,i)=>addRailButton(nav,st.label+': '+entryLabel(st.gallery[gi]),b=>b.data===k&&b.sub===i,()=>openEntry(k,i),{k,i}));
 }
-addRailButton(railAbout,'Download CV',b=>b.kind==='wcv',()=>downloadCV(CV_LINK.href));
+addRailButton(railPortfolio,'Download CV',b=>b.kind==='wcv',()=>downloadCV(CV_LINK.href));
+if(dareAble) for(const [w,t] of [['ask','Tired of me?'],['yes','Yes, beat him up'],['no','No, leave him be']]) { dareEls[w]=addRailButton(railAbout,t,b=>b.dare===w,()=>dareClick(w)); dareEls[w].hidden=w!=='ask'; }
 for(const r of [railAbout,railPortfolio]){
   r.addEventListener('keydown',e=>{
     if(e.key!=='ArrowUp'&&e.key!=='ArrowDown'&&e.key!=='Home'&&e.key!=='End') return;
@@ -3484,6 +3490,8 @@ const BTN_FONT={
   '?':['.###.','#...#','....#','..##.','..#..','.....','..#..'],
   '!':['#','#','#','#','#','.','#'],
   ':':['..','##','##','..','##','##','..'],
+  '\u2713':['.......','......#','.....##','#...##.','##.##..','.###...','..#....'], // yes and no
+  '\u2717':['#...#','##.##','.###.','..#..','.###.','##.##','#...#'],
   '(':['..#','.#.','#..','#..','#..','.#.','..#'],
   ')':['#..','.#.','..#','..#','..#','.#.','#..'],
   '/':['....#','....#','...#.','..#..','.#...','#....','#....'],
@@ -3505,7 +3513,7 @@ function layStencilLine(items,t,cell,x0,yTop,extra){
       const it={ch:'#', x:x0+(cx0+c+0.5)*cell, y:yTop-(r+0.5)*cell, s:cell*1.15, L:null, ln};
       if(extra){ if(extra.btn!==undefined) it.btn=extra.btn; if(extra.nav!==undefined) it.nav=extra.nav;
                   if(extra.tw!==undefined) it.tw=extra.tw;
-                  if(extra.ws!==undefined){ it.ws=extra.ws; it.wsr=extra.wsr; it.wsBaseY=extra.wsBaseY; it.welcomeSide=extra.welcomeSide; }
+                  if(extra.ws!==undefined){ it.ws=extra.ws; it.wsr=extra.wsr; it.wsBaseY=extra.wsBaseY; it.welcomeSide=extra.welcomeSide; it.wsSub=extra.wsSub; }
                   if(extra.wd) it.wd=((cx0+c)/cols)*extra.wd; }
       items.push(it);
     }
@@ -4342,10 +4350,18 @@ function facetItem(F,m,li,i){ // one layout cell bound to one glyph
     from:null, ctrl:null, d:0, s0:1, pD:0, swapped:false, done:false, handed:false,
     me:li.me, lx:li.x, ly:li.y, nav:li.nav, wd:li.wd, tw:li.tw, gr:li.gr, vcap:li.vcap,
     ws:li.ws, wsr:li.wsr, wsBaseY:li.wsBaseY, wsDY:li.wsBaseY!==undefined?li.y-li.wsBaseY:0,
-    wsSign:li.wsSign, btnKind:li.btn, welcomeSide:li.welcomeSide,
+    wsSign:li.wsSign, ask:li.ask, btnKind:li.btn, welcomeSide:li.welcomeSide,
     gcap:li.gcap, gmark:li.gmark, en:li.en, eh:li.eh, gh:li.gh, demo:li.demo, wsSub:li.wsSub, wsCaret:li.wsCaret, tf:li.tf, ln:li.ln,
     pg:(li.btn==='pdf'&&F.pdfEntry!=null)||undefined,
     caseBase:li.caseBase, caseDetail:li.caseDetail, caseHidden:li.caseHidden};
+}
+function layDare(items,btns,col,S,h,x,cell,group){ // TIRED OF ME? Every character knows its place in the question as well (ask), those the question needs on top wait behind others
+  const y=sideY(col,S,h), ex={ws:group,welcomeSide:group,wsr:h,wsBaseY:y,btn:'dare'}, by=(p,q)=>p.x-q.x||q.y-p.y, A=[], Q=[], w0=layStencilLine(A,DARE.t,cell,x,y,ex), w1=layStencilLine(Q,DARE.ask,cell,x,y,ex); A.sort(by); Q.sort(by);
+  let last=-1; Q.forEach((q,i)=>{ const n=Math.floor(i*A.length/Q.length), a=A[n]; items.push(Object.assign({},a,{ask:{dx:q.x-a.x,dy:q.y-a.y,more:n===last,w:(q.x-x)/w1,up:0.25+Math.random()*0.5}})); last=n; });
+  const cx=w=>x+w/2; btns.push({kind:'dare',dare:'ask',nav:btns.length,data:'dare',ws:group,wsr:h,cx:cx(w0),cy:y-7*cell/2,wsDY:-7*cell/2,hw:w0/2+0.45,hh:0.60,ask:[[cx(w0),w0/2+0.45],[cx(w1),w1/2+0.45]]});
+  const sy=sideY(col,S,h,0), low=0.5; let x0=x; // low: a little air under the question
+  for(const w of ['yes','no']){ const kind='dare-'+w, q=layStencilLine(items,DARE[w],cell,x0,sy+7*cell-low,{ws:group,welcomeSide:group,wsr:h,wsSub:0,wsBaseY:sy,btn:kind});
+    btns.push({kind,dare:w,nav:btns.length,data:'dare',sub:0,ws:group,wsr:h,cx:x0+q/2,cy:sy+3.5*cell-low,wsDY:3.5*cell-low,top:3.5*cell,hw:q/2+0.4,hh:0.58}); x0+=q+1.5; }
 }
 function buildWelcomeLayout(){
   const items=[], calCells=[];
@@ -4421,16 +4437,17 @@ function buildWelcomeLayout(){
   };
   const sideRows={}; for(const [group,order] of [['about',ABOUT_ORDER],['portfolio',PORTFOLIO_ORDER]])
     sideRows[group]=order.map(id=>{ const k=STOPS.findIndex(s=>s.id===id), st=STOPS[k]; return {t:st.label.toUpperCase(),k,subs:(st.scrollOrder||[]).map(i=>asciiSafe(entryLabel(st.gallery[i])))}; });
-  sideRows.about.push({t:CV_LINK.label.toUpperCase(),href:CV_LINK.href,subs:[]});
+  sideRows.portfolio.push({t:CV_LINK.label.toUpperCase(),href:CV_LINK.href,subs:[]}); if(dareAble) sideRows.about.push({t:DARE.t,k:DARE.page,subs:[]});
   const sideCell=Math.min(WNAV_CELL*0.82,WNAV_MAXW/Math.max(...sideRows.about.concat(sideRows.portfolio).map(r=>stCols(r.t)))); // one size for every row
   const subS=0.60;
   for(const group in sideRows){
     const rows=sideRows[group], x=group==='about'?leftX:rightX, colW=Math.max(...rows.map(r=>stCols(r.t)*sideCell));
-    const col=sideCols[group]={x,top:sideTop,pitch:1.34,sub:0.90,gap:1.42,pad:0.62,counts:rows.map(r=>r.subs.length),pages:rows.map(r=>r.k===undefined?-2:r.k)};
+    const col=sideCols[group]={x,top:sideTop,pitch:1.34,sub:0.90,gap:1.42,pad:0.62,counts:rows.map(r=>r.k===DARE.page?1:r.subs.length),pages:rows.map(r=>r.k===undefined?-2:r.k)};
     const S=sideState(group);
     addSideHeader(group==='about'?'ABOUT ME':'PORTFOLIO',x,10.72,colW,group);
     if(group==='about') btns.push({kind:'side-home',home:true,ws:group,cx:x+colW/2,cy:10.72+0.16,hw:Math.max(2.4,colW/2),hh:0.62}); // the heading leads back to Welcome; it does not light up
     rows.forEach((row,h)=>{
+      if(row.k===DARE.page){ layDare(items,btns,col,S,h,x,sideCell,group); return; }
       const kind=row.href?'wcv':'nav-'+group+h, y=sideY(col,S,h), w=layStencilLine(items,row.t,sideCell,x,y,{ws:group,welcomeSide:group,wsr:h,wsBaseY:y,btn:kind});
       btns.push({kind,nav:btns.length,data:row.href||row.k,ws:group,wsr:h,cx:x+w/2,cy:y-7*sideCell/2,wsDY:-7*sideCell/2,hw:w/2+0.45,hh:0.60});
       let subW=0;
@@ -5699,10 +5716,10 @@ function budSkin(){
 function budDraw(now){
   const B=BUD, F=sideNav.F||B.F, O=B.O, R=F.right, U=F.up, D=F.dir, c=B.c, solid=PROCESS_UNIFORM.value>=0.999&&B.o>0.6;
   budSkin(); const X=B.X, Y=B.Y, Z=B.Z, A=B.A, W=B.W, lit=B.lit, far=B.big?1-figS(1,B.big.g,B.g):1, body=Math.max(far,0.8*lit), near=B.D-4.5*lit, K=inverted?BUD_LOOK_INV:BUD_LOOK, sc=0.3055*(1+K.size*far), bg=scene.background, ink=inverted?FIG_INK:FIG_LIGHT; // far: 0 as big as on Welcome, 1 small. lit: he is changing size, brighter then and in front of the letters that fly about
-  for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], o=q.bg?(solid&&A[n]>0.6?1:0):B.o*A[n]; m.visible=o>0.02; if(!m.visible) continue;
+  for(let n=0;n<B.its.length;n++){ const m=B.its[n], q=BUD_CELLS[n], o=q.bg?(solid&&A[n]>0.6?1:0):B.o*A[n]; m.visible=o>0.02&&FGI.st!=='me'; /* that picture is the white one's alone */ if(!m.visible) continue;
     const d=near-Z[n]+(q.bg?0.015:0), w=B.U*d*FV.k, x=X[n]*w+FV.x, y=Y[n]*w+FV.y; m.position.set(O.x+D.x*d+R.x*x+U.x*y,O.y+D.y*d+R.y*x+U.y*y,O.z+D.z*d+R.z*x+U.z*y);
     m.scale.setScalar((q.bg?0.72:sc)*c*w); m.material.opacity=o; const C=m.material.color;
-    if(q.bg) C.copy(bg).lerp(ink,K.tone*(K.base+q.L)*body*(1+0.6*lit)*Math.min(1,W[n])); else { setImgColor(C,q.L); if(body>0) C.lerp(ink,K.lift*body+0.25*lit).lerp(bg,K.dim*body*(1-lit)); if(FIN.p) C.lerp(ink,0.46*FIN.p); if(W[n]<1) C.lerp(bg,1-W[n]); else if(W[n]>1) C.lerp(ink,W[n]-1); } } // on black, among the notes, he is a little brighter
+    if(q.bg) C.copy(bg).lerp(ink,K.tone*(K.base+q.L)*body*(1+0.6*lit)*Math.min(1,W[n])); else { setImgColor(C,q.L); if(body>0) C.lerp(ink,K.lift*body+0.25*lit).lerp(bg,K.dim*body*(1-lit)); if(FIN.p||FGI.k) C.lerp(ink,0.46*Math.max(FIN.p,FGI.k)); if(W[n]<1) C.lerp(bg,1-W[n]); else if(W[n]>1) C.lerp(ink,W[n]-1); } } // on black, among the notes, he is a little brighter
   if(FGT_RIM.k>0) fgtRim(F,near); glyphsDirty=renderDirty=true;
 }
 function budShow(){ if(BUD.its) return; const T=String.fromCharCode(BTN_TILE+15); BUD.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.bg?T:q.ch); m.visible=false; m.material.opacity=0; return m; }); }
@@ -6396,7 +6413,7 @@ function budPage(F){ // the page has just changed under him
       budDrop(); B.F=F;
     }; }; return; }
   B.F=F; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
-  if(B.mode==='fight'){ fgtPage(T); return; }
+  if(B.mode==='fight'){ FGT.seen++; fgiEnd(); fgtPage(T); return; }
   budShow(); B.q.length=0; B.tried=false;
   if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION&&!budPiano(F)&&!F.games&&!B.clip.waiting) return; // he sits in a side column: that one stays, and so does he
   if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
@@ -6451,7 +6468,7 @@ function updateBuddy(now){
   if(B.co&&B.clock===B.coT) dt=0; // the elapsed frame belongs to Welcome, before he turned or lit up for the jump
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   budGround();
-  if(FGT.want>now-2500&&FGT.down.size&&fgtCan()) fgtStart(); // W A S D
+  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&!B.air&&!(B.mode==='on'&&!B.ln&&!CLG.on)&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page
   if(B.mode==='fight') fgtFrame(now,dt); if(FGT.fx.length) fgtFx(dt); if(B.mode==='fight') return;
   if(B.mode==='gone'){ if(performance.now()>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else { budDips(); return; } }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
@@ -6480,7 +6497,7 @@ function budSolids(){ // the page, and the side columns as they stand now
   for(const b of N.btns){ if(b.home||b.wsDY===undefined||(b.sub!==undefined&&!b.shown)) continue; const w=b.hw-0.45; if(w>0.3){ const l=budFlat(b.cx-w,b.cx+w,budRowTop(b),0.8,'side'); l.row=b; l.of=N; out.push(l); } }
   return out;
 }
-const budRowTop=b=>b.sub===undefined?b.cy-b.wsDY:b.cy+b.wsDY;
+const budRowTop=b=>b.top?b.cy+b.top:b.sub===undefined?b.cy-b.wsDY:b.cy+b.wsDY;
 function budRide(){ // on a row of a side column: he goes up and down with it as the lists open and close; when his row folds away he hops off (false)
   const B=BUD, l=B.ln, b=l.row; if(l.of===sideNav.F&&(b.sub===undefined||b.shown)){ l.top=budRowTop(b); return true; }
   const to=B.side.filter(budSeen).sort((p,q)=>Math.abs(budMid(p)-B.x)-Math.abs(budMid(q)-B.x))[0]||B.title; B.q.length=0; budPlay(BUD_CLIPS.jump(to,budOn(to,B.x),{h:1.2,crouch:0})); B.ln=null; B.air=true; return false; }
@@ -6855,8 +6872,8 @@ addEventListener('pointermove',e=>{ const C=CLG; C.x=e.clientX; C.y=e.clientY; C
 addEventListener('pointerdown',()=>{ if(CLG.on) CLG.vj+=90; },true);
 document.documentElement.addEventListener('pointerleave',clgGone); addEventListener('blur',clgGone); document.addEventListener('visibilitychange',()=>{ if(document.hidden) clgGone(); });
 /* ===== THE FIGHT ================================================================
-   W, A, S or D and the visitor drops in, somebody entirely white, to fight the small Thomas.
-   A D run, W jumps (twice), S drops through a line, H hits, K kicks, Esc ends it. The page is the arena:
+   TIRED OF ME? under ABOUT ME, yes (fgtCall), and the visitor drops in, somebody entirely white, to fight the small
+   Thomas. First the camera shows who is who (THE WAY IN). A D run, W jumps (twice), S drops through a line, H hits, K kicks, Esc ends it. The page is the arena:
    the same lines he always stands on (budSolids), solid from above only, and every so often another page
    opens under them (fgtArena). Every hit makes the next push harder; whoever leaves the screen loses the point.
    Both are fighters (fgtNew) under one set of rules (fgtMove): `me` has the visitor's keys, `him` is Thomas and
@@ -6876,14 +6893,14 @@ const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; r
 };
 const FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // a hit: how long it shows, and how far each piece of the white one is knocked loose
 const FGT_LAST=30, FGT_FLOOR=24, FGT_HP_HIT=0.5, FGT_HP_OUT=15; // Thomas's health, in per cent: when the last fight begins, and what he keeps for it; what a point of damage costs him, and leaving the page
-const FGT={on:false, hp:100, over:null, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, want:-1e9, solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
+const FGT={on:false, hp:100, over:null, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, call:-1e9, from:0, seen:0, past:[], solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
 /* --- the red line round Thomas while he is the enemy; without it he is hard to see. Two flat boxes lie behind each of his characters, a red one and, in front of
    it, one in the colour of the page, a pixel or two smaller on every side: only the outline of him is left. It has its own mesh, the characters are needed elsewhere --- */
 const FGT_RIM={px:1.6, on:1.1, off:0.45, k:0, turn:0, mesh:null, at:null, dark:[new THREE.Color(0xff2a1c),new THREE.Color(0xff9466)], light:[new THREE.Color(0xe01a0c),new THREE.Color(0xff7a4a)]}; // px: how wide; on, off: seconds to come and go; k: how far it has come; turn: where the light that runs round him is; the colours: the line, the light
 const _rimC=new THREE.Color();
 function fgtRimStep(dt){ // every frame, before he is drawn. Whoever is not drawn has no line either
   const R=FGT_RIM, G=FGT; if(R.mesh&&R.mesh.count){ R.mesh.count=0; renderDirty=true; }
-  R.k=Math.max(0,Math.min(1,R.k+(G.on?dt/R.on:-dt/R.off))); R.turn=(R.turn+dt*(0.4+0.9*(1-G.hp/100)))%1; // the worse off he is, the faster it runs, and the wider the line
+  R.k=Math.max(0,Math.min(1,R.k+(G.on&&FGI.st!=='wait'?dt/R.on:-dt/R.off))); R.turn=(R.turn+dt*(0.4+0.9*(1-G.hp/100)))%1; // the worse off he is, the faster it runs, and the wider the line
   if(!R.k&&R.mesh){ scene.remove(R.mesh); R.mesh.dispose(); R.mesh.geometry.dispose(); R.mesh.material.dispose(); R.mesh=null; }
 }
 function fgtRim(F,near){ // from budDraw, over the cells it has just placed
@@ -6892,8 +6909,8 @@ function fgtRim(F,near){ // from budDraw, over the cells it has just placed
     R.w=gap(xs)*0.62; R.h=gap(ys)*0.62; R.at=BUD_CELLS.slice(0,n).map(q=>[(q.h+BUD_L.neck)/22,Math.atan2(q.x,11-q.h-BUD_L.neck)/(2*Math.PI)]); } // half a character with a little overlap, for limbs that turn; where each one is as he stands: how high up, and on the way round him
   if(!m){ m=R.mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),2*n); // not GLYPH_MAT: that one turns a shape before it is scaled, which bends a box that is not square
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(6*n),3).setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false; scene.add(m); }
-  const px=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/(innerHeight*B.U*FV.k), mt=m.material, [line,light]=inverted?R.light:R.dark, hit=FGT.on?Math.max(0,FGT.him.flash/FGT_FLASH):0, wide=R.px*(1+0.3*(1-FGT.hp/100)); let i=0;
-  mt.transparent=FIN.in; mt.depthTest=mt.depthWrite=!FIN.in; m.renderOrder=FIN.in?-1:0; // in the last fight there is a black sheet close behind him: over that and the notes, and under the figures
+  const px=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/(innerHeight*B.U*FV.k*FGI.z), mt=m.material, [line,light]=inverted?R.light:R.dark, hit=FGT.on?Math.max(0,FGT.him.flash/FGT_FLASH):0, wide=R.px*(1+0.3*(1-FGT.hp/100))*(1+1.6*FGI.k), sheet=FIN.in||!!FGI.mesh; let i=0;
+  mt.transparent=sheet; mt.depthTest=mt.depthWrite=!sheet; m.renderOrder=sheet?-1:0; // in the last fight and on the way in there is a black sheet close behind him: over that and the notes, and under the figures
   const M=m.instanceMatrix.array, K=m.instanceColor.array, O=B.O, r=F.right, u=F.up, D=F.dir;
   for(const paper of [false,true]){ const d=near+(paper?0.27:0.30), w=B.U*d*FV.k, ox=O.x+D.x*d+r.x*FV.x+u.x*FV.y, oy=O.y+D.y*d+r.y*FV.x+u.y*FV.y, oz=O.z+D.z*d+r.z*FV.x+u.z*FV.y; // written straight into the arrays: there are two thousand of them
     for(let j=0;j<n;j++){ if(B.A[j]<0.35||!B.its[j].visible) continue; let e=0, C=scene.background;
@@ -6924,20 +6941,23 @@ function fgtNear(x,y,not){ // the nearest place to stand
   let best=1e9, to=null; for(const ln of FGT.solid){ if(ln.x1-ln.x0<1.8||Math.max(ln.x0-x,x-ln.x1)>best) continue; const p=budOn(ln,x), d=Math.hypot(p-x,(budHigh(ln,p)-y)*1.2)+(not!==undefined&&Math.abs(p-not)<3?6:0); if(d<best){ best=d; to={ln,x:p}; } } return to; }
 /* --- in and out --- */
 function fgtCan(){ const B=BUD; return !FGT.on&&!REDUCED_MOTION&&!MOBILE_UI&&uiState==='journey'&&!!B.its&&!!B.F&&!!B.title&&!B.press&&stopFacets&&stopFacets.k!==STATION_IDX&&(B.mode==='on'&&(B.g===1||!!B.clip&&!!B.clip.board)||B.mode==='rag'||B.mode==='gone'||CLG.on); }
+function fgtCall(){ // "Want to beat me up?", yes. It begins on the page one is on, or on another one: he is too big on Welcome, and Piano is where it ends
+  const G=FGT, s=stopFacets; if(G.on||!dareAble||uiState!=='journey'||!s) return; if(autoTour) applyAutoTour(false); G.seen=0; finPrep();
+  if(s.k===STATION_IDX||fgtPiano(s.k,s.scrollIndex)){ const n=fgtArena(); if(n) openEntry(n.k,n.i); } G.call=performance.now(); }
 function fgtStart(){
   const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); if(B.clip&&B.clip.board) budScale(1); // off the replay keys, his own size again
   G.on=true; G.hp=100; G.over=null; G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
   B.mode='fight'; B.clip=null; B.co=null; B.q.length=0; B.path=[]; B.hover=false; B.o=1; renderer.domElement.style.cursor='';
   him.x=B.x; him.y=B.y; him.dir=B.turn<-0.1?-1:1; him.ln=was==='on'&&!B.air&&B.ln?B.ln:null; him.vx=B.clock-B.mvT<0.1?B.mv:0;
-  if(was==='gone'){ him.st='out'; him.wait=1.1; }
+  G.call=-1e9; G.seen=1; G.bag=[]; { const P=stopFacets, st=STOPS[P.k], at=FGT_ARENAS.find(([id,pic])=>id===st.id&&(!pic||fgtArt(st.gallery[st.scrollOrder[P.scrollIndex]])===pic)); if(at) G.past.push(at); } if(was==='gone'){ him.st='out'; him.wait=0.1; }
   else if(!him.ln&&!fgtBelow(him.x,him.y+0.3)){ const p=fgtNear(him.x,him.y+4)||{ln:B.title,x:budMid(B.title)}; fgtArc(him,p.ln,p.x,0.3+Math.hypot(p.x-him.x,p.ln.top-him.y)/40); } // nothing under him: a leap to the nearest line
   me.body.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.bg?String.fromCharCode(BTN_TILE+15):q.ch); m.visible=false; m.material.opacity=0; return m; });
-  me.st='out'; me.wait=0; me.entry=true;
+  me.st='out'; me.wait=99; me.entry=true; // until it is his turn (fgiStep)
   if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur(); // Space must not press the last button
-  fgtHud(true);
+  fgtHud(true); fgiStart();
 }
 function fgtDrop(){ // at once, without a word: the page is going away
-  const G=FGT; finKill(); for(const p of G.fx) releaseGlyph(p.m); G.fx.length=0; if(!G.on) return;
+  const G=FGT; finKill(); fgiEnd(); for(const p of G.fx) releaseGlyph(p.m); G.fx.length=0; if(!G.on) return;
   for(const m of G.me.body.its) releaseGlyph(m); G.me.body.its=null; G.on=false; if(BUD.mode==='fight') BUD.mode='on'; fgtHud(false); glyphsDirty=renderDirty=true;
 }
 function fgtStop(){ // the visitor falls apart, and Thomas is himself again
@@ -6955,20 +6975,27 @@ function fgtPage(T){ // the letters are leaving for another page: both leap, and
 }
 function fgtSpawn(f){ // from the sky, over the title, away from the other one
   const B=BUD, G=FGT, t=B.title, foe=fgtOther(f), at=foe.st==='out'?budMid(t):foe.x, w=Math.min(8,(t.x1-t.x0)*0.7); let x=budIn(t,at+(at>budMid(t)?-w:w),1.2); x=budOn(t,x,0.6);
-  Object.assign(f,{x,y:B.vt+4.6,vx:0,vy:-10,ln:null,hurt:0,jumps:1,inv:1.7,rot:0,atk:null,hang:null,drop:null,arc:null,clip:null,tumble:false,flip:9,key:'',dir:at<x?-1:1}); fgtSay(f,'free'); fgtSnd('spawn');
+  Object.assign(f,{x,y:B.vt+4.6,vx:0,vy:-10,ln:null,hurt:0,jumps:1,inv:FGI.st?0:1.7,rot:0,atk:null,hang:null,drop:null,arc:null,clip:null,tumble:false,flip:9,key:'',dir:at<x?-1:1}); fgtSay(f,'free'); fgtSnd('spawn');
 }
-/* --- another arena. Every so often the next page opens under them, in random order until all have had their turn --- */
-const FGT_ARENAS=[['work'],['edu','itu'],['interests','piano1','Moonlight Sonata'],['cases','radiology'],['research','art_ring'],['research','art_tree'],['software','chess']]; // page, the picture of the entry (any of them without one), and what to call it if not by its own name
-const FGT_STAY=[15,24], FGT_CALL=3; // seconds in one place; how long before the next one is announced
-function fgtArena(){ // the next one: {k page, i entry on it, name}
-  const G=FGT, art=g=>g.project?g.project.demo:g.vids&&g.vids[0]?g.vids[0].ascii:g.img;
-  for(let n=0;n<FGT_ARENAS.length*2;n++){ if(!G.bag.length) G.bag=FGT_ARENAS.map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
-    const [id,pic,name]=G.bag.pop(), k=STOPS.findIndex(s=>s.id===id), st=STOPS[k], R=st&&st.scrollOrder||[], i=pic?R.findIndex(n=>art(st.gallery[n])===pic):Math.random()*R.length|0;
-    if(i>=0&&i<R.length&&!(k===stopFacets.k&&i===stopFacets.scrollIndex)) return {k,i,name:name||entryLabel(st.gallery[R[i]])}; }
+/* --- another arena. Every so often the next page opens under them: all of them in turn, in an order of its own every time --- */
+const FGT_ARENAS=[['work'],['edu','itu'],['interests','piano1','Moonlight Sonata'],['cases','radiology'],['research','art_ring'],['research','art_tree'],['software','chess'],['contact']]; // page, the picture of the entry (any of them without one), and what to call it if not by its own name
+const FGT_STAY=[15,24], FGT_CALL=3, FGT_ROUND=4; // seconds in one place; how long before the next one is announced; so many other pages come before Piano, for the last fight as well
+const fgtArt=g=>g.project?g.project.demo:g.vids&&g.vids[0]?g.vids[0].ascii:g.img, fgtPiano=(k,i)=>{ const st=STOPS[k], g=st&&st.scrollOrder&&st.gallery[st.scrollOrder[i]]; return !!(g&&g.vids&&g.vids.some(v=>v.roll)); };
+function fgtDeal(){ // shuffled, and of many shuffles the one with the least to say against it: nothing comes back that was just there, not even another entry of the same page
+  const G=FGT, past=G.past.slice(-3); let best=null, least=1e9;
+  for(let n=0;n<80&&least>0;n++){ const q=FGT_ARENAS.map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]), row=[...past,...q]; let c=0;
+    for(let i=past.length;i<row.length;i++){ if(i&&row[i-1][0]===row[i][0]) c+=2; if(row.slice(Math.max(0,i-3),i).includes(row[i])) c+=3; } if(c<least){ least=c; best=q; } }
+  return best; }
+function fgtArena(){ // the next one: {k page, i entry on it, name}. Piano has to wait for the others, and near the end it is left for the last fight
+  const G=FGT; for(let round=0;round<2;round++){ if(!G.bag.length) G.bag=fgtDeal();
+    for(let n=0;n<G.bag.length;n++){ const a=G.bag[n], [id,pic,name]=a, k=STOPS.findIndex(s=>s.id===id), st=STOPS[k], R=st.scrollOrder, i=!R?0:pic?R.findIndex(q=>fgtArt(st.gallery[q])===pic):Math.random()*R.length|0;
+      if(i<0||k===stopFacets.k&&(!round||!R||i===stopFacets.scrollIndex)||fgtPiano(k,i)&&(G.seen<FGT_ROUND||G.hp<FGT_LAST+20)) continue;
+      G.bag.splice(n,1); G.past.push(a); return {k,i,name:name||(R?entryLabel(st.gallery[R[i]]):st.label)}; }
+    G.bag=[]; }
   return null;
 }
 function fgtTravel(dt){ // waits while somebody reads on, watches the film or has let go of the keys, and then for a quiet moment: nobody out, nobody between two pages
-  const G=FGT, F=BUD.F; if(FIN.on||finCall()) return; if(autoTour||F.vOn||F.moreDetail||F.moreSwap||G.idle>6){ G.stay=Math.max(G.stay,FGT_CALL); fgtHudNext(''); return; }
+  const G=FGT, F=BUD.F; if(FIN.on||finCall()) return; if(G.hp<=FGT_LAST&&finReady()) G.stay=Math.min(G.stay,FGT_CALL+2); if(autoTour||F.vOn||F.moreDetail||F.moreSwap||G.idle>6){ G.stay=Math.max(G.stay,FGT_CALL); fgtHudNext(''); return; }
   G.stay-=dt; if(G.stay>FGT_CALL) return; if(!G.next&&!(G.next=fgtArena())) return;
   if(G.stay>0){ fgtHudNext(G.next.name+' in '+Math.ceil(G.stay)); return; }
   if(morph||F.state!=='hold'||G.me.st==='out'||G.him.st==='out'||G.me.st==='arc'||G.him.st==='arc') return;
@@ -7057,7 +7084,7 @@ function fgtHp(d){ // Thomas has lost some health. At nothing left he is beaten
   const G=FGT; if(G.over||G.dry) return; if(G.hp<85) finPrep(); G.hp=Math.max(!FIN.in&&finReady()?FGT_FLOOR:0,G.hp-d); fgtHudHp(); if(G.hp<=0) G.over={t:0,win:true};
 }
 function fgtOver(dt){ // the end is played out, then the page is his again
-  const G=FGT, O=G.over; O.t+=dt; if(O.t>(G.him.st==='out'?1.9:2.6)){ G.want=-1e9; G.down.clear(); fgtStop(); return true; } return false;
+  const G=FGT, O=G.over; O.t+=dt; if(O.t>(G.him.st==='out'?1.9:2.6)){ G.down.clear(); fgtStop(); return true; } return false;
 }
 function fgtStrike(f,foe,a){
   const G=FGT; foe.hurt=Math.min(250,foe.hurt+a.dmg); if(!foe.me) fgtHp(a.dmg*(FIN.in?FIN_HP_HIT:FGT_HP_HIT)); const last=!foe.me&&G.over&&G.hp<=0;
@@ -7080,7 +7107,7 @@ function fgtOut(f){ // off the page
 function fgtStep(h){
   const G=FGT; if(G.stop>0){ G.stop-=h; return; } G.time+=h; const me=G.me, him=G.him, K=G.down;
   me.in.x=K.has('KeyA')&&K.has('KeyD')?G.lastX:(K.has('KeyD')?1:0)-(K.has('KeyA')?1:0); me.in.up=K.has('KeyW')||K.has('Space'); me.in.down=K.has('KeyS');
-  fgtThink(him,h); fgtMove(me,h); fgtMove(him,h); if(FIN.in){ finEdge(me); finEdge(him); } fgtHits(him); fgtHits(me); // both at the same instant: his counts
+  if(FGI.st){ for(const f of [me,him]){ f.in.x=0; f.in.up=f.in.down=false; f.want.jump=f.want.hit=f.want.kick=-9; } } else fgtThink(him,h); fgtMove(me,h); fgtMove(him,h); if(FIN.in){ finEdge(me); finEdge(him); } fgtHits(him); fgtHits(me); // both at the same instant: his counts
   fgtApart(me,him,h);
 }
 function fgtApart(me,him,h){ // two bodies, not one
@@ -7171,7 +7198,7 @@ function fgtPlan(f,h){ // a look, then a few ideas per step until it is time to 
     S.done.sort((p,q)=>q.v-p.v); const best=S.done.slice(0,8).find(q=>alone(q.p)); A.lost=!best||best.v<-110; A.play=(best||S.done[0]).p; A.t0=T; A.look=null; }
 }
 function fgtThink(f,h){
-  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, dx=foe.x-f.x, dy=foe.y-f.y, ax=Math.abs(dx), ay=Math.abs(dy), d=dx<0?-1:1, calm=G.idle>9||foe.st==='out'||foe.st==='arc'; I.down=false; if(G.over&&!FIN.in){ I.x=0; I.up=false; A.look=A.play=null; return; } A.lone=calm||ax+ay<7?0:A.lone+h;
+  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, dx=foe.x-f.x, dy=foe.y-f.y, ax=Math.abs(dx), ay=Math.abs(dy), d=dx<0?-1:1, calm=G.idle>9||foe.st==='out'||foe.st==='arc'; I.down=false; if(G.over&&!FIN.in||G.time<G.from){ I.x=0; I.up=false; A.look=A.play=null; return; } A.lone=calm||ax+ay<7?0:A.lone+h;
   if(f.st==='out'||f.st==='arc'||f.st==='pull'||f.st==='squish'){ A.look=A.play=null; A.next=0; return; }
   if(!calm) fgtWatch(A,foe,f,h);
   const high=FIN.in, close=!calm&&!(high&&(G.over||FIN.st!=='on'||foe.st==='squish'))&&(high?ax<11&&ay<11:ax<9&&ay<3.4||ax<7&&ay<8&&(!foe.ln||!f.ln)); if(close) fgtPlan(f,h); else { A.look=A.play=null; A.lost=false; }
@@ -7302,23 +7329,101 @@ function fgtFrame(now,dt){
   const row=l=>l&&l.row?G.solid.find(q=>q.row===l.row)||null:l; for(const f of two){ if(f.ln) f.ln=row(f.ln); if(f.hang) f.hang.ln=row(f.hang.ln); if(f.arc&&f.arc.ln.row) f.arc.ln=row(f.arc.ln)||B.title; } // the rows of the side lists move as they unfold
   if(G.rows!==G.solid.length){ G.rows=G.solid.length; G.routes.clear(); } G.think=6;
   G.idle+=dt; if(G.idle>30&&!FIN.on||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){ G.idle=0; fgtStop(); if(!G.on) return; } // nobody at the keys, or they are writing: he leaves. The last fight ends with the piece, so there one may just listen
-  if(FIN.in) G.stay=99; else if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
+  if(FGI.st){ G.idle=0; fgiStep(dt); } else if(FIN.in) G.stay=99; else if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
   const rate=G.slow>0?0.32:1; G.slow-=dt; G.acc=Math.min(0.1,G.acc+dt*rate); while(G.acc>=FGT_H){ G.acc-=FGT_H; fgtStep(FGT_H); }
   for(const f of two) fgtBe(f,()=>{ if(f.st==='out'){ for(const m of B.its) m.visible=false; } else fgtShow(f,now,dt*(G.stop>0?0.2:rate)); });
-  B.x=G.him.x; B.y=G.him.y; budDips(); const s=G.me.st==='out'?'':G.me.hurt+'%'; if(G.hud.hurt[0].textContent!==s) G.hud.hurt[0].textContent=s; glyphsDirty=renderDirty=true;
+  fgiTagStep(dt); B.x=G.him.x; B.y=G.him.y; budDips(); const s=G.me.st==='out'?'':G.me.hurt+'%'; if(G.hud.hurt[0].textContent!==s) G.hud.hurt[0].textContent=s; glyphsDirty=renderDirty=true;
 }
 /* --- the keys. In a fight they belong to it; arrows, wheel and the lists still turn the page, and the fight goes along --- */
 function fgtKey(e){
   const G=FGT, k=e.code, t=e.target; if(e.ctrlKey||e.metaKey||e.altKey||t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable)) return;
   if(FIN.in&&/^(Arrow|Page|Home|End|Enter|Tab)/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
   const move=k==='KeyW'||k==='KeyA'||k==='KeyS'||k==='KeyD'; if(!move&&!(G.on&&(k==='KeyH'||k==='KeyK'||k==='Space'||k==='Escape'))) return;
-  if(!G.on&&(uiState!=='journey'||MOBILE_UI||REDUCED_MOTION)) return;
-  if(G.on||fgtCan()){ e.preventDefault(); e.stopImmediatePropagation(); } if(e.repeat) return;
-  if(k==='Escape'){ G.down.clear(); G.want=-1e9; fgtStop(); return; }
+  if(!G.on) return; e.preventDefault(); e.stopImmediatePropagation(); if(e.repeat) return;
+  if(k==='Escape'){ G.down.clear(); fgtStop(); return; }
   G.down.add(k); G.idle=0; if(k==='KeyA') G.lastX=-1; if(k==='KeyD') G.lastX=1;
-  if(!G.on){ G.want=performance.now(); return; } const W=G.me.want; if(k==='KeyW'||k==='Space') W.jump=G.time; else if(k==='KeyH') W.hit=G.time; else if(k==='KeyK') W.kick=G.time;
+  if(FGI.st){ fgiSkip(); return; } const W=G.me.want; if(k==='KeyW'||k==='Space') W.jump=G.time; else if(k==='KeyH') W.hit=G.time; else if(k==='KeyK') W.kick=G.time;
 }
 addEventListener('keydown',fgtKey,true); addEventListener('keyup',e=>{ FGT.down.delete(e.code); },true); addEventListener('blur',()=>FGT.down.clear());
+/* ===== THE WAY IN ===============================================================
+   Before the first blow the camera shows who is who, the way an anime does it: it rushes up to Thomas while the page
+   is slashed away behind him, red lines shoot past and the red outline climbs up him; a cut, and the white one crashes
+   down in front of it, YOU; then out again, and it begins. Any key or a click goes straight to the end of it.
+   FGI.st: 'wait' (he is still landing), 'him', 'me', 'out'. z is the camera's zoom, x y what it looks at, in units of
+   the page, h half of what it sees, roll how far it is tipped over. The lines are one plane right behind the figures,
+   filled with characters by its shader (fgiMesh). docs/small-thomas.md */
+const FGI_T={him:1.9, me:2.0, out:0.62, band:0.20}; // seconds
+const FGI={st:'', t:0, k:0, z:1, x:0, y:0, h:1, roll:0, side:1, shake:0, band:0, mesh:null, atlas:null, word:null, tag:null, glint:null, land:9, u:null};
+function fgiStart(){ Object.assign(FGI,{st:'wait',t:0,k:0,z:1,shake:0,band:0,land:9}); }
+function fgiGo(st){ const I=FGI; I.st=st; I.t=0; }
+function fgiSpot(){ // the white one comes down on the title, on the side where there is more room
+  const G=FGT, t=BUD.title, x=G.him.x, room=s=>s>0?t.x1-x:x-t.x0, s=room(1)>=Math.min(5,room(-1))?1:-1; FGI.side=s; G.him.dir=s; return budOn(t,budIn(t,x+s*Math.min(8,Math.max(3.4,room(s)*0.7)),1.2),0.6); }
+function fgiDrop(x,up){ const G=FGT, m=G.me; fgtSpawn(m); m.x=x; m.y=budHigh(BUD.title,x)+up; m.vy=-26; m.dir=-FGI.side; m.entry=true; }
+function fgiSkip(){ const I=FGI, G=FGT; if(I.st==='wait'||I.st==='out') return; if(G.me.st==='out') fgiDrop(fgiSpot(),4); fgiGo('out'); I.word&&fgiDropWord('word'); }
+function fgiStep(dt){ // from fgtFrame, every frame until it is over
+  const I=FGI, G=FGT, him=G.him, me=G.me, F=BUD.F, S=figS; I.t+=dt; I.shake*=Math.exp(-dt*9);
+  if(I.st==='wait'){ if(him.st==='free'&&him.ln&&F.state==='hold'&&!morph){ I.sx=fgiSpot(); fgiGo('him'); dockZoomT=1; resetDockLook(); document.documentElement.classList.add('fight-intro'); fgiMesh(); fgiWord('THOMAS',FGT_RED); fgtSnd('ko'); fgtSnd('whoosh',2); I.shake=0.5; }
+    else if(I.t>4){ fgiEnd(); return; } else return; }
+  const t=I.t, s=I.side, out=1-Math.exp(-t*13); I.k=1;
+  if(I.st==='him'){ I.x=him.x+s*1.7*Math.min(1,t*5); I.y=him.y+3.15; I.h=BUD.vt*Math.pow(2.4/BUD.vt,out)*(1-0.07*t); I.roll=-s*0.10*out; I.band=S(0,FGI_T.band,t); if(!I.lit&&t>1.02){ I.lit=true; him.flash=FGT_FLASH; I.shake=0.35; fgiGlint(); fgtSnd('hit',1.4); }
+    if(t>FGI_T.him){ I.lit=false; fgiDrop(I.sx,9); I.land=9; fgiGo('me'); fgiDropWord('word'); fgtSnd('whoosh',2); } }
+  else if(I.st==='me'){ const y=budHigh(BUD.title,I.sx); if(I.land===9&&me.st!=='free'){ I.land=t; I.shake=0.9; fgiWord('YOU',null); fgtSnd('ko'); fgtSnd('hit',2); }
+    const q=I.land<9?1-Math.exp(-(t-I.land)*7):0; I.x=I.sx-s*(0.9+0.95*q); I.y=y+2.9+0.1*q; I.h=4.3-1.55*q-0.10*t; I.roll=s*0.08; I.band=1; if(t>FGI_T.me){ fgiGo('out'); fgiDropWord('word'); } }
+  if(I.st==='out'){ const u=Math.min(1,I.t/FGI_T.out), e=easeInOut(Math.min(1,u*1.15)); if(!I.from) I.from={h:I.h,x:I.x,y:I.y,roll:I.roll}; I.h=I.from.h*Math.pow(BUD.vt/I.from.h,e); I.x=I.from.x; I.y=I.from.y; I.roll=I.from.roll*(1-e); I.band=1-S(0.12,0.62,u); I.k=1-u; if(u>=1){ const f=I.from; fgiEnd(); fgtHud(true); fgtWord('FIGHT!'); fgtSnd('ko'); fgiTag(); G.from=G.time+1.5; /* time to find the keys */ return; } }
+  I.z=Math.max(1,BUD.vt/I.h); fgiDraw(dt);
+}
+function fgiCamera(now){ // the camera itself stays where it is, straight on and tipped over; its lens is pushed aside and cuts a piece out of the page (fgiLens). Moving it would pull the figures' layers apart
+  const I=FGI, N=sideNav.F; if(!N) return; const f=(1-1/I.z)/(1-1/Math.max(1.5,I.st==='out'&&I.from?BUD.vt/I.from.h:BUD.vt/2.4)), w=Math.min(1,f*1.4), k=I.shake*I.h*0.05, s=now*0.001, m=Math.min(1,f), x=BUD.U*(I.x*m+k*Math.sin(s*83)), y=BUD.U*(I.y*m+k*Math.sin(s*71+1)); // going in, what it looks at gets to the middle as fast as it grows
+  const e=I.roll+I.shake*0.02*Math.sin(s*59), c=Math.cos(e), q=Math.sin(e); I.cx=x*c+y*q; I.cy=y*c-x*q; _finV.copy(BUD.O); _finZ.copy(N.dir).negate(); _finX.copy(N.right).multiplyScalar(Math.cos(e)).addScaledVector(N.up,Math.sin(e)); _finY.crossVectors(_finZ,_finX);
+  _finQ.setFromRotationMatrix(_finM.makeBasis(_finX,_finY,_finZ)); camera.position.lerp(_finV,w); camera.quaternion.slerp(_finQ,w);
+}
+function fgiLens(){ const I=FGI, T=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), a=camera.aspect, z=I.z; I.tan=T/z; camera.setViewOffset(a,1,a*(0.5-0.5/z)+I.cx/(2*T),0.5-0.5/z-I.cy/(2*T),a/z,1/z); }
+/* --- the lines behind them: a grid of characters, tipped with the camera. Thomas has lines that run past him and close in on him, in red; the white one
+   gets them from above while he falls and from all sides once he stands. Around the figure it stays dark --- */
+const FGI_RAMP=' .:-=+*x%#';
+function fgiAtlas(px){ // the characters, as large as they will be on screen
+  const I=FGI, key=px+uiFontKey(); if(I.atlas&&I.atlas.key===key) return I.atlas.tex; if(I.atlas) I.atlas.tex.dispose(); const w=Math.ceil(px*0.6), c=document.createElement('canvas'); c.width=w*10; c.height=px; const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.font='600 '+Math.round(px*0.92)+'px '+getComputedStyle(document.body).fontFamily; x.textAlign='center'; x.textBaseline='middle'; [...FGI_RAMP].forEach((ch,i)=>x.fillText(ch,(i+0.5)*w,px*0.54));
+  const tex=new THREE.CanvasTexture(c); tex.generateMipmaps=false; tex.minFilter=tex.magFilter=THREE.LinearFilter; I.atlas={key,tex,w,h:px}; return tex; }
+function fgiMesh(){
+  const I=FGI, R=renderer.getDrawingBufferSize(new THREE.Vector2()), px=Math.max(12,Math.round(R.y/46)), tex=fgiAtlas(px);
+  const m=new THREE.ShaderMaterial({transparent:true,uniforms:{uMap:{value:tex},uR:{value:R},uCell:{value:new THREE.Vector2(I.atlas.w,px)},uT:{value:0},uBand:{value:0},uAng:{value:0},uMode:{value:0},uFlash:{value:0},uAt:{value:new THREE.Vector2()},uWord:{value:new THREE.Vector4()},uFar:{value:1},uTone:{value:new THREE.Color()},uBg:{value:scene.background}},
+    vertexShader:`uniform float uFar; void main(){ vec4 p=projectionMatrix*vec4(0.0,0.0,-uFar,1.0); gl_Position=vec4(position.xy*2.0*p.w,p.z,p.w); }`, // all of the window, at the depth right behind the figures
+    fragmentShader:`uniform sampler2D uMap; uniform vec2 uR, uCell, uAt; uniform vec4 uWord; uniform float uT, uBand, uAng, uMode, uFlash; uniform vec3 uTone, uBg;
+float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+void main(){ vec2 c=gl_FragCoord.xy-uR*0.5; float ca=cos(uAng), sa=sin(uAng); vec2 p=vec2(c.x*ca+c.y*sa,c.y*ca-c.x*sa), id=floor(p/uCell), q=fract(p/uCell), m=(id+0.5)*uCell;
+if(abs(m.y+m.x*0.22)>uBand*uR.y*1.05+(h1(id.x)-0.5)*uCell.y*3.0) discard; // the slash, open that far
+vec2 v=(m-vec2(uAt.x*ca+uAt.y*sa,uAt.y*ca-uAt.x*sa))/uR.y; float r=length(v), b=0.0, line, n, s;
+if(uMode<1.5){ bool fall=uMode>0.5; line=fall?id.x:id.y; s=mix(34.0,95.0,h1(line+3.0)); n=(fall?id.y/uCell.x*uCell.y*0.6:id.x)/mix(22.0,64.0,h1(line*1.7))+uT*s/40.0+h1(line*9.1)*17.0; b=step(h1(floor(n)*3.1+line*7.7),0.36)*pow(1.0-fract(n),1.6); } // streaks: a bright head and a tail
+float a=floor((atan(v.y,v.x)/6.28318+0.5)*230.0), tick=floor(uT*12.0), r0=0.40+0.50*h1(a*1.3+tick*5.7), f=step(0.70,h1(a*7.3+tick*3.1))*smoothstep(r0,r0+0.55,r); // lines that close in on the figure, new ones twelve times a second
+b=uMode<0.5?max(b*0.75,f):uMode<1.5?b:f; b*=smoothstep(0.20,0.46,length(v*vec2(1.25,0.8)))*smoothstep(0.75,1.35,length((c/uR.y-uWord.xy)/uWord.zw));
+float i=floor(clamp(b,0.0,1.0)*9.99), k=texture2D(uMap,vec2((i+q.x)/10.0,q.y)).a;
+gl_FragColor=vec4(mix(mix(uBg,uTone,k*(0.35+0.65*b)),uTone,uFlash),1.0); }`});
+  I.mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),m); I.mesh.frustumCulled=false; I.mesh.renderOrder=-4; I.u=m.uniforms; scene.add(I.mesh);
+}
+function fgiDraw(dt){
+  const I=FGI, u=I.u, me=I.st==='me'||I.st==='out'&&I.word===null&&FGT.me.st!=='out', ink=inverted?FIG_INK:FIG_LIGHT; if(!u||!I.tan) return; const tan=I.tan, f=me?FGT.me:FGT.him, R=u.uR.value;
+  u.uT.value+=dt; u.uBand.value=I.band; u.uAng.value=-0.16*I.side*(me?-1:1); u.uMode.value=me?(I.land===9?1:2):0; u.uFlash.value=Math.max(0,1-(me&&I.land<9&&I.st==='me'?I.t-I.land:I.st==='him'?I.t:9)/0.09); if(me) u.uTone.value.copy(scene.background).lerp(ink,0.55); else u.uTone.value.copy(FGT_RED);
+  u.uFar.value=_finX.copy(BUD.O).addScaledVector(sideNav.F.dir,BUD.D+0.2).sub(camera.position).dot(sideNav.F.dir); u.uAt.value.set((f.x-I.x)/I.h*R.y/2,(f.y+2.6-I.y)/I.h*R.y/2);
+  const z=BUD.D-1.6, w=z*tan, cx=I.cx/tan, cy=I.cy/tan, r=_finX.set(1,0,0).applyQuaternion(camera.quaternion), up=_finY.set(0,1,0).applyQuaternion(camera.quaternion), d=_finZ.set(0,0,-1).applyQuaternion(camera.quaternion), a=camera.aspect; // the word lies flat on the window
+  if(I.word) u.uWord.value.set(I.word.x*a/2,I.word.y/2,I.word.w*I.word.cell*a/4+0.05,I.word.cell*a*2.2+0.03); else u.uWord.value.set(9,9,0.1,0.1);
+  if(I.word){ const W=I.word, t=(W.t+=dt), k=1+2.2*Math.exp(-t*16), cell=W.cell*a, jolt=I.shake*0.03; for(const q of W.its){ const m=q.m, x=(W.x*a+q.x*cell*k+(Math.random()-0.5)*jolt), y=W.y+q.y*cell*k+(Math.random()-0.5)*jolt; m.position.copy(camera.position).addScaledVector(d,z).addScaledVector(r,(cx+x)*w).addScaledVector(up,(cy+y)*w); m.scale.setScalar(cell*k*1.03*w); m.material.opacity=Math.min(1,t*18); m.material.color.copy(W.c||ink); m.visible=true; } }
+  if(I.glint){ const t=(I.glint.t+=dt)/0.42, m=I.glint.m, h=FGT.him, g=BUD.U*(BUD.D-1.2), N=sideNav.F; if(t>=1){ releaseGlyph(m); I.glint=null; } else { m.position.copy(BUD.O).addScaledVector(N.dir,BUD.D-1.2).addScaledVector(N.right,(h.x+h.dir*0.42)*g).addScaledVector(N.up,(h.y+3.72)*g); m.scale.setScalar(Math.sin(Math.PI*t)*0.62*g); m.material.opacity=1; m.material.color.copy(ink); m.visible=true; } }
+  glyphsDirty=renderDirty=true;
+}
+function fgiWord(w,c){ // a name in stencil letters, leaning, on the free side of the picture. Cells in shares of the window's width
+  const I=FGI, its=[], cols=stCols(w), cell=Math.min(0.86/cols,0.045), T=String.fromCharCode(BTN_TILE+15); fgiDropWord('word'); let at=-cols/2; for(const ch of w){ const g=stGlyph(ch); g.forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#'){ const m=acquireGlyph(T); m.visible=false; its.push({m,x:at+k+0.5+(3-r)*0.28,y:3-r}); } }); at+=g[0].length+1; }
+  I.word={its,t:0,cell,c,w:cols,x:(c?1:-1)*I.side*0.44,y:-0.30}; }
+function fgiDropWord(k){ const W=FGI[k]; if(W) for(const q of W.its) releaseGlyph(q.m); FGI[k]=null; glyphsDirty=true; }
+function fgiGlint(){ const m=acquireGlyph('+'); m.visible=false; FGI.glint={m,t:0}; }
+function fgiTag(){ // YOU, over the white one's head for the first seconds of the fight
+  const its=[], T=String.fromCharCode(BTN_TILE+15), cols=stCols('YOU'); let at=-cols/2; for(const ch of 'YOU'){ const g=stGlyph(ch); g.forEach((row,r)=>{ for(let k=0;k<row.length;k++) if(row[k]==='#'){ const m=acquireGlyph(T); m.visible=false; its.push({m,x:at+k+0.5,y:9-r}); } }); at+=g[0].length+1; }
+  for(const [x,y] of [[-1,1],[0,1],[1,1],[0,0]]){ const m=acquireGlyph(T); m.visible=false; its.push({m,x,y}); } fgiDropWord('tag'); FGI.tag={its,t:0}; }
+function fgiTagStep(dt){ const W=FGI.tag, f=FGT.me, N=sideNav.F; if(!W) return; W.t+=dt; const a=Math.min(1,W.t*5,(5-W.t)*2.5); if(a<=0||!FGT.on||FIN.on||!N){ fgiDropWord('tag'); return; }
+  const z=BUD.D-1.3, g=BUD.U*z, c=0.15, y=f.y+5.0+0.12*Math.sin(W.t*6), ink=inverted?FIG_INK:FIG_LIGHT; for(const q of W.its){ const m=q.m; m.visible=f.st!=='out'; m.position.copy(BUD.O).addScaledVector(N.dir,z).addScaledVector(N.right,(f.x+q.x*c)*g).addScaledVector(N.up,(y+q.y*c)*g); m.scale.setScalar(c*1.03*g); m.material.opacity=a; m.material.color.copy(ink); } }
+function fgiEnd(){ // the page is back, and nothing of this is left
+  const I=FGI, me=FGT.me; if(I.st&&me&&me.st==='out'&&me.wait>9){ me.wait=0; me.t=0; } /* cut short by another page: he drops in there */ if(I.mesh){ scene.remove(I.mesh); I.mesh.geometry.dispose(); I.mesh.material.dispose(); I.mesh=null; I.u=null; } fgiDropWord('word'); fgiDropWord('tag'); if(I.glint){ releaseGlyph(I.glint.m); I.glint=null; } document.documentElement.classList.remove('fight-intro'); I.st=''; I.k=0; I.z=1; I.lit=false; I.from=null; renderDirty=true; }
+for(const n of ['pointerdown','wheel']) addEventListener(n,e=>{ if(!FGI.st||e.target!==renderer.domElement) return; e.stopImmediatePropagation(); if(n==='pointerdown') fgiSkip(); },{capture:true,passive:true});
 /* ===== THE LAST FIGHT ===========================================================
    When Thomas's health is low the fight moves to the Piano page and his own piece begins (PIECE). The camera
    zooms into the picture there, the falling notes, until the keyboard runs from one side of the window to the
@@ -7376,7 +7481,7 @@ function finQuiet(){ const a=FIN.a; a.pause(); a.volume=1; a.muted=false; a.curr
 document.addEventListener('visibilitychange',()=>{ const Z=FIN; if(!Z.play||Z.st==='back') return; const a=Z.a; if(document.hidden) a.pause(); else if(Z.rate===1) a.play().catch(()=>{}); });
 /* --- how it goes --- */
 function finCall(){ // his health is low. true: the last fight is on its way, no other page any more
-  const Z=FIN, G=FGT, F=BUD.F; if(G.hp>FGT_LAST||!finReady()||autoTour||G.idle>6) return false;
+  const Z=FIN, G=FGT, F=BUD.F; if(G.hp>FGT_LAST||G.seen<FGT_ROUND||!finReady()||autoTour||G.idle>6) return false; // not before they have been to a few pages (fgtTravel hurries then)
   if(morph||F.state!=='hold'||F.moreDetail||F.moreSwap||[G.me,G.him].some(f=>f.st==='out'||f.st==='arc')) return true;
   const k=STOPS.findIndex(s=>s.gallery&&s.gallery.some(g=>g.vids&&g.vids.some(v=>v.roll))), i=STOPS[k].scrollOrder.findIndex(n=>STOPS[k].gallery[n].vids);
   Object.assign(Z,{on:true,st:'page',t:0,p:0,play:false,tau:0,made:0,vol:1,rate:1,v:FIN_V,shake:0,floor:null,song:false,live:[],plan:Z.plan||finPlan()}); Z.press.clear(); Z.hot=[]; Z.aspect=0; G.next=null; fgtHudNext('The last fight');
@@ -7397,7 +7502,7 @@ function finTick(now){ // every frame, before the camera is set
   if(Z.st==='rise'){ Z.p=easeInOut(Math.min(1,Z.t/FIN_RISE)); if(!Z.said&&Z.t>FIN_RISE*0.62){ Z.said=true; fgtWord('LAST FIGHT'); fgtSnd('ko'); } if(Z.t>=FIN_RISE){ Z.st='on'; Z.t=0; Z.p=1; fgtHudNext('Keep climbing. Stay clear of the red notes'); } }
   else if(Z.st==='on'){ if(Z.floor) fgtHudNext('The last notes. The keys are safe now'); else if(Z.t>7) fgtHudNext(' '); if(!G.over&&Z.tau>=Z.plan.end) finSong(); if(G.over){ Z.st='end'; Z.t=0; } }
   else if(Z.st==='end'){ if(!Z.song){ Z.rate=1-finSm(0,1.3,Z.t); Z.vol=1-finSm(0.2,2.6,Z.t); } if(Z.t>3.4) finReturn(FIN_BACK); } // K.O.: the music dies away, and the notes hang where they are. After the last note its chord rings out
-  else if(Z.st==='back'){ Z.p=Z.from*(1-easeInOut(Math.min(1,Z.t/Z.T))); if(Z.t>=Z.T){ const O=G.on&&G.over; finKill(); if(O){ G.over=O; G.want=-1e9; G.down.clear(); fgtStop(); B.applaud=O.win; } renderDirty=true; return; } }
+  else if(Z.st==='back'){ Z.p=Z.from*(1-easeInOut(Math.min(1,Z.t/Z.T))); if(Z.t>=Z.T){ const O=G.on&&G.over; finKill(); if(O){ G.over=O; G.down.clear(); fgtStop(); B.applaud=O.win; } renderDirty=true; return; } }
   Z.shake*=Math.exp(-dt*7); finPose(); finTops(); if(Z.st==='on'||Z.st==='end') finHot(); finDraw(); renderDirty=true;
 }
 function finRise(){ // in they go. Both leap, and come down on the notes when the camera has arrived
@@ -7415,7 +7520,7 @@ function finReturn(T){ // down to the page again
   const Z=FIN, G=FGT, B=BUD; if(Z.st==='back') return; Z.st='back'; Z.t=0; Z.T=T*Math.max(0.35,Z.p); Z.from=Z.p; if(!Z.song){ Z.rate=0; finQuiet(); } Object.assign(B,Z.keep); document.documentElement.classList.remove('last-fight');
   if(!G.on) return; G.solid=budSolids(); const t=B.title; let x=budMid(t)-3; for(const f of [G.me,G.him]){ if(f.st==='out'||f.st==='squish'){ f.st='out'; f.t=0; f.wait=99; continue; } fgtArc(f,t,budIn(t,x,0.8),Z.T*0.9); x+=6; }
 }
-function finLeave(){ const G=FGT; finKill(); G.want=-1e9; G.down.clear(); fgtStop(); } // away to another page: the fight is over as well, or his low health would call them straight back (finCall)
+function finLeave(){ const G=FGT; finKill(); G.down.clear(); fgtStop(); } // away to another page: the fight is over as well, or his low health would call them straight back (finCall)
 function finKill(){ // everything is put away
   const Z=FIN, G=FGT; if(!Z.on) return; if(Z.play&&(Z.st!=='back'||Z.song)) finQuiet(); if(Z.st!=='back'&&Z.keep) Object.assign(BUD,Z.keep);
   document.documentElement.classList.remove('last-fight'); if(Z.mesh){ scene.remove(Z.mesh); for(const m of Z.mesh.children){ m.geometry.dispose(); m.material.dispose(); } }
@@ -7531,6 +7636,13 @@ function sideRowClick(k){ // a row with a list opens it in place; a row without 
     S.open=open; sidePick=open<0?-1:k; railFold(); glyphsDirty=renderDirty=true;
   }
 }
+function dareAt(){ // where the question stands: its column's state, and the row
+  const C=sideNav.F&&sideNav.F.lay.sideCols; for(const g in C||{}){ const h=C[g].pages.indexOf(DARE.page); if(h>=0) return {S:sideState(g),h}; } return null; }
+function dareClick(w){ // ask: the row itself, which opens the question and closes it again
+  if(uiState==='overview'){ goHome(); return; } const at=dareAt(); if(!at||FGT.on||uiState!=='journey') return; const open=w==='ask'&&at.S.open!==at.h;
+  for(const g in sideNav.F.lay.sideCols){ const col=sideNav.F.lay.sideCols[g], here=col.pages.indexOf(dockIdx); sideState(g).open=!open&&here>=0&&col.counts[here]?here:-1; } // the page's own list folds for it, and comes back
+  if(open) at.S.open=at.h; sidePick=-1; railFold(); glyphsDirty=renderDirty=true; if(w==='yes') fgtCall();
+}
 function updateSideLists(dt){
   const lay=sideNav.F.lay;
   for(const group in lay.sideCols){
@@ -7565,6 +7677,7 @@ function updateSideNav(now,dt){
   const holding=F.state==='hold', swelling=new Set(F.btns.filter(b=>b.hover||Math.abs((b.sc||1)-1)>0.002).map(b=>b.kind)); // updateFacet places these itself
   for(const b of F.btns){
     const col=F.lay.sideCols[b.ws], S=sideState(b.ws);
+    if(b.ask){ const q=S.u[b.wsr]||0, [p,r]=b.ask; b.baseCx=p[0]+(r[0]-p[0])*q; b.hw=p[1]+(r[1]-p[1])*q; }
     b.cx=b.baseCx+sideShift(b.ws);
     if(b.home){ b.noHit=!holding||dockIdx===STATION_IDX; continue; }
     b.cy=sideY(col,S,b.wsr,b.sub)+b.wsDY;
@@ -7572,11 +7685,12 @@ function updateSideNav(now,dt){
     for(const it of b.items) it.shown=b.shown;
   }
   for(const it of F.items){
-    const col=F.lay.sideCols[it.welcomeSide], ly=it.ws?sideItemY(it,col)+it.wsDY:it.ly, lx=it.lx+sideShift(it.welcomeSide);
+    const col=F.lay.sideCols[it.welcomeSide], ask=it.ask, turn=ask?easeInOut(Math.max(0,Math.min(1,(sideState(it.ws).u[it.wsr]||0)*1.7-ask.w*0.7))):0; // the letters turn one after the other
+    const ly=(it.ws?sideItemY(it,col)+it.wsDY:it.ly)+(ask?ask.dy*turn+ask.up*Math.sin(Math.PI*turn):0), lx=it.lx+sideShift(it.welcomeSide)+(ask?ask.dx*turn:0);
     it.to.copy(F.anchor).addScaledVector(F.right,lx*F.f).addScaledVector(F.up,ly*F.f); it.baseTo.copy(it.to);
     if(it.wsSign) it.m.geometry=it.geoA=glyphGeoT(sideState(it.ws).open===it.wsr?'-':'+');
     if(!holding) continue; // on its way in or out: the flight owns it, and lands where the list is now
-    const m=it.m, a=it.ws?sideItemAlpha(it):1;
+    const m=it.m, a=ask&&ask.more?Math.min(1,turn*6):it.ws?sideItemAlpha(it):1;
     m.material.opacity=a; m.visible=a>0.015;
     if(!swelling.has(it.btnKind)) m.position.copy(it.to);
   }
@@ -8138,6 +8252,7 @@ function welcomeKeyActivate(){
   const b=welcomeKeyBtn, F=sideNav.F;
   if(!F||!b||!b.shown) return false;
   if(b.kind==='wcv') downloadCV(b.data);
+  else if(b.dare) dareClick(b.dare);
   else if(b.sub!==undefined) openEntry(b.data,b.sub);
   else if(b.nav!==undefined) sideRowClick(b.data);
   else return false;
@@ -8949,8 +9064,8 @@ function updateFacet(F,now,dt){
       // nav labels sit at a steady near-white (5 labels throbbing in sync would be noisy);
       // hover pins full bright — plus the swell below — as the click affordance
       const rowActive=isNav&&sideNavCurrent(b), picked=isNav&&b.sub===undefined&&b.data===sidePick;
-      const w=b.hover||picked?1:(isNav?(rowActive?1:b.sub!==undefined?0.30:(sideNav.p>0.5?0.42:0.72)):b.plate?0.02+0.10*(0.5+0.5*Math.sin(now*0.0022)):0.45+0.4*(0.5+0.5*Math.sin(now*0.0045))); // button plates rest at a calm grey and turn white under the pointer
-      if(isMenu||isRot) b.sc=(b.sc||1)+(((b.hover||picked)&&F.state==='hold'?WNAV_POP:1)-(b.sc||1))*Math.min(1,dt*10); // hover swell, smoothed
+      const w=b.hover||picked?1:(isNav?(rowActive?1:b.sub!==undefined&&!b.dare?0.30:(sideNav.p>0.5&&!(b.dare&&b.shown&&b.sub===0)?0.42:0.72)):b.plate?0.02+0.10*(0.5+0.5*Math.sin(now*0.0022)):0.45+0.4*(0.5+0.5*Math.sin(now*0.0045))); // button plates rest at a calm grey and turn white under the pointer
+      if(isMenu||isRot) b.sc=(b.sc||1)+(((b.hover||picked)&&F.state==='hold'?b.ask?1.04:WNAV_POP:1)-(b.sc||1))*Math.min(1,dt*10); // hover swell, smoothed
       const swell=(isMenu||isRot)&&Math.abs(b.sc-1)>0.002;
       if(swell) _nC.copy(F.anchor).addScaledVector(F.right,b.cx*F.f).addScaledVector(F.up,b.cy*F.f); // label centre, world
       for(const it of b.items){
@@ -10304,6 +10419,7 @@ addEventListener('pointerup',e=>{
       else if(hit.b.kind==='rotl'||hit.b.kind==='rotr') rotateDock(hit.b.data); // rotation-hint arrows: turn one facet step
       else if(hit.b.kind==='send') cformSubmit(); // the embedded contact form's stencil SEND
       else if(hit.b.home) goHome();
+      else if(hit.b.dare) dareClick(hit.b.dare);
       else if(hit.b.sub!==undefined) openEntry(hit.b.data,hit.b.sub);
       else if(hit.b.kind==='wcv') downloadCV(hit.b.data);
       else if(hit.b.kind==='copy'){ // Discord mark: no public profile URLs — copy the username
@@ -10540,7 +10656,7 @@ function frame(){
       _fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
       camera.position.addScaledVector(_fwd,Math.sin(Math.PI*bk)*(1-bk)*1.6*bounceDir);
     }
-    if(FIN.in) finCamera(now);
+    if(FIN.in) finCamera(now); else if(FGI.mesh) fgiCamera(now);
     const dw=(Math.min(1,Math.abs(depart))*100).toFixed(1)+'%';
     if(dw!==_departW){ departFill.style.width=dw; _departW=dw; } // v50: unchanged width skips the style write
   }
@@ -10549,7 +10665,7 @@ function frame(){
      above set from its own eased transition progress — so they move in lockstep with the camera.
      The docked scroll-zoom (v63) divides in on top: its target snaps back to 1 on every
      departure/exit, so the ease-out rides the same frames as the flight. */
-  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; if(FIN.in) camera.fov=2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/finZoom())); camera.updateProjectionMatrix();
+  camera.fov=(BASE_FOV+(JOURNEY_FOV-BASE_FOV)*journeyT)/dockZoom; if(FIN.in) camera.fov=2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/finZoom())); if(FGI.mesh) fgiLens(); else if(camera.view&&camera.view.enabled) camera.clearViewOffset(); camera.updateProjectionMatrix();
   bloom.strength=baseBloom.strength*(1-journeyT)*(processingAuto?Math.max(0,journeyT):processingBlend);
   bloom.radius=baseBloom.radius*(1-journeyT);
   bloom.threshold=baseBloom.threshold*(1-journeyT);
