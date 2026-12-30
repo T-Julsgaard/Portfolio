@@ -241,15 +241,29 @@ the visitor and `FGT.him` is Thomas.
   line, H hit, K kick, Esc stop. H H H is jab, cross, uppercut; running + K a slide; W + K a flying kick; S + K in the air a
   stomp that bounces. H, K, Space and Esc only belong to the fight while it is on. Nothing happens in a text field, with
   Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
-- **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove`; Thomas has no other
-  speed, and his blows are weaker at first (0.62, rising with his level). Every blow adds to a percentage, and the percentage makes the next one push further
+- **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove` with the same speed, strength and
+  weight. Only a tie, both blows landing in the same step, goes to Thomas (`fgtHits(him)` comes first). Every blow adds to a percentage, and the percentage makes the next one push further
   (`fgtStrike`: `1+hurt*0.024`). Nobody has a life bar: a point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
-- **Thomas's head** (`fgtThink`). He looks before he jumps: `fgtSim` flies a jump ahead of time by the numbers of `fgtMove`,
-  so he practically never falls off by himself, and when knocked away he steers and jumps back to the nearest line. To
-  somebody further off he takes the quickest chain of jumps (`fgtRoutes`, `fgtRoute`); after 7 s far apart he loses patience
-  and crosses the page in one leap. `FGT.level` starts at 1, goes up when he loses a point and down when the visitor does: it
-  shortens his reaction, makes him dodge and combine. He stops attacking after 9 s without a key, and the fight ends after 30 s.
+- **Thomas's head** (`fgtThink`). He has to be very hard to beat, "only a true gamer should be able to" (the user's words; the
+  first version went easy on people and lost 2:4 to somebody mashing keys). He does it by thinking ahead, not by cheating:
+  - Close to the visitor (`fgtPlan`) he looks, weighs some two dozen ideas (`fgtIdeas`: a few keys at certain moments) and acts on the
+    best one `FGT_MIND.see` = 0.06 s after he looked, over and over. The work is spread over the steps in between.
+  - Each idea is played 0.62 s ahead (`fgtPlay`) with two ghosts **by the real rules**, against four things the visitor may do
+    (`fgtGuess`): go on, hit, kick, jump, or back off, weighted by what they have done lately (`fgtWatch`). `fgtWorth` judges the
+    end: damage both ways, who is off the page (`fgtFate` plays on until they land or not), position, distance.
+  - Before he acts he checks the idea once more with nobody there. Kicks and stomps that only end well if they hit would take him
+    over the edge otherwise. If no idea brings him back (`ai.lost`), the careful landing code takes over.
+  - He sees bodies and blows that have begun, never the keys (`foe.in`, `foe.want`). That and his reaction time are the way to beat him.
+  - Further off he takes the quickest chain of jumps (`fgtRoutes`, `fgtRoute`, `fgtSim`), and after 4 s far apart one big leap.
+  - He stops attacking after 9 s without a key, and the fight ends after 30 s.
+- **`FGT.dry`** is true while he plays something through. Everything in the rules that can be seen, heard or counted must do nothing
+  then: sparks, sounds, dips, hit-stop, score, clips. A new effect inside `fgtMove`, `fgtHits`, `fgtStrike`, `fgtLand` or `fgtOut` needs that check.
+  The order of moves and hits in `fgtPlay` must match `fgtStep`: when they differed he lost half his exchanges believing he would win them.
+- **Tuning** is `FGT_MIND`. Measured in fast forward, 10 minutes each over all arenas: 54:0 against a decent scripted player, 36:8 against his own
+  head with a human reaction time (0.24 s), few ideas and poor judgement. No single trick repeated over and over beats him. To make
+  him easier raise `see` first (0.12 is hardly easier, 0.2 gives a decent player a point now and then, 0.3 is 5:2 and 3:5 against those two). More `ideas` cost time and gain little.
+  A fight costs 0.4 ms per frame, 2 ms at most now and then.
 - **Two bodies, one skeleton.** Thomas is `BUD` itself. `fgtBe(f,fn)` lends the white one's fields (`FGT_BODY`) to `BUD` while
   `fn` runs, so `budPose`, `budSkin` and `budDraw` serve both.
 - **Looks.** Thomas looks exactly as he does the rest of the time (the user's wish): no `BUD.lit`, no brighter tiles, not moved
