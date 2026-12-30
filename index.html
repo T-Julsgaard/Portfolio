@@ -212,8 +212,8 @@
   .fh-hp > * { font-style:normal; text-decoration:none; } .fh-hp i, .fh-hp u { position:absolute; left:0; top:0; width:100%; overflow:hidden; }
   .fh-hp u { color:#ff2a1c; transition:width .5s ease .3s; } .fh-hp i { color:#fff; transition:width .08s linear; } .fh-hp.low i { color:#ffb678; }
   #fight-hud .hit { animation:fh-hit .28s ease-out; } #fight-hud .fh-hp.hit { animation-name:fh-hp; } @keyframes fh-hp { 0% { transform:scale(1.03,1.5); } 100% { transform:none; } }
-  html.last-fight #fight-hud { top:26px; bottom:auto; text-shadow:0 0 5px #000,0 0 9px #000; } html.last-fight :is(#home-link,#music,#explore-btn,#visits,#fs-btn) { visibility:hidden; } /* up there only the two of them, the keys and the notes */
-  html.fight-intro :is(#fight-hud,#home-link,#music,#explore-btn,#visits,#fs-btn,#cb-layer,#cfields) { opacity:0 !important; pointer-events:none !important; transition:none; } /* the way into the fight has the window to itself */
+  html.last-fight #fight-hud { top:26px; bottom:auto; text-shadow:0 0 5px #000,0 0 9px #000; } html.last-fight :is(#music,#explore-btn,#visits,#fs-btn) { visibility:hidden; } /* up there only the two of them, the keys and the notes */
+  html.fight-intro :is(#fight-hud,#music,#explore-btn,#visits,#fs-btn,#cb-layer,#cfields) { opacity:0 !important; pointer-events:none !important; transition:none; } /* the way into the fight has the window to itself */
   @keyframes fh-hit { 0% { transform:scale(1.7); } 100% { transform:none; } }
   .fh-note { position:absolute; left:0; right:0; top:100%; margin-top:9px; font-size:10px; letter-spacing:.08em; opacity:0; transition:opacity .5s ease; } .fh-note.on { opacity:1; } /* only in the last fight, for a moment: what is different there */
   html.pf-invert #fight-hud { color:rgba(0,0,0,.62); } html.pf-invert #fight-hud :is(.fh-score,.fh-hp i) { color:#000; } html.pf-invert .fh-hp { color:rgba(0,0,0,.2); }
@@ -226,14 +226,6 @@
     background:none; border:0; outline:0; padding:8px; cursor:pointer; /* the word itself ends flush with the music bar */
   }
   #explore-btn canvas { display:block; width:99px; height:21px; } /* from the bar's separator line to its right edge */
-  /* the name in the corner leads to the front page, as names in corners do */
-  #home-link { position:fixed; left:18px; top:18px; z-index:6; background:none; border:0; padding:8px 4px; cursor:pointer;
-    color:rgba(255,255,255,.62); font:12px 'JetBrains Mono',monospace; letter-spacing:.06em; opacity:0; pointer-events:none; visibility:hidden;
-    transition:opacity .45s ease,color .2s ease,visibility .45s; }
-  #home-link.on { opacity:1; pointer-events:auto; visibility:visible; }
-  #home-link:hover,#home-link:focus-visible { color:#fff; }
-  html.pf-invert #home-link { color:rgba(0,0,0,.62); } html.pf-invert #home-link:hover,html.pf-invert #home-link:focus-visible { color:#000; }
-  html.mobile-ui #home-link { display:none; }
 
   #dev-toggle {
     position:fixed; left:18px; bottom:18px; z-index:7;
@@ -818,7 +810,6 @@
   <button id="fs-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen" style="display:none">X</button>
   <button id="enter-btn" class="in-scene">Enter</button>
   <button id="explore-btn" type="button" aria-label="Roam, back to the portrait"><canvas aria-hidden="true"></canvas></button>
-  <button id="home-link" type="button" title="To the front page">Thomas Julsgaard</button>
 
   <div id="music">
     <button id="m-eq" aria-label="Show the song list" aria-expanded="false" aria-controls="m-list"><span><i></i><i></i><i></i><i></i></span></button>
@@ -2547,7 +2538,7 @@ function mobileSetModalInert(surface,on){
     mobileInerted.clear(); return;
   }
   mobileSetModalInert(surface,false);
-  const ids=['mobile-nav','mobile-picks','mobile-coach','mobile-status','app','music','enter-btn','explore-btn','home-link','hint','cfields','cboard','cb-ctl','more-card'];
+  const ids=['mobile-nav','mobile-picks','mobile-coach','mobile-status','app','music','enter-btn','explore-btn','hint','cfields','cboard','cb-ctl','more-card'];
   for(const id of ids){
     const el=document.getElementById(id); if(!el||el===surface||el.contains(surface)) continue;
     mobileInerted.set(el,{inert:el.inert,aria:el.getAttribute('aria-hidden')}); el.inert=true; el.setAttribute('aria-hidden','true');
@@ -3058,8 +3049,7 @@ const panel=document.getElementById('panel');
 const pKicker=panel.querySelector('.eyebrow'), pTitle=panel.querySelector('.title'), pBody=panel.querySelector('.body'), pMedia=panel.querySelector('.media'), pLinks=panel.querySelector('.links');
 const hint=document.getElementById('hint'), hintText=document.getElementById('hint-text'), departFill=document.getElementById('departfill');
 let _departW=''; // last departure-bar width actually written (v50: skip identical per-frame style writes)
-const enterBtn=document.getElementById('enter-btn'), exploreBtn=document.getElementById('explore-btn'), homeLink=document.getElementById('home-link');
-homeLink.addEventListener('click',()=>goHome());
+const enterBtn=document.getElementById('enter-btn'), exploreBtn=document.getElementById('explore-btn');
 /* The visible navigation is the pair of in-scene columns. These visually hidden buttons are
    their keyboard / screen-reader twins; focusing one lights the matching letters. */
 const railAbout=document.getElementById('rail-about'), railPortfolio=document.getElementById('rail-portfolio');
@@ -3104,7 +3094,6 @@ function openEntry(k,i){ // one row of a list page, from anywhere
 }
 
 function railSet(k){ // the DOM twins only carry the current page for assistive tech
-  homeLink.classList.toggle('on',k>=0&&k!==STATION_IDX);
   const i=stopFacets&&stopFacets.scrollMode&&dockIdx===k?stopFacets.scrollIndex:0, list=k>=0&&!!STOPS[k].scrollOrder;
   for(const r of railEls){ const on=r.k===k&&(r.i===undefined?!list:r.i===i); if(on) r.el.setAttribute('aria-current','page'); else r.el.removeAttribute('aria-current'); }
 }
@@ -4889,9 +4878,10 @@ const figS=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x);
 const figWin=(a,b,c,d,x)=>figS(a,b,x)*(1-figS(c,d,x)); // up over a..b, down over c..d
 const figSnap=x=>x<=0?0:x>=1?1:x<0.7?1.07*figS(0,0.7,x):1.07-0.07*figS(0.7,1,x); // quick, a hair too far, and still
 const figTick=x=>Math.max(-1,Math.min(1,2.4*Math.sin(x))); // to and fro, stopping at either end
-function figKeys(K,t){ // K: [[second, seconds the move takes, pose], ...]; between moves he holds still
+const figGear=x=>Math.max(0,Math.min(1,x)); // one speed and a dead stop, like a machine
+function figKeys(K,t){ // K: [[second, seconds the move takes, pose, how it moves (figSnap)], ...]; between moves he holds still
   let i=-1; while(i<K.length-1&&t>=K[i+1][0]) i++; if(i<0) return {};
-  const a=i?K[i-1][2]:{}, b=K[i][2], k=figSnap((t-K[i][0])/K[i][1]), P={};
+  const a=i?K[i-1][2]:{}, b=K[i][2], k=(K[i][3]||figSnap)((t-K[i][0])/K[i][1]), P={};
   for(const n in a) P[n]=a[n]*(1-k); for(const n in b) P[n]=(P[n]||0)+b[n]*k; return P;
 }
 function figMir(P){ const Q={}; // the same pose, other side
@@ -5021,7 +5011,9 @@ function figWave(P,t,W,k,lead){ // k: 'L' | 'R'; lead: 0 for a second arm, which
    cell, reset every frame), and o.rnd, three random numbers per cell drawn at the click. */
 const FIG_FX={
   /* the twist contest: twist down in steps and up again, thumb a lift both ways, then sink with
-     one hand on the hip while the other waves goodbye. No hands at the face: he has no fingers to show */
+     one hand on the hip while the other waves goodbye. No hands at the face: he has no fingers to show.
+     He comes up again as a robot: jacked up in clicks, square arms changing over, then an elbow locked level
+     with the forearm dropping off it and swinging like a pendulum, first the one, then the other */
   twist:(()=>{
     const B=0.34, K=[], at=(n,P)=>K.push([n*B,0.17,P]);
     const T=(hy,d)=>{ const P={hw:0.62,cw:-0.55,hx:0.26,hr:0.07,cx:-0.16,ct:0.07,ht:-0.16,hy,cf:-0.28*hy,Lx:-0.12,Rx:0.12,Lw:-0.7,Rw:-0.7,Lkx:-0.1,Rkx:0.9,Lr:0.45,Lf:-2.0,Rr:0.75,Rf:0.95}; return d?figMir(P):P; };
@@ -5030,8 +5022,17 @@ const FIG_FX={
     for(let i=0;i<4;i++) at(10+i,H(i%2,0)); for(let i=0;i<4;i++) at(14+i,H(i%2,1));
     const N=(hy,s)=>({hy,cf:-0.32*hy,ht:0.10*s,hx:0.16*s,Lkx:-0.75,Rkx:0.75,Lx:-0.2,Rx:0.2,Lr:0.8,Lf:-1.62,Rr:2.45,Rf:0.55*s+0.1}); // under he goes
     [[-0.2,0],[-0.55,1],[-0.95,-1],[-1.35,1],[-1.7,-1],[-1.7,-1]].forEach(([h,s],i)=>at(18+i,N(h,s)));
-    [0,1,2,3].forEach(i=>at(24+i,T(-0.35,i%2))); K.push([28.6*B,0.24,{}]);
-    return {s:28.6*B+0.3,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })(),
+    const Z=24*B, W=8.8, OUT=1.48, UP=1.60, DOWN=-1.545, bot=(u,d,P)=>K.push([Z+u,d,{hy:-0.08,Lx:-0.14,Rx:0.14,Lkx:0,Rkx:0,...P},figGear]); // OUT: upper arm level; UP DOWN: the forearm square to it
+    const sq={Lr:OUT,Lf:DOWN,Rr:OUT,Rf:UP}, turn={...sq,hw:0.52,cw:0.52,hn:0.40};
+    bot(0,0.10,{...sq,hy:-1.15,Lr:0.8,Lf:-1.62}); bot(0.20,0.10,{...sq,hy:-0.6}); bot(0.40,0.10,turn); bot(0.78,0.14,figMir(turn)); bot(1.16,0.14,turn);
+    const D1=1.80, E1=D1+3.5*Math.PI/W, D2=E1+0.42, E2=D2+2.5*Math.PI/W; // let go and caught again: each time just as it passes the bottom
+    bot(1.54,0.14,{Lr:OUT,Rr:0.12,hn:-0.34}); bot(D1,0.05,{Lr:OUT,Lf:DOWN,Rr:0.12,hn:-0.34});
+    bot(E1,0.10,{Lr:OUT,Rr:0.7}); bot(E1+0.17,0.12,{Lr:OUT,Lf:UP,Rr:OUT,hn:0.34}); bot(D2,0.05,{Lr:OUT,Lf:UP,Rr:OUT,Rf:DOWN,hn:0.34});
+    bot(E2,0.10,{...sq,Lf:UP}); bot(E2+0.32,0.12,{Lr:0.5,Rr:0.5}); K.push([Z+E2+0.52,0.20,{}]);
+    const swing=u=>DOWN*(1-Math.cos(W*u)*Math.exp(-1.5*u));
+    return {s:Z+E2+0.8,joints:true,go(R,t){ const P=figKeys(K,t), u=t-Z;
+      if(u>=D1&&u<E1) P.Lf=swing(u-D1); else if(u>=D2&&u<E2) P.Rf=swing(u-D2);
+      figPose(R,P); }}; })(),
   /* he takes a breath, and another, and one too many */
   pop:{s:5.1,go(R,t,o){
     const B=1.75, a=t<B?0.30*figS(0,0.38,t)+0.32*figS(0.55,0.93,t)+0.38*figS(1.08,1.6,t):0, tr=t<B?0.05*figS(1.1,1.7,t):0;
@@ -6544,7 +6545,7 @@ const BUD_ACTS={ // name -> list of steps from standing on a line
     const x=budIn(t,budPX,0.6); return [()=>C.run(x,5),()=>C.jump(t,B.x,{h:Math.max(0.5,h),reach:true,crouch:0.2}),()=>C.small('scratch')]; },
   slip:()=>[()=>BUD_CLIPS.slip(),()=>BUD_CLIPS.small('shake')],
   watch:()=>{ const B=BUD; return [()=>BUD_CLIPS.run(budOn(B.ln,budMid(B.ln)-2),3),()=>budSit(budRnd(5,10),0)]; }, // sits down above the board
-  flip:()=>[()=>BUD_CLIPS.dance('flip')], hello:()=>[()=>BUD_CLIPS.dance('hello')], twist:()=>[()=>BUD_CLIPS.dance('twist',4.6)], fever:()=>[()=>BUD_CLIPS.dance('fever')],
+  flip:()=>[()=>BUD_CLIPS.dance('flip')], hello:()=>[()=>BUD_CLIPS.dance('hello')], twist:()=>[()=>BUD_CLIPS.dance('twist')], fever:()=>[()=>BUD_CLIPS.dance('fever')],
 };
 function budStand(){ const c=BUD.c; return BUD.ln?Math.max(budTop(BUD.ln,BUD.x-0.9*c),budTop(BUD.ln,BUD.x+0.9*c),budTop(BUD.ln,BUD.x))-0.02:BUD.y; }
 function budScale(g){ BUD.g=g; BUD.c=BUD_H/22*g; }

@@ -35,14 +35,14 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   visitor (the bows and the twist), `hn` turns his head, `Lp` / `Rp` tip a foot.
 - **At rest nothing may differ.** The curves are measured against his resting shape, so `figPose(R,{})` returns the picture itself
   (checked: 5e-7 units). Anything new has to be 0 at rest too, or he jumps when a move begins and ends.
-- **Moves are key poses.** `figKeys(K,t)` plays `[second, seconds the move takes, pose]`: he snaps into a pose
+- **Moves are key poses.** `figKeys(K,t)` plays `[second, seconds the move takes, pose, easing]` (`figSnap` unless given): he snaps into a pose
   (0.1 to 0.2 s, a hair too far, `figSnap`) and holds it. `figMir()` gives the same pose on the other side. Do not go
   back to sine-driven bodies; the holds are what gives him character.
 - **Greeting.** `figWave()`: arm up, forearm up, then the forearm ticks from side to side (`figTick`) with his head tipped
   over. `WAVE_STYLES` holds swing, speed, number of swings, height. Still once per page session
   (`welcome.wavePlayed`); clicking him also counts as greeted.
 - **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds four click dances:
-  twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye), pop (he blows up and
+  twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye, and up again as a robot), pop (he blows up and
   bursts), fever (disco pointing, a glance to either side, a turn in two jerks) and flip (somersault, both hands up,
   two head tilts, then a bow to the viewer's right and another to the left). Each bow ends with a little nod
   before he straightens. `figMir()` mirrors the same poses for the second bow. The flip lasts 5.23 s. Only the
@@ -51,6 +51,12 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   both arms, turning into a heart, running out like sand. The first click after a load is always the twist (`FIG_FIRST`); after
   the first round the order is shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending
   from the current pose over `FIG_BLEND` ms (clicks within 450 ms are ignored).
+- **The robot** closes the twist (it used to repeat the opening twist, which the user found one time too many). He is jacked up out
+  of the crouch in three clicks, his square arms change over with chest and hips turning as one block, then an elbow locks level and the
+  forearm drops off it and swings like a pendulum (`swing`), first the one arm, then the other. The classic robot arm was asked for. These key poses move with `figGear` (one
+  speed, dead stop; the optional fourth entry of a `figKeys` row) instead of `figSnap`; the springy overshoot spoils a machine.
+  Everything but the swinging forearm holds still meanwhile. `D1..E1` and `D2..E2` last a whole number of half swings plus a quarter, so the
+  forearm is caught exactly at the bottom; keep that when changing `W` or the lengths, or it jumps. The twist lasts 13.3 s.
 - **The disco ball** (`disco`, `updateDisco`) belongs to `fever`. It falls in from above the screen on a chain, is caught,
   bounces, swings, starts to turn; the lights flicker on and he dances (`DISCO_WAIT`, 2.05 s; he starts when it lands
   and then waits, hands on hips; the small Thomas skips that wait through `lead`). When the dance ends, is clicked away or the page turns, it is reeled in.
