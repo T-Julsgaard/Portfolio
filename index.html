@@ -200,27 +200,24 @@
   html.pf-invert #visits { color:rgba(0,0,0,.62); } html.pf-invert #v-n { color:#000; }
   html.mobile-ui #visits { left:calc(var(--safe-left) + 72px); bottom:auto; top:calc(var(--safe-top) + 82px); font-size:12px; }
   #enter-btn:disabled { opacity:.45; pointer-events:none; }
-  /* the fight with the white one (TIRED OF ME? under ABOUT ME): score, damage and keys at the foot of the page */
+  /* the fight with the white one (TIRED OF ME? under ABOUT ME): the score and his health at the foot of the page */
   #fight-hud { position:fixed; left:50%; bottom:22px; transform:translate(-50%,10px); z-index:6; pointer-events:none; text-align:center; white-space:nowrap;
     color:rgba(255,255,255,.62); font-size:11px; letter-spacing:.14em; text-transform:uppercase; opacity:0; transition:opacity .3s ease, transform .3s ease; }
   #fight-hud.on { opacity:1; transform:translate(-50%,0); }
-  .fh-row { display:grid; grid-template-columns:230px auto 230px; gap:20px; align-items:center; }
+  .fh-row { display:grid; grid-template-columns:260px auto 260px; gap:20px; align-items:center; }
   .fh-who:first-child { text-align:right; } .fh-who:last-child { text-align:left; }
-  .fh-who b { display:inline-block; min-width:4ch; color:#fff; font-size:15px; font-weight:500; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
   .fh-score { color:#fff; font-size:26px; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums; }
   .fh-score i { display:inline-block; font-style:normal; } .fh-score u { text-decoration:none; opacity:.45; padding:0 8px; }
-  .fh-hp { position:relative; display:inline-block; color:rgba(255,255,255,.2); letter-spacing:0; vertical-align:-1px; transform-origin:left; } /* his health, a row of characters: what is left in white, what he has just lost still red for a moment */
+  .fh-hp { position:relative; display:inline-block; color:rgba(255,255,255,.2); font-size:17px; font-weight:700; line-height:1; letter-spacing:0; vertical-align:-3px; transform-origin:left; } /* his health, a row of characters: what is left in white, what he has just lost still red for a moment */
   .fh-hp > * { font-style:normal; text-decoration:none; } .fh-hp i, .fh-hp u { position:absolute; left:0; top:0; width:100%; overflow:hidden; }
   .fh-hp u { color:#ff2a1c; transition:width .5s ease .3s; } .fh-hp i { color:#fff; transition:width .08s linear; } .fh-hp.low i { color:#ffb678; }
   #fight-hud .hit { animation:fh-hit .28s ease-out; } #fight-hud .fh-hp.hit { animation-name:fh-hp; } @keyframes fh-hp { 0% { transform:scale(1.12,1.5); } 100% { transform:none; } }
   html.last-fight #fight-hud { top:26px; bottom:auto; text-shadow:0 0 5px #000,0 0 9px #000; } html.last-fight :is(#home-link,#music,#explore-btn,#visits,#fs-btn) { visibility:hidden; } /* up there only the two of them, the keys and the notes */
   html.fight-intro :is(#fight-hud,#home-link,#music,#explore-btn,#visits,#fs-btn,#cb-layer,#cfields) { opacity:0 !important; pointer-events:none !important; transition:none; } /* the way into the fight has the window to itself */
   @keyframes fh-hit { 0% { transform:scale(1.7); } 100% { transform:none; } }
-  .fh-keys { height:18px; margin-top:10px; font-size:10px; letter-spacing:.08em; opacity:0; transition:opacity .5s ease; }
-  .fh-keys.on { opacity:1; }
-  .fh-keys kbd { display:inline-block; min-width:17px; margin:0 1px 0 9px; padding:2px 4px; border:1px solid rgba(255,255,255,.34); color:#fff; font:inherit; letter-spacing:0; line-height:1.2; }
-  .fh-keys kbd + kbd { margin-left:1px; }
-  html.pf-invert #fight-hud { color:rgba(0,0,0,.62); } html.pf-invert #fight-hud :is(b,.fh-score,kbd,.fh-hp i) { color:#000; } html.pf-invert .fh-hp { color:rgba(0,0,0,.2); } html.pf-invert .fh-keys kbd { border-color:rgba(0,0,0,.4); }
+  .fh-note { position:absolute; left:0; right:0; bottom:100%; margin-bottom:9px; font-size:10px; letter-spacing:.08em; opacity:0; transition:opacity .5s ease; } .fh-note.on { opacity:1; } /* now and then: where they are off to, or what is different in the last fight */
+  html.last-fight .fh-note { top:100%; bottom:auto; margin:9px 0 0; }
+  html.pf-invert #fight-hud { color:rgba(0,0,0,.62); } html.pf-invert #fight-hud :is(.fh-score,.fh-hp i) { color:#000; } html.pf-invert .fh-hp { color:rgba(0,0,0,.2); }
   /* the word standing beside the face is the button; this stays as its keyboard twin */
   #enter-btn.in-scene, html.mobile-ui #enter-btn.in-scene { position:fixed; left:0; right:auto; top:0; bottom:auto; transform:none; width:1px; height:1px; min-height:0; padding:0; border:0; overflow:hidden; clip-path:inset(50%); }
 
@@ -7524,21 +7521,18 @@ function fgtSnd(kind,p=1){ if(FGT.dry) return;
     else if(kind==='key'){ tone(150*p,64*p,0.11,0.10,'triangle'); hiss(2600,1.2,0.035,0.07); } else if(kind==='spawn') tone(620,120,0.34,0.030,'triangle'); else { tone(420,38,0.55,0.12,'triangle'); hiss(500,0.6,0.38,0.11); }
   }catch(err){ /* no sound, no harm */ }
 }
-/* --- the line at the foot of the page: who is ahead, how battered each one is, and the keys --- */
+/* --- the line at the foot of the page: who is ahead, and how much health he has left. The keys are not in it: everybody has pressed them on the way in (fgiKeys) --- */
 function fgtHud(on){
   const G=FGT; let H=G.hud; if(!H){ if(!on) return; const el=document.createElement('div'); el.id='fight-hud'; el.setAttribute('aria-hidden','true');
-    el.innerHTML='<div class="fh-row"><span class="fh-who">You <b></b></span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><span class="fh-hp"><span>'+'#'.repeat(20)+'</span><u>'+'#'.repeat(20)+'</u><i>'+'#'.repeat(20)+'</i></span>&ensp;Thomas</span></div><div class="fh-keys"></div>'; document.body.appendChild(el);
-    H=G.hud={el, hurt:[el.querySelector('b'),el.querySelector('.fh-hp')],hp:[...el.querySelectorAll('.fh-hp > :is(i,u)')],score:[...el.querySelectorAll('.fh-score i')],keys:el.querySelector('.fh-keys'),next:''}; }
-  H.el.classList.toggle('on',on); clearTimeout(H.timer); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; }); fgtHudHp();
-  const key=k=>'<kbd>'+k+'</kbd>', tips=[key('A')+key('D')+' run '+key('W')+' jump, twice '+key('S')+' down '+key('N')+' hit '+key('M')+' kick '+key('Esc')+' stop', key('N')+key('N')+key('N')+' combo '+key('D')+'+'+key('M')+' slide '+key('W')+'+'+key('M')+' flying kick '+key('S')+'+'+key('M')+' in the air: stomp'];
-  H.next=''; H.n=-1; H.tip=()=>{ const n=H.n; H.keys.classList.toggle('on',n<4); if(n<4) H.keys.innerHTML=tips[n%2]; };
-  const show=()=>{ H.n++; if(!H.next) H.tip(); if(H.n<4) H.timer=setTimeout(show,9000); }; show();
+    el.innerHTML='<div class="fh-row"><span class="fh-who">You</span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><span class="fh-hp"><span>'+'#'.repeat(16)+'</span><u>'+'#'.repeat(16)+'</u><i>'+'#'.repeat(16)+'</i></span>&ensp;Thomas</span></div><div class="fh-note"></div>'; document.body.appendChild(el);
+    H=G.hud={el, bar:el.querySelector('.fh-hp'), hp:[...el.querySelectorAll('.fh-hp > :is(i,u)')], score:[...el.querySelectorAll('.fh-score i')], note:el.querySelector('.fh-note'), next:''}; }
+  H.el.classList.toggle('on',on); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; }); fgtHudHp(); fgtHudNext('');
 }
-function fgtHudNext(s){ // where they are off to, in place of the keys for a moment
-  const H=FGT.hud; if(!H||s===H.next) return; H.next=s; if(!s){ H.tip(); return; } H.keys.textContent=s; H.keys.classList.add('on');
+function fgtHudNext(s){ // a few words beside it for a moment: where they are off to, or what is different in the last fight
+  const H=FGT.hud; if(!H||s===H.next) return; H.next=s; H.note.classList.toggle('on',!!s); if(s) H.note.textContent=s;
 }
-function fgtHudHp(){ const H=FGT.hud, p=FGT.hp; if(!H) return; for(const e of H.hp) e.style.width=p.toFixed(1)+'%'; H.hurt[1].classList.toggle('low',p<=FGT_LAST); }
-function fgtHudHit(f){ const e=FGT.hud.hurt[f.me?0:1]; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
+function fgtHudHp(){ const H=FGT.hud, p=FGT.hp; if(!H) return; for(const e of H.hp) e.style.width=p.toFixed(1)+'%'; H.bar.classList.toggle('low',p<=FGT_LAST); }
+function fgtHudHit(f){ if(f.me) return; const e=FGT.hud.bar; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } // only he has a bar
 function fgtHudScore(f){ const e=FGT.hud.score[f.me?0:1]; e.textContent=f.score; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 /* --- every frame --- */
 /* --- the camera. It stays where it is and holds still, until the visitor's fighter would leave the picture at the top. Then it tips up after him, just far enough to keep
@@ -7563,7 +7557,7 @@ function fgtFrame(now,dt){
   if(FGI.st){ if(!FGI.keys) G.idle=0; fgiStep(dt); } else if(FIN.in) G.stay=99; else if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
   const rate=G.slow>0?0.32:1; G.slow-=dt; G.acc=Math.min(0.1,G.acc+dt*rate); while(G.acc>=FGT_H){ G.acc-=FGT_H; fgtStep(FGT_H); }
   for(const f of two) fgtBe(f,()=>{ if(f.st==='out'){ for(const m of B.its) m.visible=false; } else fgtShow(f,now,dt*(G.stop>0?0.2:rate)); });
-  fgiTagStep(dt); B.x=G.him.x; B.y=G.him.y; budDips(); const s=G.me.st==='out'?'':G.me.hurt+'%'; if(G.hud.hurt[0].textContent!==s) G.hud.hurt[0].textContent=s; glyphsDirty=renderDirty=true;
+  fgiTagStep(dt); B.x=G.him.x; B.y=G.him.y; budDips(); glyphsDirty=renderDirty=true;
 }
 /* --- the keys. In a fight they belong to it; arrows, wheel and the lists still turn the page, and the fight goes along --- */
 function fgtKey(e){
@@ -7780,7 +7774,7 @@ function finTick(now){ // every frame, before the camera is set
   }
   if(Z.aspect!==camera.aspect&&Z.st!=='back'){ Z.keep.vw=Z.keep.vt*camera.aspect; finLayout(); }
   if(Z.st==='rise'){ Z.p=easeInOut(Math.min(1,Z.t/FIN_RISE)); if(!Z.said&&Z.t>FIN_RISE*0.62){ Z.said=true; fgtWord('LAST FIGHT'); fgtSnd('ko'); } if(Z.t>=FIN_RISE){ Z.st='on'; Z.t=0; Z.p=1; fgtHudNext('Keep climbing. Stay clear of the red notes'); } }
-  else if(Z.st==='on'){ if(Z.floor) fgtHudNext('The last notes. The keys are safe now'); else if(Z.t>7) fgtHudNext(' '); if(!G.over&&Z.tau>=Z.plan.end) finSong(); if(G.over){ Z.st='end'; Z.t=0; } }
+  else if(Z.st==='on'){ if(Z.floor) fgtHudNext('The last notes. The keys are safe now'); else if(Z.t>7) fgtHudNext(''); if(!G.over&&Z.tau>=Z.plan.end) finSong(); if(G.over){ Z.st='end'; Z.t=0; } }
   else if(Z.st==='end'){ if(!Z.song){ Z.rate=1-finSm(0,1.3,Z.t); Z.vol=1-finSm(0.2,2.6,Z.t); } if(Z.t>3.4) finReturn(FIN_BACK); } // K.O.: the music dies away, and the notes hang where they are. After the last note its chord rings out
   else if(Z.st==='back'){ Z.p=Z.from*(1-easeInOut(Math.min(1,Z.t/Z.T))); if(Z.t>=Z.T){ const O=G.on&&G.over; finKill(); if(O){ G.over=O; G.down.clear(); fgtStop(); B.applaud=O.win; } renderDirty=true; return; } }
   Z.shake*=Math.exp(-dt*7); finPose(); finTops(); if(Z.st==='on'||Z.st==='end') finHot(); finDraw(); renderDirty=true;
@@ -7788,13 +7782,13 @@ function finTick(now){ // every frame, before the camera is set
 function finRise(){ // in they go. Both leap, and come down on the notes when the camera has arrived
   const Z=FIN, G=FGT, B=BUD, F=B.F, N=sideNav.F, m=F.vPlane; G.lvl=Math.min(1,G.lvl+FGT_WIND); G.run=0; Z.st='rise'; Z.t=0; Z.p=0; Z.said=false; Z.in=true; Z.keep={vt:B.vt,vw:B.vw}; Z.d=B.D+0.2; // in front of the page, behind the figures
   _finV.copy(m.position).sub(B.O); const s=1/(B.U*_finV.dot(N.dir)); Z.pic={x:_finV.dot(N.right)*s,y:_finV.dot(N.up)*s,w:F.lay.imgW*F.f*s/2,h:F.lay.imgH*F.f*s/2};
-  dockZoomT=1; resetDockLook(); document.documentElement.classList.add('last-fight'); fgtHudNext(' '); finLayout(); finPose(); finTops(); finMesh();
+  dockZoomT=1; resetDockLook(); document.documentElement.classList.add('last-fight'); fgtHudNext(''); finLayout(); finPose(); finTops(); finMesh();
   G.me.hurt=Math.min(G.me.hurt,40); G.him.hurt=Math.min(G.him.hurt,60); let not=null; const y1=FIN_KEYS-Z.vt;
   for(const f of [G.me,G.him]){ const at=l=>y1+(l.t-Z.tau-FIN_RISE)*FIN_V+Math.max(0.55,l.n.d*FIN_V), of=l=>Math.abs(at(l)-4)*1.2+Math.abs(budMid(l)-(f.me?-4:4))*0.5+(l===not||l.n.hot?99:0)+(not&&Math.abs(budMid(l)-budMid(not))<4?20:0), l=Z.live.reduce((p,q)=>of(q)<of(p)?q:p);
     not=l; if(f.st==='out'){ f.t=0; f.wait=FIN_RISE; } else { fgtArc(f,l,budMid(l),FIN_RISE); f.inv=FIN_RISE+0.8; } }
 }
 function finSong(){ // the piece is over and both are still there: the score decides
-  const Z=FIN, G=FGT, a=G.me.score, b=G.him.score; Z.song=true; G.over={t:0,win:a>b,quit:a===b,song:true}; fgtWord(a>b?'YOU WIN':a<b?'THOMAS WINS':'DRAW',1.4); fgtHudNext(' ');
+  const Z=FIN, G=FGT, a=G.me.score, b=G.him.score; Z.song=true; G.over={t:0,win:a>b,quit:a===b,song:true}; fgtWord(a>b?'YOU WIN':a<b?'THOMAS WINS':'DRAW',1.4); fgtHudNext('');
 }
 function finReturn(T){ // down to the page again
   const Z=FIN, G=FGT, B=BUD; if(Z.st==='back') return; Z.st='back'; Z.t=0; Z.T=T*Math.max(0.35,Z.p); Z.from=Z.p; if(!Z.song){ Z.rate=0; finQuiet(); } Object.assign(B,Z.keep); document.documentElement.classList.remove('last-fight');

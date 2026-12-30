@@ -311,11 +311,15 @@ the visitor and `FGT.him` is Thomas.
   weight, and at level 1 the same strength (`FGT_PUSH`). Only a tie, both blows landing in the same step, goes to Thomas (`fgtHits(him)` comes first). Every blow adds to a percentage, and the percentage makes the next one push further
   (`fgtStrike`: `1+hurt*0.024`). A point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
-- **Thomas's health** (`FGT.hp`, per cent, `fgtHp`). Only he has it; the visitor keeps the percentage. A point of damage costs
+- **Thomas's health** (`FGT.hp`, per cent, `fgtHp`). Only he has it; the visitor has the percentage (`hurt`), which is not shown. A point of damage costs
   him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30), and not before they have fought on `FGT_ROUND` (4) pages, the last fight
   begins (if he is low earlier, the pages change every 5 s until then), see `final-fight.md`. He keeps `FGT_FLOOR` for it. If that cannot
   start (the piece did not load) the bar runs out on the page: `FGT.over`, the blow throws him, and `fgtOver` ends the fight.
-  In the HUD the bar is a row of `#`: white is left, red has just been lost.
+  In the HUD the bar is a row of 16 `#`: white is left, red has just been lost.
+- **The HUD** (`#fight-hud`, `fgtHud`) shows the score and his health, nothing else (2026-12-30, the user's wish). The visitor's percentage and the line with the keys are gone:
+  the percentage only decides how far a blow throws, and everybody has pressed every key on the way in. So the combinations (N N N, slide, flying kick, stomp) are
+  explained nowhere on the site. `.fh-note` (`fgtHudNext`) is empty except for a moment: the page they are off to, and two lines in the last fight. It
+  lies above the row, below it in the last fight, and takes no room while it is empty.
   The bar only goes down, so everybody gets to the last fight: on the 4th to 6th page, a beginner on the 7th or 8th (1.5 to 2.5 minutes).
 - **The red line round him** (`FGT_RIM`, `fgtRimStep`, `fgtRim`). He is dark on black and was hard to follow. When a fight starts a red
   outline climbs from his feet to his head (`on` 1.1 s), and when it ends it goes back down (`off`). A light keeps running round it, faster
@@ -400,7 +404,7 @@ the visitor and `FGT.him` is Thomas.
 - **On the Chess board** the pieces move under them and carry them along (`budCarried`). `budMask` cuts the white one out of the board 3 px wider all round:
   that dark line is what keeps him apart from the light squares.
 - **Effects:** sparks are glyphs from the page's pool (`FGT.fx`), text near a blow is pushed aside (`fgtShock`), K.O. is built from
-  button tiles. Sounds (`fgtSnd`) are made on the spot and follow the music bar's mute button. Score and keys: `#fight-hud`.
+  button tiles. Sounds (`fgtSnd`) are made on the spot and follow the music bar's mute button. Score and health: `#fight-hud`.
 - **Hooks:** `budPage`, `updateBuddy` (before `budPerform`), `budDrop`, `budLeave`, `budDraw`, `budComing`, `budMask`.
 
 **Traps.** A jump must be reckoned exactly as it is made (`fgtLeap` is shared for that), or he believes he cannot reach what he
