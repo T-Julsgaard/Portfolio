@@ -30,7 +30,7 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
   `flowIn()` puts the new page's own characters into the old poses and flies them to their places. Both
   sets are ordered across the page and paired by rank (`flowOrder`), a wave runs away from the column
   that was clicked, missing characters split off from a neighbour (a "twin", which must be `visible`
-  with opacity 0 at the start) and surplus ones melt into theirs. `FLOW_PAGE`: 560 ms flight + 260 ms wave.
+  with opacity 0 at the start) and surplus ones melt into theirs. `FLOW_PAGE`: 560 ms flight + 260 ms wave (with `deep` the letters bend away from the visitor: behind the first picture of a fight).
 - **Entry change.** `timelineTo(i)` uses the same hand-over (`FLOW_ITEM`: 430 + 190 ms), the wave running
   down or up the page. It can be interrupted at any time; there is no busy lock.
 - **Show neither the face nor the landscape between pages.** Both were tried and rejected by the user.

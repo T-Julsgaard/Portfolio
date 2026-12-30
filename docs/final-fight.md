@@ -16,7 +16,8 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 4. `end`, in one of two ways. His health is gone: K.O., the music dies away and the notes stop. Or the piece is over (`finSong`, at its last
    note, `plan.end`): the score decides between YOU WIN, THOMAS WINS and DRAW, and the last chord rings out in full (`FIN.song`).
    The score is the one of the whole fight, from the pages on.
-5. `back`: out to the page, where he claps and bows, or cheers.
+5. `show`: who won, with both of them in the picture (below, "The verdict").
+6. `back`: out to the page, where he claps and bows, or cheers.
 
 Esc, another page and Roam all end it early. Doing nothing does not, unlike on the pages: one may just listen. Esc takes the way `back`; a page change and Roam put everything away
 at once (`finKill`). A page change has to end the whole fight with it (`finLeave`): his health is still low, so `finCall` would take the visitor
@@ -53,8 +54,11 @@ The three sparks share one extra quad per struck key, with no ledge of their own
 fight may be over before Agitato, 48 s in (until 2026-12-30 the last fight began there). It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
 a note is follows from it. The piece is played once: its last note comes after 106 s, and the recording goes on for 5 s more, about as long as the verdict and
 the way back take.
-**How loud** (`FIN_VOL`, `finSound`): the music bar's slider counts here too, times 1.4 (+3 dB), and never below 0.02, so that the piece still comes through when
-somebody has turned it far down (the user's wish: "a little louder, not too much"). At the default that is 0.042 against 0.03 for the songs. Slider at zero or mute is silence.
+**How loud** (`FIN_VOL`, `finSound`): the music bar's slider counts here too, but bent: the element gets `level^FIN_VOL.k` (0.55). At the default level of 0.03 that is
+0.145, at 0.15 it is 0.35, at 0.45 it is 0.65, so the piece gains most where the slider is low. Slider at zero or mute is silence. It took three goes: at first the recording
+ignored the slider and played at 1.0; then it got the level times 1.4, 0.042 at the default, and that was "way too quiet" (the user). The file is as loud as
+any song on YouTube (-13.5 LUFS), but the songs are only background, and here blows and falls play over it. So all the fight's sounds are
+turned down to `FIN_VOL.fx` (0.55) in the last fight (`fgtSnd`). To make the piece louder, lower `k`.
 `finSound` sets it every frame until `finKill`, which gives the element back to `followSlider`. Before that, the recording on the Piano page stayed silent after a K.O.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.
@@ -65,11 +69,8 @@ go back to 0.
   and its lower edge reaches the keys when it sounds. Nothing is widened, merged, moved or left out. About 100 are on
   screen. Solid from above only: up through them with a jump, down with S.
 - `finTops` moves them once per frame and carries whoever stands on one.
-- **A near miss is caught** (`FIN_GRAB`, `finReach`, `finLedge`, `finPull`, 2026-12-30; the user's wish). Whoever comes down with his feet less than 2.1 below
-  the top of a note, half his height, and at most 0.95 beside it, gets hold of the edge and pulls himself up by himself. It takes 0.17 s for a
-  hair's breadth and 0.38 s for all of it. The note goes on falling and takes him along (`pull` in `fgtMove`, `clip.up`). Only once his
-  jumps are spent or while W is held, so that it never takes a jump away from anybody, and not with S held. Not on red notes, nor on one that has
-  less than 0.9 s left. Nobody stays hanging here, unlike on the pages. The same rule for both: `fgtSim` and the ghosts know it.
+- **Nobody catches hold of a note** (`fgtReach` is not asked in here). For a few hours on 2026-12-30 a near miss was caught and pulled up; the user had it taken out
+  again: there are notes everywhere, so it got in the way.
 - The camera does not look up after them as it does on the pages (`fgtLook`): the picture fills the window, and the notes come down to them anyway.
 - **Red ones**: 24 in the piece, the first after 11 s. Of the loudest (`FIN_LOUD`) those at least 0.9 s apart; they nearly all come from Agitato on,
   so in the quiet parts the loudest note around is red too, `FIN_APART` seconds from any other. In their own place and at the same speed as the rest. Not to stand on, and
@@ -78,10 +79,22 @@ go back to 0.
 - **The upper edge is a ceiling** (`finTop`, `finRoof`, 2026-12-30; the user's wish: nobody gets out of the picture, and it is harder that way). Heads stop `FIN_ROOF` under
   the edge. A jump simply ends there; whoever is knocked against it hard comes back down with a bump. Before, the visitor's stand-in had
   his head out of sight 12 to 27 % of the time at 16:9, and both could be out of it completely. Only going up is stopped: `finSpawn` still drops them in from above. The same rule for
-  both, and Thomas reckons with it: in `fgtSim`, in `finGhost`, and in `finLedge` (no catching hold of a note whose top is above it). For the ghosts it rises with the
+  both, and Thomas reckons with it: in `fgtSim` and in `finGhost`. For the ghosts it rises with the
   keys, as their notes stand still. It follows `BUD.vt`, so it fits every window (feet at most 13.65 at 16:9, 11.65 at 2560 x 1080).
 - **The last bars**: in the last `FIN_SAFE` seconds there is hardly a note left to land on, so the keys become a line like any other (`FIN.floor`), and the
   line above them glows. Otherwise both would be squashed at the end of every song, whatever they did.
+
+## The verdict
+
+Until 2026-12-30 only the words YOU WIN flew together, and it was not clear who had won. Now (`finStage`, `finPods`, `FIN_POD`, state `show`, 8.6 s):
+
+- The notes that are left crumble. Two chords of four white keys come up out of the keyboard, the visitor's keys held down in white and Thomas's in red (`rollDraw`), and
+  both leap onto them; whoever was out drops in from above. The camera goes `FIN_POD.push` closer (`Z.push`, used by `finZoom` and `finCamera`).
+- YOU and THOMAS with their scores stand over their heads, in the stencil tiles of the way in (`finSign`, `finSpell`, `finSigns`), and the scores count up.
+- Then the verdict slams in. The winner's chord rises, he cheers and somersaults, and characters spray up beside him; the other chord sinks, its name and score go dim, and he hangs
+  his head (`finSad`). In a draw both scratch their heads. After a K.O. it says YOU WIN BY K.O., since the score may say otherwise.
+- The two chords are ordinary notes in `Z.live` (`pod`), but each fighter stands on one line over the four (`P.ln`). `finPods` takes the place of `finTops` until they are back on the
+  page. Nobody can do anything meanwhile (`finStill`), and only Esc leads out early. The letters are pool glyphs; `finKill` gives them back.
 
 ## His head
 
@@ -117,10 +130,6 @@ Run without drawing at 16:9, whole songs, for Thomas starting with 27 health (he
 | good | 3 of 14 | 52 to 72 % | 5 : 2 |
 | strong | 6 of 6, after 78 to 94 s | 44 to 68 % | 3 : 3 |
 | very strong | 4 of 4, after 83 to 95 s | 51 to 83 % | 3 : 3 |
-
-**This was measured before they could catch a note.** With that, a clumsy player who does nothing but climb fell 0 times in a song instead of 6, and Thomas 0 instead of 2. With blows
-as well it was 2 and 1 instead of 3 and 3, and he lost about as much health (21 % against 19 %). One song each, so no more than a hint. Expect
-fewer falls on both sides and more draws; `FIN_GRAB.up` turns it down.
 
 So most fights last the whole song, which is what Thomas wants, and whoever beats him does so in the last half minute. From 24 health the good one would
 have beaten him in 5 of 14. Those who do not are left with the score, which counts K.O.s and not blows: falling on the keys is what loses it for them.
