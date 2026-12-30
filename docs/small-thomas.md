@@ -12,8 +12,11 @@ is documented in `welcome-stop.md`.
   leaps and shrinks in the air. Coming home is the same in reverse; he lands in the big figure's place and settles into
   the picture (clips `jump` with `grow`, then `rest`). His flight lasts exactly as long as the page's own flow
   (`morph.T.fly+morph.T.stag`). Between pages he jumps from the old title to the new one, in varying ways.
-- **A click on him goes home** (`goHome()`). Pointing at him, and his very first landing, shows HOME (`budSign`): H on one
-  side of his head, ME on the other, his head is the O. Only his face brightens a little; his body keeps its tone. If he
+- **A click on him goes home** (`goHome()`). The first desktop hover opens one five-second window per page load
+  for HOME (`budSign`). H and ME flank his head, which serves as the O. Leaving hides it, and coming back can
+  use only the remaining time. `signUntil` uses `performance.now()` because the animation clock caps long frames.
+  Keep the deadline through grabs, page changes, Home and Roam. Landing and touch never trigger the sign.
+  The cursor, click, tap and drag still work after expiry. Only his face brightens a little. If he
   was lying down he sits up. He does **not** raise an arm (the user asked for that to go). **A drag picks him up**. A button under him always wins.
 - **What he does by himself** (`budIdle()`): he takes it easy. `budRest` (20–50 s) → he gets up,
   stretches or looks about → now and then a little play (`leap`, `bounce`, `letters`, `slip`, `flip`; twist and disco only
@@ -61,6 +64,11 @@ is documented in `welcome-stop.md`.
   `budPlay()` blends from wherever his joints are, `BUD.q` holds the next steps as functions that are evaluated only
   when their turn comes. (3) `budSkin()` and `budDraw()` hang the characters on the bones. `budLimbs()` keeps every limb
   its own length while one clip blends into the next.
+- **Arms.** In `think`, fold from the resting angles and bring the elbows forward. The old hand target
+  passed close to the shoulder as the turn crossed the side-view threshold, flipping the elbow through
+  the jacket. `budSkin()` now puts the far sleeve behind him gradually at turns of 0.42–0.72, preserving
+  the side-sitting silhouette. Reaching gestures use a fixed elbow bend and an outward arc. During a
+  pull-up `budBrace()` lets the elbow fold out as his shoulder crosses the planted hand.
 - **Ground.** `budLines(F)` turns the page's items into strips with a height profile (`BUD.lines`, top to bottom;
   `BUD.title` is the first wide one). Stencil lines carry `ln` (`layStencilLine`), typeset lines are grouped by size
   and baseline, covers and buttons are flat. Live scenes (`it.demo`) are not solid. `budTop(ln,x)` is the ground under
@@ -100,6 +108,17 @@ is documented in `welcome-stop.md`.
   link): then he goes somewhere else (`budGo`).
 - Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long), then `budSky()` drops him onto the title of whatever page is open by then.
 
+### Catches and slips
+
+- Each release gives him an 86% chance to reach after travelling at least 1.25 body heights.
+  At impact `budRagStep()` looks for nearby ink under both hands, biased in the direction of the throw.
+  He needs room below the ledge. Buttons and moving side links cannot start this catch.
+  His momentum carries him into a 2.25 s swing with two efforts before he pulls up.
+- If only a leg supports him below a line, `R.hook` records the knee or ankle. He stays in the
+  physics simulation, kicks his free leg and reaches up twice. After 1.45 s he slips past just
+  that row. The next one can still catch him. Another support under his body can end the struggle
+  sooner. Grabbing him clears the hook. Check both ankles with clear space below the row.
+
 ### Getting stuck between rows
 
 Dragging through closely spaced text opens a small gap. A gentle release (under 9 units/s)
@@ -108,12 +127,15 @@ the grabbed point first, then his body, so dangling from one hand still works. `
 checks for nearby ink on the page's typeset rows. Stencils, controls, captions, covers and
 the side navigation stay in place. A single line still catches him normally.
 
-He braces with his hands, the gap closes partway, then he pushes harder and springs up onto
+He braces with one hand just ahead of the other, the gap closes partway, then he pushes harder and springs up onto
 real letters. He can get caught twice more on the way out. Each shove and hop is an ordinary
 clip, so picking him up again or changing pages interrupts it. He can wriggle out while
 READ MORE is open, then settles down as usual.
 
-`budDips()` combines the sideways spring with landing dips. Only the displayed positions move.
+`budPressure()` measures the width of the pose on each row from the eleven joints. Letters
+give most near the contact point and sag a little as they move apart. A hard impact also
+adds sideways velocity to nearby letters. `budDips()` combines these springs with landing dips.
+Only the displayed positions move.
 The targets and collision profile stay fixed. A row stays in `BUD.springs` until every letter
 has returned exactly to `it.to`. A new page or detail layout discards the old springs.
 To check, open a case study's READ MORE and drop him into Methods. Try closing it mid-shove.
