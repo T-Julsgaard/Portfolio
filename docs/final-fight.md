@@ -8,7 +8,7 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 ## What happens
 
 1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. `finCall`, asked every frame by `fgtTravel`, waits for a quiet moment and opens
-   Interests > Piano. The recording starts at Agitato (`FIN.st` = `page`).
+   Interests > Piano. The recording starts, from the very beginning of the piece (`FIN.st` = `page`).
 2. After 1.8 s `finRise`: both leap into the picture, and the camera zooms in on it (`rise`, `FIN_RISE` seconds) until the keyboard runs from
    one side of the window to the other.
 3. `on`: they fight on the notes. The visitor has three lives, Thomas what is left of his health.
@@ -34,8 +34,9 @@ the keys get lower and 6 seconds fit in. A black sheet (`finMesh`) grows with it
 
 ## Time
 
-`FIN.tau` is seconds since Agitato. It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
-a note is follows from it. After `plan.len` the last part starts again on a second `<audio>`, while the first lets its last chord ring.
+`FIN.tau` is seconds since the first note of Reverie. Thomas wants the whole piece, from the start: it builds up as he wrote it, and a short
+fight may be over before Agitato, 48 s in (until 2026-12-30 the last fight began there). It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
+a note is follows from it. After `plan.len` (107 s) the piece starts again on a second `<audio>`, while the first lets its last chord ring.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.
 
@@ -45,7 +46,8 @@ go back to 0.
   and its lower edge reaches the keys when it sounds. Nothing is widened, merged, moved or left out. About 100 are on
   screen. Solid from above only: up through them with a jump, down with S.
 - `finTops` moves them once per frame and carries whoever stands on one. Nobody hangs from an edge in here.
-- **Red ones**: 16 of the 49 loudest, at least 0.9 s apart, in their own place and at the same speed as the rest. Not to stand on, and
+- **Red ones**: 24 in the piece, the first after 11 s. Of the loudest (`FIN_LOUD`) those at least 0.9 s apart; they nearly all come from Agitato on,
+  so in the quiet parts the loudest note around is red too, `FIN_APART` seconds from any other. In their own place and at the same speed as the rest. Not to stand on, and
   touching one throws a fighter down (or up, if he came from above).
 - **The keys** squash (`finSquash`, `finBurst`): a life, or `FIN_HP_OUT`. The sides are walls (`finEdge`).
 
@@ -64,21 +66,25 @@ are different in here.
   air with nothing below (`FIN_MIND`). Before `fgtSim` is asked in here, `finLook` has to pick the notes a jump can reach (`FIN.near`): there are about 100.
 - With nobody near, or no idea that gets him home, `finThink` does only the climbing and keeps away from the red notes.
 
+Bitten once: a `//` comment in the middle of a line of `fgtSim` swallowed the code behind it, the second jump. It is still valid
+JavaScript, so the syntax check says nothing. The symptom was that Thomas never planned a double jump, on the pages either. Comments go at the end of a line.
+
 ## Checked how
 
-The fight was run without drawing, rounds of three lives against 27 health. The test players see him late, as people do, and think
+The fight was run without drawing over the whole piece at 16:9, rounds of three lives against 27 health. The test players see him late, as people do, and think
 ahead like he does, only worse (`FGT_MIND` with other values).
 
 | Player | Thomas | Player |
 |---|---|---|
-| very strong (0.24 s late, 9 ideas) | 30 | 4 |
-| stronger still (0.2 s, 18 ideas) | 15 | 12 |
-| does nothing | 43 | 0 |
+| very strong (0.24 s late, 9 ideas) | 18 | 2 |
+| stronger still (0.2 s, 18 ideas) | 11 | 4 |
+| does nothing | 52 | 0 |
 
-His earlier head in here lost 0 to 16 to the first of them. In a 4:3 and a very wide window it is the same. Winning, losing and Esc led back to the page
+From Agitato on, where the notes are densest, it was 30 to 4 and 15 to 12, and 20 to 1 against the first of them in a 4:3 and a very wide
+window. His earlier head lost 0 to 16 there. Winning, losing and Esc led back to the page
 properly in the browser. Thinking costs about 0.5 ms a step. How it feels for a person has not been measured.
 
 ## Another version of the piece
 
 `python scripts/import-piece.py "<project.json>" "<Play.html>"` writes the notes. The recording (`audio/wildfire-reverie.m4a`) has to be made
-from the same notes, and `sections` needs an `Agitato`, or `finPlan` has no place to start.
+from the same notes.
