@@ -55,11 +55,14 @@ go back to 0.
 at what a jump can reach (`FIN.near`) and keeps away from the red ones. A place is worth less the sooner it reaches the keys; after that,
 the nearer to the visitor the better.
 
+Bitten once: a `//` comment in the middle of a line of `fgtSim` swallowed the code behind it, the second jump. It is still valid
+JavaScript, so the syntax check says nothing. The symptom was that Thomas never planned a double jump, on the pages either. Comments go at the end of a line.
+
 ## Checked how
 
-Rules and both heads were run without drawing, 90 to 120 s per case, levels 1 to 6, windows from 4:3 to beyond 2:1. With nobody to fight him
-he was never squashed. Against his own head he was squashed 1 to 6 times per case (most often in the widest
-window) and lost 35 to 51 health a minute, so what he has left lasts for about 30 to 50 s. A visitor who does nothing is squashed about every 7 s. Notes and sound stayed within 0.02 s of each other in the
+Rules and both heads were run without drawing, 120 s per case, levels 1 to 6, windows from 4:3 to beyond 2:1. With nobody to fight him
+he was never squashed. Against his own head he was squashed 0 to 3 times per case and lost 27 to 45 health a minute, so the 30 he
+has left last for about 40 to 65 s. A visitor who does nothing is squashed about every 6 s. Notes and sound stayed within 0.02 s of each other in the
 browser (first version, same clock). Difficulty for a person, feel and frame rate have not been measured.
 
 ## Another version of the piece

@@ -7058,7 +7058,7 @@ function fgtStep(h){
 /* --- Thomas's head in a fight. He sees what the visitor sees, only later: his level shortens that and makes him bolder ---
    fgtSim flies him ahead of time by the same numbers as fgtMove. Whatever he does next, he first knows where he would land */
 function fgtSim(x,y,vx,vy,d,again,skip){
-  const h=1/45, fall=finHigh()?FIN.v:0, S=fall?FIN.near:FGT.solid, v=BUD.vt; for(let n=0;n<120;n++){ // fall: the notes of the last fight stand still here, and he comes down that much slower if(again&&vy<=0){ vy=FGT_JUMP2; again=false; }
+  const h=1/45, fall=finHigh()?FIN.v:0, S=fall?FIN.near:FGT.solid, v=BUD.vt; for(let n=0;n<120;n++){ if(again&&vy<=0){ vy=FGT_JUMP2; again=false; } // fall: the notes of the last fight stand still here, and he comes down that much slower
     vx+=Math.max(-FGT_AIR*h,Math.min(FGT_AIR*h,d*FGT_RUN-vx)); vy=Math.max(-FGT_FALL,vy-FGT_G*h); const y0=y; x+=vx*h; y+=(vy+fall)*h;
     if(vy<0) for(const l of S){ if(l===skip) continue; if(y<=l.top&&budOver(l,x,0.25)){ const top=budHigh(l,x); if(y0>=top-0.02&&y<=top) return {ln:l,x,y:top,t:n*h,edge:false}; }
       const u=(l.kind==='cover'?budTop(l,budIn(l,x,0.45)):l.top)-y; if(!fall&&!again&&u>3.1&&u<4.8&&l.x1-l.x0>1.2&&(x>l.x0-1.1&&x<l.x0+0.3&&d>=0||x<l.x1+1.1&&x>l.x1-0.3&&d<=0)&&!S.some(q=>q.top<y+0.5&&q.top>y-6&&budOver(q,x,0.3))) return {ln:l,x,y:l.top,t:n*h,edge:true}; }
