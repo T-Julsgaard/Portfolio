@@ -3,6 +3,13 @@
 The figure's `kind:'me'` click area also defines where wheel and pinch zoom finish. Keep it centred
 on the resting figure. The camera uses those fixed bounds through every dance (see `journey.md`).
 
+## 2026-12-30: contribution tooltips wait for the calendar
+
+Desktop hover and mobile taps both use `welcomeCalTip()`. The layout knows the final
+cell positions before the glyphs arrive. Only hit-test dated cells once the Welcome
+facet reaches `hold`. For the exact calendars (`photoKey === 'ghcal'`), also wait for
+`pDone` so the tile reveal and glyph fade have finished. The greeting runs independently.
+
 ## 2026-12-29: the figure has a body, and does things when clicked
 
 The figure (`WFIG.scene`) has joints, and all of its movement goes through them. The old
@@ -75,10 +82,22 @@ more resistance (twice), a hand that goes out for the cursor, no turning head, s
   back). Too far away he now and then stretches a hand out and grasps at it, and takes a few steps after it (`reach`). Within
   reach he winds up and snatches at where it is about to be. Quick passes are misses; after three in a row he puts his hands on his hips.
   Caught, he holds it up and looks at it. Pull and he leans back, takes the other hand to it, is dragged skidding across the floor and heaves
-  it back about once a second; pull up and he is lifted off his feet. Worn out he staggers back, looks at his empty hands and
+  it back about once a second. Pull up and he usually hops a little. Worn out he staggers back, looks at his empty hands and
   shrugs; after a hard pull he falls flat.
+- **Hanging on (2026-12-30).** `catTake` rolls once per catch, including a catch in mid-leap. One third get a tight
+  grip. A mostly upward tug (`uy>0.62` and `s*uy>0.38`) then starts `hang` as soon as he is standing with the cursor.
+  He locks both hands overhead, kicks twice and loses one hand. He slips after about a second, sooner if the
+  pull reverses. Keep some headroom for his fists under the greeting. `catReleaseLift` frees the cursor and starts
+  `drop` from the last drawn height. The fall uses gravity directly, with the limbs still on their springs.
+  A click still takes priority. Leaving the window hands the cursor back immediately, even during the lift.
+- **Touchdown.** Only `catLand` chooses a landing, so an interrupted catch before lift-off doesn't spend one.
+  `CAT_LAND` alternates a kneel and victory pose with a seated bounce and dazed recovery. The first is random.
+  `pf_last_landing` in session storage remembers the last across refreshes in the same tab, with `cat.landing`
+  as the in-memory fallback. For testing, force `cat.tight` in `catTake` and pull up after each catch without clicking.
 - **The leap.** About one try in five, at no moment you could guess: `catDares()` goes through `CAT_DARE`, the chance per try since the
-  last leap (never more than eight tries apart). He backs off a few steps (`back`), crouches and wiggles (`crouch`), and throws himself at it
+  last leap (never more than eight tries apart). The initial reach varies from 0.23 to 0.57 s.
+  He backs off a few steps (`back`). On 45% of dives he briefly straightens and drops his hands as if giving up
+  (`cat.feint`). Either way he dips sharply (`crouch`), kicks up his trailing foot and throws himself at it
   (`leap`). `catPlan()` picks lean, arm and place so that his fist meets the cursor at time `T`; a cursor that stays put is always caught, one that
   runs off is not. With it he slides on, hops up and holds it (`rise`, then `held`); without it he lies there, looks up, drops his head and gets
   up with his hands on his hips (`flop`). Only at cursors within 7.5 units of the middle, so he does not dive into the columns. In the air his height
