@@ -53,6 +53,9 @@ The three sparks share one extra quad per struck key, with no ledge of their own
 fight may be over before Agitato, 48 s in (until 2026-12-30 the last fight began there). It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
 a note is follows from it. The piece is played once: its last note comes after 106 s, and the recording goes on for 5 s more, about as long as the verdict and
 the way back take.
+**How loud** (`FIN_VOL`, `finSound`): the music bar's slider counts here too, times 1.4 (+3 dB), and never below 0.02, so that the piece still comes through when
+somebody has turned it far down (the user's wish: "a little louder, not too much"). At the default that is 0.042 against 0.03 for the songs. Slider at zero or mute is silence.
+`finSound` sets it every frame until `finKill`, which gives the element back to `followSlider`. Before that, the recording on the Piano page stayed silent after a K.O.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.
 

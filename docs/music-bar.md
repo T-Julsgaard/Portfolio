@@ -2,8 +2,8 @@
 
 ## Volume and controls
 
-The slider, wheel and `pf_music_vol` use the same 0–100 scale. Only `playerVolume()`
-converts it to YouTube levels. The lower half maps to 0–15 and the upper half to
+The slider, wheel and `pf_music_vol` use the same 0–100 scale. Only `musicLevel()`
+converts it to YouTube levels (`playerVolume()` adds the fade). The lower half maps to 0–15 and the upper half to
 15–45. The default 10 maps to 3. Positive settings have a minimum level of 1
 before the fade. Apply the fade after conversion on every player write, including
 startup, engagement and resume. Zero also mutes the player.
@@ -14,6 +14,20 @@ range without leaving the hover area. The range is absolutely positioned to keep
 the transport and track title stationary. Keyboard focus also reveals it. Controls
 use accessible names and the track link uses an accessible description without
 native hover tooltips.
+
+## 2026-12-30: the slider counts for the page's own recordings too
+
+It is where the visitor says what is comfortable, so whatever plays music follows it: the three recordings on Piano, the Chess Review
+film, and the same films in the phone's details sheet. Until now they played at full level, about 30 dB over the music at the default
+setting, and the mute button did not reach them.
+
+- `window.pageLevel()` gives the slider's level from 0 to 1 (0 = muted), without the fade and without the mute that only waits for the
+  first click. The event `pagelevel` says that it has changed. `followSlider(v)` sets an element, also while it plays.
+- No correction per file: all four are mastered at -14 to -15 LUFS (measured in the browser with K-weighting and gating), and YouTube brings its songs to -14. **A new
+  recording should be as loud**, or it needs a factor of its own.
+- The last fight is a little louder than the slider says: `FIN_VOL` in `final-fight.md`.
+- iOS ignores `volume` on media elements, for YouTube as well. Mute works there.
+- The thuds of the fight (`fgtSnd`) follow the mute button only.
 
 ## 2026-12-29: random opener and the song list
 
