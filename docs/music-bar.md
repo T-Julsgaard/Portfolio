@@ -32,7 +32,7 @@ setting, and the mute button did not reach them.
   first click. The event `pagelevel` says that it has changed. `followSlider(v)` sets an element, also while it plays.
 - No correction per file: all four are mastered at -14 to -15 LUFS (measured in the browser with K-weighting and gating), and YouTube brings its songs to -14. **A new
   recording should be as loud**, or it needs a factor of its own.
-- The last fight is a little louder than the slider says: `FIN_VOL` in `final-fight.md`.
+- The last fight is clearly louder than the slider says, most of all when the slider is low: `FIN_VOL` in `final-fight.md`.
 - iOS ignores `volume` on media elements, for YouTube as well. Mute works there.
 - The thuds of the fight (`fgtSnd`) follow the mute button only.
 

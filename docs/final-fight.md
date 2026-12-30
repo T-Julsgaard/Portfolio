@@ -7,28 +7,59 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 
 ## What happens
 
-1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. They must have fought on at least 4 pages before (`FGT_ROUND`). `finCall`, asked every frame by `fgtTravel`, waits for a quiet moment and opens
-   Interests > Piano. The recording starts, from the very beginning of the piece (`FIN.st` = `page`).
-2. After 1.8 s `finRise`: both leap into the picture, and the camera zooms in on it (`rise`, `FIN_RISE` seconds) until the keyboard runs from
-   one side of the window to the other.
+1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. They must have fought on at least 4 pages before (`FGT_ROUND`). `finCall`, asked every frame by `fgtTravel`, waits until both stand somewhere inside the window
+   (after 3 s it is enough that both can be seen) and opens Interests > Piano. Both leap along with the letters and land on the line above the picture, one on each side
+   (`FIN.st` = `page`). The still turns into notes under them, and the recording starts, from the very beginning of the piece.
+2. After `FIN_WAY.look` seconds `finRise`: they jump off that line and dive into the picture, and the camera goes in with them (`rise`, `FIN_RISE` seconds) until the
+   keyboard runs from one side of the window to the other. All of this is one shot (below, "The way in"). LAST FIGHT comes together in Thomas's red (`fgtWord` takes a colour): in white it was lost among the notes.
 3. `on`: they fight on the notes. Whoever is squashed comes back from above, as often as it takes: Thomas wants to hear his piece to the end
    (the visitor had three lives until 2026-12-30). A visitor who is squashed gives him a point, he himself also loses health.
 4. `end`, in one of two ways. His health is gone: K.O., the music dies away and the notes stop. Or the piece is over (`finSong`, at its last
    note, `plan.end`): the score decides between YOU WIN, THOMAS WINS and DRAW, and the last chord rings out in full (`FIN.song`).
    The score is the one of the whole fight, from the pages on.
-5. `back`: out to the page, where he claps and bows, or cheers.
+5. `show`: who won, with both of them in the picture (below, "The verdict").
+6. `back`: out to the page, where he claps and bows, or cheers.
 
 Esc, another page and Roam all end it early. Doing nothing does not, unlike on the pages: one may just listen. Esc takes the way `back`; a page change and Roam put everything away
 at once (`finKill`). A page change has to end the whole fight with it (`finLeave`): his health is still low, so `finCall` would take the visitor
-straight back to Piano. It did until 2026-12-30. The same goes for leaving Piano before the camera zooms in; whoever leaves on the way there is
-let go after 8 s. In the picture keys, wheel and buttons cannot turn the page, only the browser can. If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
+straight back to Piano. It did until 2026-12-30. The same goes for leaving Piano before the camera zooms in; whoever turns to another page before Piano is
+there is let go after 8 s. In the picture keys, wheel and buttons cannot turn the page, only the browser can. If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
 Loading starts when his health is under 85 (`finPrep`).
+
+## The way in
+
+One shot since 2026-12-30: from the call until they stand on the notes both can be seen all the time, and the camera travels with them. Before, the user saw them "jump out of the scene and
+then back into the new piano scene", and so it was: `fgtArc` puts its highest point above the place it aims at, and the notes they aimed at were still far above the window. They were
+400 to 1300 pixels over the upper edge for 2 to 4 seconds, while the camera zoomed in on an empty picture.
+
+- **A ride** (`FIN.ride`, `finGo`, `finFly`): both are in the state `arc` (no keys, blows or walls), but where they are is reckoned in **page units**, as if only they moved, and turned into the
+  fighters' own units of that moment (`FV`) at the end. So the change of scale does not show in their path. Do not use `fgtArc` for this.
+- **First leap**, onto the text line above the picture (`finGo`, called by `budPage` in place of `fgtPage`, or by `finTick` if they are on Piano already). `finCall` sends the new page's letters
+  straight into the still of Thomas's own piece (`facetGoVideo`); otherwise the still of the first video would appear and be swapped. If another still is showing, they wait `FIN_WAY.swap`.
+- **Second leap** (`finRise`): up by `FIN_WAY.lift`, a somersault, and down past the title. The note they land on is chosen by where it will be at the end (`finNote`, `finAt`), above the middle,
+  because LAST FIGHT stands there. There they stand still for 0.7 s (`FGT.from`). They used to blink for 0.8 s instead (`inv`), which looked like a fault.
+- **The camera** (`finFollow`, result in `FIN.eye`): on the page it comes a little closer and turns to them. In the second leap their place *in the window* goes evenly from where it is to where it
+  will be, and the camera follows from that. Whatever happens, it is held so that both fit in.
+- **Two ways of turning.** On the page it only shifts its lens (`finLens`, `camera.setViewOffset`, as `fgiLens`), and goes over into really moving while p goes to 0.4 (`FIN.eye.l`). The mesh lies a
+  little nearer than the picture it covers, and a camera that has moved sees the two shifted: the notes jumped by some pixels when the mesh appeared.
+- `finStraight` is the plain view from p. On the way back, and when somebody leaves on the way in, it starts from where the camera is (`E.dev`). If the fight is dropped, the camera goes home
+  in 0.6 s (`E.on`, in `finZoom`).
+
+Measured at 60 frames a second, from the call to the notes, 1600x900, 1280x900 and 2560x1080, from other pages and from Piano itself, also with one of them hanging, hit, in the air, knocked out or in a side column:
+
+| | Before | Now |
+|---|---|---|
+| Length | 4.6 to 5.5 s | 3.3 to 3.9 s |
+| Frames with one of them not wholly in the window | 110 to 264 | 0 |
+| Smallest distance to the edge | -413 to -1286 px | 4 to 143 px |
+
+The small distances are at the top, in the first leap from a page whose title is high up (Case Studies, Interests). `FIN_WAY` holds all the numbers.
 
 ## One world
 
 The picture never moves. The mesh of the last fight is laid exactly over the page's (`finPlace`, from `F.vPlane`), and at `FIN.p` = 0
 it looks like it: same colours, same keyboard height, same 3.4 seconds of music (`FIN_SHOW`, `rollDraw`). While the camera zooms in (`finZoom`,
-through the tangent of half the angle, not by dividing the angle; `finCamera` slides it in front of the picture) the picture opens upwards,
+through the tangent of half the angle, not by dividing the angle; `finCamera` moves it) the picture opens upwards,
 the keys get lower and 6 seconds fit in. A sheet in the background colour (`finMesh`) grows with it and writes depth, so the page's letters disappear behind it.
 
 `rollDraw` fills one instanced mesh (`rollMesh`) for either view. On the way in the page already uses `FIN.tau` and the
@@ -53,8 +84,11 @@ The three sparks share one extra quad per struck key, with no ledge of their own
 fight may be over before Agitato, 48 s in (until 2026-12-30 the last fight began there). It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
 a note is follows from it. The piece is played once: its last note comes after 106 s, and the recording goes on for 5 s more, about as long as the verdict and
 the way back take.
-**How loud** (`FIN_VOL`, `finSound`): the music bar's slider counts here too, times 1.4 (+3 dB), and never below 0.02, so that the piece still comes through when
-somebody has turned it far down (the user's wish: "a little louder, not too much"). At the default that is 0.042 against 0.03 for the songs. Slider at zero or mute is silence.
+**How loud** (`FIN_VOL`, `finSound`): the music bar's slider counts here too, but bent: the element gets `level^FIN_VOL.k` (0.55). At the default level of 0.03 that is
+0.145, at 0.15 it is 0.35, at 0.45 it is 0.65, so the piece gains most where the slider is low. Slider at zero or mute is silence. It took three goes: at first the recording
+ignored the slider and played at 1.0; then it got the level times 1.4, 0.042 at the default, and that was "way too quiet" (the user). The file is as loud as
+any song on YouTube (-13.5 LUFS), but the songs are only background, and here blows and falls play over it. So all the fight's sounds are
+turned down to `FIN_VOL.fx` (0.55) in the last fight (`fgtSnd`). To make the piece louder, lower `k`.
 `finSound` sets it every frame until `finKill`, which gives the element back to `followSlider`. Before that, the recording on the Piano page stayed silent after a K.O.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.
@@ -65,11 +99,8 @@ go back to 0.
   and its lower edge reaches the keys when it sounds. Nothing is widened, merged, moved or left out. About 100 are on
   screen. Solid from above only: up through them with a jump, down with S.
 - `finTops` moves them once per frame and carries whoever stands on one.
-- **A near miss is caught** (`FIN_GRAB`, `finReach`, `finLedge`, `finPull`, 2026-12-30; the user's wish). Whoever comes down with his feet less than 2.1 below
-  the top of a note, half his height, and at most 0.95 beside it, gets hold of the edge and pulls himself up by himself. It takes 0.17 s for a
-  hair's breadth and 0.38 s for all of it. The note goes on falling and takes him along (`pull` in `fgtMove`, `clip.up`). Only once his
-  jumps are spent or while W is held, so that it never takes a jump away from anybody, and not with S held. Not on red notes, nor on one that has
-  less than 0.9 s left. Nobody stays hanging here, unlike on the pages. The same rule for both: `fgtSim` and the ghosts know it.
+- **Nobody catches hold of a note** (`fgtReach` is not asked in here). For a few hours on 2026-12-30 a near miss was caught and pulled up; the user had it taken out
+  again: there are notes everywhere, so it got in the way.
 - The camera does not look up after them as it does on the pages (`fgtLook`): the picture fills the window, and the notes come down to them anyway.
 - **Red ones**: 24 in the piece, the first after 11 s. Of the loudest (`FIN_LOUD`) those at least 0.9 s apart; they nearly all come from Agitato on,
   so in the quiet parts the loudest note around is red too, `FIN_APART` seconds from any other. In their own place and at the same speed as the rest. Not to stand on, and
@@ -78,10 +109,22 @@ go back to 0.
 - **The upper edge is a ceiling** (`finTop`, `finRoof`, 2026-12-30; the user's wish: nobody gets out of the picture, and it is harder that way). Heads stop `FIN_ROOF` under
   the edge. A jump simply ends there; whoever is knocked against it hard comes back down with a bump. Before, the visitor's stand-in had
   his head out of sight 12 to 27 % of the time at 16:9, and both could be out of it completely. Only going up is stopped: `finSpawn` still drops them in from above. The same rule for
-  both, and Thomas reckons with it: in `fgtSim`, in `finGhost`, and in `finLedge` (no catching hold of a note whose top is above it). For the ghosts it rises with the
+  both, and Thomas reckons with it: in `fgtSim` and in `finGhost`. For the ghosts it rises with the
   keys, as their notes stand still. It follows `BUD.vt`, so it fits every window (feet at most 13.65 at 16:9, 11.65 at 2560 x 1080).
 - **The last bars**: in the last `FIN_SAFE` seconds there is hardly a note left to land on, so the keys become a line like any other (`FIN.floor`), and the
   line above them glows. Otherwise both would be squashed at the end of every song, whatever they did.
+
+## The verdict
+
+Until 2026-12-30 only the words YOU WIN flew together, and it was not clear who had won. Now (`finStage`, `finPods`, `FIN_POD`, state `show`, 8.6 s):
+
+- The notes that are left crumble. Two chords of four white keys come up out of the keyboard, the visitor's keys held down in white and Thomas's in red (`rollDraw`), and
+  both leap onto them; whoever was out drops in from above. The camera goes `FIN_POD.push` closer (`Z.push`, used by `finZoom` and `finCamera`).
+- YOU and THOMAS with their scores stand over their heads, in the stencil tiles of the way in (`finSign`, `finSpell`, `finSigns`), and the scores count up.
+- Then the verdict slams in. The winner's chord rises, he cheers and somersaults, and characters spray up beside him; the other chord sinks, its name and score go dim, and he hangs
+  his head (`finSad`). In a draw both scratch their heads. After a K.O. it says YOU WIN BY K.O., since the score may say otherwise.
+- The two chords are ordinary notes in `Z.live` (`pod`), but each fighter stands on one line over the four (`P.ln`). `finPods` takes the place of `finTops` until they are back on the
+  page. Nobody can do anything meanwhile (`finStill`), and only Esc leads out early. The letters are pool glyphs; `finKill` gives them back.
 
 ## His head
 
@@ -117,10 +160,6 @@ Run without drawing at 16:9, whole songs, for Thomas starting with 27 health (he
 | good | 3 of 14 | 52 to 72 % | 5 : 2 |
 | strong | 6 of 6, after 78 to 94 s | 44 to 68 % | 3 : 3 |
 | very strong | 4 of 4, after 83 to 95 s | 51 to 83 % | 3 : 3 |
-
-**This was measured before they could catch a note.** With that, a clumsy player who does nothing but climb fell 0 times in a song instead of 6, and Thomas 0 instead of 2. With blows
-as well it was 2 and 1 instead of 3 and 3, and he lost about as much health (21 % against 19 %). One song each, so no more than a hint. Expect
-fewer falls on both sides and more draws; `FIN_GRAB.up` turns it down.
 
 So most fights last the whole song, which is what Thomas wants, and whoever beats him does so in the last half minute. From 24 health the good one would
 have beaten him in 5 of 14. Those who do not are left with the score, which counts K.O.s and not blows: falling on the keys is what loses it for them.

@@ -30,7 +30,7 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
   `flowIn()` puts the new page's own characters into the old poses and flies them to their places. Both
   sets are ordered across the page and paired by rank (`flowOrder`), a wave runs away from the column
   that was clicked, missing characters split off from a neighbour (a "twin", which must be `visible`
-  with opacity 0 at the start) and surplus ones melt into theirs. `FLOW_PAGE`: 560 ms flight + 260 ms wave.
+  with opacity 0 at the start) and surplus ones melt into theirs. `FLOW_PAGE`: 560 ms flight + 260 ms wave (with `deep` the letters bend away from the visitor: behind the first picture of a fight).
 - **Entry change.** `timelineTo(i)` uses the same hand-over (`FLOW_ITEM`: 430 + 190 ms), the wave running
   down or up the page. It can be interrupted at any time; there is no busy lock.
 - **Show neither the face nor the landscape between pages.** Both were tried and rejected by the user.
@@ -51,7 +51,7 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
 - **Wheel** zooms on every page (`dockZoomT`) and never changes page or entry; the user asked for this
   twice. Entries change by clicking them in the column, with the arrow keys, or by a vertical swipe.
 - **Going back.** There is no BACK row. Both columns stay on screen, so every page is one click from
-  every other. `#home-link` (the name, top left, hidden on Welcome and on phones) and the ABOUT ME heading lead to Welcome;
+  every other. The ABOUT ME heading and the small Thomas both lead to Welcome.
   Roam or Esc leads to the portrait. Top right holds Roam only, never an Enter button.
 
 ### The way in
