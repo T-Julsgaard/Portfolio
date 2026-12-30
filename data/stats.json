@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-30T03:30:00.898Z",
+  "generatedAt": "2026-12-30T12:47:44.535Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 212,
-    "month": 694,
-    "year": 3916,
-    "total": 3958,
+    "today": 231,
+    "month": 713,
+    "year": 3935,
+    "total": 3977,
     "currentStreak": 3,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3876,
+      "commits": 3895,
       "issues": 2,
       "pullRequests": 10,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 212,
-    "month": 685,
-    "year": 3876,
-    "total": 3914
+    "today": 231,
+    "month": 704,
+    "year": 3895,
+    "total": 3933
   },
   "calendar": [
     {
@@ -2226,7 +2226,7 @@
     },
     {
       "date": "2026-12-30",
-      "count": 108,
+      "count": 127,
       "level": "SECOND_QUARTILE",
       "weekday": 3
     }
@@ -2237,8 +2237,8 @@
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60238790,
-        "percent": 81.9
+        "bytes": 60334155,
+        "percent": 82
       },
       {
         "name": "JavaScript",
@@ -2247,7 +2247,7 @@
       },
       {
         "name": "Python",
-        "bytes": 3722428,
+        "bytes": 3724455,
         "percent": 5.1
       },
       {
@@ -2307,11 +2307,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Chess-Review",
-      "description": "Free, open source chess game review. [3000+ daily users]",
-      "url": "https://github.com/T-Julsgaard/Chess-Review",
-      "pushedAt": "2026-12-30T03:24:08Z",
-      "language": "JavaScript"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2026-12-30T11:12:56Z",
+      "language": "HTML"
     },
     "featured": [
       {
@@ -2319,7 +2319,7 @@
         "description": "Free, open source chess game review. [3000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-30T03:24:08Z",
+        "pushedAt": "2026-12-30T04:00:04Z",
         "stars": 44,
         "language": "JavaScript"
       },
