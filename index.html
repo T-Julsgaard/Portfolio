@@ -111,7 +111,7 @@
   #cboard .cb-bar .ck.on { opacity:1; }
   #cb-board { position:relative; width:360px; height:360px; }
   #cb-board canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  #cb-ctl { height:32px; margin-top:2px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  #cb-ctl { position:relative; height:32px; margin-top:54px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
   #cb-ctl button, #cb-link { pointer-events:auto; background:#000; color:#bbb; border:1px solid #333;
     width:36px; height:28px; font:inherit; font-size:14px; line-height:1; cursor:pointer; padding:0; }
   #cb-link { display:flex; align-items:center; justify-content:center; width:92px; font-size:12px; text-decoration:none; }
@@ -737,20 +737,13 @@
     html.mobile-ui #cf-note:empty { display:none; }
     html.mobile-ui #cboard .cb-bar { display:none; }
     html.mobile-ui.mobile-chess-open #music { display:none; }
-    html.mobile-ui #cb-ctl.mobile-landscape { grid-template-columns:48px 1fr 48px; grid-template-rows:repeat(4,48px); }
-    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="first"] { grid-column:1; grid-row:1; }
-    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="prev"] { grid-column:1; grid-row:2; }
-    html.mobile-ui #cb-ctl.mobile-landscape #cb-n { grid-column:2; grid-row:1 / 3; align-self:stretch; height:auto;
-      display:flex; flex-direction:column; justify-content:space-between; }
-    html.mobile-ui #cb-n::before, html.mobile-ui #cb-n::after {
-      font-size:14px; padding:6px 0; border-radius:3px; background:#262421; color:#eee; }
-    html.mobile-ui #cb-n::before { content:attr(data-top); }
-    html.mobile-ui #cb-n::after { content:attr(data-bottom); }
-    html.mobile-ui #cb-n.flipped::before, html.mobile-ui #cb-n:not(.flipped)::after { background:#eee; color:#111; }
-    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="next"] { grid-column:3; grid-row:2; }
-    html.mobile-ui #cb-ctl.mobile-landscape button[data-a="last"] { grid-column:3; grid-row:1; }
-    html.mobile-ui #cb-ctl.mobile-landscape #cb-game { grid-column:1 / -1; grid-row:3; }
-    html.mobile-ui #cb-ctl.mobile-landscape #cb-link { grid-column:1 / -1; grid-row:4; }
+    /* Keep all five keys on one row, with the clocks above the landing space. */
+    html.mobile-ui #cb-ctl::before, html.mobile-ui #cb-ctl::after {
+      position:absolute; top:-91px; width:76px; text-align:center; font-size:14px; padding:5px 0; border-radius:3px;
+      background:#262421; color:#eee; pointer-events:none; }
+    html.mobile-ui #cb-ctl::before { content:attr(data-top); left:0; }
+    html.mobile-ui #cb-ctl::after { content:attr(data-bottom); right:0; }
+    html.mobile-ui #cb-ctl.flipped::before, html.mobile-ui #cb-ctl:not(.flipped)::after { background:#eee; color:#111; }
   }
   @media (prefers-reduced-motion:reduce) {
     *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; }
@@ -5536,29 +5529,41 @@ function budPlay(cl,soft){ // from wherever his joints are, into the new movemen
   const B=BUD; B.clip=cl; B.t0=B.clock; B.air=!!cl.air; B.flat=false; B.up=B.curl=0; cl.go(0); for(let i=0;i<22;i++) B.off[i]=B.J[i]-B.T[i]; B.offT=B.clock; B.offS=soft||0.18;
 }
 function budQueue(...list){ BUD.q.push(...list); }
-/* Phrases in the two recordings. End time in media seconds, step, landing across
-   the title (-1..1), repetitions, optional facing. Each step closes in plié. */
+/* Phrase boundaries measured in each performance. End in media seconds, step,
+   landing across the title (-1..1), beat count and optional lead side. */
 const BUD_BALLET={
   moonlight:[
-    [2.60,'port',0],[4.03,'arabesque',0,1,-1],[5.41,'chasse',-0.85,3],
-    [6.80,'jete',0.85],[8.89,'turn',0.85,2],[9.87,'jete',-0.85],
-    [12.78,'arabesque',-0.85],[15.52,'chasse',0.85,4],[16.66,'turn',0.85],
-    [17.84,'jete',-0.85],[19.85,'turn',-0.85,2],[22.34,'port',-0.85],
-    [25.44,'arabesque',-0.85],[28.00,'chasse',0.85,4],[29.22,'jete',-0.85],
-    [30.63,'jete',0.85],[32.78,'turn',0.85,2],[33.89,'jete',-0.85],
-    [35.28,'jete',0.8],[36.93,'chasse',0,3],[39.35,'arabesque',0,1,1],
-    [42.79,'bow',0]
+    [2.61,'port',0],[3.25,'pique',0],[3.68,'kick',0,1,-1],
+    [4.37,'chasse',-0.8,2],[5.41,'shuffle',-0.8,4],[5.96,'turn',-0.8],
+    [6.45,'jete',0.85],[7.43,'bounce',0.85,4],[8.38,'shuffle',0.85,4],
+    [8.89,'jete',-0.8],[9.87,'arabesque',-0.8],[10.59,'chasse',0,3],
+    [11.33,'kick',0,2],[12.78,'pique',0,3],[13.48,'turn',0],
+    [14.20,'chasse',0.85,2],[15.51,'shuffle',0.85,4],[16.17,'jete',-0.8],
+    [16.94,'bounce',-0.8,3],[17.84,'kick',-0.8,2],[18.35,'jete',0.8],
+    [19.25,'turn',0.8,2],[19.85,'chasse',0,2],[20.75,'arabesque',0,1,-1],
+    [21.22,'pique',0],[22.00,'twist',0,2],[23.61,'shuffle',0,4],
+    [24.42,'chasse',-0.85,2],[25.44,'arabesque',-0.85],[26.33,'kick',-0.85,3],
+    [27.19,'chasse',0,3],[28.00,'twist',0,2],[28.67,'jete',0.85],
+    [29.46,'bounce',0.85,3],[30.21,'turn',0.85],[31.02,'shuffle',0.85,4],
+    [31.74,'jete',-0.85],[32.78,'bounce',-0.85,4],[33.24,'turn',-0.85],
+    [33.89,'jete',0.85],[34.88,'kick',0.85,3],[35.75,'twist',0.85,3],
+    [36.49,'chasse',0,3],[37.45,'pique',0,2],[38.75,'arabesque',0,1,1],
+    [39.60,'port',0],[42.81,'bow',0]
   ],
   pathetique:[
-    [1.05,'port',0],[2.50,'pique',0,2],[3.81,'chasse',0.9,4],
-    [5.22,'turn',0.9],[6.62,'pique',0.9,2,-1],[8.05,'chasse',-0.9,4],
-    [9.49,'pique',-0.9,2],[10.85,'jete',0.7],[12.58,'arabesque',0.7],
-    [14.06,'chasse',-0.8,4],[15.42,'turn',-0.8],[16.31,'jete',0.8],
-    [17.55,'pique',0.8,2,-1],[20.00,'arabesque',0.8],[21.38,'turn',0.8],
-    [22.37,'chasse',0,3],[23.72,'pique',0,2,-1],[25.10,'chasse',-0.9,4],
-    [26.59,'arabesque',-0.9],[27.76,'jete',0.9],[29.27,'turn',0.9],
-    [30.76,'chasse',-0.9,4],[32.09,'pique',-0.9,2],[33.68,'turn',-0.9,2],
-    [34.67,'jete',0],[35.69,'port',0],[37.31,'bow',0]
+    [1.06,'port',0],[1.82,'pique',0,2],[2.50,'chasse',-0.85,2],
+    [3.82,'kick',-0.85,4],[4.52,'jete',0.85],[5.22,'bounce',0.85,2],
+    [6.62,'twist',0.85,4],[7.35,'turn',0.85],[8.05,'chasse',0,2],
+    [9.47,'shuffle',0,4],[10.15,'pique',0,2],[10.84,'jete',-0.85],
+    [11.52,'bounce',-0.85,2],[12.58,'arabesque',-0.85],[13.75,'chasse',0.85,4],
+    [15.08,'kick',0.85,4,-1],[15.77,'turn',0.85],[16.31,'jete',-0.7],
+    [17.01,'bounce',-0.7,2],[18.04,'shuffle',-0.7,3],[19.17,'arabesque',-0.7],
+    [19.99,'chasse',0,2],[21.37,'twist',0,4],[22.37,'pique',0,3],
+    [22.93,'jete',0.85],[23.72,'turn',0.85],[24.60,'bounce',0.85,3],
+    [25.91,'shuffle',0.85,4],[26.59,'jete',-0.85],[27.76,'arabesque',-0.85],
+    [28.44,'chasse',0,2],[29.94,'kick',0,5],[31.09,'twist',0,4],
+    [32.08,'chasse',-0.85,3],[33.03,'pique',-0.85,3],[33.68,'turn',-0.85],
+    [34.34,'jete',0],[35.69,'bounce',0,4],[37.32,'bow',0]
   ]
 };
 function budBallet(score,time){
@@ -5568,8 +5573,8 @@ function budBallet(score,time){
     if(time>end&&step!=='bow'){ start=end; from=to; continue; }
     const B=BUD, ln=B.title, span=Math.max(0,(ln.x1-ln.x0)/2-0.55);
     const phase=Math.min(1,(time-start)/(end-start))*count, i=Math.min(count-1,Math.floor(phase)), u=phase-i;
-    const d=(face||Math.sign(to-from)||Math.sign(-from)||1)*(step==='pique'&&i%2?-1:1);
-    const fly=step==='jete'||step==='chasse', p=Math.max(0,Math.min(1,(u-0.12)/0.76));
+    const d=(face||Math.sign(to-from)||Math.sign(-from)||1)*(i%2&&/^(pique|kick|twist|shuffle)$/.test(step)?-1:1);
+    const fly=step==='jete'||step==='chasse'||step==='bounce', p=Math.max(0,Math.min(1,(u-0.12)/0.76));
     const arc=4*p*(1-p), open=budWin(0,0.36,0.66,1,u), high=budWin(0.08,0.44,0.65,0.96,u);
     B.x=budMid(ln)+span*(from+(to-from)*(i+budSm(0,1,p))/count);
     B.ln=ln; B.air=fly&&arc>0; B.y=ln.top; B.turnT=0;
@@ -5577,11 +5582,23 @@ function budBallet(score,time){
     const arm=(s,a,b)=>{ o[s>0?'aR':'aL']=[s*a,s*b]; };
     const leg=(s,a,b)=>{ o[s>0?'lR':'lL']=[s*a,s*b]; };
     if(fly){
-      const big=step==='jete', split=big?1.42:0.48;
-      B.y+=arc*(big?2.45:0.53); B.turnT=d*0.68*arc; o.lean=d*arc*0.13;
+      const big=step==='jete', bounce=step==='bounce', split=big?1.42:bounce?0.25:0.48;
+      B.y+=arc*(big?2.15:bounce?1.1:0.60); B.turnT=d*0.68*arc; o.lean=d*arc*0.13;
       arm(d,0.42+(big?1.85:1.04)*open,0.32-0.20*open);
       arm(-d,0.42+1.08*open,0.32-0.48*open);
       if(B.air){ leg(d,0.08+split*arc,-0.16*arc); leg(-d,0.08+split*arc,(big?0.12:0.65)*arc); }
+    } else if(step==='kick'||step==='shuffle'||step==='twist'){
+      // Alternate the lead foot and counter with the opposite shoulder. The
+      // arms hit on the offbeat while the knees spring on the downbeat.
+      const kick=step==='kick', twist=step==='twist', hit=Math.sin(Math.PI*u);
+      B.turnT=d*(twist?0.98:0.54)*hit; o.lean=-d*(kick?0.26:0.14)*hit;
+      o.hd=d*0.19*high; o.px=-d*(twist?1.35:0.72)*hit;
+      o.py+=0.6*hit-0.55*Math.sin(2*Math.PI*u);
+      arm(d,0.42+(kick?1.6:0.55)*hit,0.32+(kick?-0.25:1.55)*open);
+      arm(-d,0.42+(twist?1.9:0.64)*hit,0.32+(twist?0.12:1.36)*high);
+      if(twist) leg(d,0.08+0.58*open,-0.87*high);
+      else if(kick) leg(d,0.08+1.55*open,-1.05*(open-high)-0.12*high);
+      else leg(d,0.08+0.87*open,-1.93*high);
     } else if(step==='arabesque'){
       // Reach past the supporting toe, lifting the free leg behind as the torso bows.
       B.turnT=d*0.76*open; o.lean=d*0.73*high; o.hd=-d*0.55*high;
@@ -5614,111 +5631,93 @@ function budBallet(score,time){
     return;
   }
 }
-/* The board sits over WebGL. Use its own coordinates, never a second board or
-   a move of our own. On phones the board is fixed to the screen even during a drag. */
-function budSquare(F,col,row){
-  if(MOBILE_UI){
-    const {x,y,s}=F.board;
-    return budPoint(x+col*CB_SQ*s,y+row*CB_SQ*s);
+/* Replay control centres in Thomas's plane. Cache the untransformed button
+   boxes on layout changes. The desktop strip follows the board's perspective,
+   while on phones it stays fixed even during a drag or pinch. */
+function cbMeasure(F){
+  F.keys={};
+  for(const el of cbCtl.querySelectorAll('button')){
+    F.keys[el.dataset.a]={el,x:cbCtl.offsetLeft+cbCtl.clientLeft+el.offsetLeft+el.offsetWidth/2,
+      y:cbCtl.offsetTop+cbCtl.clientTop+el.offsetTop};
   }
-  const L=F.lay, q=F.f/F.dist/BUD.U, unit=Math.min(L.imgW/CB_W,L.imgH/CB_H);
-  return [(L.imgCX+(col*CB_SQ-CB_W/2)*unit)*q,(L.imgCY+(CB_H/2-38-row*CB_SQ)*unit)*q];
+}
+function budKey(F,a){
+  const key=F.keys[a], B=BUD;
+  if(MOBILE_UI){
+    const p=budPoint(key.x,key.y), q=budPoint(key.x,key.y-46);
+    return p&&q?{x:p[0],y:p[1],g:Math.min(1,Math.hypot(q[0]-p[0],q[1]-p[1])/BUD_H)}:null;
+  }
+  const L=F.lay, q=F.f/F.dist/B.U, unit=Math.min(L.imgW/CB_W,L.imgH/CB_H);
+  return {x:(L.imgCX+(key.x-CB_W/2)*unit)*q,y:(L.imgCY+(CB_H/2-key.y)*unit)*q,g:48*unit*q/BUD_H};
 }
 function budChess(F){
   const B=BUD;
-  let square=-1, game, ply, side, x0,y0,g0, launch, duration, blend;
-  function leap(to,ms){
-    square=to; launch=performance.now(); duration=ms;
-    x0=B.x; y0=B.y; g0=B.g;
-    // Leave the piece readable. Hang on the side with space or balance on its crown.
-    const next=cv.auto&&cv.moves[ply], ride=next&&next.from===to;
-    const s=cbIndex(to), dest=ride?cbIndex(next.to):s, end=ride?game[ply+1]:game[ply];
-    const free=(st,i)=>i>=0&&i<64&&st.b[cbIndex(i)]===' ';
-    const room=(i,d)=>(i&7)+d>=0&&(i&7)+d<8;
-    const crowded=!free(game[ply],s-8)||!free(end,dest-8);
-    side=0;
-    if(crowded||ply%3===0){
-      const options=[1,-1].filter(d=>room(s,d)&&room(dest,d));
-      side=options.find(d=>free(game[ply],s+d)&&free(end,dest+d))||0;
-      if(!side&&crowded) side=options.find(d=>free(end,dest+d))||options[0]||0;
-    }
-    blend=true;
-  }
+  let target='next', start=cv.now, end=start+610, x=B.x,y=B.y,g=B.g, seen=null;
   return {s:Infinity,board:true,air:true,go(){
-    const now=performance.now(), next=cv.moves[cv.ply], last=cv.moves[cv.ply-1];
-    if(game!==cv.pos||ply!==cv.ply){
-      const forward=game===cv.pos&&ply+1===cv.ply;
-      game=cv.pos; ply=cv.ply;
-      // Ride the actual mover (including the rook in castling). A capture,
-      // rewind or change of game invalidates the old foothold.
-      const ride=forward&&cbAnim.moves.find(m=>m.from===square);
-      if(ride) square=ride.to;
-      else if(!forward||!cv.auto||last.to===square||game[ply].b[square]===' ')
-        leap(!ply?next.from:last.to,480);
+    const now=cv.now, tap=cv.strike;
+    if(tap!==seen){
+      seen=tap; x=B.x; y=B.y; g=B.g;
+      start=now; end=now+260; target='next';
+      if(tap){
+        target=tap.a;
+        if(!tap.done){ start=tap.start; end=tap.end; }
+      }
     }
-    // Give each landing time to read. Take off in the gap BEFORE a move,
-    // sometimes staying aboard through the opponent's reply.
-    const wait=cv.next-now;
-    if(cv.auto&&next&&wait>0&&wait<=555&&square!==next.from&&
-       (ply%3!==1||next.to===square||game[ply+1].b[square]===' '))
-      leap(next.from,Math.max(220,wait-35));
-    const moving=cbAnim.moves.find(m=>m.to===square), e=moving?cbAnim.progress:1;
-    const a=cbIndex(moving?moving.from:square), b=cbIndex(square);
-    const dx=(b&7)-(a&7), dy=(b>>3)-(a>>3);
-    const col=(a&7)+0.5+dx*e, row=(a>>3)+dy*e;
-    const pt=budSquare(F,col,row), right=budSquare(F,col+1,row);
-    if(!pt||!right) return;
-    const unit=Math.hypot(right[0]-pt[0],right[1]-pt[1]);
-    const u=Math.min(1,(now-launch)/duration), k=budSm(0,1,u), jump=4*u*(1-u);
-    budScale(g0+(Math.min(1,1.08*unit/BUD_H)-g0)*k);
-    const c=B.c, sway=Math.sin(Math.PI*e), bob=Math.sin((now-launch)*0.006);
-    const crown=pt[1]-(game[ply].b[square].toLowerCase()==='p'?0.20:0.10)*unit;
-    const x=pt[0]+side*unit*0.40, y=side?crown-0.09*unit-21*c:crown;
-    B.ln=null; B.air=true;
-    B.x=x0+(x-x0)*k; B.y=y0+(y-y0)*k+jump*unit*(b<8?0.34:0.88);
-    B.turnT=side?-side*0.38:Math.sign(dx)*0.45*sway;
-    const lean=-Math.sign(dx)*sway*0.38, tuck=budWin(0,0.28,0.65,1,u);
-    const o={lean:lean+0.08*bob,py:-0.6-1.6*sway,hd:-lean*0.65,
-      aL:[-1.15-1.15*jump+0.34*bob,-0.36],aR:[1.15+1.15*jump+0.34*bob,0.36],
-      fL:[B.x-1.1*c,B.y+3*tuck*c],fR:[B.x+1.1*c,B.y+5*tuck*c]};
-    if(side){
-      // A planted hand, with his weight and legs swinging below it.
-      o.lean=-side*0.19+0.12*bob; o.py=0; o.raised=true;
-      o[side>0?'hL':'hR']=[B.x-side*5.2*c,B.y+21*c];
-      o.lL=[-0.18+lean-0.52*tuck,-0.32-0.28*bob]; o.lR=[0.18+lean+0.52*tuck,0.32-0.28*bob];
+    const key=budKey(F,target); if(!key) return;
+    const u=now>=end?1:Math.max(0,(now-start)/(end-start)), k=budSm(0,1,u);
+    const flight=4*u*(1-u), dir=Math.sign(key.x-x), across=Math.abs(key.x-x)>0.6;
+    budScale(g+(key.g-g)*k);
+    const c=B.c, elapsed=now-end, hit=budWin(-18,0,20,150,elapsed);
+    if(tap&&tap.done&&u===1) B.offS=0; // the foot must reach the key even if he was still arriving
+    const seated=cv.ply===cv.sans.length&&cv.ply>0&&u===1;
+    const sit=seated?budSm(0,115,elapsed):0, idle=Math.sin(B.clock*3);
+    B.air=true; B.ln=null;
+    B.x=x+(key.x-x)*k; B.y=y+(key.y-y)*k+c*((across?10:5.5)*flight-1.1*hit);
+    B.turnT=dir*0.68*flight;
+    // The leading boot comes down first. Give under the impact, then straighten.
+    const tuck=budWin(0,0.35,0.6,1,u), d=dir||1;
+    const foot=s=>[B.x+s*c*(1.2+3.1*flight),B.y+c*tuck*(s===d?1.1:4.7)];
+    const o={py:-0.35-3.1*hit-0.18*idle,lean:dir*0.32*flight+0.08*hit,hd:0.06*idle,
+      aL:[-0.22-1.78*flight-0.64*hit,0.16-0.72*tuck],aR:[0.22+1.78*flight+0.64*hit,-0.16+0.72*tuck],
+      fL:foot(-1),fR:foot(1)};
+    if(sit){
+      o.py-=sit*(BUD_L.stand-1.55); o.lean=-0.08*sit;
+      // Perch on the edge with his legs forward and heels swinging.
+      o.fL=[B.x-1.65*c,B.y-(4.8+0.5*idle)*sit*c];
+      o.fR=[B.x+1.65*c,B.y-(4.8-0.5*idle)*sit*c];
     }
     budPose(o);
-    if(blend){ // change grips during the jump, from the pose he actually left in
-      blend=false; B.offT=B.clock; B.offS=0.09;
-      for(let i=0;i<22;i++) B.off[i]=B.J[i]-B.T[i];
-    }
   }};
 }
+function budPiano(F){ return F.vids&&BUD_BALLET[F.vids[F.vIdx].ballet]; }
 function budPerform(F){
   const B=BUD, cl=B.clip;
   if(REDUCED_MOTION||B.mode!=='on'||B.press||!cl) return;
-  const live=F.state==='hold', board=live&&F.games&&cbOnDom&&F.cbRevealDone&&cv.moves.length&&
-    ((cv.auto&&cv.ply<cv.moves.length)||(cv.ply&&performance.now()-cv.shown<1300));
-  const score=live&&F.vOn&&F.vLive&&!F.vEl.ended&&BUD_BALLET[F.vids[F.vIdx].ballet];
-  if((cl.board&&board)||(cl.score&&cl.score===score)) return;
-  if(cl.board||cl.score){
-    const ln=B.title;
-    B.q.length=0;
-    if(cl.score&&!B.air) budPlay(BUD_CLIPS.stand(1.25));
-    else budPlay(BUD_CLIPS.jump(ln,budOn(ln,B.x),{T:0.6,h:1,crouch:0,grow:[B.g,1]}));
-    if(cl.board&&cv.ply===cv.moves.length) budQueue(()=>BUD_CLIPS.small('cheer'));
+  const live=F.state==='hold', board=live&&F.games&&cbOnDom&&F.keys;
+  if(board){
+    if(!cl.board){ B.q.length=0; budPlay(budChess(F),0.10); }
     return;
   }
-  // A short manual step can be over before an idle jump or a climb finishes.
-  // Redirect from his current pose, but let the approach to the piano finish.
-  if(!(board||score)||B.g!==1||(cl.approach&&B.air)) return;
-  B.q.length=0;
-  if(board) budPlay(budChess(F),0.14);
-  else if(B.air||B.ln!==B.title||Math.abs(B.x-budMid(B.title))>0.8){
-    const jump=BUD_CLIPS.jump(B.title,budMid(B.title),{T:0.50,crouch:0,land:0.12});
-    jump.approach=true; budPlay(jump);
+  const piano=budPiano(F);
+  if(live&&piano){
+    const playing=F.vOn&&F.vLive&&!F.vEl.ended;
+    if((playing&&cl.score===piano)||(!playing&&cl.ready)||(cl.approach&&B.air)||B.g!==1) return;
+    B.q.length=0;
+    const x=budMid(B.title);
+    if(B.air||B.ln!==B.title||Math.abs(B.x-x)>0.35){
+      const T=Math.min(1.35,0.35+Math.hypot(x-B.x,B.title.top-B.y)/24);
+      const jump=BUD_CLIPS.jump(B.title,x,{T,crouch:0,h:1.05,land:0.14});
+      jump.approach=true; budPlay(jump); return;
+    }
+    B.x=x;
+    if(playing) budPlay({s:Infinity,score:piano,go(){ budBallet(piano,F.vEl.currentTime); }},0.12);
+    else budPlay(Object.assign(BUD_CLIPS.stand(Infinity),{ready:true}));
+    return;
   }
-  else budPlay({s:Infinity,score,lit:true,go(){ budBallet(score,F.vEl.currentTime); }},0.16);
+  if(cl.board||cl.score||cl.ready){
+    B.q.length=0;
+    budPlay(BUD_CLIPS.jump(B.title,budMid(B.title),{T:0.68,h:1,crouch:0,grow:[B.g,1]}));
+  }
 }
 function budFilm(){ const F=BUD.F; return !!(F&&F.vOn&&F.vEl&&!F.vEl.paused&&!F.vEl.ended); }
 function budQuiet(){ // somebody is typing, watching a film or reading the details: he keeps still
@@ -6116,14 +6115,21 @@ function budPage(F){ // the page has just changed under him
       budDrop(); B.F=F;
     }; }; return; }
   B.F=F; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
-  budShow(); B.q.length=0; B.tried=false; if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION) return; // he sits in a side column: that one stays, and so does he
+  budShow(); B.q.length=0; B.tried=false; if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION&&!budPiano(F)) return; // he sits in a side column: that one stays, and so does he
   if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
   if(B.mode==='off'){
     if(take&&B.big){ // the big figure himself, from the very pose he is in
       B.mode='on'; B.ln=null; B.air=true; budLaunchPose(take);
-      budPlay(BUD_CLIPS.jump(t,budIn(t,B.big.x*0.5,0.8),{T:T-0.02,h:1.3,crouch:0.20,grow:[B.big.g,1]})); budQueue(()=>Math.random()<0.6?BUD_CLIPS.small('kneel'):null,()=>budArrive()); }
+      const piano=budPiano(F);
+      budPlay(BUD_CLIPS.jump(t,piano?budMid(t):budIn(t,B.big.x*0.5,0.8),{T:T-0.02,h:1.3,crouch:0.20,grow:[B.big.g,1]}));
+      if(piano){ B.clip.approach=true; return; }
+      budQueue(()=>Math.random()<0.6?BUD_CLIPS.small('kneel'):null,()=>budArrive()); }
     else { B.mode='gone'; B.goneT=B.clock+0.7; budScale(1); }
     return;
+  }
+  if((B.mode==='on'||B.mode==='home')&&budPiano(F)){
+    B.mode='on'; const jump=BUD_CLIPS.jump(t,budMid(t),{T,h:1.35,crouch:0,grow:B.g===1?null:[B.g,1]});
+    jump.approach=true; jump.lit=false; budPlay(jump); return;
   }
   if(B.mode==='on'||B.mode==='home'){ B.mode='on'; const C=BUD_CLIPS, r=Math.random(), small=B.g===1, to=small?budNew():{ln:t,x:budIn(t,B.x,0.8)}, ln=to.ln, x=to.x;
     if(small&&r<0.22){ budPlay(C.jump(null,x,{T,y1:budHands(ln,x),h:1.2,crouch:0,land:0,reach:true})); budQueue(()=>C.hang(ln,x,0.8,0.35),()=>C.pull(ln,x)); } // a little too short
@@ -6144,6 +6150,7 @@ function budArrive(){ // first thing on a new page
 }
 function budSky(){ // back from nowhere
   const B=BUD, t=B.title; B.mode='on'; B.ln=null; budScale(1); B.x=budIn(t,(Math.random()-0.5)*(t.x1-t.x0)*0.6,1); B.y=B.vt+5; B.o=1; B.turn=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
+  if(budPiano(B.F)){ budPlay(BUD_CLIPS.jump(t,budMid(t),{T:0.85,h:0.3,crouch:0})); B.clip.approach=true; return; }
   const d=B.x>budMid(t)?-1:1, x=budIn(t,B.x+d*2.5,1), roll=(d>0?t.x1-x:x-t.x0)>5&&Math.random()<0.7; // he comes in at a slant and rolls it off
   budPlay(BUD_CLIPS.jump(t,roll?x:B.x,{T:1.0,h:0.3,crouch:0,land:roll?0:0.5})); if(roll) budQueue(()=>BUD_CLIPS.roll(4.2,d),()=>BUD_CLIPS.run(B.x+d*0.6,4)); budQueue(()=>B.thrown?BUD_CLIPS.small('shake'):null,()=>{ B.thrown=false; return budArrive(); });
 }
@@ -7223,7 +7230,7 @@ function cvTokens(pgn){ // strip comments / variations / NAGs / numbers / result
     .filter(t=>t&&!/^\d+\.+$/.test(t)&&!/^\$\d+$/.test(t)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t))
     .map(t=>t.replace(/^\d+\.+/,'')).filter(t=>t);
 }
-const CB_W=360, CB_H=470, CB_SQ=45; // internal px: 38px bars (v68: bigger names/clocks) + 8×45 board + 2+32px controls; scaled as one transform
+const CB_W=360, CB_H=470; // preserve the original board projection. The keys now extend 52 px below its fit box.
 const cbWrap=document.createElement('div'); cbWrap.id='cboard';
 cbWrap.setAttribute('role','region'); cbWrap.setAttribute('aria-label','Interactive chess board'); cbWrap.setAttribute('aria-hidden','true');
 cbWrap.innerHTML=
@@ -7249,7 +7256,7 @@ if(MOBILE_UI){
     if(F) facetChessGame(F,picker.selectedIndex);
   });
   cbCtl.insertBefore(picker,cbLink);
-  document.body.appendChild(cbCtl);
+  cbLayer.appendChild(cbCtl);
 }
 const cbBars=cbWrap.querySelectorAll('.cb-bar'), cbTop=cbBars[0], cbBot=cbBars[1];
 /* ---- the board, as on chess.com: green and cream squares with the coordinates inside, yellow on the
@@ -7282,14 +7289,13 @@ function cbPiece(p,x,y,S){
   cbx.fillStyle=w?'#f9f9f9':'#57534f'; cbx.strokeStyle=w?'#8a8682':'#302d2a'; cbx.fill(piecePath(k)); cbx.stroke(piecePath(k)); cbx.restore();
 }
 const CB_REVEAL_D=Array.from({length:64},(_,i)=>((i*37)%64)/63); // stable shuffled square order, like photo-tile development
-const cbAnim={t0:0,ms:0,moves:[],progress:1}; // the move being played: pieces under way
+const cbAnim={t0:0,ms:0,moves:[]}; // the move being played: pieces under way
 let cbReveal=1, cbDirty=true;
 const cbIndex=i=>cv.flip?63-i:i;
 function drawChess(now){ // one frame of the board; nothing is drawn while nothing changes
   const A=cbAnim; if(!cbQ||!cv.pos.length||(!cbDirty&&!A.moves.length)) return; cbDirty=false;
   const st=cv.pos[cv.ply], last=cv.ply?cv.moves[cv.ply-1]:null, S=cbCanvas.width/8, at=i=>{ const s=cbIndex(i); return [(s&7)*S,(s>>3)*S]; };
   const p=A.ms?Math.min(1,(now-A.t0)/A.ms):1, e=easeInOut(p); if(p>=1) A.moves=[];
-  A.progress=e; // the precise pose drawn this frame, also for the rider
   const under=new Set(A.moves.map(m=>m.to));
   cbx.globalAlpha=1; cbx.clearRect(0,0,S*8,S*8); cbx.font='600 '+S*0.22+'px system-ui,sans-serif';
   for(let i=0;i<64;i++){
@@ -7327,7 +7333,7 @@ function cbPlayMove(prev,mv,st,now){ // set a single move forward in motion
   cbx.setTransform(k); ASCII_COVERS.chessboard={cols:8*CW,rows:8*CH,cw:2/3,ch:1,g};
 })();
 const CV_MOVE_MS=850; // a new game plays by itself until the visitor takes over
-const cv={auto:false, next:0, gi:-1, ply:0, pos:[], sans:[], moves:[], clks:[], flip:false, topW:false, err:null};
+const cv={auto:false, next:0, taps:[], strike:null, now:0, gi:-1, ply:0, pos:[], sans:[], moves:[], clks:[], flip:false, topW:false, err:null};
 function cvSecs(s){ const p=s.split(':').map(Number); let t=0; for(const v of p) t=t*60+v; return t; } // '0:00:57.5' -> 57.5
 function cvFmtClk(t){ // 57.5 -> '0:57.5' (bullet keeps the tenths — that's half the drama)
   const m=Math.floor(t/60), s=t-m*60, w=Math.floor(s), d=Math.round((s-w)*10);
@@ -7335,7 +7341,7 @@ function cvFmtClk(t){ // 57.5 -> '0:57.5' (bullet keeps the tenths — that's ha
 }
 function cvOrient(flip){ // draw from Thomas's side, like chess.com
   cv.flip=flip; cv.topW=flip; cbDirty=true; cbAnim.moves=[];
-  cbN.classList.toggle('flipped',flip);
+  cbCtl.classList.toggle('flipped',flip);
 }
 function cvBar(el,name,elo,whiteSide){
   const label=el.querySelector('.nm');
@@ -7361,7 +7367,7 @@ function cvLoad(gi){
   cvOrient(g.me==='b');
   cvBar(cbTop, cv.topW?g.w:g.b, cv.topW?g.wr:g.br, cv.topW);
   cvBar(cbBot, cv.topW?g.b:g.w, cv.topW?g.br:g.wr, !cv.topW);
-  cvShow(0); cv.auto=!REDUCED_MOTION; cv.next=performance.now()+1500;
+  cv.auto=!REDUCED_MOTION; cvShow(0); cv.next=performance.now()+1500;
 }
 function cvClkAt(k,white){ // remaining time after that side's latest move among the first k plies
   if(!cv.clks.length) return k===0?CHESS_GAMES[cv.gi].base:null; // supplied PGN has no clock trail
@@ -7370,10 +7376,9 @@ function cvClkAt(k,white){ // remaining time after that side's latest move among
   return t;
 }
 function cvShow(k){
-  cv.shown=performance.now();
   const was=cv.ply; cv.ply=Math.max(0,Math.min(cv.sans.length,k));
   const st=cv.pos[cv.ply]; cbAnim.moves=[]; cbDirty=true;
-  if(cv.ply===was+1) cbPlayMove(cv.pos[was],cv.moves[was],st,cv.shown);
+  if(cv.ply===was+1) cbPlayMove(cv.pos[was],cv.moves[was],st,performance.now());
   cvLabel();
   const wc=cvClkAt(cv.ply,true), bc=cvClkAt(cv.ply,false);
   const topClock=cv.topW?wc:bc, botClock=cv.topW?bc:wc;
@@ -7381,8 +7386,8 @@ function cvShow(k){
   const botTime=botClock===null?'--:--':cvFmtClk(botClock);
   cbTop.querySelector('.ck').textContent=topTime;
   cbBot.querySelector('.ck').textContent=botTime;
-  // Landscape phones hide the player bars and show both times around the move counter.
-  if(MOBILE_UI){ cbN.dataset.top=topTime; cbN.dataset.bottom=botTime; }
+  // Landscape phones show the clocks above the jump, outside the buttons that depress.
+  if(MOBILE_UI){ cbCtl.dataset.top=topTime; cbCtl.dataset.bottom=botTime; }
   const over=cv.ply===cv.sans.length&&!cv.err;   // at the final position nobody is "to move"
   cbTop.querySelector('.ck').classList.toggle('on',!over&&st.w===cv.topW);
   cbBot.querySelector('.ck').classList.toggle('on',!over&&st.w!==cv.topW);
@@ -7392,22 +7397,67 @@ function cvLabel(){ // the middle button carries the state and the place in the 
   cbN.setAttribute('aria-label',cv.auto?'Pause the replay':'Play the game'); cbN.title=cv.auto?'Pause':'Play';
 }
 function cvAuto(on){ cv.auto=on; cv.next=performance.now()+(on?250:0); cvLabel(); }
-function cvStep(d){ cv.auto=false; cvShow(cv.ply+d); } // stepping by hand takes over
+// A tap is a request. Only the landing changes the game. Keep manual presses
+// in order, and let one interrupt an automatic step right up to impact.
+function cvRequest(a,repeat=false){
+  if(repeat&&cv.taps.length>=2) return; // a held key must stop promptly on release
+  cv.taps.push(a);
+}
 cbCtl.addEventListener('click',e=>{
-  const a=e.target.dataset&&e.target.dataset.a; if(!a) return;
-  if(a==='play'){ if(!cv.auto&&cv.ply===cv.sans.length) cvShow(0); cvAuto(!cv.auto); }
-  else if(a==='first'){ cv.auto=false; cvShow(0); } else if(a==='prev') cvStep(-1);
-  else if(a==='next') cvStep(1); else { cv.auto=false; cvShow(cv.sans.length); }
+  const a=e.target.dataset.a; if(a) cvRequest(a);
 });
-function cvTick(F,now){ // the replay, one move at a time; it rests on the last position, then puts the next game on
-  if(cv.auto&&now>=cv.next&&F.cbRevealDone&&!document.hidden){
-    if(cv.ply<cv.sans.length){ cvShow(cv.ply+1); cv.next=now+(cv.ply===cv.sans.length?5200:CV_MOVE_MS); }
-    else { facetChessGame(F,(cv.gi+1)%CHESS_GAMES.length); renderDirty=true; }
+function cvPress(F,a,automatic,now){
+  const button=F.keys[a].el;
+  if(!REDUCED_MOTION&&button.animate){
+    if(button.press) button.press.cancel();
+    button.press=button.animate([
+      {transform:'translateY(2px) scale(0.94)',backgroundColor:'#deded9',color:'#111',borderColor:'#fff'},
+      {transform:'translateY(-1px) scale(1.02)',offset:0.65},
+      {transform:'none'}
+    ],{duration:155,easing:'ease-out'});
+  }
+  if(automatic){
+    cvShow(cv.ply+1);
+    cv.next=now+(cv.ply===cv.sans.length?5200:CV_MOVE_MS);
+  } else if(a==='play'){
+    if(!cv.auto&&cv.ply===cv.sans.length) cvShow(0);
+    cvAuto(!cv.auto);
+  } else {
+    cv.auto=false;
+    cvShow(a==='first'?0:a==='last'?cv.sans.length:cv.ply+(a==='next'?1:-1));
+  }
+}
+function cvResetPresses(){ cv.taps.length=0; cv.strike=null; }
+function cvTick(F,now){
+  cv.now=now;
+  if(!F.keys) cbMeasure(F);
+  const manual=cv.taps[0], auto=!manual&&cv.auto&&F.cbRevealDone&&!document.hidden;
+  const performing=!REDUCED_MOTION&&BUD.F===F&&BUD.mode==='on'&&BUD.clip&&(!BUD.press||BUD.clip.board);
+  if(auto&&cv.ply===cv.sans.length&&now>=cv.next){
+    facetChessGame(F,(cv.gi+1)%CHESS_GAMES.length); renderDirty=true;
+  } else if(manual||(auto&&cv.ply<cv.sans.length&&now>=cv.next-110)){
+    const a=manual||'next';
+    let tap=cv.strike;
+    if(!tap||tap.done||(manual&&tap.auto)){
+      const same=tap&&tap.a===a, fast=cv.taps.length>1;
+      const ms=fast?(same?43:70):(same?78:128);
+      const end=manual?now+ms:Math.max(cv.next,now+(performing?55:0));
+      tap=cv.strike={a,auto:!manual,start:now,end,done:false};
+    }
+    // Reduced motion, an absent figure or a visitor holding him must never
+    // lock the controls. Autoplay still observes its normal deadline.
+    if(!performing&&manual) tap.end=now;
+    if(now>=tap.end){
+      tap.done=true;
+      if(manual) cv.taps.shift();
+      cvPress(F,a,tap.auto,now);
+    }
   }
   drawChess(now);
 }
 function facetChessGame(F,gi){ // match selection or auto-develop: hang that game over the cover
   if(!F.games||!F.games[gi]) return;
+  cvResetPresses();
   if(cv.gi!==gi) cvLoad(gi); else if(F.cbOn){ cvShow(0); cvAuto(!REDUCED_MOTION); } // picked again: from the start; otherwise the same game keeps its position — a look-away/return resumes where you were
   F.cbIdx=gi; F.cbOn=true;
   if(!F.cbDis){ F.cbDis=performance.now(); F.cbRevealDone=false; // the ASCII cover dissolves while board squares develop individually
@@ -7437,7 +7487,7 @@ function facedSwitchFacet(){ // v68: the facet the visitor faces, if it has a ve
 }
 let cbOnDom=false;
 let mobileChessLayout='';
-function cbHide(){ if(cbOnDom){ cbOnDom=false; cbLayer.classList.remove('behind-thomas'); cbWrap.classList.remove('on');
+function cbHide(){ if(cbOnDom){ cvResetPresses(); cbOnDom=false; cbLayer.classList.remove('behind-thomas'); cbWrap.classList.remove('on');
     cbWrap.setAttribute('aria-hidden','true'); ROOT.classList.remove('mobile-chess-open');
     cbCtl.classList.remove('mobile-on');
     for(const el of cbBars) el.style.opacity='0'; cbCtl.style.opacity='0'; } }
@@ -7476,31 +7526,30 @@ function updateChessBoard(){ // per-frame, camera final: position the board over
     const musicBottom=musicEl?musicEl.getBoundingClientRect().bottom:48;
     const top=landscape?8:Math.max(64,musicBottom+8);
     const regionH=Math.max(120,navTop-top);
-    // Two control rows below the board, four beside it. Include padding and borders.
-    const ctlH=landscape?220:112;
+    // A single row for all five transport keys, with room for Thomas above it.
+    const ctlH=112;
     let s,x,y,ctlX,ctlY,ctlW;
     if(landscape){
-      ctlW=204;
+      ctlW=Math.min(340,Math.max(304,innerWidth-300));
       const boardPx=Math.max(120,Math.min(CB_W,regionH,innerWidth-36-ctlW));
       s=boardPx/CB_W;
       const total=boardPx+12+ctlW;
       x=(innerWidth-total)/2; y=top+(regionH-boardPx)/2;
-      ctlX=x+boardPx+12; ctlY=top+(regionH-ctlH)/2;
+      ctlX=x+boardPx+12; ctlY=top+(regionH-ctlH+90)/2;
     } else {
       ctlW=Math.min(CB_W,innerWidth-16);
       ctlX=(innerWidth-ctlW)/2; ctlY=navTop-ctlH;
-      const boardBottom=ctlY-8, stackH=CB_W+76;
+      const boardBottom=ctlY-53, stackH=CB_W+76;
       s=Math.max(0.32,Math.min(1,(innerWidth-24)/CB_W,(boardBottom-top)/stackH));
       x=(innerWidth-CB_W*s)/2; y=top+Math.max(0,(boardBottom-top-stackH*s)/2);
     }
     const layout=[landscape,s,x,y,ctlX,ctlY,ctlW,ctlH].map(v=>typeof v==='number'?v.toFixed(2):v).join('|');
-    F.board={x,y:y+(landscape?0:38*s),s};
     if(layout!==mobileChessLayout){
       mobileChessLayout=layout;
       cbWrap.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
       cbCtl.style.left=ctlX.toFixed(1)+'px'; cbCtl.style.top=ctlY.toFixed(1)+'px';
       cbCtl.style.width=ctlW.toFixed(1)+'px'; cbCtl.style.height=ctlH.toFixed(1)+'px';
-      cbCtl.classList.toggle('mobile-landscape',landscape);
+      F.keys=null;
     }
     if(!cbOnDom){
       cbOnDom=true; cbWrap.classList.add('on'); cbWrap.setAttribute('aria-hidden','false'); cbCtl.classList.add('mobile-on');
@@ -9058,7 +9107,7 @@ addEventListener('keydown',e=>{
      Travel stays on space / PageUp / PageDown (and scroll, rail, section list).
      Classic panel mode keeps the old arrow-travel. */
   if(k==='ArrowLeft'||k==='ArrowRight'){
-    if(chessBoardActive()){ cvStep(k==='ArrowRight'?1:-1); e.preventDefault(); return; } // the board owns ←/→
+    if(chessBoardActive()){ cvRequest(k==='ArrowRight'?'next':'prev',e.repeat); e.preventDefault(); return; } // the board owns ←/→
     if(stopInfoMode==='assemble'){
       if(stopFacets&&stopFacets.scrollMode) timelineStep(k==='ArrowRight'?1:-1);
       else if(stopFacets&&stopFacets.facets.length>1) rotateDock(k==='ArrowLeft'?1:-1); // +1 = turn left
@@ -9076,6 +9125,7 @@ addEventListener('keydown',e=>{
     }
     departTo(dockIdx+(k==='ArrowDown'?1:-1)); return;
   }
+  if(k===' '&&cbCtl.contains(e.target)) return; // native button activation
   if(k==='PageDown'||k===' ') departTo(dockIdx+1);
   else if(k==='PageUp') departTo(dockIdx-1);
 });
@@ -9221,7 +9271,7 @@ function frame(){
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   updateCat(now,dt);      // the cursor in the figure's fist (Welcome)
-  updateChessBoard();     // advance pieces before Thomas samples the moving squares
+  updateChessBoard();     // resolve the current key and its landing before posing Thomas
   if(cbOnDom&&MOBILE_UI) camera.updateMatrixWorld();
   updateBuddy(now);       // the small Thomas on the letters (every page but Welcome)
   if(cbOnDom&&!REDUCED_MOTION) budMask(cbLayer,cbThomasPath,0,innerHeight);

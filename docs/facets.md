@@ -4,9 +4,16 @@
 
 The two Piano entries point to separate routines through `vids[].ballet`. The in-scene video
 remains the clock. On Chess, keep `updateChessBoard` before `updateBuddy` and the silhouette
-mask after it. The fixed `#cb-layer` keeps the mask in viewport coordinates while `#cboard`
-keeps its own transform and native controls. `budMask` also serves Contact with its original
-panel offsets. Only the replay advances the moves. See `small-thomas.md`.
+mask after it. The fixed `#cb-layer` includes the controls in both profiles. Desktop leaves
+the board projection unchanged and lowers the controls by 52 internal px to give Thomas room.
+`budMask` also serves Contact with its original panel offsets.
+
+`cvRequest` queues manual presses from clicks and arrow keys. `cvTick` shares a landing time
+with `budChess`, and `cvPress` applies the action and button animation on that frame. A manual
+press preempts an automatic hop. Repeated inputs shorten the hop and keyboard autorepeat is
+limited to two outstanding presses. A game change or leaving the board clears pending requests.
+Reduced motion and an unavailable Thomas leave the controls usable without waiting for a landing.
+See `small-thomas.md`.
 
 ## 2026-12-29: living research figures, chess page, pausing films
 

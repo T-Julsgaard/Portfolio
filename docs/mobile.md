@@ -128,14 +128,12 @@ and project-sheet repository links read Open repo, matching the terrain OPEN REP
 
 ### Chess
 
-Small Thomas rides pieces using the board's screen origin and scale in `F.board`. Include the
-38 px player bar in the portrait offset only. The mask on `#cb-layer` follows the WebGL figure
-in viewport coordinates. The touch controls remain outside that layer.
-
-The 360 px board sits on a black screen-space surface. Portrait fits the board
-and player bars between music and the 112 px controls. In landscape up to 560 px
-high, the 204 × 220 px controls sit beside the board. The clocks appear above
-and below the move counter in the same orientation as the hidden player bars.
+The 360 px board and unscaled controls share the silhouette mask on `#cb-layer`.
+The five replay buttons occupy one row in both orientations. `cbMeasure` refreshes their
+positions after layout changes so Small Thomas lands on the correct key even after rotation.
+Portrait reserves 53 px between player bars and the 112 px controls. In landscape up to 560 px
+high, the controls sit beside the board. The two clocks sit above Thomas, attached to
+`#cb-ctl` so they stay still when the middle button depresses.
 
 The unscaled controls keep 48 px touch targets for the move buttons, play/pause
 (the middle one, which also counts the moves), opponent picker and Chess.com link. The picker uses `CHESS_GAMES` and switches the

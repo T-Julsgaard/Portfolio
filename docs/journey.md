@@ -2,6 +2,10 @@
 
 Deep reference for the camera journey over the portrait-as-terrain. Read this before touching the path, docking/departing, flight styles, the auto tour, or the fullscreen toggle.
 
+On the Interests chess replay, Left and Right use `cvRequest` just like the Previous and Next
+buttons. The move happens when Thomas lands. Space on a focused replay button uses its native
+activation, so it cannot also turn the page.
+
 ## Zooming in on Thomas
 
 On Welcome, `welcomeZoomFrame(F)` finds the angles to the top and bottom of the figure's padded click
