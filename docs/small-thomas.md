@@ -137,7 +137,8 @@ On Chess alternate both arrows rapidly, interrupt autoplay, jump to the end and 
 - Let go slowly just above a line: he lands on his feet. Otherwise he tumbles, lies for a moment, sits up, shakes his
   head, or pulls himself up if he ended below the edge. He stays where he fell, unless he is in the way there (over text, on a
   link): then he goes somewhere else (`budGo`).
-- Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long), then `budSky()` drops him onto the title of whatever page is open by then.
+- Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long) by the real clock (`B.goneT` is a
+  `performance.now()` time: his own clock stands still in a hidden tab and lags on a slow page), then `budSky()` drops him onto the title of whatever page is open by then.
 
 ### Catches and slips
 
@@ -174,6 +175,31 @@ The targets and collision profile stay fixed. A row stays in `BUD.springs` until
 has returned exactly to `it.to`. A new page or detail layout discards the old springs.
 To check, open a case study's READ MORE and drop him into Methods. Try closing it mid-shove.
 
+## He hangs on to the cursor
+
+Move the cursor about close to him for a while and now and then he crouches, wiggles like a cat and leaps at it. If he gets it he
+dangles from it and will not let go (the user's idea: "as if he's just not letting go of the cursor. Until eventually he will").
+All of it is in the `CLG`/`clg*` block between his pointer code and the fight.
+
+- **Tempted** (`clgWatch`): the cursor must keep *moving* near him for 1.2–2.6 s; one that rests there hardly counts. Then the dice:
+  `CLG_ODDS`, 35% the first time, more each time after. Afterwards he leaves it alone for 18–34 s. Not while he plays the piano or
+  the chess board, while somebody types, during a fight, on touch or with reduced motion.
+- **The leap** (`clgLeap`) steers a little; a quick hand can pull the cursor away, and he closes his hands on nothing and drops back.
+- **Hanging** (`clgHang`, `clgForce`): mode `held` with `CLG.on`, the ragdoll with both hands pinned (`R.pin`, `R.pin2`). A page
+  cannot hold the real cursor: it is hidden (`html.bud-cling`) and the one the big figure uses (`#cat-cur`, `welcome-stop.md`) is
+  drawn in its place, with his weight on it: it trails, jolts and tips over towards him, but its point stays where the mouse is.
+  Shaking costs him one hand for a moment, never both. Left in peace he pulls himself up to it now and then.
+- **Letting go**: tired after 3.6–6 s (`hold` → `want`), he waits until `clgSafe` finds a line he would land on, counting the swing
+  he has, then hangs by one hand, looks down (`look`) and drops. If the ground goes away meanwhile he shakes his head and grabs on again.
+  Shaken without end he slips off 2.2 s later, also only above ground. With nothing below him he pulls his knees up and holds on; after
+  5 s more he leaps to a line within reach, after 8 s to the nearest one anywhere. He never ends in the void by himself.
+- **Never a trap.** Links, wheel and page changes work under him and he comes along. A click only jolts him (within 0.45 s of the catch it
+  still counts as the click on him it was meant to be). Leaving the window, a hidden tab, W A S D, Welcome and Roam give the cursor back at once (`clgEnd`).
+
+**Traps.** Whatever he does by his own strength needs its counterforce on his own body (`head`, the knees), or he swings himself over the
+top. With both hands on one point his arms can also prop him up *above* it, where he would stay: `clgForce` pushes him back under it.
+A slipped hand reaches back by force and is pinned only once it is there; pinned from afar it yanks the whole body along.
+
 ## The fight
 
 W, A, S or D on any page but Welcome drops a **solid white fighter** from the sky onto the title and gives Thomas to the
@@ -208,7 +234,7 @@ hop. New layouts: every line should be reachable from every other (`fgtRoute` be
 
 ## Modes
 
-`off` (Welcome, Roam: no characters allocated) · `on` · `held` · `rag` · `gone` · `home` (growing back) · `leave`
+`off` (Welcome, Roam: no characters allocated) · `on` · `held` (by the visitor, or by himself from the cursor: `CLG.on`) · `rag` · `gone` · `home` (growing back) · `leave`
 (Roam: his characters fly into the portrait) · `fight` (`fgtFrame` moves and draws him, no clips). Every page change goes through `budPage(F)` whatever the mode.
 The columns outlive the page. If he stands or sits in one he stays there. Otherwise `budNew` favours the new
 title or a nearby foothold when the page changes mid-climb or mid-flight. He always leaves Welcome for the title.

@@ -107,7 +107,7 @@ The journey pointer controller tracks pointer IDs and captures touch pointers:
 - one finger: drag-look;
 - horizontal swipe over 52 px: snap one panorama facet, or step a timeline;
 - vertical swipe: step a timeline or the faced recording/list selector;
-- a touch that starts on the small Thomas is his: a tap goes home, a drag lifts him and never turns the page; his fight needs a keyboard and does not exist here (`small-thomas.md`);
+- a touch that starts on the small Thomas is his: a tap goes home, a drag lifts him and never turns the page; his fight needs a keyboard and his hanging on to the cursor a mouse, so neither exists here (`small-thomas.md`);
 - two fingers: pinch `dockZoomT` between the existing zoom bounds;
 - tap: canvas action with a 14 px movement tolerance;
 - mobile glyph buttons receive a small nearest-target fallback padding after exact hit tests.
