@@ -6623,8 +6623,10 @@ function showCalTip(x,y,cc){
 }
 function hideCalTip(){ calTip.style.display='none'; }
 function welcomeCalTip(x,y){
-  if(!welcome.active||!welcome.F||!welcome.calCells){ hideCalTip(); return; }
-  const F=welcome.F; if(F.state!=='in'&&F.state!=='hold'){ hideCalTip(); return; }
+  const F=welcome.F;
+  // Cell targets exist before assembly. Exact calendars also need their tile reveal to finish.
+  if(!welcome.active||!F||!welcome.calCells||!welcome.calCells.length||
+     F.state!=='hold'||(F.photoKey==='ghcal'&&!F.pDone)){ hideCalTip(); return; }
   _hRay.set((x/innerWidth)*2-1,-(y/innerHeight)*2+1,0.5).unproject(camera).sub(camera.position).normalize();
   const denom=_hRay.dot(F.dir); if(denom<1e-4){ hideCalTip(); return; }
   const t=_hP.copy(F.anchor).sub(camera.position).dot(F.dir)/denom; if(t<=0){ hideCalTip(); return; }

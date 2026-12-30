@@ -3,6 +3,13 @@
 The figure's `kind:'me'` click area also defines where wheel and pinch zoom finish. Keep it centred
 on the resting figure. The camera uses those fixed bounds through every dance (see `journey.md`).
 
+## 2026-12-30: contribution tooltips wait for the calendar
+
+Desktop hover and mobile taps both use `welcomeCalTip()`. The layout knows the final
+cell positions before the glyphs arrive. Only hit-test dated cells once the Welcome
+facet reaches `hold`. For the exact calendars (`photoKey === 'ghcal'`), also wait for
+`pDone` so the tile reveal and glyph fade have finished. The greeting runs independently.
+
 ## 2026-12-29: the figure has a body, and does things when clicked
 
 The figure (`WFIG.scene`) has joints, and all of its movement goes through them. The old
