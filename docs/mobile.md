@@ -152,7 +152,8 @@ The glyph form still assembles behind the UI. Once settled, mobile shows a nativ
 
 ### Read-more cards and piano
 
-The in-scene Piano page uses the same video-timed choreography as desktop, scaled to the title.
+The in-scene Piano page shares desktop's two dances and the original piece's seated pose.
+Thomas limits his recline when the title is close to the end of the subtitle.
 Dragging Thomas away seats him and disables that recording's routine until reload.
 The separate native players in Details retain their own controls and playback.
 

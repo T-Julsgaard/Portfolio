@@ -5766,23 +5766,21 @@ const BUD_BALLET={
     [34.34,'stag',0],[35.69,'bounce',0,4],[36.25,'pique',0],[37.32,'finish',0]
   ]
 };
-/* His own piece is long, and its beats come with the notes. The dance is put together from phrases, [step, landing,
-   beats], one set for each part of the music, each one mirrored the next time round. */
-const BUD_OWN={
-  Reverie:[['port',0,3],['developpe',0,2],['chasse',-0.8,2],['arabesque',-0.8,3],['pique',-0.8,2],['chasse',0,2],['sweep',0,3],['turn',0,1]],
-  Cantabile:[['developpe',0,3],['chasse',0.8,2],['sweep',0.8,3],['turn',0.8,1],['chasse',0,2],['arabesque',0,3],['beat',0,2],['jete',-0.8,1],['bounce',-0.8,2],['chasse',0,2]],
-  Agitato:[['kick',0,2],['jete',0.85,1],['punch',0.85,3],['turn',0.85,1],['flip',-0.85,2],['shuffle',-0.85,3],['stag',0.5,1],['twist',0.5,2],['chasse',0,2]],
-  Appassionato:[['punch',0,3],['jete',-0.85,1],['kick',-0.85,2],['flip',0.85,2],['turn',0.85,1],['chasse',0,2]],
-  Descent:[['sweep',0,3],['turn',0,2],['arabesque',0,3]]
-};
-function budOwnBallet(d){
-  const out=[], S=d.sections, end=S[S.length-1][1], B=d.beats.filter(b=>b>0.3&&b<end-0.2); let i=0, side=1, part='', n=0, P=null;
-  while(i<B.length){ const now=S.filter(s=>s[1]<=B[i]+0.05).pop()[0]; if(now!==part){ part=now; P=BUD_OWN[part]||BUD_OWN.Reverie; n=0; if(out.length&&out[out.length-1][2]!==0){ out.push([B[i],'chasse',0]); i++; continue; } }
-    const [step,to,beats]=P[n%P.length], k=Math.min(beats,B.length-i), marks=B.slice(i,i+k-1); if(n%P.length===P.length-1) side=-side; n++;
-    out.push(k>1?[B[i+k-1],step,to*side,marks]:[B[i],step,to*side]); i+=k; }
-  const at=out.length?out[out.length-1]:[0,'',0]; out.push([end,'chasse',0]); if(at[2]===0) out[out.length-1][1]='port'; out.push([end+3.4,'finish',0]); return out;
+// Listen at the end of the subtitle. His hips stay put as he eases onto his back,
+// one hand behind his head. His feet keep swinging, more slowly when he reclines.
+function budListen(t){
+  const B=BUD, c=B.c, x=B.x, y=B.y=budStand(), seat=y+1.35*c;
+  // On narrow layouts there is only room to lean back beside the O in PIANO.
+  const back=budWin(10,13,22,25,t%38)*(x-B.title.x1>14*c?1:0.35), breath=Math.sin(t*1.55);
+  const swing=(0.17+0.07*Math.sin(t*0.49))*(1-0.65*back), phase=2.05*t+0.55*Math.sin(t*0.72);
+  B.turnT=0.78+0.14*back;
+  budPose({y:seat-BUD_L.stand*c,lean:-0.28-1.18*back+0.025*breath,hd:0.35+0.12*back+0.07*Math.sin(t*0.81),
+    kL:[x+4.1*c,seat-0.15*c],kR:[x+3.6*c,seat-0.15*c],
+    lL:[0,0.12+swing*Math.sin(phase)],lR:[0,0.05+swing*Math.sin(phase+2.45)]});
+  const J=B.T, S=B.S, reach=(a,b)=>a+(b-a)*back;
+  budBend(S[0],S[1],x-reach(4.4,1.3)*c,y+reach(0.5,3.1)*c,BUD_L.ua*c,BUD_L.fa*c,-1,J,6);
+  budBend(S[2],S[3],reach(x-3.5*c,J[4]-2.1*c),reach(y+0.5*c,J[5]-c),BUD_L.ua*c,BUD_L.fa*c,-1,J,10);
 }
-BUD_BALLET.reverie=[]; // until the notes are here
 function budBallet(score,time){
   // Sample directly, including the turn and footwork. A pause holds even mid-leap.
   let start=0, from=0;
@@ -5955,12 +5953,12 @@ function budChess(F,flightTime=610){
     budPose(o);
   }};
 }
-function budPiano(F){ return F.vids&&BUD_BALLET[F.vids[F.vIdx].ballet]; }
+function budPiano(F){ return F.vids&&F.vids[F.vIdx].ballet; }
 // Dragged off in the middle of his act he gives it up until the page is loaded again, each recording on its own. Moved while
 // nothing plays (BUD.away) he only stays off the title until it does. Either way he falls, sits down and lives on as on any page.
 const budStopped=new Set();
-const budRecital=F=>!budStopped.has(budActivity(F))&&budPiano(F); // the dance he has for this recording, if he still wants to
-function budActivity(F){ return F.games?'chess':F.vids&&F.vids[F.vIdx].ballet; }
+const budRecital=F=>!budStopped.has(budActivity(F))&&budPiano(F); // his part in this recording, if he still wants to
+function budActivity(F){ return F.games?'chess':budPiano(F); }
 const budOff=F=>{ const a=budActivity(F); return !!a&&(budStopped.has(a)||BUD.away===a&&!budFilm()); }; // the visitor has put him somewhere else: no act for now
 const budSitOut=()=>budCan(BUD.ln)?budSit(budRnd(8,14),0):null; // and there he sits for a while
 function budReady(){ budPlay(Object.assign(BUD_CLIPS.stand(Infinity),{ready:true})); }
@@ -6000,18 +5998,23 @@ function budPerform(F){
   }
   if(live&&piano){
     const started=F.vOn&&F.vLive, ended=started&&F.vEl.ended, playing=started&&!ended;
-    if(ended&&cl.score===piano){ budPlay(budCurtain(piano),0.09); return; }
+    const curtain=ended&&(cl.score===piano||cl.curtain===piano);
     if(ended&&cl.salute===piano) return;
     if((playing&&cl.score===piano)||(!playing&&(cl.ready||cl.bow))||(cl.approach&&B.air)||B.g!==1) return;
     B.q.length=0;
-    const x=budMid(B.title);
-    if(B.air||B.ln!==B.title||Math.abs(B.x-x)>0.35){
-      const T=Math.min(1.35,0.35+Math.hypot(x-B.x,B.title.top-B.y)/24);
-      const jump=BUD_CLIPS.jump(B.title,x,{T,crouch:0,h:1.05,land:0.14});
+    const listen=playing&&piano==='reverie';
+    const ln=(listen&&B.prose.find(l=>l.top<B.title.top&&(!B.cover||l.top>B.cover.top)))||B.title;
+    const x=listen?budEdge(ln,1)-1.9*B.c:budMid(ln);
+    if(B.air||B.ln!==ln||Math.abs(B.x-x)>0.35){
+      const T=Math.min(1.35,0.35+Math.hypot(x-B.x,ln.top-B.y)/24);
+      const jump=BUD_CLIPS.jump(ln,x,{T,crouch:0,h:1.05,land:0.14});
+      if(curtain) jump.curtain=piano; // return to the title before taking his bows
       jump.approach=true; budPlay(jump); return;
     }
     B.x=x;
-    if(playing) budPlay({s:Infinity,score:piano,go(){ budBallet(piano,F.vEl.currentTime); }},0.12);
+    if(listen) budPlay({s:Infinity,score:piano,calm:true,go(){ budListen(F.vEl.currentTime); }},0.38);
+    else if(playing) budPlay({s:Infinity,score:piano,go(){ budBallet(BUD_BALLET[piano],F.vEl.currentTime); }},0.12);
+    else if(curtain) budPlay(budCurtain(piano),0.09);
     else if(B.applaud){ B.applaud=false; budPlay(Object.assign(budCurtain(piano),{bow:true}),0.09); } // the visitor has won the last fight: he claps, and bows
     else budReady();
   }
@@ -9249,7 +9252,7 @@ function musicRelease(){ if(vidPausedMusic){ const mp=document.getElementById('m
 const PIECE={data:null, busy:null, src:'audio/wildfire-reverie.m4a', json:'audio/wildfire-reverie.json'};
 function loadPiece(){
   return PIECE.busy||(PIECE.busy=fetch(PIECE.json).then(r=>{ if(!r.ok) throw Error(r.status); return r.json(); }).then(d=>{
-    PIECE.data=d; BUD_BALLET.reverie=budOwnBallet(d); return d; }).catch(e=>{ PIECE.busy=null; throw e; })); // offline: the next click tries again
+    PIECE.data=d; return d; }).catch(e=>{ PIECE.busy=null; throw e; })); // offline: the next click tries again
 }
 const ROLL_LO=24, ROLL_HI=88, rollBlack=k=>[1,3,6,8,10].includes(k%12);
 const ROLL_KEYS=(()=>{ const K=[]; let w=0; for(let k=ROLL_LO;k<=ROLL_HI;k++){ const dark=rollBlack(k); K[k]={dark,x:dark?w-0.31:w,w:dark?0.62:1}; if(!dark) w++; } K.whites=w; return K; })(); // in widths of a white key

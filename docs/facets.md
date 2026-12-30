@@ -16,12 +16,13 @@ The sound file is the clock (`F.vEl` is an `<audio>` element, which has the same
 Notes, beats and sections come from `audio/wildfire-reverie.json` (`PIECE`, `loadPiece`), fetched when the
 picture is hovered or played. The plane waits for them in `facetPlayVideo` before it replaces the still.
 `scripts/import-piece.py` makes that file from a project saved in Play.html; the recording has to be made from
-the same notes. Its dance is put together from the beats (`BUD_OWN`, `budOwnBallet`).
+the same notes. Thomas listens at the right edge of the subtitle (`budListen`, see `small-thomas.md`).
+Only the audio clock drives his pose. Loading the notes has no effect on his animation.
 Captions of a tracklist (`switchArrows:false`) share one size, that of the longest line.
 
 ## 2026-12-30: Small Thomas on Piano and Chess
 
-The two Piano entries point to separate routines through `vids[].ballet`. The in-scene video
+The two Beethoven entries point to separate dances through `vids[].ballet`. The in-scene video
 sets the timing until it ends, when Thomas starts his claps and two bows. On Chess, keep
 `updateChessBoard` before `updateBuddy` and the silhouette mask after it. The fixed `#cb-layer` includes the controls in both profiles. Desktop leaves
 the board projection unchanged with a 10 px gap below the player bar. Measure the hidden keys

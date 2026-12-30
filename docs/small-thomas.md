@@ -46,7 +46,7 @@ is documented in `welcome-stop.md`.
 - **He is not always good at it.** `leap` crosses the gap between two words; a third of the time he is too short, catches the
   edge and pulls himself up. `budHop` sometimes needs two jumps. Some arrivals on a new title are too short as well.
 - **He keeps still** (`budQuiet()`) while somebody types, watches a project film or has READ MORE open.
-  The two Piano recordings and the Interests chess replays have their own performances.
+  The three Piano recordings and the Interests chess replays have their own performances.
 - **Page-specific:** `BUD_HERE` (title pattern → first-visit act, favourite act) with `BUD_STOP` as fallback per page.
   Half of first visits on the title start with that page's act. The rest go straight to his usual mix.
   Special moments: `budWon()` (the chess scene on Chess Review ends) and `budCheer()` (contact form sent).
@@ -59,8 +59,8 @@ both. A click still goes HOME.
 
 **Dragged away** he does not go back to his act (the user's wish). Dragged while a recording plays, or on
 Chess at any time, he gives up that act until reload (`budStopped`, per recording). Moved while nothing plays, he only
-stays off the title until something does (`BUD.away`). `budOff(F)` answers for both, `budRecital(F)` is the dance he still
-wants to do. The other recording calls him back. Replay controls work without him.
+stays off the title until something does (`BUD.away`). `budOff(F)` answers for both, `budRecital(F)` gives the recording key
+when he still wants to join in. Another recording calls him back. Replay controls work without him.
 Apart from that he is let go as on any page: he falls, lands, sits for 8 to 14 s (`budSitOut`), or until the recording is
 over (`budQuiet`), and then lives on. Until 2026-12-30 he was seated for good where he was let go, in mid-air as well, and
 looked frozen in space. Never give him a clip that lasts for ever without something that ends it.
@@ -68,12 +68,18 @@ looked frozen in space. Never give him a clip that lasts for ever without someth
 - **Piano.** He lands at the middle of the title on entry and waits there in a breathing pose.
   The `approach` flag keeps the jump from restarting, and `ready` keeps idle exploration from taking
   him away. Keep the dance at ordinary brightness. The `lit` flag is for page transitions.
-  Each recording selects a `BUD_BALLET` sequence by its `ballet` key. The cues give end time in
+  The two Beethoven recordings select a `BUD_BALLET` sequence by their `ballet` key. The cues give end time in
   seconds, step, landing relative to the title centre, beat count and optional lead side. An array
   in place of the count gives the interior beat times in absolute media seconds. `budBallet`
   samples `currentTime` for both single beats and longer gestures such as the développé. A pause
-  holds the pose. Both scores finish upright. Only the active video reaching `ended` starts
-  `budCurtain` on his own clock for three claps and a bow to each side, then `budReady`.
+  holds the pose. Both dances finish upright.
+  For `reverie`, he jumps to the last letter of the subtitle (the prose strip between title and
+  cover, falling back to the title). `budListen` uses the audio clock to swing his feet and
+  recline after ten seconds. With more than 14 of his cells clear of the title he lies back
+  with a hand behind his head. Otherwise he props himself up. The last fight owns its own poses.
+  At `ended`, he returns to the title first if needed. The return jump carries the recording key
+  in `curtain` so switching tracks cancels the salute. `budCurtain` runs on his own clock for three
+  claps and a bow to each side, then `budReady`.
 - **Chess.** `budPage` sends him directly to Next at normal size. `budChess` measures the hidden
   controls before the board opens and uses the frame clock on approach. `cbMeasure` caches the untransformed
   top centre of each button. `budKey` maps those centres to his plane using the desktop facet
@@ -81,7 +87,7 @@ looked frozen in space. Never give him a clip that lasts for ever without someth
   landing deadline in `cv.strike`. He hops in place for another press, leaps across to change
   direction and sits on the key at the last move. The silhouette mask follows his draw.
 
-Check Moonlight at 6.2 s and Pathétique at 18.55 s, including pause, switching and leaving mid-air.
+Check Moonlight at 6.2 s, Pathétique at 18.55 s and the original piece at 5 and 17 s, including pause, switching and leaving mid-air.
 Pause just before the end, resume and check both bows. On Chess alternate both arrows rapidly,
 interrupt autoplay, jump to the end and switch games mid-hop. Drag him on each activity into open space, check
 that he lands and moves on, and that replay and track selection respect the independent opt-outs.

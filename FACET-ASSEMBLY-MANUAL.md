@@ -79,8 +79,9 @@ that reserve leaves 8,152 of 13,268 glyphs spare. See `docs/facets.md` for full 
 
 ## 2026-12-30 addendum: the performer on Interests
 
-The Piano recordings select choreography via their shared `vids[].ballet` keys. The video ending
-triggers applause and a bow to each side. Chess measures the hidden controls during assembly for
+The Piano recordings select choreography via their shared `vids[].ballet` keys. Thomas dances to
+the Beethoven recordings and sits at the end of the subtitle for `reverie`. He takes his bows
+on the title when playback ends. Chess measures the hidden controls during assembly for
 a direct jump to Next and applies manual and automatic presses at Thomas's landing time. Dragging
 him away suspends that recording's dance or the chess performance until reload. The screen-space layer
 around the board and controls uses the same silhouette technique as Contact. Both performances
