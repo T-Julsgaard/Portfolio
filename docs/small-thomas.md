@@ -243,8 +243,12 @@ the visitor and `FGT.him` is Thomas.
   Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
 - **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove`; Thomas has no other
   speed, and his blows are weaker at first (0.62, rising with his level). Every blow adds to a percentage, and the percentage makes the next one push further
-  (`fgtStrike`: `1+hurt*0.024`). Nobody has a life bar: a point is scored by getting the other one **off the screen**. Lines are
+  (`fgtStrike`: `1+hurt*0.024`). A point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
+- **Thomas's health** (`FGT.hp`, per cent, `fgtHp`). Only he has it; the visitor keeps the percentage. A point of damage costs
+  him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30) the last fight begins, see `final-fight.md`. If that cannot
+  start (the piece did not load) the bar runs out on the page: `FGT.over`, the blow throws him, and `fgtOver` ends the fight.
+  In the HUD the bar is a row of `#`: white is left, red has just been lost.
 - **Thomas's head** (`fgtThink`). He looks before he jumps: `fgtSim` flies a jump ahead of time by the numbers of `fgtMove`,
   so he practically never falls off by himself, and when knocked away he steers and jumps back to the nearest line. To
   somebody further off he takes the quickest chain of jumps (`fgtRoutes`, `fgtRoute`); after 7 s far apart he loses patience

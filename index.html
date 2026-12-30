@@ -204,18 +204,21 @@
   #fight-hud { position:fixed; left:50%; bottom:22px; transform:translate(-50%,10px); z-index:6; pointer-events:none; text-align:center; white-space:nowrap;
     color:rgba(255,255,255,.62); font-size:11px; letter-spacing:.14em; text-transform:uppercase; opacity:0; transition:opacity .3s ease, transform .3s ease; }
   #fight-hud.on { opacity:1; transform:translate(-50%,0); }
-  .fh-row { display:grid; grid-template-columns:150px auto 150px; gap:20px; align-items:center; }
+  .fh-row { display:grid; grid-template-columns:230px auto 230px; gap:20px; align-items:center; }
   .fh-who:first-child { text-align:right; } .fh-who:last-child { text-align:left; }
   .fh-who b { display:inline-block; min-width:4ch; color:#fff; font-size:15px; font-weight:500; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
   .fh-score { color:#fff; font-size:26px; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums; }
   .fh-score i { display:inline-block; font-style:normal; } .fh-score u { text-decoration:none; opacity:.45; padding:0 8px; }
-  #fight-hud .hit { animation:fh-hit .28s ease-out; }
+  .fh-hp { position:relative; display:inline-block; color:rgba(255,255,255,.2); letter-spacing:0; vertical-align:-1px; transform-origin:left; } /* his health, a row of characters: what is left in white, what he has just lost still red for a moment */
+  .fh-hp > * { font-style:normal; text-decoration:none; } .fh-hp i, .fh-hp u { position:absolute; left:0; top:0; width:100%; overflow:hidden; }
+  .fh-hp u { color:#ff2a1c; transition:width .5s ease .3s; } .fh-hp i { color:#fff; transition:width .08s linear; } .fh-hp.low i { color:#ffb678; }
+  #fight-hud .hit { animation:fh-hit .28s ease-out; } #fight-hud .fh-hp.hit { animation-name:fh-hp; } @keyframes fh-hp { 0% { transform:scale(1.12,1.5); } 100% { transform:none; } }
   @keyframes fh-hit { 0% { transform:scale(1.7); } 100% { transform:none; } }
   .fh-keys { height:18px; margin-top:10px; font-size:10px; letter-spacing:.08em; opacity:0; transition:opacity .5s ease; }
   .fh-keys.on { opacity:1; }
   .fh-keys kbd { display:inline-block; min-width:17px; margin:0 1px 0 9px; padding:2px 4px; border:1px solid rgba(255,255,255,.34); color:#fff; font:inherit; letter-spacing:0; line-height:1.2; }
   .fh-keys kbd + kbd { margin-left:1px; }
-  html.pf-invert #fight-hud { color:rgba(0,0,0,.62); } html.pf-invert #fight-hud :is(b,.fh-score,kbd) { color:#000; } html.pf-invert .fh-keys kbd { border-color:rgba(0,0,0,.4); }
+  html.pf-invert #fight-hud { color:rgba(0,0,0,.62); } html.pf-invert #fight-hud :is(b,.fh-score,kbd,.fh-hp i) { color:#000; } html.pf-invert .fh-hp { color:rgba(0,0,0,.2); } html.pf-invert .fh-keys kbd { border-color:rgba(0,0,0,.4); }
   /* the word standing beside the face is the button; this stays as its keyboard twin */
   #enter-btn.in-scene, html.mobile-ui #enter-btn.in-scene { position:fixed; left:0; right:auto; top:0; bottom:auto; transform:none; width:1px; height:1px; min-height:0; padding:0; border:0; overflow:hidden; clip-path:inset(50%); }
 
@@ -6870,7 +6873,8 @@ const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; r
   stomp:{s:0.95,on:0.12,off:0.95,dmg:11,kx:3,  ky:-20,reach:1.1, y0:-1.0,y1:2.0,at:0.2,stun:0.36,air:true}
 };
 const FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // a hit: how long it shows, and how far each piece of the white one is knocked loose
-const FGT={on:false, me:null, him:null, time:0, acc:0, stop:0, slow:0, level:1, idle:0, want:-1e9, solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
+const FGT_LAST=30, FGT_HP_HIT=0.5, FGT_HP_OUT=15; // Thomas's health, in per cent: when the last fight begins; what a point of damage costs him, and leaving the page
+const FGT={on:false, hp:100, over:null, me:null, him:null, time:0, acc:0, stop:0, slow:0, level:1, idle:0, want:-1e9, solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
 /* --- two figures out of one: the fields of BUD that are a body, swapped for the other one's while he is posed and drawn --- */
 const FGT_BODY=['x','y','ln','air','flat','up','curl','turn','turnT','clip','co','sign','o','lit','T','J','J0','S','X','Y','Z','A','W','its','off','offT','offS'];
 function fgtBody(){ const n=BUD_R.n, f=k=>new Float32Array(k); return {x:0,y:0,ln:null,air:false,flat:false,up:0,curl:0,turn:0,turnT:0,clip:null,co:null,sign:null,o:1,lit:0,T:f(22),J:f(22),J0:f(22),S:f(8),X:f(n),Y:f(n),Z:f(n),A:f(n),W:f(n),its:null,off:f(22),offT:-9,offS:0.1}; }
@@ -6892,7 +6896,7 @@ function fgtNear(x,y,not){ // the nearest place to stand
 function fgtCan(){ const B=BUD; return !FGT.on&&!REDUCED_MOTION&&!MOBILE_UI&&uiState==='journey'&&!!B.its&&!!B.F&&!!B.title&&!B.press&&stopFacets&&stopFacets.k!==STATION_IDX&&(B.mode==='on'&&(B.g===1||!!B.clip&&!!B.clip.board)||B.mode==='rag'||B.mode==='gone'||CLG.on); }
 function fgtStart(){
   const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); if(B.clip&&B.clip.board) budScale(1); // off the replay keys, his own size again
-  G.on=true; G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.level=1; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
+  G.on=true; G.hp=100; G.over=null; G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.level=1; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
   B.mode='fight'; B.clip=null; B.co=null; B.q.length=0; B.path=[]; B.hover=false; B.o=1; renderer.domElement.style.cursor='';
   him.x=B.x; him.y=B.y; him.dir=B.turn<-0.1?-1:1; him.ln=was==='on'&&!B.air&&B.ln?B.ln:null; him.vx=B.clock-B.mvT<0.1?B.mv:0; him.ai.cool=1.5;
   if(was==='gone'){ him.st='out'; him.wait=1.1; }
@@ -6911,7 +6915,7 @@ function fgtStop(){ // the visitor falls apart, and Thomas is himself again
   const fx=G.fx; G.fx=[]; fgtDrop(); G.fx=fx; if(h.st!=='out') for(let i=0;i<46;i++) fgtSpark(h.x+budRnd(-0.7,0.7),h.y+budRnd(0,4.2),budRnd(-7,7),budRnd(1,13),budRnd(0.4,0.9),0.24,24);
   B.x=f.x; B.y=f.y; B.lit=0; B.q.length=0; B.hover=false;
   if(f.st==='out'){ B.mode='gone'; B.goneT=performance.now()+400; B.thrown=false; for(const m of B.its) m.visible=false; return; }
-  B.mode='on'; if(f.ln){ B.ln=f.ln; B.air=false; budPlay(f.score>h.score?BUD_CLIPS.small('cheer'):BUD_CLIPS.stand(0.8)); }
+  B.mode='on'; if(f.ln){ B.ln=f.ln; B.air=false; budPlay(G.over&&G.over.win?BUD_CLIPS.small('shake'):f.score>h.score?BUD_CLIPS.small('cheer'):BUD_CLIPS.stand(0.8)); }
   else { B.ln=null; B.air=true; const p=fgtNear(f.x,f.y)||{ln:B.title,x:budMid(B.title)}; budPlay(BUD_CLIPS.jump(p.ln,p.x,{h:0.3,crouch:0})); }
 }
 function fgtArc(f,ln,x,T){ const top=Math.max(f.y,budHigh(ln,x)), hi=top+1.4+Math.random()*0.8; f.arc={x0:f.x,y0:f.y,x1:x,ln,T:Math.max(0.3,T),hi:Math.max(top+0.3,Math.min(hi,BUD.vt-1))}; f.ln=null; f.hang=f.atk=f.drop=null; f.dir=x<f.x?-1:1; f.flip=Math.random()<0.5?0:9; fgtSay(f,'arc'); }
@@ -6945,14 +6949,14 @@ const fgtLeap=(vx,d)=>d?Math.max(Math.abs(vx),FGT_RUN*0.8)*Math.sign(d)*Math.min
 function fgtMove(f,h){
   const G=FGT, B=BUD, I=f.in, W=f.want, T=G.time, asked=(k,w)=>{ if(T-W[k]>w) return false; W[k]=-9; return true; };
   f.t+=h; f.inv-=h; f.flip+=h; f.land+=h; f.flash-=h; f.noHang-=h; f.downT=I.down?f.downT+h:0;
-  if(f.st==='out'){ if(f.t>f.wait) fgtSpawn(f); return; }
+  if(f.st==='out'){ if(f.t>f.wait&&!FGT.over) fgtSpawn(f); return; }
   if(f.st==='arc'){ const a=f.arc, y1=Math.min(a.hi-0.1,budHigh(a.ln,a.x1)), u=Math.min(1,f.t/a.T), p=Math.sqrt(a.hi-a.y0), q=Math.sqrt(a.hi-y1), k=p/(p+q); f.x=a.x0+(a.x1-a.x0)*u; f.y=u<k?a.hi-(a.hi-a.y0)*(1-u/k)**2:a.hi-(a.hi-y1)*((u-k)/(1-k))**2; f.vx=0; f.vy=-14; if(u>=1){ fgtSay(f,'free'); fgtLand(f,a.ln); } return; }
   if(f.st==='hang'){ f.vx=f.vy=0; if(!f.hang.ln){ fgtSay(f,'free'); return; }
     if(f.t>0.16){ if(I.down||f.t>4){ f.noHang=0.45; f.hang=null; fgtSay(f,'free'); } else if(I.up||T-W.jump<0.2||I.x*f.dir>0.5&&f.t>0.3){ W.jump=-9; f.clip=BUD_CLIPS.pull(f.hang.ln,f.x,0.46); f.inv=Math.max(f.inv,0.5); fgtSay(f,'pull'); } } return; }
   if(f.st==='pull'){ if(f.t>=f.clip.s){ f.ln=f.hang.ln; f.y=f.ln?budHigh(f.ln,f.x):f.y+BUD_L.hang*B.c; f.hang=f.clip=null; f.jumps=1; f.flew=false; fgtSay(f,'free'); } return; }
   if(f.st==='clip'){ f.vx=0; if(f.t>=f.clip.s||f.me&&f.t>0.2&&(I.x||T-W.jump<0.1||T-W.hit<0.1||T-W.kick<0.1)){ f.clip=null; fgtSay(f,'free'); } }
   if(f.st==='hurt'&&f.t>f.stun&&(!f.tumble||!f.ln)){ f.tumble=false; f.rot=0; fgtSay(f,'free'); }
-  if(f.st==='down'&&f.t>(f.me?0.22:0.34)&&(f.t>0.5||f.me&&(I.x||T-W.jump<0.2||T-W.hit<0.2||T-W.kick<0.2)||!f.me&&f.t>f.wait)){ f.inv=Math.max(f.inv,0.42); fgtSay(f,'up'); }
+  if(f.st==='down'&&!(FGT.over&&!f.me)&&f.t>(f.me?0.22:0.34)&&(f.t>0.5||f.me&&(I.x||T-W.jump<0.2||T-W.hit<0.2||T-W.kick<0.2)||!f.me&&f.t>f.wait)){ f.inv=Math.max(f.inv,0.42); fgtSay(f,'up'); }
   if(f.st==='up'&&f.t>0.26) fgtSay(f,'free');
   if(f.st==='atk'&&f.t>=f.atk.s){ f.atk=null; fgtSay(f,'free'); }
   // hit and kick. A press during a blow is kept, and the next one starts as soon as this one has landed or missed
@@ -7017,22 +7021,29 @@ function fgtHits(f){
   const y0=foe.y, y1=foe.y+(lies?1.3:4.1); if(f.y+a.y0>y1||f.y+a.y1<y0) return;
   f.struck=true; fgtStrike(f,foe,a);
 }
+function fgtHp(d){ // Thomas has lost some health. At nothing left he is beaten
+  const G=FGT; if(G.over) return; G.hp=Math.max(0,G.hp-d); fgtHudHp(); if(G.hp<=0) G.over={t:0,win:true};
+}
+function fgtOver(dt){ // the end is played out, then the page is his again
+  const G=FGT, O=G.over; O.t+=dt; if(O.t>(G.him.st==='out'?1.9:2.6)){ G.want=-1e9; G.down.clear(); fgtStop(); return true; } return false;
+}
 function fgtStrike(f,foe,a){
-  const G=FGT, s=f.me?1:0.62+0.07*Math.min(6,G.level); foe.hurt=Math.min(250,foe.hurt+Math.round(a.dmg*s));
-  const m=(1+foe.hurt*0.024)*(foe.me?0.86:1); let vx=f.dir*a.kx*m, vy=a.ky*m; const light=a.light&&foe.ln&&foe.hurt<150;
+  const G=FGT, s=f.me?1:0.62+0.07*Math.min(6,G.level); foe.hurt=Math.min(250,foe.hurt+Math.round(a.dmg*s)); if(!foe.me) fgtHp(a.dmg*s*FGT_HP_HIT); const last=!foe.me&&G.over;
+  const m=(1+foe.hurt*0.024)*(foe.me?0.86:1); let vx=f.dir*a.kx*m, vy=a.ky*m; const light=a.light&&foe.ln&&foe.hurt<150&&!last;
   foe.atk=foe.hang=foe.clip=null; foe.dir=-f.dir; foe.jumps=Math.max(1,foe.jumps); foe.flew=false; foe.bounced=false; foe.flash=FGT_FLASH; foe.rot=0; foe.flip=9; foe.hop=false; foe.ai.plan=null;
   if(light){ foe.tumble=false; foe.vx=f.dir*a.kx*(1+foe.hurt*0.003); foe.stun=a.stun; }
   else { if(foe.ln&&vy<0){ vy=-vy*0.75; budDip(foe.ln,foe.x,0.45); fgtShock(foe.x,foe.ln.top-0.3,20); } foe.ln=null; foe.coy=0; foe.y+=0.05; foe.vx=vx; foe.vy=a.light?6*m:vy; const v=Math.hypot(vx,vy); foe.tumble=v>9; foe.stun=a.stun+Math.min(0.55,v*0.009); foe.spin=-f.dir*(3+v*0.24); }
+  if(last){ foe.ln=null; foe.vx=f.dir*Math.max(24,Math.abs(foe.vx)); foe.vy=Math.max(19,foe.vy); foe.tumble=true; foe.stun=99; foe.spin=-f.dir*13; fgtWord('K.O.'); fgtSnd('ko'); } // the one that ends it
   fgtSay(foe,'hurt'); const v=light?8:Math.hypot(foe.vx,foe.vy), x=f.x+f.dir*Math.min(a.reach*0.85,Math.max(0.6,Math.abs(foe.x-f.x)-0.2)), y=f.y+a.at;
   if(a===FGT_ATK.stomp){ f.vy=17; f.jumps=1; f.atk=null; fgtSay(f,'free'); f.flip=9; f.hop=false; } else if(a.air){ f.vx*=0.45; f.vy=Math.max(f.vy,7); }
-  G.stop=0.035+Math.min(0.12,v*0.0036); if(v>27) G.slow=0.22; if(f.me) G.idle=0;
+  G.stop=0.035+Math.min(0.12,v*0.0036); if(v>27) G.slow=0.22; if(last){ G.stop=0.22; G.slow=0.9; } if(f.me) G.idle=0;
   fgtSpray(x,y,f.dir,v); fgtShock(x,y,v*0.7); fgtSnd('hit',Math.min(2,0.5+v/20)); fgtHudHit(foe);
 }
 function fgtOut(f){ // off the page
   const G=FGT, B=BUD, foe=fgtOther(f); f.st='out'; f.t=0; f.wait=f.me?1.0:1.5; f.ln=null; f.atk=f.hang=f.clip=null; foe.score++;
   const x=Math.max(-B.vw+0.5,Math.min(B.vw-0.5,f.x)), y=Math.max(-B.vt+0.4,f.y), inx=f.x>B.vw?-1:f.x<-B.vw?1:0;
   for(let i=0;i<34;i++) fgtSpark(x+budRnd(-0.5,0.5),y,inx?inx*budRnd(4,26):budRnd(-8,8),inx?budRnd(-6,9):budRnd(8,34),budRnd(0.5,1.0),budRnd(0.2,0.42),30);
-  G.slow=0.4; fgtWord('K.O.'); fgtSnd('ko'); if(f.me){ G.level=Math.max(1,G.level-1); foe.ai.joy=true; } else G.level++; fgtHudScore(foe);
+  if(!f.me) fgtHp(FGT_HP_OUT); if(!(G.over&&G.over.t>0)){ G.slow=0.4; fgtWord('K.O.'); fgtSnd('ko'); } if(f.me){ G.level=Math.max(1,G.level-1); foe.ai.joy=true; } else G.level++; fgtHudScore(foe);
 }
 function fgtStep(h){
   const G=FGT; if(G.stop>0){ G.stop-=h; return; } G.time+=h; const me=G.me, him=G.him, K=G.down;
@@ -7065,7 +7076,7 @@ function fgtRoute(from,to,x){
     const l=G.solid.find(e=>fgtId(e)===q.id); if(l) for(const e of fgtRoutes(l)) if(!done.has(e.to)) open.push({id:e.to,c:q.c+Math.abs(e.x-q.x)/FGT_RUN+e.t+0.3,x:e.at,first:q.first||e}); }
   return null; }
 function fgtThink(f,h){
-  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, sk=Math.min(1,(G.level-1)/6), dx=foe.x-f.x, dy=foe.y-f.y, ax=Math.abs(dx), ay=Math.abs(dy), d=dx<0?-1:1, calm=G.idle>9||foe.st==='out'||foe.st==='arc'; A.cool-=h; I.down=false; A.lone=calm||ax+ay<7?0:A.lone+h;
+  const G=FGT, A=f.ai, foe=fgtOther(f), I=f.in, W=f.want, T=G.time, sk=Math.min(1,(G.level-1)/6), dx=foe.x-f.x, dy=foe.y-f.y, ax=Math.abs(dx), ay=Math.abs(dy), d=dx<0?-1:1, calm=G.idle>9||foe.st==='out'||foe.st==='arc'; A.cool-=h; I.down=false; if(G.over){ I.x=0; I.up=false; return; } A.lone=calm||ax+ay<7?0:A.lone+h;
   if(f.st==='hang'){ I.x=0; I.up=f.t>0.22+0.35*(1-sk); A.next=0; return; }
   if(f.st==='hurt'||f.st==='down'){ const p=f.ln?null:fgtNear(f.x,f.y); I.x=p?Math.sign(p.x-f.x):0; I.up=false; A.next=0; A.chain=0; A.cool=Math.max(A.cool,0.12); return; } // leans back towards the letters all the way
   if(f.st==='atk'){ if(A.chain>0&&f.struck&&f.atk.next&&f.t>f.atk.on+0.02){ A.chain--; W.hit=T; } return; }
@@ -7180,9 +7191,9 @@ function fgtSnd(kind,p=1){
 /* --- the line at the foot of the page: who is ahead, how battered each one is, and the keys --- */
 function fgtHud(on){
   const G=FGT; let H=G.hud; if(!H){ if(!on) return; const el=document.createElement('div'); el.id='fight-hud'; el.setAttribute('aria-hidden','true');
-    el.innerHTML='<div class="fh-row"><span class="fh-who">You <b></b></span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><b></b> Thomas</span></div><div class="fh-keys"></div>'; document.body.appendChild(el);
-    H=G.hud={el,hurt:[...el.querySelectorAll('b')],score:[...el.querySelectorAll('i')],keys:el.querySelector('.fh-keys'),next:''}; }
-  H.el.classList.toggle('on',on); clearTimeout(H.timer); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; });
+    el.innerHTML='<div class="fh-row"><span class="fh-who">You <b></b></span><span class="fh-score"><i>0</i><u>:</u><i>0</i></span><span class="fh-who"><span class="fh-hp"><span>'+'#'.repeat(20)+'</span><u>'+'#'.repeat(20)+'</u><i>'+'#'.repeat(20)+'</i></span>&ensp;Thomas</span></div><div class="fh-keys"></div>'; document.body.appendChild(el);
+    H=G.hud={el,hurt:[el.querySelector('b'),el.querySelector('.fh-hp')],hp:[...el.querySelectorAll('.fh-hp > :is(i,u)')],score:[...el.querySelectorAll('.fh-score i')],keys:el.querySelector('.fh-keys'),next:''}; }
+  H.el.classList.toggle('on',on); clearTimeout(H.timer); if(!on) return; H.score.forEach(e=>{ e.textContent='0'; }); fgtHudHp();
   const key=k=>'<kbd>'+k+'</kbd>', tips=[key('A')+key('D')+' run '+key('W')+' jump, twice '+key('S')+' down '+key('H')+' hit '+key('K')+' kick '+key('Esc')+' stop', key('H')+key('H')+key('H')+' combo '+key('D')+'+'+key('K')+' slide '+key('W')+'+'+key('K')+' flying kick '+key('S')+'+'+key('K')+' in the air: stomp'];
   H.next=''; H.n=-1; H.tip=()=>{ const n=H.n; H.keys.classList.toggle('on',n<4); if(n<4) H.keys.innerHTML=tips[n%2]; };
   const show=()=>{ H.n++; if(!H.next) H.tip(); if(H.n<4) H.timer=setTimeout(show,9000); }; show();
@@ -7190,6 +7201,7 @@ function fgtHud(on){
 function fgtHudNext(s){ // where they are off to, in place of the keys for a moment
   const H=FGT.hud; if(!H||s===H.next) return; H.next=s; if(!s){ H.tip(); return; } H.keys.textContent=s; H.keys.classList.add('on');
 }
+function fgtHudHp(){ const H=FGT.hud, p=FGT.hp; if(!H) return; for(const e of H.hp) e.style.width=p.toFixed(1)+'%'; H.hurt[1].classList.toggle('low',p<=FGT_LAST); }
 function fgtHudHit(f){ const e=FGT.hud.hurt[f.me?0:1]; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 function fgtHudScore(f){ const e=FGT.hud.score[f.me?0:1]; e.textContent=f.score; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 /* --- every frame --- */
@@ -7199,10 +7211,10 @@ function fgtFrame(now,dt){
   const row=l=>l&&l.row?G.solid.find(q=>q.row===l.row)||null:l; for(const f of two){ if(f.ln) f.ln=row(f.ln); if(f.hang) f.hang.ln=row(f.hang.ln); if(f.arc&&f.arc.ln.row) f.arc.ln=row(f.arc.ln)||B.title; } // the rows of the side lists move as they unfold
   if(G.rows!==G.solid.length){ G.rows=G.solid.length; G.routes.clear(); } G.think=6;
   G.idle+=dt; if(G.idle>30||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){ fgtStop(); return; } // nobody at the keys, or they are writing: he leaves
-  fgtTravel(dt);
+  if(G.over){ if(fgtOver(dt)) return; } else fgtTravel(dt);
   const rate=G.slow>0?0.32:1; G.slow-=dt; G.acc=Math.min(0.1,G.acc+dt*rate); while(G.acc>=FGT_H){ G.acc-=FGT_H; fgtStep(FGT_H); }
   for(const f of two) fgtBe(f,()=>{ if(f.st==='out'){ for(const m of B.its) m.visible=false; } else fgtShow(f,now,dt*(G.stop>0?0.2:rate)); });
-  B.x=G.him.x; B.y=G.him.y; budDips(); two.forEach((f,i)=>{ const s=f.st==='out'?'':f.hurt+'%'; if(G.hud.hurt[i].textContent!==s) G.hud.hurt[i].textContent=s; }); glyphsDirty=renderDirty=true;
+  B.x=G.him.x; B.y=G.him.y; budDips(); const s=G.me.st==='out'?'':G.me.hurt+'%'; if(G.hud.hurt[0].textContent!==s) G.hud.hurt[0].textContent=s; glyphsDirty=renderDirty=true;
 }
 /* --- the keys. In a fight they belong to it; arrows, wheel and the lists still turn the page, and the fight goes along --- */
 function fgtKey(e){
