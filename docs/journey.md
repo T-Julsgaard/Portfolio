@@ -51,7 +51,7 @@ rail below. The Catmull-Rom path remains only to compute one safe camera pose.
 - **Wheel** zooms on every page (`dockZoomT`) and never changes page or entry; the user asked for this
   twice. Entries change by clicking them in the column, with the arrow keys, or by a vertical swipe.
 - **Going back.** There is no BACK row. Both columns stay on screen, so every page is one click from
-  every other. `#home-link` (the name, top left, hidden on Welcome and on phones) and the ABOUT ME heading lead to Welcome;
+  every other. The ABOUT ME heading and the small Thomas both lead to Welcome.
   Roam or Esc leads to the portrait. Top right holds Roam only, never an Enter button.
 
 ### The way in

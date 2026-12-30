@@ -140,6 +140,7 @@ that he lands and moves on, and that Chess and each recording respect their own 
 - **The big figure's dances** (`joints:true` in `FIG_FX`: twist, hello, flip, fever) run on his characters directly, cell
   by cell; a second figure made of joints only (`budRig`) tells the clips where his joints are meanwhile. Effects without
   `joints` (pop) cannot be used here. `fx.lead` skips the wait for the disco ball, which exists on Welcome only.
+  He plays the twist in full (13.3 s), because the robot is at the end of it; it used to stop after 4.6 s.
 
 ## Project scenes
 
