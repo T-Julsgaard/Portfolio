@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-30T12:47:44.535Z",
+  "generatedAt": "2026-12-30T22:46:08.902Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 231,
-    "month": 713,
-    "year": 3935,
-    "total": 3977,
+    "today": 324,
+    "month": 806,
+    "year": 4028,
+    "total": 4070,
     "currentStreak": 3,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3895,
+      "commits": 3988,
       "issues": 2,
       "pullRequests": 10,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 231,
-    "month": 704,
-    "year": 3895,
-    "total": 3933
+    "today": 324,
+    "month": 797,
+    "year": 3988,
+    "total": 4026
   },
   "calendar": [
     {
@@ -2226,8 +2226,8 @@
     },
     {
       "date": "2026-12-30",
-      "count": 127,
-      "level": "SECOND_QUARTILE",
+      "count": 220,
+      "level": "THIRD_QUARTILE",
       "weekday": 3
     }
   ],
@@ -2237,18 +2237,18 @@
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60334155,
-        "percent": 82
+        "bytes": 60431811,
+        "percent": 81.9
       },
       {
         "name": "JavaScript",
-        "bytes": 7135442,
+        "bytes": 7185127,
         "percent": 9.7
       },
       {
         "name": "Python",
         "bytes": 3724455,
-        "percent": 5.1
+        "percent": 5
       },
       {
         "name": "Lean",
@@ -2257,7 +2257,7 @@
       },
       {
         "name": "CSS",
-        "bytes": 748520,
+        "bytes": 751730,
         "percent": 1
       },
       {
@@ -2310,7 +2310,7 @@
       "name": "Portfolio",
       "description": "http://julsgaard.dev/",
       "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-30T11:12:56Z",
+      "pushedAt": "2026-12-30T22:26:18Z",
       "language": "HTML"
     },
     "featured": [
@@ -2319,7 +2319,7 @@
         "description": "Free, open source chess game review. [3000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-30T04:00:04Z",
+        "pushedAt": "2026-12-30T19:15:09Z",
         "stars": 44,
         "language": "JavaScript"
       },
