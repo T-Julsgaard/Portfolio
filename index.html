@@ -7760,7 +7760,7 @@ function finCall(){ // his health is low. true: the last fight is on its way, no
   const Z=FIN, G=FGT, F=BUD.F; if(G.hp>FGT_LAST||G.seen<FGT_ROUND||!finReady()||autoTour||G.idle>6) return false; // not before they have been to a few pages (fgtTravel hurries then)
   if(morph||F.state!=='hold'||F.moreDetail||F.moreSwap||[G.me,G.him].some(f=>f.st==='out'||f.st==='arc')) return true;
   const k=STOPS.findIndex(s=>s.gallery&&s.gallery.some(g=>g.vids&&g.vids.some(v=>v.roll))), i=STOPS[k].scrollOrder.findIndex(n=>STOPS[k].gallery[n].vids);
-  Object.assign(Z,{on:true,st:'page',t:0,p:0,play:false,tau:0,made:0,vol:1,rate:1,v:FIN_V,shake:0,floor:null,song:false,live:[],plan:Z.plan||finPlan()}); Z.press.clear(); Z.hot=[]; Z.aspect=0; G.next=null; fgtHudNext('The last fight');
+  Object.assign(Z,{on:true,st:'page',t:0,p:0,play:false,tau:0,made:0,vol:1,rate:1,v:FIN_V,shake:0,floor:null,song:false,live:[],plan:Z.plan||finPlan()}); Z.press.clear(); Z.hot=[]; Z.aspect=0; G.next=null;
   if(k!==dockIdx||stopFacets.scrollIndex!==i) setTimeout(()=>{ if(Z.on&&Z.st==='page') openEntry(k,i); },0);
   return true;
 }
@@ -7775,7 +7775,7 @@ function finTick(now){ // every frame, before the camera is set
     return;
   }
   if(Z.aspect!==camera.aspect&&Z.st!=='back'){ Z.keep.vw=Z.keep.vt*camera.aspect; finLayout(); }
-  if(Z.st==='rise'){ Z.p=easeInOut(Math.min(1,Z.t/FIN_RISE)); if(!Z.said&&Z.t>FIN_RISE*0.62){ Z.said=true; fgtWord('LAST FIGHT'); fgtSnd('ko'); } if(Z.t>=FIN_RISE){ Z.st='on'; Z.t=0; Z.p=1; fgtHudNext('Keep climbing. Stay clear of the red notes'); } }
+  if(Z.st==='rise'){ Z.p=easeInOut(Math.min(1,Z.t/FIN_RISE)); if(!Z.said&&Z.t>FIN_RISE*0.62){ Z.said=true; fgtWord('LAST FIGHT',0.5,FGT_RED); fgtSnd('ko'); } if(Z.t>=FIN_RISE){ Z.st='on'; Z.t=0; Z.p=1; fgtHudNext('Keep climbing. Stay clear of the red notes'); } }
   else if(Z.st==='on'){ if(Z.floor) fgtHudNext('The last notes. The keys are safe now'); else if(Z.t>7) fgtHudNext(''); if(!G.over&&Z.tau>=Z.plan.end) finSong(); if(G.over){ Z.st='end'; Z.t=0; } }
   else if(Z.st==='end'){ if(!Z.song){ Z.rate=1-finSm(0,1.3,Z.t); Z.vol=1-finSm(0.2,2.6,Z.t); } if(Z.t>(Z.song?1.2:2.0)) finStage(); } // K.O.: the music dies away, and the notes hang where they are. After the last note its chord rings out
   else if(Z.st==='show'){ if(!Z.song) Z.vol=Math.max(0,Z.vol-dt); Z.push=easeInOut(Math.min(1,Z.t/1.3)); if(Z.t>FIN_POD.s) finReturn(FIN_BACK); }
