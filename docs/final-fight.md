@@ -11,10 +11,14 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
    Interests > Piano. The recording starts, from the very beginning of the piece (`FIN.st` = `page`).
 2. After 1.8 s `finRise`: both leap into the picture, and the camera zooms in on it (`rise`, `FIN_RISE` seconds) until the keyboard runs from
    one side of the window to the other.
-3. `on`: they fight on the notes. The visitor has three lives, Thomas what is left of his health.
-4. `end`: K.O., or THOMAS WINS. The music dies away and the notes stop. `back`: out to the page, where he claps and bows, or cheers.
+3. `on`: they fight on the notes. Whoever is squashed comes back from above, as often as it takes: Thomas wants to hear his piece to the end
+   (the visitor had three lives until 2026-12-30). A visitor who is squashed gives him a point, he himself also loses health.
+4. `end`, in one of two ways. His health is gone: K.O., the music dies away and the notes stop. Or the piece is over (`finSong`, at its last
+   note, `plan.end`): the score decides between YOU WIN, THOMAS WINS and DRAW, and the last chord rings out in full (`FIN.song`).
+   The score is the one of the whole fight, from the pages on.
+5. `back`: out to the page, where he claps and bows, or cheers.
 
-Esc, 30 idle seconds, another page and Roam all end it. Esc and idling take the way `back`; a page change and Roam put everything away
+Esc, another page and Roam all end it early. Doing nothing does not, unlike on the pages: one may just listen. Esc takes the way `back`; a page change and Roam put everything away
 at once (`finKill`). A page change has to end the whole fight with it (`finLeave`): his health is still low, so `finCall` would take the visitor
 straight back to Piano. It did until 2026-12-30. The same goes for leaving Piano before the camera zooms in; whoever leaves on the way there is
 let go after 8 s. In the picture keys, wheel and buttons cannot turn the page, only the browser can. If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
@@ -38,7 +42,8 @@ the keys get lower and 6 seconds fit in. A black sheet (`finMesh`) grows with it
 
 `FIN.tau` is seconds since the first note of Reverie. Thomas wants the whole piece, from the start: it builds up as he wrote it, and a short
 fight may be over before Agitato, 48 s in (until 2026-12-30 the last fight began there). It runs by itself and is drawn towards the sound file (`finSound`); without sound it just runs. Where
-a note is follows from it. After `plan.len` (107 s) the piece starts again on a second `<audio>`, while the first lets its last chord ring.
+a note is follows from it. The piece is played once: its last note comes after 106 s, and the recording goes on for 5 s more, about as long as the verdict and
+the way back take.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.
 
@@ -51,7 +56,9 @@ go back to 0.
 - **Red ones**: 24 in the piece, the first after 11 s. Of the loudest (`FIN_LOUD`) those at least 0.9 s apart; they nearly all come from Agitato on,
   so in the quiet parts the loudest note around is red too, `FIN_APART` seconds from any other. In their own place and at the same speed as the rest. Not to stand on, and
   touching one throws a fighter down (or up, if he came from above).
-- **The keys** squash (`finSquash`, `finBurst`): a life, or `FIN_HP_OUT`. The sides are walls (`finEdge`).
+- **The keys** squash (`finSquash`, `finBurst`): a point for the other one, and `FIN_HP_OUT` if it was Thomas. The sides are walls (`finEdge`).
+- **The last bars**: in the last `FIN_SAFE` seconds there is hardly a note left to land on, so the keys become a line like any other (`FIN.floor`), and the
+  line above them glows. Otherwise both would be squashed at the end of every song, whatever they did.
 
 ## His head
 
@@ -66,6 +73,7 @@ are different in here.
 - **Climbing.** `finWays` lists every jump from where he is, the best first: how long that note will last, then how near it is to the
   visitor. The best few go into the fight as ideas of their own. `finWorth` adds time left, height, the visitor's trouble, and who is in the
   air with nothing below (`FIN_MIND`). Before `fgtSim` is asked in here, `finLook` has to pick the notes a jump can reach (`FIN.near`): there are about 100.
+- Once the keys are ground (`FIN.floor`) `finSky()` is false, and he thinks as on the pages: nothing comes up from below any more.
 - With nobody near, or no idea that gets him home, `finThink` does only the climbing and keeps away from the red notes.
 
 Bitten once: a `//` comment in the middle of a line of `fgtSim` swallowed the code behind it, the second jump. It is still valid
@@ -73,18 +81,19 @@ JavaScript, so the syntax check says nothing. The symptom was that Thomas never 
 
 ## Checked how
 
-The fight was run without drawing over the whole piece at 16:9, rounds of three lives against 27 health. The test players see him late, as people do, and think
-ahead like he does, only worse (`FGT_MIND` with other values).
+Run without drawing at 16:9, whole songs, Thomas starting with 27 health. The test players see him late, as people do, and think ahead like he does,
+only worse (`FGT_MIND` with other values). Six songs each, so these are rough:
 
-| Player | Thomas | Player |
+| Player | Beat him | Song played out |
 |---|---|---|
-| very strong (0.24 s late, 9 ideas) | 18 | 2 |
-| stronger still (0.2 s, 18 ideas) | 11 | 4 |
-| does nothing | 52 | 0 |
+| very strong (0.24 s late, 9 ideas) | 5, after 44 to 104 s | 1 |
+| strong (0.35 s late, 4 ideas) | 4, after 84 to 104 s | 2 |
+| does nothing | 0 | 1, at 0:15 |
 
-From Agitato on, where the notes are densest, it was 30 to 4 and 15 to 12, and 20 to 1 against the first of them in a 4:3 and a very wide
-window. His earlier head lost 0 to 16 there. Winning, losing and Esc led back to the page
-properly in the browser. Thinking costs about 0.5 ms a step. How it feels for a person has not been measured.
+They were mostly behind on points when they beat him. With three lives the first of them won 2 rounds of 20: coming back for ever makes him easier to
+beat, because his health does not come back. `FIN_HP_HIT`, `FIN_HP_OUT` and `FIN_HP_HOT` set how long he lasts.
+In the browser: all three verdicts, K.O. by a kick and on the keys, Esc and leaving during the last chord, and the music to its last second. Thinking
+costs about 0.5 ms a step. How it feels for a person has not been measured.
 
 ## Another version of the piece
 
