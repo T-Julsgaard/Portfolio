@@ -18,15 +18,23 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 - **Cells.** `buildWelcomeLayout()` tags each figure cell `me:[col,row]`; `facetItem` carries it over.
   `figRig()` assigns every cell to a body part from the grid and from `WFIG.scene.joints`. If the grid is
   ever redrawn, the column limits for the arms in `figRig` and the joints must follow it.
-- **He is rigid.** Asked for by the user after a first, flowing version was rejected. Every part is a stiff block that
-  turns at its joint: arms turn at shoulder and elbow within about two rows, a leg is a thigh and a shin of fixed
-  length with the knee worked out from hip and foot (`kx` says which way it points; what does not go sideways comes
-  towards the visitor). Nothing stretches, squashes or bends like rubber. His hands keep their shape: open hands,
+- **He is rigid, his joints are not.** Asked for by the user after a first, flowing version was rejected, and refined on
+  2026-12-30 because he looked deformed in the twist. The bones are stiff: an arm turns at shoulder and elbow, a leg is a thigh and
+  a shin of fixed length with the knee worked out from hip and foot (`kx` says which way it points; what does not go
+  sideways comes towards the visitor). Only the flesh round a joint gives: `figLimb` / `figCell` carry the cells near
+  an elbow, a knee, a hip or a shoulder along a short curve between the two bones, so no limb comes apart or shows a corner.
+  His back bends as one curve round the belt (`FIG_SPINE`). His trunk turns inside its own outline (`figWarp`), which only gets
+  narrower; shifting its rows sideways was what sheared him. A raised arm lifts its shoulder a little, and with his arms away from him his
+  jacket has a waist. Nothing else stretches or squashes. His hands keep their shape: open hands,
   fingers and a V at the eyes were all rejected.
 - **Poses.** `figPose(R,P)` turns a few named numbers (listed above the function) into positions. All are 0
   at rest, so an empty pose is exactly the assembled picture. For both dances and cursor poses, `figArmRows` indexes
   the final arm positions by height. `figArmShade` dims only body glyphs within one cell of arm ink, keeping at least
   18% opacity. Erasing neighbouring cells or masking an entire arm bone left a black outline across the shirt.
+  Turned to walk (`side`), the trunk and the nearer leg also dim what is behind them. Later numbers: `cf` bends him towards the
+  visitor (the bows and the twist), `hn` turns his head, `Lp` / `Rp` tip a foot.
+- **At rest nothing may differ.** The curves are measured against his resting shape, so `figPose(R,{})` returns the picture itself
+  (checked: 5e-7 units). Anything new has to be 0 at rest too, or he jumps when a move begins and ends.
 - **Moves are key poses.** `figKeys(K,t)` plays `[second, seconds the move takes, pose]`: he snaps into a pose
   (0.1 to 0.2 s, a hair too far, `figSnap`) and holds it. `figMir()` gives the same pose on the other side. Do not go
   back to sine-driven bodies; the holds are what gives him character.
@@ -62,6 +70,7 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 - **He leaves and comes back himself.** When the page turns, his characters become the small Thomas instead of new text, and
   on the way back `figure.wait` keeps his place empty until the small one has landed in it (clicks do nothing until then).
   Both must stay the same picture: a change to `WFIG.scene`, its grid or `figRig` also changes the small one. See `small-thomas.md`.
+  He reads the dances off a second rig of eleven joints; `figRig(..., true)` leaves the flesh round the joints out there, or his limbs would come out short.
 - **Pop** switches arm shading off (`R.cover=false`) while the cells move independently.
 - **Checking a dance.** Evaluate the block from `figS` to `FIG_FIRST` on an empty page and draw 40 moments of it
   side by side on a canvas; poses that do not read as a still do not read in motion.
@@ -79,64 +88,87 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
 ## 2026-12-29: he catches the cursor
 
 Desktop with a mouse only; off with reduced motion and for the classic headshot. Code: `HE CATCHES THE CURSOR` in
-`index.html` (`cat*` / `CAT_*`), right after the figure. It replaced the old hover pose. Reworked the same day after feedback:
-more resistance (twice), a hand that goes out for the cursor, no turning head, smoother, and the leap.
+`index.html` (`cat*` / `CAT_*`), right after the figure. Largely rewritten on 2026-12-30: a smaller space, a real walk, several ways to
+begin, a firm grip one time in four, and more lift.
 
-- **What happens.** He tips his head to the cursor (a small rigid shift, `nx` `ny`; the turning head was disliked, do not bring it
-  back). Too far away he now and then stretches a hand out and grasps at it, and takes a few steps after it (`reach`). Within
-  reach he winds up and snatches at where it is about to be. Quick passes are misses; after three in a row he puts his hands on his hips.
-  Caught, he holds it up and looks at it. Pull and he leans back, takes the other hand to it, is dragged skidding across the floor and heaves
-  it back about once a second. Pull up and he usually hops a little. Worn out he staggers back, looks at his empty hands and
-  shrugs; after a hard pull he falls flat.
-- **Hanging on (2026-12-30).** `catTake` rolls once per catch, including a catch in mid-leap. One third get a tight
-  grip. A mostly upward tug (`uy>0.62` and `s*uy>0.38`) then starts `hang` as soon as he is standing with the cursor.
-  He locks both hands overhead, kicks twice and loses one hand. He slips after about a second, sooner if the
-  pull reverses. Keep some headroom for his fists under the greeting. `catReleaseLift` frees the cursor and starts
-  `drop` from the last drawn height. The fall uses gravity directly, with the limbs still on their springs.
-  A click still takes priority. Leaving the window hands the cursor back immediately, even during the lift.
+- **Where (`catZone`).** Only under the greeting: from the left edge of the H to its full stop (`lay.titleX`), from the top of the letters
+  down to his feet. Anywhere else he does not even look. Once the cursor is in, it may stray half a unit. A grab that has
+  begun is finished. The page sways with the mouse, so a cursor on the very edge can fall either side of it.
+- **Nothing comes twice in a row.** Whatever can happen in more than one way is drawn from a bag (`catDraw(name, list)`): all of the list
+  comes before any returns. Add variety by adding to a list, not with another `Math.random()`.
+- **An arm that goes out for the cursor always ends in a snatch.** The old `reach` (a hand held out that did not grab) felt wrong and
+  is gone. While he does not mean to grab, his arms stay with him. The ways to begin (`CAT_HOW`):
+  - `ready`: knees bent, hands up, weight from foot to foot. `quick`: no warning.
+  - `cool` (twice in the list): he pretends not to care in one of the `CAT_COOL` poses (hands on hips, arms folded, his watch, hands in his
+    pockets, scratching his head, hand on chin), looking away, and then suddenly snatches (`cat.sudden`, the fastest one).
+  - `sneak`: a hand creeps up behind it. `clap`: both hands. `fake`: a dummy or two first, with the body, not the arm.
+- **The snatch.** `wind` (the fist goes back and down, weight on the far foot), `snatch` (the shoulder leads, the fist whips to where the cursor is
+  about to be), then it comes back in an arc into the hold. Quick passes are misses; after three in a row he puts his hands on his hips.
+  Then he looks at it, or shows it round (`cat.show`).
+- **Pulling.** He leans back, takes the other hand to it, is dragged skidding across the floor and heaves it back about once a
+  second. Worn out he staggers back and shrugs, stamps his foot, or dusts off his hands (`CAT_LOOSE`); after a hard pull he falls flat.
+- **One catch in four is firm** (`cat.firm`, the `grip` bag, so exactly one in each four). He digs in with wide feet and
+  both hands at once, tires at 0.28 of the usual rate, is hardly dragged, and only a much harder yank tears it away (3.6 against 2.4 lengths).
+- **Lifted, he goes along** (`hang`). Every catch can do it: pull the cursor above his reach (`CAT_TOP`) and he hangs from it by both hands, up
+  to 2.5 units off the floor (3.3 when firm). He follows the mouse, swings like a pendulum (`cat.phi`), kicks,
+  then loses one hand before the other. `cat.hangS` is how long he lasts (2.3 to 3.8 s, 5.5 firm). Lower him to the floor in time and he still has
+  the cursor (`hang` to `held`). `catReleaseLift` lets go with the speed he had, so he can be thrown. A click still takes priority.
+- **The greeting fades behind him.** Up there he is in front of it, so its letters dim where his cells are (`figOver`, `figClear`) and
+  come back with him. It works for the typed greeting and for the one laid out as items on a return visit
+  (`figure.title`); `figRest` puts the opacities back.
 - **Touchdown.** Only `catLand` chooses a landing, so an interrupted catch before lift-off doesn't spend one.
-  `CAT_LAND` alternates a kneel and victory pose with a seated bounce and dazed recovery. The first is random.
-  `pf_last_landing` in session storage remembers the last across refreshes in the same tab, with `cat.landing`
-  as the in-memory fallback. For testing, force `cat.tight` in `catTake` and pull up after each catch without clicking.
+  `CAT_LAND` has a kneel with a victory pose, a seated bounce with a dazed recovery, and a stagger (`reel`).
+  `pf_last_landing` in session storage remembers the last across refreshes in the same tab.
 - **The leap.** About one try in five, at no moment you could guess: `catDares()` goes through `CAT_DARE`, the chance per try since the
-  last leap (never more than eight tries apart). The initial reach varies from 0.23 to 0.57 s.
-  He backs off a few steps (`back`). On 45% of dives he briefly straightens and drops his hands as if giving up
+  last leap (never more than eight tries apart).
+  He backs off a few steps (`back`). On some dives he briefly straightens and drops his hands as if giving up
   (`cat.feint`). Either way he dips sharply (`crouch`), kicks up his trailing foot and throws himself at it
   (`leap`). `catPlan()` picks lean, arm and place so that his fist meets the cursor at time `T`; a cursor that stays put is always caught, one that
   runs off is not. With it he slides on, hops up and holds it (`rise`, then `held`); without it he lies there, looks up, drops his head and gets
-  up with his hands on his hips (`flop`). Only at cursors within 7.5 units of the middle, so he does not dive into the columns. In the air his height
+  up with his hands on his hips (`flop`). In the air his height
   and roll are set exactly, not eased; `catTrunk` undoes the roll, so `catArm` works lying down too. To see it every time while testing,
   make `catDares` return true.
 - **Direction.** Crossing him during the backstep, crouch or wind-up makes him choose the other hand and aim again.
   At takeoff `catPlan` uses the current cursor position and limits his travel to the space between him and the target.
-  If there is no room he returns to ready. The hands reach towards that target from takeoff and can follow a nearby
-  pointer ahead of him. Once launched he can miss. Prediction is reserved for the short snatch and cannot reverse sides.
+  If there is no room he returns to ready. Once launched he can miss. Prediction is reserved for the short snatch and cannot reverse sides.
+- **He walks, he does not shuffle.** For more than 0.8 units he turns to where he is going (`cat.fs.side`, up to `FIG_SIDE` radians) and
+  walks (`catWalk`); a smaller step he takes sideways. `catFeet` keeps each foot planted while the other swings through and lands ahead
+  of him, the last one where he will stand. `catGait` lays the rest over the pose: hips dip when the feet are apart,
+  free arms swing against the legs, chest and hips turn against each other. A foot's landing place is eased (`o.to`), because a walk can be cut
+  short at any moment; set directly, the foot jumped by up to 3.6 units.
 - **The real cursor cannot be moved or held by a page.** It is only hidden (`html.cat-held`), and `#cat-cur` is drawn in his
-  fist. The mouse keeps moving the real one. Pointer lock would hold it for real, but needs a click first and shows the browser's
+  fist, tilted with him when he swings. The mouse keeps moving the real one. Pointer lock would hold it for real, but needs a click first and shows the browser's
   "press Esc" notice, so it is not used. The drawn arrow is the standard Windows one (black on a Mac); a visitor's own
   cursor theme or size cannot be read.
-- **The pull is an elastic** (`catTug`) from `cat.gx, cat.gy` to the real cursor. That point creeps after the cursor (1.3 s), so only a
+- **The pull is an elastic** (`catTug`) from `cat.gx, cat.gy` to the real cursor. That point creeps after the cursor (1.3 s, firm 2 s), so only a
   hand that keeps moving keeps pulling; at the window's edge, where the mouse has no room left, it stays put and the elastic stays tight.
   `catPull()` is the length at which he gives it all: 27% of the window's width, less where the window ends soon in that direction.
-  The window limits how far one can pull, so resistance is made of time, not of more px. Measured at 1440x810, steady pull sideways:
-  about 4.2 s at 250 px/s, 2.2 s at 600, 1.3 s at 1500, 1 s for the hardest yank, while the drawn cursor itself moves only 50-125 px.
-- **Tuning.** The `cat.grip` line is how fast he tires (pull, shaking, the mouse at the window's edge, more than 7 s; left alone he recovers a little); the `over` line how
-  easily and how fast he is dragged; `CAT_ROOM` how far (a leap may take him 2 further); `cat.peak>1.25` when it ends in a fall; `CAT_BORED` (s) when he hands it
-  back by himself; `CAT_W` how quick he is per state. `catRest()` is the pause before he tries again; it grows with every catch.
+  The window limits how far one can pull, so resistance is made of time, not of more px. Seconds until he loses it, measured at 1440x810 with a
+  steady pull sideways:
+
+  | px/s | usual | firm |
+  |---|---|---|
+  | 250 | 4.3 | 8.4 |
+  | 600 | 2.2 | 5.1 |
+  | 4000 | 1.0 | 3.3 |
+- **Tuning.** The `cat.grip` line in `held` is how fast he tires (pull, shaking, the mouse at the window's edge; left alone he recovers a little); the `over` line how
+  easily and how fast he is dragged; `CAT_ROOM` how far; `cat.peak>1.25` when it ends in a fall; `cat.bored` (2.8 to 5 s) when he gives it
+  back by himself, held out or flicked away (`cat.exit`); `CAT_W` how quick he is per state. `catRest()` is the pause before he tries again; it grows a little with every catch.
 - **Never a trap.** `catDrop()` gives the real cursor back at once: page change, the pointer out of the window, the window
-  loses focus, and a 14 s timer in case drawing stops. Keep every new way out of Welcome covered by it.
+  loses focus, and a timer (14 s, firm 20 s) in case drawing stops. He tires quickly after 8 s of holding (firm 12 s) whatever the mouse does; the longest
+  hold in random testing was 14 s. Keep every new way out of Welcome covered by `catDrop`.
 - **While he has it** nothing under the hidden cursor reacts: `catMove()` swallows the moves and the CSS takes pointer events off
   everything but the canvas, so crossing the music bar neither lights it up nor frees the cursor. `catDown()` turns a press into
   a click on him: he lets go and, with the left button, dances. Dances and the greeting always come first (`figStart` resets him).
 - **Movement.** `catPose()` only says where each number of the pose should go; `catEase()` (a critically damped spring) takes it there.
-  Set targets, never `cat.P` itself, or he jumps. His place on the floor is `cat.bx` (the click area moves with it); his feet stay
-  planted and step or skid after him (`catFeet`).
-- **Arms are places, not angles** (`Lhx Lhy` the fist, `Le` the elbow's side; `catArm`, `catElbow`, drawn by `figAlong`). With shoulder and
-  elbow angles the fist was flung up to 5 units in one frame whenever the elbow changed sides; now it is 0.6 at most, and that is the snatch itself.
+  Set targets, never `cat.P` itself, or he jumps. His place on the floor is `cat.bx`; the click area moves with it.
+- **Arms are places, not angles** (`Lhx Lhy` the fist, `Le` the elbow's side; `catArm`, `catElbow`, handed to `figPose` as `LA` / `RA` by `catBones`). With shoulder and
+  elbow angles the fist was flung up to 5 units in one frame whenever the elbow changed sides.
   Key poses may still use `r` and `f`; `catTurned` converts them. `catArm` undoes the trunk pose first, so set the trunk before the arms.
-- **Checking.** Dispatch `pointermove` events with `pointerType:'mouse'` on the canvas and step the clock. After any change compare
-  how far the fists move between two frames, and check that he returns exactly to his resting place, or the page never stops
-  drawing him. How the pull feels can only be judged with a real mouse.
+- **Checking.** Dispatch `pointermove` events with `pointerType:'mouse'` on the canvas and step the clock. To see one way of beginning every
+  time, leave only that one in `CAT_HOW`; for a firm catch set `cat.bags.grip=['firm']`. After any change run a random mouse for a few minutes and look at
+  how far fists and feet move between two frames (a snatch is up to 1.7 units, a foot 0.7), how long he keeps the cursor, and that he returns exactly
+  to his resting place, or the page never stops drawing him. How the pull feels can only be judged with a real mouse.
 
 ## 2026-12-29: columns are the site navigation
 

@@ -4485,7 +4485,7 @@ function buildWelcomeLayout(){
   const inSide=it=>!!(it.welcomeSide||it.ws);
   const side={items:items.filter(inSide), w:fullW, h:maxY-minY, btns, sideCols};
   const ret={items:items.filter(it=>!inSide(it)), w:fullW, h:maxY-minY, calCells, calHW:WCAL_CW*0.55, calHH:WCAL_CH*0.55,
-          bannerCX:calShiftX-cx, bannerCY:bannerCY-cy, bannerHalfW:calW/2, bannerS:WBANNER_S, discoX:-cx, discoTop:titleTop-cy, typeTitle, side,
+          bannerCX:calShiftX-cx, bannerCY:bannerCY-cy, bannerHalfW:calW/2, bannerS:WBANNER_S, discoX:-cx, discoTop:titleTop-cy, titleX:[tX0-cx,tX0+tW-cx], typeTitle, side,
           btns:[{kind:'me',cx:-cx,cy:miTop-miH/2-cy,hw:miW/2+0.15,hh:miH/2+0.15}]}; // he can be clicked (figClick)
   if(isHtmlCal){
     ret.imgW=ncol*WCAL_CW; ret.imgH=7*WCAL_CH; ret.imgCX=calShiftX-cx; ret.imgCY=(calTop+calBot)/2+calDY-cy;
@@ -4830,11 +4830,15 @@ function updateDisco(now,dt){
    visitor; angles are radians.
      whole body  x y, rot (about his middle), yaw (about the vertical), sx sy (stretch from the floor)
      pelvis      hx hy, hr tilt, hw turn       chest  cx, ct tilt, cw turn       head  ht tilt, nx ny shift
-     (cat only)  LA RA an arm as places, see figAlong
+     chest       cf bent towards the visitor   head  hn turn (about the vertical)
+     side  the whole of him turned to walk, -1 left .. 1 right
      arms L R    r raise outward (0 hanging, PI/2 level, PI up), f elbow the same way round
-     legs L R    x y foot, w foot turned, kx which way a bent knee points (-1 left, 0 at the visitor, 1 right)
-   L and R are the visitor's left and right. He is a RIGID figure: every part is a stiff block that turns
-   at its joint, nothing stretches, and his hands keep their shape. An effect (FIG_FX) is one function of
+                 A (cat only) the arm as places {E elbow, H fist, z}
+     legs L R    x y foot, w foot turned, p foot tipped, kx which way a bent knee points (-1 left, 0 at the visitor, 1 right)
+   L and R are the visitor's left and right. He is a RIGID figure: the bones are stiff, nothing stretches,
+   and his hands keep their shape. Only the flesh round a joint gives (figLimb): the cells near an elbow, a knee, a hip
+   or a shoulder follow a short curve between the two bones, so no limb comes apart or shows a corner where it
+   bends, and his trunk turns inside its own outline (figWarp). An effect (FIG_FX) is one function of
    the seconds since the click that fills the figure's arrays; it starts and ends at rest. Dances are
    written as key poses (figKeys): he snaps into a pose and holds it. */
 const figS=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
@@ -4848,53 +4852,73 @@ function figKeys(K,t){ // K: [[second, seconds the move takes, pose], ...]; betw
 }
 function figMir(P){ const Q={}; // the same pose, other side
   for(const n in P) Q[n[0]==='L'?'R'+n.slice(1):n[0]==='R'?'L'+n.slice(1):n]=/^(x|hx|hr|hw|cx|ct|cw|ht|nx|rot|yaw|[LR](x|w|kx))$/.test(n)?-P[n]:P[n]; return Q; }
-function figRig(list,W){ // list: [{c,r}] grid cells; W: the WFIG entry
+const figLen=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]), figAng=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]), figNear=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function figBone(p,J,e,b){ // an arm or a leg at rest: root, joint, end, their two bones, and how far to either side of the joint the flesh gives
+  const l1=figLen(p,J), l2=figLen(J,e), a1=figAng(p,J), a2=figAng(J,e); return {p,J,e,b,l1,l2,a1,a2,ax:Math.cos(a1),ay:Math.sin(a1),bx:Math.cos(a2),by:Math.sin(a2)}; }
+function figOn(q,L){ // where cell q sits on it. u uo along and across the upper bone, v vo the lower one; j: up to 0 on the upper, from 1 on the lower, in between round the joint
+  const dx=q.x-L.p[0], dy=q.y-L.p[1], ex=q.x-L.J[0], ey=q.y-L.J[1]; q.u=dx*L.ax+dy*L.ay; q.uo=dy*L.ax-dx*L.ay; q.v=ex*L.bx+ey*L.by; q.vo=ey*L.bx-ex*L.by;
+  const j=q.j=((q.u-L.l1+q.v)/2+L.b)/(2*L.b), a=(1-j)*(1-j)*L.b, c=j*j*L.b; q.jx=ex+L.ax*a-L.bx*c; q.jy=ey+L.ay*a-L.by*c; q.g=1; q.h=q.hand=0; return q; }
+function figRig(list,W,hard){ // list: [{c,r}] grid cells; W: the WFIG entry; hard: no flesh round the joints, for reading the bones off him
   const G=W.grid, J=W.joints, ax=(G.cols-1)/2, X=c=>(c-ax)*W.cw, Y=r=>(G.rows-1-r)*W.ch, n=list.length;
-  const R={n,W,top:Y(0),mid:Y(0)/2,cells:null,sides:null,x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),rows:new Int32Array(160),next:new Int32Array(n)};
-  if(J) R.sides=[0,1].map(k=>({s:k?1:-1,sh:[X(J.shoulder[k][0]),Y(J.shoulder[k][1])],el:[X(J.elbow[k][0]),Y(J.elbow[k][1])],wr:[X(J.wrist[k][0]),Y(J.wrist[k][1])],
-    hip:[X(J.hip[k][0]),Y(J.hip[k][1])],an:[X(J.ankle[k][0]),Y(J.ankle[k][1])]}));
+  const armOf=(c,r)=>r<13||r>40?-1:c<=(r<31||r===38?4:3)?0:c>=(r<31||r>34?21:22)?1:-1;
+  const R={n,W,top:Y(0),mid:Y(0)/2,cells:null,sides:null,side:0,up:[0,0],x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),rows:new Int32Array(160),next:new Int32Array(n)};
+  if(J) R.sides=[0,1].map(k=>{ const at=p=>[X(p[k][0]),Y(p[k][1])], S={s:k?1:-1,sh:at(J.shoulder),el:at(J.elbow),wr:at(J.wrist),hip:at(J.hip),an:at(J.ankle)}, f=[0,0]; let m=0;
+    G.g.forEach((row,r)=>{ if(r>=35) for(let c=0;c<row.length;c++) if(row[c]!==' '&&armOf(c,r)===k){ f[0]+=X(c); f[1]+=Y(r); m++; } });
+    S.fi=[f[0]/m,f[1]/m]; S.A=figBone(S.sh,S.el,S.fi,hard?0.01:0.36); S.L=figBone(S.hip,[(S.hip[0]+S.an[0])/2,(S.hip[1]+S.an[1])/2],S.an,hard?0.01:0.46); return S; }); // fi: the middle of his fist
   if(J){ R.neck=[X(J.neck[0]),Y(J.neck[1])]; R.waist=Y(J.waist); R.eye=Y(4.2); R.pel=Y(J.hip[0][1]); }
   R.cells=list.map(({c,r})=>{
-    const q={x:X(c),y:Y(r),arm:-1,leg:-1,ws:0,we:0,sp:0,pe:0,hd:0,t:0,z:0,r};
+    const q={x:X(c),y:Y(r),arm:-1,leg:-1,ws:0,we:0,sp:0,pe:0,hd:0,tp:0,t:0,z:0,r};
     if(!J) return q;
-    if(r>=13&&r<=40){ if(c<=(r<31||r===38?4:3)) q.arm=0; else if(c>=(r<31||r>34?21:22)) q.arm=1; }
-    if(q.arm>=0){ q.ws=figS(12,14,r); q.we=figS(25.8,28.2,r); q.sp=1; q.z=0.12; return q; }
-    if(r>J.hip[0][1]){ const S=R.sides[q.leg=c<12.5?0:1]; q.t=Math.min(1,(S.hip[1]-q.y)/(S.hip[1]-S.an[1])); q.dx=q.x-(S.hip[0]+(S.an[0]-S.hip[0])*q.t); q.dy=Math.min(0,q.y-S.an[1]); return q; }
-    q.sp=figS(J.waist,30,r); q.pe=figS(29,33,r); q.hd=1-figS(8.6,10.4,r);
-    const hw=q.hd>0.5?0.62:1.15, u=(q.x-(q.hd>0.5?R.neck[0]:0))/hw; q.z=(q.hd>0.5?0.5:0.55)*Math.sqrt(Math.max(0,1-u*u)); // the rounded front of him, seen when he turns
+    q.arm=armOf(c,r);
+    if(q.arm>=0){ q.ws=figS(12,14,r); q.we=figS(25.8,28.2,r); q.sp=1; q.z=0.12; const S=R.sides[q.arm]; figOn(q,S.A); if(!hard) q.g=figS(-0.42,0.34,q.u); q.hand=figS(32,35,r); q.fore=Math.max(0,1-Math.abs(1-(S.sh[1]-q.y)/(S.sh[1]-S.el[1]))); return q; }
+    if(r>J.hip[0][1]){ const S=R.sides[q.leg=c<12.5?0:1]; q.t=Math.min(1,(S.hip[1]-q.y)/(S.hip[1]-S.an[1])); q.dy=Math.min(0,q.y-S.an[1]); figOn(q,S.L); if(!hard){ q.g=figS(0,0.85,q.u); q.h=figS(0.84,1,q.t); } return q; }
+    q.sp=figS(34,24,r); { const a=FIG_SPINE[0], b=FIG_SPINE[1], h=q.y-R.waist; q.j=h<=-a?0:h>=b?1:(Math.sqrt(a*a+(b-a)*(a+h))-a)/(b-a); } q.pe=figS(26,34,r); q.hd=(1-figS(8.6,10.4,r))*(r<8.5?1:1-figS(0.36,0.62,Math.abs(q.x-R.neck[0]))); q.tp=figS(13,30,r)*(1-0.7*figS(31,35,r)); // his collar stays on his shoulders
+    const w=q.hd>0.5?0.62:1.15, u=(q.x-(q.hd>0.5?R.neck[0]:0))/w; q.z=(q.hd>0.5?0.5:0.55)*Math.sqrt(Math.max(0,1-u*u)); // the rounded front of him, seen when he turns
     return q;
   });
   return R;
 }
-function figAlong(S,A,q){ // an arm given as places instead of angles (A: elbow E, fist H, fist at rest V): where its cell q goes. Seen from the front a bone may be foreshortened; the hand keeps its size
-  const lay=(p,q0,P1,Q1,x,y,hand)=>{ const ux=q0[0]-p[0], uy=q0[1]-p[1], l=Math.hypot(ux,uy), X=Q1[0]-P1[0], Y=Q1[1]-P1[1], L=Math.hypot(X,Y)||1e-6, a=((x-p[0])*ux+(y-p[1])*uy)/l, o=(-(x-p[0])*uy+(y-p[1])*ux)/l, m=a/l*L+(L+a-l-a/l*L)*hand; return [P1[0]+(X*m-Y*o)/L,P1[1]+(Y*m+X*o)/L]; };
-  const u=lay(S.sh,S.el,S.sh,A.E,q.x,q.y,0), v=lay(S.el,A.V,A.E,A.H,q.x,q.y,figS(32,35,q.r)), w=q.we, t=(S.sh[1]-q.y)/(S.sh[1]-S.el[1]); return [u[0]+(v[0]-u[0])*w,u[1]+(v[1]-u[1])*w,Math.max(0,1-Math.abs(1-t))]; }
+function figWarp(x,w,t){ // something round, w to either side, turned by t: what is on it moves across, its outline only gets narrower
+  if(!t) return x; const s=Math.sin(t), m=Math.hypot(Math.cos(t),0.48*s), u=x/w, k=Math.max(-0.46*m,Math.min(0.46*m,0.44*s)); return w*(m*u+k*Math.max(0,1-u*u)); }
+function figLimb(L,p,J,e,t0,t1,t2,t3){ // the same limb posed: root, joint and end in place; t0..t3 how far root, upper bone, lower bone and end are turned from rest
+  const d1=figLen(p,J), d2=figLen(J,e); if(t1===undefined){ t1=t0+figNear(figAng(p,J)-L.a1-t0); t2=t1+figNear(figAng(J,e)-L.a2-t1); }
+  return {L,p,J,k1:d1/L.l1,k2:d2/L.l2,x1:Math.cos(L.a1+t1),y1:Math.sin(L.a1+t1),x2:Math.cos(L.a2+t2),y2:Math.sin(L.a2+t2),t0,t1,t2,t3:t3||0,more:d2-L.l2}; }
+const _fxy=[0,0];
+function figCell(M,q){ // cell q of it. Seen from the front a bone may be foreshortened; the hand keeps its size
+  const L=M.L, j=q.j; let x, y, ox, oy, t;
+  if(j<=0){ const a=Math.max(0,q.u)*M.k1, b=Math.min(0,q.u); t=M.t0+(M.t1-M.t0)*q.g; x=M.p[0]+M.x1*a; y=M.p[1]+M.y1*a; ox=L.ax*b-L.ay*q.uo; oy=L.ay*b+L.ax*q.uo; }
+  else if(j>=1){ const a=q.v*M.k2+(M.more+q.v-q.v*M.k2)*q.hand; t=M.t2+(M.t3-M.t2)*q.h; x=M.J[0]+M.x2*a; y=M.J[1]+M.y2*a; ox=-L.by*q.vo; oy=L.bx*q.vo; }
+  else { const a=(1-j)*(1-j)*L.b*M.k1, b=j*j*L.b*M.k2; t=M.t1+(M.t2-M.t1)*j; x=M.J[0]-M.x1*a+M.x2*b; y=M.J[1]-M.y1*a+M.y2*b; ox=q.jx; oy=q.jy; }
+  const c=Math.cos(t), s=Math.sin(t); _fxy[0]=x+ox*c-oy*s; _fxy[1]=y+ox*s+oy*c; return _fxy; }
+const FIG_SPINE=[0.28,1.15]; // his back bends from this far below his belt to this far above it
+const FIG_SIDE=0.95; // how far he turns to walk, in radians
+const figShift=(S,t)=>S.sh[0]*(Math.cos(t)-1)+0.12*Math.sin(t); // where a turn of the chest takes a shoulder. The arm goes along as it is
 function figPose(R,P){ // fills R.x R.y R.z
-  const p=k=>P[k]||0, cs=Math.cos, sn=Math.sin, cells=R.cells, X=R.x, Y=R.y, Z=R.z;
+  const p=k=>P[k]||0, cs=Math.cos, sn=Math.sin, cells=R.cells, X=R.x, Y=R.y, Z=R.z, side=R.side=p('side'), wide=[0,0], fall=1-cs(p('cf')), sink=y=>fall*Math.max(0,Math.min(R.neck[1],y)-R.pel);
   const root=!!(p('rot')||p('yaw')||p('sx')||p('sy')||p('x')||p('y')), cr=cs(p('rot')), sr=sn(p('rot')), cy=cs(p('yaw')), sy=sn(p('yaw'));
-  const A=R.sides&&['L','R'].map((k,i)=>{ const S=R.sides[i], q=n=>P[k+n]||0, kx=P[k+'kx'];
-    return {S,r:q('r')*S.s,f:q('f')*S.s,kx:Math.max(-1,Math.min(1,kx===undefined?0.45*S.s:kx)),at:P[k+'A'],fx:q('x'),fy:q('y'),w:q('w')}; });
-  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw'), cx=p('cx'), ct=p('ct'), cw=p('cw'), ht=p('ht'), nx=p('nx'), ny=p('ny');
-  if(A) for(const a of A){ const c=cs(hr), s=sn(hr), x=a.S.hip[0]; a.H=[x*c*cs(hw)+hx, R.pel+x*s+hy]; a.F=[a.S.an[0]+a.fx, a.S.an[1]+a.fy];
-    const l=Math.hypot(a.S.hip[0]-a.S.an[0],a.S.hip[1]-a.S.an[1]); let dx=a.F[0]-a.H[0], dy=a.F[1]-a.H[1], d=Math.hypot(dx,dy)||0.01;
-    if(d>l){ dx*=l/d; dy*=l/d; d=l; a.F=[a.H[0]+dx,a.H[1]+dy]; } // a leg is as long as it is
-    const b=Math.sqrt(Math.max(0,l*l-d*d))/2; a.K=[(a.H[0]+a.F[0])/2-dy/d*b*a.kx,(a.H[1]+a.F[1])/2+dx/d*b*a.kx]; a.kz=b*Math.sqrt(1-a.kx*a.kx); }
+  const hx=p('hx'), hy=p('hy'), hr=p('hr'), hw=p('hw')+FIG_SIDE*side, cx=p('cx'), ct=p('ct'), cw=p('cw')+FIG_SIDE*side, ht=p('ht'), nx=p('nx'), ny=p('ny'), hn=p('hn')+0.2*cw;
+  const A=R.sides&&['L','R'].map((k,i)=>{ const S=R.sides[i], q=n=>P[k+n]||0, r=q('r')*S.s, f=q('f')*S.s, at=P[k+'A'], turn=(o,a,b,t)=>[o[0]+(b[0]-a[0])*cs(t)-(b[1]-a[1])*sn(t),o[1]+(b[0]-a[0])*sn(t)+(b[1]-a[1])*cs(t)];
+    const kx=Math.max(-1,Math.min(1,P[k+'kx']===undefined?0.45*S.s:P[k+'kx'])), E=at?at.E:turn(S.sh,S.sh,S.el,r), H=at?at.H:turn(E,S.el,S.fi,r+f), up=R.up[i]=figS(1.2,2.5,figNear(figAng(S.sh,E)-S.A.a1)*S.s), sh=[S.sh[0]-0.30*S.s*up,S.sh[1]+0.20*up], M=figLimb(S.A,sh,E,H,0), a={S,M,az:at?at.z:0,w:q('w'),fp:q('p')};
+    wide[i]=figS(0.02,0.80,(E[0]-S.el[0])*S.s+0.5*Math.max(0,(H[0]-S.fi[0])*S.s)); a.dx=figShift(S,cw); a.dz=-S.sh[0]*sn(cw);
+    const h=[S.hip[0]*cs(hr)*cs(hw)+hx,R.pel+S.hip[0]*sn(hr)+hy], F=[S.an[0]+q('x'),S.an[1]+q('y')], l=2*S.L.l1; let dx=F[0]-h[0], dy=F[1]-h[1], d=Math.hypot(dx,dy)||0.01;
+    if(d>l){ dx*=l/d; dy*=l/d; d=l; F[0]=h[0]+dx; F[1]=h[1]+dy; } // a leg is as long as it is
+    const b=Math.sqrt(Math.max(0,l*l-d*d))/2; a.kz=b*Math.sqrt(1-kx*kx); a.F=F; a.G=figLimb(S.L,h,[(h[0]+F[0])/2-dy/d*b*kx,(h[1]+F[1])/2+dx/d*b*kx],F,hr); a.toe=S.s*side>=0?1:1-2*figS(0.15,0.85,Math.abs(side)); return a; });
   for(let i=0;i<R.n;i++){
     const q=cells[i]; let x=q.x, y=q.y, z=q.z, t, c, s, dx, dy;
-    if(A&&q.leg>=0){ // thigh and shin are two stiff pieces; a knee that does not go sideways comes towards the visitor
-      const a=A[q.leg], S=a.S, up=q.t<0.5; t=up?q.t*2:q.t*2-1; const p0=up?a.H:a.K, p1=up?a.K:a.F, rest=Math.atan2(S.an[0]-S.hip[0],S.hip[1]-S.an[1]);
-      const g=q.t>=1?0:Math.atan2(p1[0]-p0[0],p0[1]-p1[1])-rest;
-      x=p0[0]+(p1[0]-p0[0])*t+q.dx*cs(g); y=p0[1]+(p1[1]-p0[1])*t+q.dx*sn(g)+q.dy; z+=a.kz*(up?t:1-t);
-      if(a.w&&q.t>=1) x+=a.w*(0.25-q.dy);
+    if(A&&q.leg>=0){ // two stiff pieces; a knee that does not go sideways comes towards the visitor
+      const a=A[q.leg], S=a.S; z+=a.kz*(1-Math.abs(2*q.t-1));
+      if(q.t<1){ const v=figCell(a.G,q); x=v[0]; y=v[1]; }
+      else { c=cs(a.fp); s=sn(a.fp); dx=(x-S.an[0])*a.toe; dy=y-S.an[1]; x=a.F[0]+dx*c-dy*s+a.w*(0.06-0.75*q.dy); y=a.F[1]+dx*s+dy*c; }
     } else if(A){
-      if(q.arm>=0){
-        const a=A[q.arm], S=a.S; if(a.at){ const p=figAlong(S,a.at,q); x+=(p[0]-x)*q.ws; y+=(p[1]-y)*q.ws; z+=a.at.z*p[2]; }
-        if(a.f&&q.we){ const ey=S.el[1]; c=cs(a.f*q.we); s=sn(a.f*q.we); dx=x-S.el[0]; dy=y-ey; x=S.el[0]+dx*c-dy*s; y=ey+dx*s+dy*c; }
-        if(a.r&&q.ws){ c=cs(a.r*q.ws); s=sn(a.r*q.ws); dx=x-S.sh[0]; dy=y-S.sh[1]; x=S.sh[0]+dx*c-dy*s; y=S.sh[1]+dx*s+dy*c; }
-      }
-      if(q.hd){ x+=nx*q.hd; y+=ny*q.hd; if(ht){ c=cs(ht*q.hd); s=sn(ht*q.hd); dx=x-R.neck[0]; dy=y-R.neck[1]; x=R.neck[0]+dx*c-dy*s; y=R.neck[1]+dx*s+dy*c; } }
-      t=(hw+(cw-hw)*q.sp)*(1-0.8*q.hd); if(t){ dx=x; x=dx*cs(t)+z*sn(t); z=z*cs(t)-dx*sn(t); }
-      if(ct&&q.sp){ c=cs(ct*q.sp); s=sn(ct*q.sp); dy=y-R.waist; dx=x; x=dx*c-dy*s; y=R.waist+dx*s+dy*c; }
+      if(q.arm>=0){ const a=A[q.arm], S=a.S, v=figCell(a.M,q); x=v[0]+a.dx; y=v[1]-sink(S.sh[1]); z=(z+a.az*q.fore)*cs(cw)+a.dz; }
+      else {
+        const k=x<0?0:1, h=q.hd; t=hw+(cw-hw)*q.sp; dx=figWarp(x*(1-0.15*wide[k]*q.tp),1.15,t); // his arms gone, his jacket has a waist
+        z=z*cs(t)-x*sn(t)*(1-h);
+        if(h){ let u=R.neck[0]+figWarp(x-R.neck[0],0.62,hn)+nx, v=y+ny; if(ht){ c=cs(ht); s=sn(ht); const a=u-R.neck[0], b=v-R.neck[1]; u=R.neck[0]+a*c-b*s; v=R.neck[1]+a*s+b*c; } dx+=(u-dx)*h; y+=(v-y)*h; }
+        x=dx; y-=sink(q.y); }
+      if(ct&&(q.arm>=0||q.j>0)){ const j=q.arm>=0?1:q.j, a=FIG_SPINE[0], b=FIG_SPINE[1]; dx=x; dy=y-R.waist;
+        if(j<1){ const n=j*j*b, k=j*b/((1-j)*a+j*b); dy=y-q.y; c=cs(ct*k); s=sn(ct*k); x=-n*sn(ct)+dx*c-dy*s; y=R.waist-(1-j)*(1-j)*a+n*cs(ct)+dx*s+dy*c; } // his back, a curve
+        else { c=cs(ct); s=sn(ct); x=dx*c-dy*s; y=R.waist+dx*s+dy*c; } }
       if(hr&&q.pe){ c=cs(hr*q.pe); s=sn(hr*q.pe); dy=y-R.pel; dx=x; x=dx*c-dy*s; y=R.pel+dx*s+dy*c; }
       x+=hx+cx*q.sp; y+=hy;
     }
@@ -4908,25 +4932,28 @@ function figPose(R,P){ // fills R.x R.y R.z
   }
   R.cover=!!A;
 }
-// Index the posed arm glyphs by height. Only dim ink directly under an arm,
-// with a smooth falloff inside one cell. A wider mask cuts a dark rim into his shirt.
+// Index by height the glyphs that lie over others: his arms, and turned to walk also his trunk and the nearer leg.
+// Only dim ink directly under them, with a smooth falloff inside one cell. A wider mask cuts a dark rim into his shirt.
+function figLayer(R,q){ // which lies over which: far arm 0, far leg 1, trunk and legs 2, arm 3; -1 the shoulder, which does neither
+  const far=Math.abs(R.side)<0.05?-1:R.side>0?1:0; return q.arm>=0?q.r<17-3*R.up[q.arm]?-1:q.arm===far?0:3:q.leg>=0&&q.leg===far?1:2; }
 function figArmRows(R){
-  R.rows.fill(-1);
+  R.rows.fill(-1); const turned=Math.abs(R.side)>=0.05;
   for(let i=0;i<R.n;i++){
-    const q=R.cells[i]; if(q.arm<0||q.r<17) continue;
+    const q=R.cells[i], l=figLayer(R,q); if(l<2||(l===2&&!turned)) continue;
     const row=Math.floor(R.y[i]/R.W.ch)+32;
     if(row>=0&&row<R.rows.length){ R.next[i]=R.rows[row]; R.rows[row]=i; }
   }
 }
 function figArmShade(R,i){
-  if(!R.cover||R.cells[i].arm>=0) return 1;
+  const q=R.cells[i], l=R.cover?figLayer(R,q):3; if(l<0||l===3) return 1;
   const x=R.x[i], y=R.y[i], row=Math.floor(y/R.W.ch)+32;
   let d2=1;
-  for(let r=row-1;r<=row+1;r++) for(let j=R.rows[r];j>=0;j=R.next[j]){
+  for(let r=Math.max(0,row-1);r<=row+1;r++) for(let j=R.rows[r];j>=0;j=R.next[j]){
+    const o=R.cells[j], m=figLayer(R,o); if(m<=l||(l===1&&m===2&&(o.leg<0||o.t<0.14||q.t<0.14))) continue;
     const dx=(R.x[j]-x)/R.W.cw, dy=(R.y[j]-y)/R.W.ch;
     d2=Math.min(d2,dx*dx+dy*dy);
   }
-  return 0.18+0.82*figS(0,1,d2);
+  const low=l<2?0.18+0.82*(1-figS(0.05,0.5,Math.abs(R.side)))-0.14*figS(0.5,0.9,Math.abs(R.side)):0.18; return low+(1-low)*figS(0,1,d2);
 }
 /* The greeting: arm up, forearm up, and the forearm ticks from side to side like a pointer while his
    head tips over. amp swing (rad), hz swings per second, n swings, reach how high, arm how much the
@@ -4953,11 +4980,11 @@ const FIG_FX={
      one hand on the hip while the other waves goodbye. No hands at the face: he has no fingers to show */
   twist:(()=>{
     const B=0.34, K=[], at=(n,P)=>K.push([n*B,0.17,P]);
-    const T=(hy,d)=>{ const P={hw:0.62,cw:-0.55,hx:0.26,hr:0.07,cx:-0.16,ct:0.07,ht:-0.16,hy,Lx:-0.12,Rx:0.12,Lw:-0.7,Rw:-0.7,Lkx:-0.1,Rkx:0.9,Lr:0.45,Lf:-2.0,Rr:0.75,Rf:0.95}; return d?figMir(P):P; };
+    const T=(hy,d)=>{ const P={hw:0.62,cw:-0.55,hx:0.26,hr:0.07,cx:-0.16,ct:0.07,ht:-0.16,hy,cf:-0.28*hy,Lx:-0.12,Rx:0.12,Lw:-0.7,Rw:-0.7,Lkx:-0.1,Rkx:0.9,Lr:0.45,Lf:-2.0,Rr:0.75,Rf:0.95}; return d?figMir(P):P; };
     [-0.35,-0.35,-0.35,-0.35,-0.75,-1.10,-1.45,-1.45,-0.9,-0.35].forEach((h,i)=>at(i,T(h,i%2)));
     const H=(j,d)=>{ const P={hx:-0.28+0.12*j,hr:-0.07,ct:-0.06-0.07*j,ht:-0.10-0.16*j,hy:-0.25-0.18*j,Lx:-0.2,Rx:0.3,Lkx:-0.8,Rkx:0.8,Rr:0.55+0.35*j,Rf:2.05+0.35*j,Lr:0.75,Lf:-1.55}; return d?figMir(P):P; };
     for(let i=0;i<4;i++) at(10+i,H(i%2,0)); for(let i=0;i<4;i++) at(14+i,H(i%2,1));
-    const N=(hy,s)=>({hy,ht:0.10*s,hx:0.16*s,Lkx:-0.75,Rkx:0.75,Lx:-0.2,Rx:0.2,Lr:0.8,Lf:-1.62,Rr:2.45,Rf:0.55*s+0.1}); // under he goes
+    const N=(hy,s)=>({hy,cf:-0.32*hy,ht:0.10*s,hx:0.16*s,Lkx:-0.75,Rkx:0.75,Lx:-0.2,Rx:0.2,Lr:0.8,Lf:-1.62,Rr:2.45,Rf:0.55*s+0.1}); // under he goes
     [[-0.2,0],[-0.55,1],[-0.95,-1],[-1.35,1],[-1.7,-1],[-1.7,-1]].forEach(([h,s],i)=>at(18+i,N(h,s)));
     [0,1,2,3].forEach(i=>at(24+i,T(-0.35,i%2))); K.push([28.6*B,0.24,{}]);
     return {s:28.6*B+0.3,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })(),
@@ -5017,18 +5044,19 @@ const FIG_FIRST=['twist','pop','fever','flip']; // the first round, always start
 /* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
    characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
 const FIG_LIGHT=new THREE.Color('#ffffff'), FIG_BLEND=240;
-const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,wait:false,queue:[],rounds:0,last:''};
+const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,wait:false,queue:[],rounds:0,last:'',title:[],high:[],dim:false};
 function figBind(F){ // a freshly assembled Welcome page
   const its=F.items.filter(it=>it.me), n=its.length;
   Object.assign(figure,{F,holdT0:F.holdT0,its,btn:F.btns.find(b=>b.kind==='me'),fx:null,greet:false,at:F.holdT0+900,from:null,moving:false,
     R:n?figRig(its.map(it=>({c:it.me[0],r:it.me[1]})),WFIG[welcomeFigure]||WFIG.scene):null,cur:new Float32Array(n*5),
     o:{sc:new Float32Array(n),op:new Float32Array(n),tint:new Float32Array(n),rnd:new Float32Array(n*3)}});
+  figure.title=F.items.filter(it=>!it.me&&!it.gh&&it.ly>F.lay.discoTop-1.5); figure.high.length=0; figure.dim=false; // the greeting, when it is not the typed one
   if(figure.btn&&figure.btn.cx0===undefined) figure.btn.cx0=figure.btn.cx; cat.bx=0;
   if(n){ figure.bx=its[0].lx-figure.R.cells[0].x; figure.by=its[0].ly-figure.R.cells[0].y; }
 }
 function figStart(fx,now){
   figure.from=figure.moving?figure.cur.slice():null; figure.fx=fx; figure.t0=now;
-  catReset(now); cat.next=cat.reachT=now+fx.s*1000+1200; // a dance comes before the cursor
+  catReset(now); cat.next=now+fx.s*1000+900; // a dance comes before the cursor
   const r=figure.o.rnd; for(let i=0;i<r.length;i++) r[i]=Math.random();
   glyphsDirty=renderDirty=true;
 }
@@ -5045,7 +5073,14 @@ function figClick(){
   }
   figStart(FIG_FX[figure.last=figure.queue.shift()],now);
 }
+/* Lifted by the cursor he gets in front of the greeting. Its characters fade where he is, so he stays readable and it does too */
+function figOver(){ // the cells of him that are up there, in layout units
+  const F=figure.F, R=figure.R, low=F.lay.discoTop-1.9-figure.by, H=figure.high; H.length=0;
+  for(let i=0;i<R.n;i++) if(R.y[i]>low) H.push(R.x[i]+figure.bx,R.y[i]+figure.by);
+  if(H.length||figure.dim) for(const it of figure.title){ const m=it.m; m.material.opacity=figClear(it.lx,it.ly); m.visible=true; } figure.dim=H.length>0; }
+function figClear(x,y){ const H=figure.high; let d=0.2; for(let i=0;i<H.length;i+=2){ const a=H[i]-x, b=H[i+1]-y; d=Math.min(d,a*a+b*b); } return 0.10+0.90*figS(0.03,0.2,d); }
 function figRest(){ // exactly the assembled picture again
+  if(figure.dim){ figure.high.length=0; figure.dim=false; for(const it of figure.title){ it.m.material.opacity=1; } }
   figure.its.forEach(it=>{ const m=it.m; m.geometry=it.geoA; m.position.copy(it.to); m.scale.setScalar(it.s1); m.material.opacity=1; m.visible=true; setImgColor(m.material.color,it.L); });
   figure.moving=false; figure.from=null; glyphsDirty=renderDirty=true;
 }
@@ -5062,7 +5097,7 @@ function updateFigure(now,dt){
   o.sc.fill(1); o.op.fill(1); o.tint.fill(0);
   if(figure.fx){ figure.fx.go(R,Math.max(0,now-figure.t0)/1000,o); if(cat.bx){ if(Math.abs(catEase(cat,cat.V,'bx',0,7,dt))<0.004) cat.bx=0; for(let i=0;i<R.n;i++) R.x[i]+=cat.bx; } } // he dances back to his place
   else { figPose(R,P); if(P.rot||cat.st==='fall'){ let m=0; for(let i=0;i<R.n;i++) if(R.y[i]<m) m=R.y[i]; if(m) for(let i=0;i<R.n;i++) R.y[i]-=m; } } // never through the floor
-  if(R.cover) figArmRows(R);
+  if(R.cover) figArmRows(R); if(figure.fx!==FIG_FX.pop) figOver();
   const k=figure.from?figS(0,FIG_BLEND,now-figure.t0):1, from=figure.from, cur=figure.cur, f=F.f;
   for(let i=0;i<R.n;i++){
     const it=figure.its[i], m=it.m, j=i*5;
@@ -5078,33 +5113,53 @@ function updateFigure(now,dt){
 }
 const FIG_INK=new THREE.Color('#000000');
 /* ===== HE CATCHES THE CURSOR ====================================================
-   On Welcome he minds the cursor: tips his head to it, stretches a hand out for it now and then, and when it comes
-   within reach he snatches at it. A page cannot move or hold the real cursor. So while he has it the real one is
-   hidden (html.cat-held) and a drawn one (#cat-cur) sits in his fist; the mouse still moves the real one.
+   On Welcome he minds the cursor, but only in the space under the greeting (catZone): from its first letter to its full
+   stop, down to his feet. There he goes after it and gets hold of it, each time in another way (CAT_HOW). A page cannot
+   move or hold the real cursor. So while he has it the real one is hidden (html.cat-held) and a drawn one (#cat-cur) sits
+   in his fist; the mouse still moves the real one.
    The pull is an elastic: its length is how far the real one has got from cat.gx, cat.gy, and that point creeps
    after it, so only a hand that keeps moving keeps pulling. He gives way little by little, skids across the floor, and
-   hauls it back when the pull eases. It is lost when his grip has worn out or a yank tears it away; the drawn
-   cursor then shoots to where the real one is.
-   Never a trap: he hands it back by himself after CAT_BORED idle seconds, a click frees it at once (and is a click on
+   hauls it back when the pull eases. Lifted above his reach he hangs from it and goes where the mouse goes. It is lost when
+   his grip has worn out or a yank tears it away; the drawn cursor then shoots to where the real one is.
+   Never a trap: he hands it back by himself after some idle seconds, a click frees it at once (and is a click on
    him), and leaving the window or the page does too (catDrop).
    About one try in five (catDares) is a leap: he backs off, crouches, and throws himself at it (catPlan). With it in his hand
    he gets up again; without it he lies there a moment.
-   States (cat.st): calm, reach, ready, wind, snatch, miss, huff, held, give, loose, fall; hang, drop, land; back, crouch, leap, rise, flop. Mouse only.
+   States (cat.st): calm; stroll (goes to it), ready, cool, sneak, fake, clap (the ways to begin), wind, snatch, miss, huff;
+   back, crouch, leap, rise, flop; held, hang, drop, land, give, loose, fall. An arm that goes out for it always ends in a
+   snatch; when he does not mean to grab, his arms stay with him. Mouse only.
+   Whatever can happen in more than one way is drawn from a bag (catDraw), so nothing comes twice in a row.
    Movement: catPose() sets where every number of the pose should go (Q), a critically damped spring takes it there
-   (cat.P, cat.V), so nothing ever jumps. His place on the floor (cat.bx) and his feet (catFeet) are apart from that. */
-const CAT_REACH=3.05, CAT_BORED=3.6, CAT_STEM=[7,13], CAT_ROOM=4, CAT_DARE=[0.04,0.10,0.15,0.20,0.30,0.40,0.60,1]; // reach: shoulder to fist; stem: where he holds it, px from its tip; room: how far from his place he can be dragged; dare: chance of a leap 0, 1, 2 ... tries after the last (one in five on average)
+   (cat.P, cat.V), so nothing ever jumps. His place on the floor (cat.bx), his turn (cat.fs.side) and his feet (catFeet)
+   are apart from that: he turns to where he is going and walks there, and what a step does to the rest of him is laid over
+   the pose (catGait). */
+const CAT_REACH=3.05, CAT_STEM=[7,13], CAT_ROOM=4, CAT_DARE=[0.04,0.10,0.15,0.20,0.30,0.40,0.60,1]; // reach: shoulder to fist; stem: where he holds it, px from its tip; room: how far from his place he can be dragged; dare: chance of a leap 0, 1, 2 ... tries after the last (one in five on average)
+const CAT_HOW=['ready','quick','cool','sneak','clap','cool','fake'], CAT_TOP=10; // the ways to begin; top: how high his fists are with both arms up
 function catPull(dx,dy){ // px of elastic at which he has to give it all; less where the window ends soon (above him), or he could never be lifted
   const d=Math.hypot(dx,dy)||1, X=dx>0?innerWidth-cat.x0:cat.x0, Y=dy>0?innerHeight-cat.y0:cat.y0, room=Math.min(X*d/(Math.abs(dx)||1e-6),Y*d/(Math.abs(dy)||1e-6));
   return Math.max(150,Math.min(560,innerWidth*0.27,room*0.62)); }
-const CAT_W={calm:9,reach:19,ready:15,wind:30,snatch:48,miss:20,huff:20,held:18,hang:18,drop:23,land:24,give:16,loose:24,fall:32,back:17,crouch:26,rise:24,flop:30}; // how quick he is, per state
+const CAT_W={calm:9,stroll:13,ready:15,cool:12,sneak:13,fake:26,clap:22,wind:26,snatch:42,miss:20,huff:20,held:18,hang:17,drop:23,land:24,give:16,loose:24,fall:32,back:17,crouch:26,rise:24,flop:30}; // how quick he is, per state
 const catEl=document.createElement('div'); catEl.id='cat-cur'; catEl.setAttribute('aria-hidden','true');
 catEl.innerHTML='<svg width="13" height="20" viewBox="0 0 13 20"><path d="M.5.5v16.2l3.8-3.6 2.4 5.7 2.5-1.1-2.4-5.5h5.3z"/><g><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/></g></svg>'; document.body.appendChild(catEl); const catFingers=catEl.querySelector('g');
 if(/Mac/.test(navigator.platform)) catEl.classList.add('mac');
-const cat={on:false,x:0,y:0,vx:0,vy:0,mt:0, st:'calm',t0:0,next:0,wait:0.45,miss:0,caught:0,reachT:0,reachS:1.4, k:1,P:{},V:{},aim:null,hold:null,
-  bx:0,bv:0,goal:0,skid:false,fs:{s:0,l:0},fv:{},ft:[{x:0,y:0,t:1,a:0},{x:0,y:0,t:1,a:0}],
-  tight:false,height:0,landing:'',feint:false,
+const cat={on:false,in:false,x:0,y:0,vx:0,vy:0,mt:0, st:'calm',t0:0,next:0,wait:0.45,miss:0,caught:0, k:1,P:{},V:{},aim:null,hold:null,
+  how:'',look:'',show:'',exit:'',bored:3.6,sudden:false,both:false,fakes:0,sideT:0,bags:{},last:{},
+  bx:0,bv:0,goal:0,walk:false,to:0,took:0,skid:false,fs:{s:0,l:0,side:0,dip:0},fv:{},ft:[{x:0,y:0,t:1,a:0,to:0,p:0},{x:0,y:0,t:1,a:0,to:0,p:0}],
+  firm:false,over:0,hg:{x:0,y:0,o:0},hv:{},phi:0,phv:0,hangS:3,height:0,landing:'',feint:false,
   cur:'',gx:0,gy:0,x0:0,y0:0,peak:0,grip:1,idle:0,ph:0,ox:0,oy:0,sx:0,sy:0,rot:0,flyT:0,flyMs:150,fx:0,fy:0,dir:1,pull:0,ux:0,dog:0,tries:(Math.random()*3)|0,lp:null,hands:null,rest:null,R:null};
+function catDraw(name,list){ // one of the list; all of them come before any returns, and none twice in a row
+  let b=cat.bags[name]; if(!b||!b.length){ b=cat.bags[name]=list.slice(); for(let i=b.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [b[i],b[j]]=[b[j],b[i]]; } if(b.length>1&&b[b.length-1]===cat.last[name]) b.unshift(b.pop()); }
+  return cat.last[name]=b.pop(); }
 const CAT_HIPS={Lr:0.8,Lf:-1.62,Rr:0.8,Rf:-1.62};
+/* what he does while he pretends not to care: a pose at time t, and where he looks (1 away from the cursor) */
+const CAT_COOL={
+  hips:t=>[{...CAT_HIPS,hx:0.22,hr:0.05,ht:0.05*Math.sin(t*3)},1],
+  fold:t=>[{Lr:0.42,Lf:-2.02,Rr:0.46,Rf:-2.22,ct:0.03*Math.sin(t*2.2),hx:-0.16},1],
+  watch:t=>[{Lr:0.42,Lf:-2.42,Rr:0.05,ny:-0.13,ht:0.13+0.03*Math.sin(t*5)},0],
+  pockets:t=>[{Lr:0.30,Lf:-0.52,Rr:0.30,Rf:-0.52,ny:0.05,hx:0.15,hr:0.05,ct:0.04,ht:0.10*Math.sin(t*2.4)},1], // and he whistles a tune
+  head:t=>[{Rr:2.02,Rf:2.32+0.16*Math.sin(t*17),Lr:0.05,ht:0.13,ny:-0.05},1],
+  chin:t=>[{Lr:0.55,Lf:-2.75,Rr:0.20,Rf:-1.90,ht:0.08+0.05*Math.sin(t*2),ny:-0.05},1]
+};
 // A knee down, a long look up at the escaped cursor, then a very deliberate victory pose.
 const CAT_KNEEL={hy:-2.72,hx:0.48,ct:-0.42,ht:-0.18,Lx:-1.65,Lkx:0.83,Rx:0.65,Rkx:0.95,Lr:1.55,Lf:0.24,Rr:0.12};
 const CAT_SEAT={hy:-3.05,Lx:-2.26,Rx:2.26,Lkx:-0.65,Rkx:0.65,Lr:0.25,Rr:0.25,ny:-0.13};
@@ -5114,18 +5169,26 @@ const CAT_LAND={
   seat:[[0,0.13,{...CAT_SEAT,Lr:1.15,Rr:1.15,ht:0.22}],
     [0.14,0.13,{...CAT_SEAT,hy:-2.55,Ly:0.7,Ry:0.7,Lr:1.8,Rr:1.8}],
     [0.28,0.12,CAT_SEAT],[0.60,0.12,{...CAT_SEAT,ht:-0.26}],[0.87,0.14,{...CAT_SEAT,ht:0.24}],
-    [1.21,0.19,{hy:-1.75,Lkx:-0.9,Rkx:0.9,Lr:0.52,Rr:0.52,Lf:-1.28,Rf:-1.28}],[1.51,0.26,{}]]
+    [1.21,0.19,{hy:-1.75,Lkx:-0.9,Rkx:0.9,Lr:0.52,Rr:0.52,Lf:-1.28,Rf:-1.28}],[1.51,0.26,{}]],
+  reel:[[0,0.11,{hy:-1.45,Lkx:-0.8,Rkx:0.8,Lr:1.5,Rr:1.5,Lf:0.3,Rf:0.3,Lx:-0.3,Rx:0.3}],[0.20,0.17,{hx:0.55,ct:-0.26,hy:-0.45,Lr:2.2,Rr:0.9,Lx:-0.2,Rx:0.95,Ry:0.45,ht:0.14}],
+    [0.44,0.17,{hx:-0.45,ct:0.22,hy:-0.35,Lr:0.9,Rr:2.1,Lx:-0.9,Ly:0.4,Rx:0.2,ht:-0.14}],[0.68,0.17,{hy:-0.25,Lr:0.7,Rr:0.7,Lf:0.3,Rf:0.3}],[0.92,0.16,{ny:-0.12,Lr:0.3,Rr:0.3}],[1.16,0.2,{}]]
 };
 try{ cat.landing=sessionStorage.getItem('pf_last_landing')||''; }catch(e){}
 function catLand(now){
-  const kneel=cat.landing?cat.landing==='seat':Math.random()<0.5;
-  cat.landing=kneel?'kneel':'seat';
+  cat.last.land=cat.landing; cat.landing=catDraw('land',['kneel','seat','reel']);
   try{ sessionStorage.setItem('pf_last_landing',cat.landing); }catch(e){}
   catGo('land',now);
 }
-/* it slipped out: he staggers back (to the left; figMir for the other side), looks at his empty hands, shrugs */
-const CAT_LOOSE=[[0,0.12,{hx:-0.55,ct:0.24,ht:0.2,hy:-0.2,Lr:1.7,Rr:1.9,Lf:0.5,Rf:0.5,Rx:0.3,Ry:0.7,Lx:-0.7}],[0.26,0.14,{hx:-0.3,ct:-0.10,hy:-0.3,Lr:1.1,Rr:1.2,Lf:0.4,Rf:0.4,Lx:-0.7}],
-  [0.58,0.18,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,ny:-0.12}],[0.90,0.12,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,ny:-0.12,ht:0.16}],[1.16,0.16,{Lr:0.55,Rr:0.55,Lf:1.15,Rf:1.15,ht:-0.14,hy:-0.08}],[1.66,0.2,{}]];
+/* it slipped out and he staggers back (to the left; figMir for the other side). Then: he looks at his empty hands and shrugs;
+   or stamps his foot and shakes a fist after it; or dusts off his hands as if that had been the plan */
+const CAT_REEL=[[0,0.12,{hx:-0.55,ct:0.24,ht:0.2,hy:-0.2,Lr:1.7,Rr:1.9,Lf:0.5,Rf:0.5,Rx:0.3,Ry:0.7,Lx:-0.7}],[0.26,0.14,{hx:-0.3,ct:-0.10,hy:-0.3,Lr:1.1,Rr:1.2,Lf:0.4,Rf:0.4,Lx:-0.7}]];
+const CAT_LOOSE={
+  shrug:[...CAT_REEL,[0.58,0.18,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,ny:-0.12}],[0.90,0.12,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,ny:-0.12,ht:0.16}],[1.16,0.16,{Lr:0.55,Rr:0.55,Lf:1.15,Rf:1.15,ht:-0.14,hy:-0.08}],[1.66,0.2,{}]],
+  stamp:[...CAT_REEL,[0.56,0.12,{Rr:2.0,Rf:0.7,Lr:0.3,Lf:-0.4,Ly:0.85,Lx:-0.1,Lkx:-0.6,hx:0.14}],[0.70,0.07,{Rr:1.7,Rf:1.1,Lr:0.3,Lf:-0.4,hy:-0.16}],[0.86,0.12,{Rr:2.0,Rf:0.7,Lr:0.3,Lf:-0.4,Ly:0.85,Lx:-0.1,Lkx:-0.6,hx:0.14}],[1.00,0.07,{Rr:1.7,Rf:1.1,Lr:0.3,Lf:-0.4,hy:-0.16}],
+    [1.22,0.10,{Rr:2.05,Rf:0.6,Lr:0.8,Lf:-1.62,ht:-0.1}],[1.36,0.10,{Rr:1.8,Rf:1.1,Lr:0.8,Lf:-1.62,ht:-0.1}],[1.50,0.10,{Rr:2.05,Rf:0.6,Lr:0.8,Lf:-1.62,ht:-0.1}],[1.72,0.2,{}]],
+  dust:[...CAT_REEL,[0.60,0.14,{Lr:0.38,Rr:0.50,Lf:-2.02,Rf:-2.22,ny:-0.10}],[0.78,0.09,{Lr:0.50,Rr:0.38,Lf:-2.22,Rf:-2.02,ny:-0.10}],[0.92,0.09,{Lr:0.38,Rr:0.50,Lf:-2.02,Rf:-2.22,ny:-0.10}],[1.06,0.09,{Lr:0.50,Rr:0.38,Lf:-2.22,Rf:-2.02,ny:-0.10}],
+    [1.26,0.16,{...CAT_HIPS,ny:0.08}],[1.52,0.10,{...CAT_HIPS,ny:-0.08}],[1.66,0.10,{...CAT_HIPS,ny:0.08}],[1.95,0.2,{}]]
+};
 /* he leapt and missed: flat on his front, looks up, drops his head, hops up, hands on his hips */
 const CAT_FLOP=[[0,0.10,{Lr:2.85,Rr:2.85,Ly:0.5,Ry:0.3}],[0.16,0.12,{Lr:2.85,Rr:2.85}],[0.38,0.12,{Lr:2.85,Rr:2.85,ht:-0.35}],[0.72,0.07,{Lr:2.85,Rr:2.85,ht:0.08}],[0.98,0.14,{Lr:0.5,Rr:0.5,Ly:0.9,Ry:0.9,Lkx:-0.7,Rkx:0.7}],
   [1.30,0.12,{hy:-0.8,Lr:0.8,Rr:0.8}],[1.50,0.16,CAT_HIPS],[1.74,0.12,{...CAT_HIPS,ht:0.18}],[1.96,0.12,{...CAT_HIPS,ht:-0.18}],[2.30,0.2,{}]];
@@ -5142,27 +5205,34 @@ function catPoint(x,y){ // a place on the screen in his own units: x from the mi
   _hP.copy(camera.position).addScaledVector(_hRay,t).sub(F.anchor); return [_hP.dot(F.right)/F.f-figure.bx,_hP.dot(F.up)/F.f-figure.by]; }
 function catScreen(x,y){ const F=figure.F; _hP.copy(F.anchor).addScaledVector(F.right,(figure.bx+x)*F.f).addScaledVector(F.up,(figure.by+y)*F.f).project(camera);
   return [(_hP.x+1)/2*innerWidth,(1-_hP.y)/2*innerHeight]; }
+function catZone(){ // the only space where the cursor interests him: under the greeting, as wide as its letters, down to his feet. Once it is in, it may stray half a unit
+  const L=figure.F.lay, q=catPoint(cat.x,cat.y), m=cat.in?0.5:0;
+  return cat.in=!!q&&q[0]>L.titleX[0]-figure.bx-m&&q[0]<L.titleX[1]-figure.bx+m&&q[1]<L.discoTop-figure.by+m&&q[1]>-0.3-m; }
 function catFist(k){ let x=0,y=0; const H=cat.hands[k], R=figure.R; for(const i of H){ x+=R.x[i]; y+=R.y[i]; } return [x/H.length,y/H.length]; }
+const catShift=(S,P)=>figShift(S,(P.cw||0)+FIG_SIDE*cat.fs.side); // his chest turned: how far that takes this shoulder
 function catTrunk(R,P,x,y,back){ // where the pose P carries a point of his chest, or (back) which point it carried here
   const c=Math.cos(P.ct||0), s=Math.sin(P.ct||0)*(back?-1:1), ox=(P.hx||0)+(P.cx||0), oy=P.hy||0; if(back){ x-=cat.bx; y-=P.y||0; if(P.rot){ const C=Math.cos(P.rot), N=-Math.sin(P.rot), a=x, b=y-R.mid; x=a*C-b*N; y=R.mid+a*N+b*C; } x-=ox; y-=oy; }
   const dy=y-R.waist, q=[x*c-dy*s,R.waist+x*s+dy*c]; if(back) return q; q[0]+=ox; q[1]+=oy;
   if(P.rot){ const C=Math.cos(P.rot), N=Math.sin(P.rot), a=q[0], b=q[1]-R.mid; q[0]=a*C-b*N; q[1]=R.mid+a*N+b*C; } q[0]+=cat.bx; q[1]+=P.y||0; return q; }
+const catShoulder=(R,P,k)=>{ const S=R.sides[k]; return catTrunk(R,P,S.sh[0]+catShift(S,P),S.sh[1]); };
 /* An arm is where the fist is (Lhx Lhy, from where it hangs) and which way the elbow points (Le: 0 as it hangs, 2 the other
    side, in between it points at the visitor and the arm is foreshortened). So a fist always travels in a
    straight line, whatever the elbow has to do meanwhile; with angles it was flung about when the elbow changed sides. */
 function catElbow(R,k,x,y,e){ // the elbow for a fist at x,y (in the chest's own frame)
   const S=R.sides[k], H=cat.rest[k], a=Math.hypot(S.el[0]-S.sh[0],S.el[1]-S.sh[1]), b=Math.hypot(H[0]-S.el[0],H[1]-S.el[1]), dx=x-S.sh[0], dy=y-S.sh[1], d=Math.max(0.02,Math.hypot(dx,dy));
-  const l=Math.max(-a,Math.min(a,(d*d+a*a-b*b)/(2*d))), h=Math.sqrt(Math.max(0,a*a-l*l)), q=h*(1-e)*S.s; return {E:[S.sh[0]+dx/d*l-dy/d*q,S.sh[1]+dy/d*l+dx/d*q],H:[x,y],V:H,z:h*Math.sqrt(Math.max(0,1-(1-e)*(1-e)))}; }
+  const l=Math.max(-a,Math.min(a,(d*d+a*a-b*b)/(2*d))), h=Math.sqrt(Math.max(0,a*a-l*l)), q=h*(1-e)*S.s; return {E:[S.sh[0]+dx/d*l-dy/d*q,S.sh[1]+dy/d*l+dx/d*q],H:[x,y],z:h*Math.sqrt(Math.max(0,1-(1-e)*(1-e)))}; }
 function catArm(R,P,k,tx,ty){ // puts fist k (0 L, 1 R) at tx,ty, or as far that way as the arm goes
-  const S=R.sides[k], n=k?'R':'L', H=cat.rest[k]; let [x,y]=catTrunk(R,P,tx,ty,true); const dx=x-S.sh[0], dy=y-S.sh[1], d=Math.hypot(dx,dy)||1, m=Math.max(0.5,Math.min(CAT_REACH+0.1,d))/d; x=S.sh[0]+dx*m; y=S.sh[1]+dy*m;
+  const S=R.sides[k], n=k?'R':'L', H=cat.rest[k]; let [x,y]=catTrunk(R,P,tx,ty,true); x-=catShift(S,P); const dx=x-S.sh[0], dy=y-S.sh[1], d=Math.hypot(dx,dy)||1, m=Math.max(0.5,Math.min(CAT_REACH+0.1,d))/d; x=S.sh[0]+dx*m; y=S.sh[1]+dy*m;
   const cost=e=>{ const E=catElbow(R,k,x,y,e).E; return E[1]-0.5*S.s*E[0]+(Math.abs((cat.P[n+'e']||0)-e)>1?0.5:0); }; // the elbow hangs down and away from him
   P[n+'hx']=x-H[0]; P[n+'hy']=y-H[1]; P[n+'e']=cost(2)<cost(0)?2:0; return P; }
+function catBent(S,H,r,f){ // the fist of an arm given in angles, from where it hangs
+  const c=Math.cos(r), s=Math.sin(r), C=Math.cos(r+f), N=Math.sin(r+f), ux=S.el[0]-S.sh[0], uy=S.el[1]-S.sh[1], vx=H[0]-S.el[0], vy=H[1]-S.el[1];
+  return [S.sh[0]+ux*c-uy*s+vx*C-vy*N-H[0],S.sh[1]+ux*s+uy*c+vx*N+vy*C-H[1]]; }
 function catTurned(R,P){ // the arms of a pose given in angles (r, f), as fists and elbows
-  for(const k of [0,1]){ const n=k?'R':'L', S=R.sides[k], H=cat.rest[k], r=(P[n+'r']||0)*S.s, f=(P[n+'f']||0)*S.s; if(P[n+'hx']===undefined&&(r||f)){ const c=Math.cos(r), s=Math.sin(r), C=Math.cos(r+f), N=Math.sin(r+f), ux=S.el[0]-S.sh[0], uy=S.el[1]-S.sh[1], vx=H[0]-S.el[0], vy=H[1]-S.el[1];
-      P[n+'hx']=S.sh[0]+ux*c-uy*s+vx*C-vy*N-H[0]; P[n+'hy']=S.sh[1]+ux*s+uy*c+vx*N+vy*C-H[1]; P[n+'e']=f*S.s>0?2:0; } delete P[n+'r']; delete P[n+'f']; }
+  for(const k of [0,1]){ const n=k?'R':'L', S=R.sides[k], r=(P[n+'r']||0)*S.s, f=(P[n+'f']||0)*S.s; if(P[n+'hx']===undefined&&(r||f)){ [P[n+'hx'],P[n+'hy']]=catBent(S,cat.rest[k],r,f); P[n+'e']=f*S.s>0?2:0; } delete P[n+'r']; delete P[n+'f']; }
   return P; }
-function catLean(ux,uy,n,hop){ // a lunge towards (ux,uy), n = 0..1
-  const P={hx:0.55*ux*n,cx:0.15*ux*n,ct:-0.30*ux*n,ht:-0.10*ux*n,hy:(uy<0?2.4*uy:0)*n-0.18*n}; if(hop&&uy>0) P.y=0.9*uy*n; return P; }
+function catLean(ux,uy,n,hop){ // a lunge towards (ux,uy), n = 0..1; hop: how high he may jump for it
+  const P={hx:0.55*ux*n,cx:0.15*ux*n,ct:-0.30*ux*n,ht:-0.10*ux*n,hy:(uy<0?2.4*uy:0)*n-0.18*n}; if(hop&&uy>0) P.y=hop*uy*n; return P; }
 function catReach(R,k,tx,ty,hop){ // the smallest lunge that gets fist k there; off: what is still missing
   const S=R.sides[k], s0=S.sh[0]+cat.bx, dx=tx-s0, dy=ty-S.sh[1], d=Math.hypot(dx,dy)||1;
   for(let n=0;;n+=0.0625){ const P=catLean(dx/d,dy/d,n,hop), s=catTrunk(R,P,...S.sh), off=Math.hypot(tx-s[0],ty-s[1])-CAT_REACH; if(off<=0||n>=1) return {P,n,off:Math.max(0,off),ux:dx/d,uy:dy/d,d}; } }
@@ -5180,65 +5250,110 @@ function catPlan(R,k,p){ // the leap that brings fist k to p: how far he leans (
     if(!L||cost<L.cost) L={cost,th,d,x,y}; }
   L.target=p; L.T=0.29+0.021*Math.abs(L.x-cat.bx); L.vx=(L.x-cat.bx)/L.T; L.vy=(L.y+21*L.T*L.T)/L.T; L.x0=cat.bx; L.flat=L.th>0.5; return L; }
 function catTug(dt,safe){ // the elastic between where he got it and where the real one is by now; safe: he cannot lose it yet
-  const edge=cat.x<4||cat.y<4||cat.x>innerWidth-5||cat.y>innerHeight-5, e=edge?0:1-Math.exp(-dt/1.3); cat.gx+=(cat.x-cat.gx)*e; cat.gy+=(cat.y-cat.gy)*e; // it gives; not while the mouse has no room left to pull
+  const edge=cat.x<4||cat.y<4||cat.x>innerWidth-5||cat.y>innerHeight-5, e=edge?0:1-Math.exp(-dt/(cat.firm?2:1.3)); cat.gx+=(cat.x-cat.gx)*e; cat.gy+=(cat.y-cat.gy)*e; // it gives; not while the mouse has no room left to pull
   let dx=cat.x-cat.gx, dy=cat.gy-cat.y, d=Math.hypot(dx,dy); const L=catPull(dx,-dy); if(safe&&d>1.1*L){ const q=1.1*L/d; dx*=q; dy*=q; d*=q; cat.gx=cat.x-dx; cat.gy=cat.y+dy; }
   const s=d/L, soft=d/(d+12), ux=dx/(d||1)*soft, uy=dy/(d||1)*soft; cat.pull=s; cat.peak=Math.max(s,cat.peak*Math.exp(-dt*0.9)); cat.ux=ux; if(Math.abs(ux)>0.25) cat.dir=ux>0?1:-1; return {s,ux,uy,edge}; }
-function catFeet(P,dt,spread,lead){ // his feet stay where they stand; they step after him, or skid when he is dragged
-  const f=cat.ft, want=[cat.bx+lead-spread,cat.bx+lead+spread], err=[0,1].map(k=>Math.abs(want[k]-f[k].x)), still=Math.abs(cat.bv)<0.3;
-  for(const k of [0,1]){ const o=f[k], up=f[1-k].t<1;
-    if(cat.skid&&o.t>=1){ o.x+=cat.bv*dt+(want[k]-o.x)*Math.min(1,dt*3); o.y*=Math.exp(-dt*22); continue; }
-    if(o.t>=1&&o.y) o.y=o.y<0.005?0:o.y*Math.exp(-dt*22);
-    if(o.t>=1&&!up&&err[k]>=err[1-k]&&(err[k]>0.42||(still&&err[k]>0.03))){ o.t=0; o.a=o.x; o.h=Math.min(0.42,0.10+0.5*err[k]); }
-    if(o.t>=1&&still&&err[k]<=0.03) o.x=err[k]<0.001?want[k]:o.x+(want[k]-o.x)*Math.min(1,dt*8);
-    if(o.t<1){ o.t=Math.min(1,o.t+dt/0.19); const q=figS(0,1,o.t); o.x=o.a+(want[k]+cat.bv*0.07-o.a)*q; o.y=o.h*Math.sin(Math.PI*o.t); if(o.t>=1&&still) o.x=want[k]; } }
+/* His feet stay where they stand. Walking, they take turns: the one behind swings through and lands as far ahead of him as
+   he will have passed it when it lifts again, and the last one lands where he is going to stand. Otherwise they step after
+   him one at a time, or skid when he is dragged. o.x is how far a foot is from its place under him at rest */
+function catFeet(P,dt,spread,lead){
+  const f=cat.ft, S=figure.R.sides, side=cat.fs.side, a=Math.abs(side), tuck=k=>-S[k].an[0]*0.74*a, home=k=>cat.bx+tuck(k)+(lead+(k?spread:-spread))*(1-a), v=Math.abs(cat.bv), dir=cat.bv<0?-1:1, face=side<0?-1:1;
+  const T=Math.max(0.25,0.40-0.018*v), half=v*T/2, walking=cat.walk&&!cat.skid;
+  const land=(o,k)=>{ if(!walking) return home(k)+cat.bv*0.07; const to=home(k)+cat.bv*(1-o.t)*T+dir*half; return dir*(to-cat.to)>0?cat.to:to; }, swing=(o,k)=>{ o.to+=(land(o,k)-o.to)*(1-Math.exp(-dt*18)); return o.a+(o.to-o.a)*figS(0,1,o.t); }; // where a foot in the air comes down. That may change under way, but not at once
+  if(walking){
+    if(f[0].t>=1&&f[1].t>=1){ const lag=k=>dir*(home(k)-f[k].x), k=lag(0)>=lag(1)?0:1, o=f[k]; if(lag(k)>Math.max(0.12,0.5*half)){ o.t=0; o.a=o.x; o.to=land(o,k); o.h=0.30+0.05*v; } }
+    for(const k of [0,1]){ const o=f[k];
+      if(o.t<1){ o.t=Math.min(1,o.t+dt/T); o.x=swing(o,k); o.y=o.h*Math.sin(Math.PI*Math.pow(o.t,0.8)); o.p=face*(-0.65*(1-figS(0,0.55,o.t))+0.34*figS(0.55,0.95,o.t)); }
+      else { o.y*=Math.exp(-dt*22); const roll=-face*0.5*figS(0.35,1.1,dir*face*(home(k)-f[k].x)); o.p+=(roll-o.p)*Math.min(1,dt*18); } }
+  } else {
+    const want=[home(0),home(1)], err=[0,1].map(k=>Math.abs(want[k]-f[k].x)), still=v<0.3;
+    for(const k of [0,1]){ const o=f[k], up=f[1-k].t<1; o.p*=Math.exp(-dt*16); if(Math.abs(o.p)<0.002) o.p=0;
+      if(cat.skid&&o.t>=1){ o.x+=cat.bv*dt+(want[k]-o.x)*Math.min(1,dt*3); o.y*=Math.exp(-dt*22); continue; }
+      if(o.t>=1&&o.y) o.y=o.y<0.005?0:o.y*Math.exp(-dt*22);
+      if(o.t>=1&&!up&&err[k]>=err[1-k]&&(err[k]>0.42||(still&&err[k]>0.10))){ o.t=0; o.a=o.x; o.to=land(o,k); o.h=Math.min(0.42,0.10+0.5*err[k]); }
+      if(o.t>=1&&still&&err[k]<=0.10) o.x=err[k]<0.001?want[k]:o.x+(want[k]-o.x)*Math.min(1,dt*8);
+      if(o.t<1){ o.t=Math.min(1,o.t+dt/0.21); o.x=swing(o,k); o.y=o.h*Math.sin(Math.PI*o.t); } } }
   P.Lx=f[0].x-cat.bx; P.Rx=f[1].x-cat.bx; P.Ly=f[0].y; P.Ry=f[1].y; for(const n of ['Lx','Rx','Ly','Ry']) cat.V[n]=0; }
-function catWalk(dt,goal,vmax){ const v=Math.max(-vmax,Math.min(vmax,(goal-cat.bx)*4.5)); cat.bv+=(v-cat.bv)*(1-Math.exp(-dt*11)); cat.bx+=cat.bv*dt; if(Math.abs(goal-cat.bx)<0.006&&Math.abs(cat.bv)<0.05){ cat.bx=goal; cat.bv=0; } }
-function catReset(now){ cat.P={}; cat.V={}; catGo('calm',now); cat.goal=0; cat.skid=false; cat.bv=0; cat.ft.forEach(f=>{ f.x=f.y=0; f.t=1; }); }
+function catWalk(dt,goal,vmax,face){ // to a place on the floor. face: which way he looks meanwhile, if not where he is going. A small step he takes sideways, for more he turns and walks
+  cat.to=goal; const d=goal-cat.bx, D=Math.abs(d), s=d<0?-1:1; if(!cat.walk&&D>0.8) cat.walk=true; if(cat.walk&&D<0.04&&cat.ft.every(f=>f.t>=1)) cat.walk=false;
+  const v=cat.walk?s*Math.min(vmax,Math.sqrt(19*D)):Math.max(-1.7,Math.min(1.7,d*4.5)); cat.bv+=(v-cat.bv)*(1-Math.exp(-dt*(cat.walk?10:11))); cat.bx+=cat.bv*dt;
+  if((goal-cat.bx)*s<0||(D<0.006&&Math.abs(cat.bv)<0.05)){ cat.bx=goal; cat.bv=0; }
+  cat.sideT=cat.walk?(face||s)*figS(0.10,1.0,D):0; }
+function catReset(now){ cat.P={}; cat.V={}; catGo('calm',now); cat.goal=0; cat.skid=cat.walk=false; cat.bv=cat.sideT=0; cat.fs={s:0,l:0,side:0,dip:0}; cat.fv={}; cat.ft.forEach(f=>{ f.x=cat.bx; f.y=f.p=0; f.t=1; }); }
+function catGait(R,out,free){ // what his steps do to the rest of him: hips sink when his feet are apart, the free arms swing against his legs, chest and hips turn against each other
+  const f=cat.ft, S=R.sides, side=cat.fs.side, a=Math.abs(side), face=side<0?-1:1, l=2*S[0].L.l1; let dip=0;
+  for(const k of [0,1]) if(f[k].y<0.2){ const dx=S[k].an[0]+f[k].x-cat.bx-(out.hx||0)-S[k].hip[0]*Math.cos(FIG_SIDE*side); dip=Math.max(dip,l-Math.sqrt(Math.max(4,l*l-dx*dx))); }
+  catEase(cat.fs,cat.fv,'dip',dip,24,cat.dt); if(cat.fs.dip>0.004) out.hy=(out.hy||0)-0.9*cat.fs.dip;
+  if(a<0.01) return; const ph=Math.max(-1,Math.min(1,(f[0].x+S[0].an[0]*0.74*a-f[1].x-S[1].an[0]*0.74*a)/1.7)), pace=Math.min(1,Math.abs(cat.bv)/5);
+  for(const k of [0,1]) if(free[k]>0.01){ const n=k?'R':'L', [x,y]=catBent(S[k],cat.rest[k],(k?1:-1)*0.52*ph*a,face*(0.30+0.25*Math.max(0,face*(k?1:-1)*ph))*a), w=free[k]; out[n+'hx']=(out[n+'hx']||0)+x*w; out[n+'hy']=(out[n+'hy']||0)+y*w; }
+  out.cw=(out.cw||0)+0.17*ph*a; out.hw=(out.hw||0)-0.14*ph*a; out.ct=(out.ct||0)-(cat.bv<0?-1:1)*0.075*pace*a; }
 function catBones(R,P){
   for(const k of [0,1]){ const n=k?'R':'L', H=cat.rest[k];
     P[n+'A']=catElbow(R,k,H[0]+(P[n+'hx']||0),H[1]+(P[n+'hy']||0),P[n+'e']||0); }
 }
 function catPose(now,dt){ // what he does about the cursor while no dance plays; null: he just stands there
-  const R=figure.R; if(!catAble()) return null;
+  const R=figure.R; if(!catAble()) return null; cat.dt=dt;
   if(cat.R!==R){ cat.R=R; cat.hands=[0,1].map(k=>R.cells.map((q,i)=>q.arm===k&&q.r>=35?i:-1).filter(i=>i>=0)); // his fists
-    cat.rest=cat.hands.map(H=>H.reduce((s,i)=>[s[0]+R.cells[i].x/H.length,s[1]+R.cells[i].y/H.length],[0,0])); cat.bx=0; catReset(now); cat.reachT=now+1200; }
+    cat.rest=R.sides.map(S=>S.fi); cat.bx=0; catReset(now); cat.next=Math.max(cat.next,now+700); }
   if(now-cat.mt>50){ const e=Math.exp(-dt*22); cat.vx*=e; cat.vy*=e; }
   const free=cat.on&&!dragging&&!moreOpen&&!autoTour&&!inspectActive()&&(welcome.wavePlayed||!WAVE_STYLES[welcomeWave]); camera.updateMatrixWorld();
-  const p=free?catPoint(cat.x+CAT_STEM[0],cat.y+CAT_STEM[1]):null, speed=Math.hypot(cat.vx,cat.vy), sm=figS, tanh=Math.tanh;
-  let t=(now-cat.t0)/1000, Q={}, eye=p, shake=0, spread=0, lead=0; const go=st=>{ catGo(st,now); t=0; };
+  const inside=free&&catZone(), raw=free?catPoint(cat.x+CAT_STEM[0],cat.y+CAT_STEM[1]):null; // a grab he has begun he finishes, even if it gets out of there meanwhile
+  const p=raw&&(inside||cat.cur||/wind|snatch|crouch|leap/.test(cat.st))?raw:null, speed=Math.hypot(cat.vx,cat.vy), sm=figS, tanh=Math.tanh, lim=(v,m)=>Math.max(-m,Math.min(m,v));
+  let t=(now-cat.t0)/1000, Q={}, eye=p, shake=0, spread=0, lead=0, face=0, vmax=4.8; const go=st=>{ catGo(st,now); t=0; };
   if(cat.cur==='held'&&!p){ catDrop(); t=0; }
-  if(!p&&/reach|ready|wind|snatch|miss|huff|back|crouch/.test(cat.st)) go('calm');
+  if(!p&&/stroll|ready|cool|sneak|fake|clap|wind|snatch|miss|huff|back|crouch/.test(cat.st)) go('calm');
   // Reacquire if the pointer crosses him during the wind-up. Once airborne
   // the jump is committed, so dodging him can still make him miss.
-  if(p&&/back|crouch|wind/.test(cat.st)&&(p[0]-cat.bx)*(cat.k?1:-1)<-0.35){
-    cat.goal=cat.bx; cat.bv=0; cat.k=1-cat.k; cat.wait=0.18; go('ready');
+  if(p&&/back|crouch|wind|sneak/.test(cat.st)&&(p[0]-cat.bx)*(cat.k?1:-1)<-0.35){
+    cat.goal=cat.bx; cat.k=1-cat.k; cat.wait=0.18; go('ready');
   }
-  if(p&&/calm|reach|ready/.test(cat.st)&&Math.abs(p[0]-cat.bx)>0.45) cat.k=p[0]>cat.bx?1:0;
-  const near=p?catReach(R,cat.k,p[0],p[1],true):null, sg=cat.k?1:-1, S=R.sides[cat.k], o=cat.k?'L':'R'; // o: the other hand
+  if(p&&/calm|stroll|cool|fake|ready/.test(cat.st)&&Math.abs(p[0]-cat.bx)>0.45) cat.k=p[0]>cat.bx?1:0;
+  const hop=p?0.9+Math.max(0,Math.min(1.1,p[1]-10.6)):0, near=p?catReach(R,cat.k,p[0],p[1],hop):null, sg=cat.k?1:-1, S=R.sides[cat.k], o=cat.k?'L':'R'; // o: the other hand
   const dares=()=>{
     if(Math.abs(p[0])>=7.5||p[1]<=1.2||p[1]>=12||!catDares()) return false;
     cat.feint=Math.random()<0.45;
     return true;
   };
-  const follow=lim=>{ const d=p[0]-cat.bx; if(Math.abs(d)>3) cat.goal=Math.max(-lim,Math.min(lim,p[0]-Math.sign(d)*2.5)); else cat.goal=cat.bx; }; // he goes after it, a few steps
-  if(/calm|reach/.test(cat.st)&&near&&near.off<0.9&&now>=cat.next){ go('ready'); cat.wait=0.23+0.34*Math.random(); cat.miss=0; }
+  const beside=()=>{ const d=p[0]-cat.bx, r=cat.how==='clap'?0.5:2.3; cat.goal=Math.abs(d)>r+0.7?lim(p[0]-Math.sign(d)*r,CAT_ROOM):cat.bx; }; // the place to grab it from
+  const begin=()=>{ // he is close enough: now how
+    cat.sudden=cat.both=false; cat.goal=cat.bx;
+    if(dares()){ go('back'); return; }
+    let h=cat.how; if(h==='clap'&&(Math.abs(p[0]-cat.bx)>1.7||p[1]<4.4||p[1]>10.2)) h='ready';
+    if(h==='quick'){ cat.wait=0.09; go('wind'); return; }
+    cat.wait=h==='cool'?0.7+1.6*Math.random():h==='sneak'?1.0+0.7*Math.random():0.30+0.55*Math.random(); cat.fakes=Math.random()<0.35?2:1; cat.look=h==='cool'?catDraw('cool',Object.keys(CAT_COOL)):''; go(h); };
+  const aimed=(P,part)=>{ const s=catShoulder(R,P,cat.k), d=Math.hypot(p[0]-s[0],p[1]-s[1])||1; return [s,d,part(d)/d]; };
+  const strike=()=>{ cat.sudden=true; go('snatch'); };
   if(cat.st==='calm'){
-    if(!near||near.d>17) cat.goal=0;
-    else if(now>=cat.reachT&&now-cat.mt<4500){ go('reach'); cat.reachS=0.95+0.42*((Math.random()*3)|0); follow(1.6); } }
-  if(cat.st==='reach'){ // too far away: he stretches, and grasps at it all the same
-    const g=t-0.22, u=((g%0.42)+0.42)%0.42, grab=g>0?sm(0,0.12,u)*(1-sm(0.20,0.40,u)):0, n=0.35+0.55*grab, q=catLean(near.ux,near.uy,n*Math.min(1,near.d/4),false), s=catTrunk(R,q,...S.sh), d=Math.hypot(p[0]-s[0],p[1]-s[1])||1, l=Math.min(d,2.35+0.75*grab)/d;
-    Q=q; catArm(R,Q,cat.k,s[0]+(p[0]-s[0])*l,s[1]+(p[1]-s[1])*l); Q[o+'r']=0.30; Q[o+'f']=0.25; spread=0.16; lead=0.35*near.ux*n;
-    if(t>=cat.reachS){ go(dares()?'back':'calm'); cat.reachT=now+900+2400*Math.random()+(now-cat.mt>1500?2500:0); } }
+    if(!p) cat.goal=0;
+    else if(now>=cat.next){ cat.miss=0; cat.how=catDraw('how',CAT_HOW); if(near.off>0.35) go('stroll'); else begin(); } }
+  if(cat.st==='stroll'){ // to where he can get at it, arms swinging. He does not reach for what he cannot get
+    beside(); const cool=cat.how==='cool'||cat.how==='sneak'; vmax=cool?3.8:5.4; if(cool) eye=[cat.bx+(cat.goal<cat.bx?-7:7),cat.how==='cool'?9.4:8.2];
+    const D=Math.abs(cat.goal-cat.bx); if((near.off<=0.35&&D<1.0)||D<0.25||t>4) begin(); }
   if(cat.st==='ready'){
-    follow(2.2);
-    if(near.off>1.9){ go('calm'); cat.reachT=now+300; }
-    else { const q=catReach(R,cat.k,p[0],p[1],false); Q=catLean(q.ux,q.uy,0.55*q.n,false); // his hand goes with it, just short of it
-      const s=catTrunk(R,Q,...S.sh), d=Math.hypot(p[0]-s[0],p[1]-s[1])||1, l=Math.max(0.9,Math.min(2.75,d*0.74)+0.12*Math.sin(t*9))/d;
-      catArm(R,Q,cat.k,s[0]+(p[0]-s[0])*l,s[1]+(p[1]-s[1])*l); Q[o+'r']=0.38; Q[o+'f']=0.35; Q.hy-=0.12; spread=0.22; lead=0.3*q.ux*q.n;
-      if(t>=cat.wait+(near.off<=0.05?0:0.6)) go(dares()?'back':'wind'); } } // just out of reach he tries it all the same
+    beside(); if(near.off>1.9) go('stroll');
+    else { const q=catReach(R,cat.k,p[0],p[1],0); Q=catLean(q.ux,q.uy,0.55*q.n,0); Q.cw=0.16*sg; // his hand goes with it, just short of it
+      const [s,,l]=aimed(Q,d=>Math.max(0.9,Math.min(2.75,d*0.74)+0.12*Math.sin(t*9)));
+      catArm(R,Q,cat.k,s[0]+(p[0]-s[0])*l,s[1]+(p[1]-s[1])*l); Q[o+'r']=0.42; Q[o+'f']=0.5; Q.hy-=0.16; spread=0.24; lead=0.3*q.ux*q.n;
+      if(t>=cat.wait+(near.off<=0.05?0:0.35)){ cat.wait=0.13; go('wind'); } } } // just out of reach he tries it all the same
+  if(cat.st==='cool'){ // nothing to see here. And then, out of nowhere
+    const [q,away]=CAT_COOL[cat.look](t), touch=Math.abs(p[0]-cat.bx)<1.7&&p[1]>3&&p[1]<9.6; Q=cat.k?figMir(q):q; if(away) eye=[cat.bx-sg*8,8.9]; else eye=null;
+    if(near.off>1.2&&t>0.5){ cat.how='quick'; go('stroll'); }
+    else if(t>=cat.wait||(touch&&t>0.45&&Math.random()<dt*2.4)){ if(near.off<=0.3) strike(); else { cat.how='quick'; go('stroll'); } } }
+  if(cat.st==='sneak'){ // he looks the other way while his hand creeps up to it
+    beside(); const u=Math.min(1,t/cat.wait), n=3, v=Math.min(1,(Math.floor(u*n)+sm(0.35,1,u*n-Math.floor(u*n)))/n), H=cat.rest[cat.k]; Q={ct:0.05*sg,hx:-0.10*sg,ht:0.10*Math.sin(t*4),cw:0.12*sg};
+    const [s,,l]=aimed(Q,d=>Math.min(2.9,Math.max(0.7,d-0.55))), hx=cat.bx+H[0], hy=H[1]; catArm(R,Q,cat.k,hx+(s[0]+(p[0]-s[0])*l-hx)*v,hy+(s[1]+(p[1]-s[1])*l-hy)*v); Q[o+'r']=0.8; Q[o+'f']=-1.62; eye=[cat.bx-sg*8,9.4]; spread=0.12;
+    if(near.off>1.4) { cat.how='quick'; go('stroll'); } else if(u>=1||(t>0.3&&speed>900&&near.off<=0.2)) strike(); }
+  if(cat.st==='fake'){ // he twitches, and takes it back. Not me. Then he does it
+    const u=t<0.15?1:0; Q=catLean(near.ux,near.uy,0.6*u,0);
+    if(u){ const [s,,l]=aimed(Q,d=>Math.min(2.2,d*0.62)); catArm(R,Q,cat.k,s[0]+(p[0]-s[0])*l,s[1]+(p[1]-s[1])*l); Q[o+'r']=0.5; Q.hy-=0.2; spread=0.25; }
+    else { Object.assign(Q,{Lr:0.7,Rr:0.7,Lf:1.7,Rf:1.7,ht:-0.13*sg*Math.sin(Math.min(1,(t-0.15)*3)*Math.PI)}); eye=[cat.bx-sg*8,9]; }
+    if(t>=0.62){ if(near.off>1.2){ cat.how='quick'; go('stroll'); } else if(--cat.fakes>0) go('fake'); else strike(); } }
+  if(cat.st==='clap'){ // both hands open round it
+    if(Math.abs(p[0]-cat.bx)>2.3||p[1]>11||p[1]<4){ cat.wait=0.15; go('ready'); }
+    else { Q={hy:-0.45*sm(0,0.15,t),ny:0.05}; const w=1.75-0.15*Math.sin(t*16); catArm(R,Q,0,p[0]-w,p[1]+0.15); catArm(R,Q,1,p[0]+w,p[1]+0.15); spread=0.28; if(t>=0.24+cat.wait*0.5){ cat.both=true; go('snatch'); } } }
   if(cat.st==='back'){ // a few steps back, eyes on it
-    const g=p[0]-sg*8.2; cat.goal=Math.max(-CAT_ROOM,Math.min(CAT_ROOM,sg*(g-cat.bx)>0?cat.bx:g)); Q={hy:-0.45,ct:-0.10*sg,Lr:0.35,Rr:0.35,Lf:0.5,Rf:0.5}; spread=0.2;
-    if(t>=0.58||Math.abs(cat.goal-cat.bx)<0.12) go('crouch'); }
+    const g=p[0]-sg*8.2; cat.goal=Math.max(-CAT_ROOM,Math.min(CAT_ROOM,sg*(g-cat.bx)>0?cat.bx:g)); Q={hy:-0.45,Lr:0.35,Rr:0.35,Lf:0.5,Rf:0.5}; spread=0.2; face=sg; vmax=8;
+    if(t>=0.72||Math.abs(cat.goal-cat.bx)<0.12){ cat.goal=cat.bx; go('crouch'); } }
   if(cat.st==='crouch'){ // sometimes he seems to give up, then springs from a single sharp dip
     cat.goal=cat.bx;
     const delay=cat.feint?0.44:0, load=sm(delay,delay+0.13,t), fake=cat.feint?figWin(0,0.13,0.34,0.49,t):0;
@@ -5270,69 +5385,83 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   if(cat.st==='rise'){ // he has it: slides on, up he hops, and never lets go
     const low=catLow(R,Math.PI/2), u=Math.max(0,Math.min(1,(t-0.30)/0.34)), was=cat.bx, g=cat.cur==='held'?catTug(dt,true):{s:0,ux:0}; cat.bv=cat.bv*Math.exp(-dt*6)+g.ux*Math.max(0,g.s-0.45)*dt*22; cat.bx+=cat.bv*dt; catWall(was,CAT_ROOM+2);
     Q={rot:-sg*Math.PI/2*(1-u),y:low*(1-u)+5.2*u*(1-u),Ly:0.9*sm(0,0.3,u)*(1-sm(0.6,1,u))}; Q.Ry=Q.Ly; const s=catTrunk(R,Q,...S.sh), w=sm(0.25,1,u), hx=(s[0]+2.95*sg)*(1-w)+(cat.bx+2.35*sg)*w, hy=(s[1]+0.35)*(1-w)+8.1*w;
-    catArm(R,Q,cat.k,hx,hy); if(!u){ const v=catTrunk(R,Q,...R.sides[1-cat.k].sh); catArm(R,Q,1-cat.k,v[0]+2.6*sg,v[1]); } if(u>=1){ go(cat.cur==='held'?'held':'calm'); if(cat.st==='calm') catRest(now,1800); } }
-  if(cat.st==='wind'){ Q={ct:0.10*near.ux,hx:-0.15*near.ux,hy:-0.4}; catArm(R,Q,cat.k,cat.bx+S.sh[0]+near.ux*1.3,S.sh[1]+near.uy*1.1-0.5); Q[o+'r']=0.45; Q[o+'f']=0.35; spread=0.3; if(t>=0.12) go('snatch'); }
-  if(cat.st==='snatch'){
+    catArm(R,Q,cat.k,hx,hy); if(!u){ const v=catTrunk(R,Q,...R.sides[1-cat.k].sh); catArm(R,Q,1-cat.k,v[0]+2.6*sg,v[1]); } if(u>=1){ go(cat.cur==='held'?'held':'calm'); if(cat.st==='calm') catRest(now,1400); } }
+  if(cat.st==='wind'){ // the whole of him coils: weight on the far foot, chest turned away, fist back beside his shoulder
+    Q={ct:0.13*near.ux,hx:-0.30*near.ux,cx:-0.08*near.ux,hy:-0.5,cw:-0.42*sg,hw:-0.12*sg,ht:-0.10*sg}; const s=catShoulder(R,Q,cat.k); catArm(R,Q,cat.k,s[0]-near.ux*0.35+0.55*sg,s[1]+near.uy*0.7-0.75); Q[o+'r']=0.95; Q[o+'f']=0.25; spread=0.3; lead=-0.12*near.ux; if(t>=cat.wait) go('snatch'); }
+  if(cat.st==='snatch'){ // he throws himself into it: hips first, the arm like a whip after them, the other one flung back
     if(t<0.10||!cat.aim){
       const aim=catPoint(cat.x+CAT_STEM[0]+Math.max(-60,Math.min(60,cat.vx*0.06)),cat.y+CAT_STEM[1]+Math.max(-60,Math.min(60,cat.vy*0.06)))||p;
       cat.aim=(aim[0]-cat.bx)*(p[0]-cat.bx)<0?p:aim; // prediction must not cross his body
     }
-    const q=catReach(R,cat.k,cat.aim[0],cat.aim[1],true); Q=q.P; catArm(R,Q,cat.k,cat.aim[0],cat.aim[1]); Q[o+'r']=0.75; Q[o+'f']=0.3; spread=0.3; lead=0.5*q.ux*q.n; cat.hold={...Q};
+    const q=catReach(R,cat.k,cat.aim[0],cat.aim[1],hop); Q=q.P; Q.cw=0.45*sg*Math.min(1,q.d/3);
+    if(cat.both){ Q.cw=0; Q.y=Math.max(Q.y||0,0.22); catArm(R,Q,0,cat.aim[0]-0.22,cat.aim[1]); catArm(R,Q,1,cat.aim[0]+0.22,cat.aim[1]); }
+    else { catArm(R,Q,cat.k,cat.aim[0],cat.aim[1]); Q[o+'r']=1.15; Q[o+'f']=0.2; Q[o+'e']=0; }
+    spread=0.34; lead=0.6*q.ux*Math.max(0.4,q.n); cat.hold={...Q};
     if(t>=0.10){ const h=catScreen(...catFist(cat.k)), off=Math.hypot(h[0]-cat.x-CAT_STEM[0],h[1]-cat.y-CAT_STEM[1]), u=catScreen(0,1)[1]-catScreen(0,2)[1];
-      if(off<Math.max(16,0.85*u)){ catTake(now,h); t=0; } else if(t>=0.2){ go('miss'); cat.miss++; } } }
+      if(off<Math.max(16,(cat.both?1.15:0.9)*u)){ catTake(now,h); t=0; } else if(t>=0.21){ go('miss'); cat.miss++; } } }
   if(cat.st!=='snatch') cat.aim=null;
-  if(cat.st==='miss'){ Q={...cat.hold,y:0}; spread=0.3; if(t>=0.24){ go(cat.miss>=3?'huff':'ready'); cat.wait=0.25+0.45*Math.random(); if(cat.miss>=3) cat.miss=0; } }
-  if(cat.st==='huff'){ Q={...CAT_HIPS,ht:t>0.3?0.16*figTick((t-0.3)*9):0}; if(t>=1.1){ go('calm'); cat.next=now+2200; cat.reachT=now+900; } }
+  if(cat.st==='miss'){ // he looks where it went; after a clap, into his empty hands first
+    Q={...cat.hold,y:0}; spread=0.34; if(cat.both){ eye=null; Q.ny=-0.13*sm(0.08,0.2,t); Q.ht=0.10*Math.sin(t*9); }
+    if(t>=(cat.both?0.62:0.26)){ if(cat.miss>=3){ cat.miss=0; go('huff'); } else if(!inside) go('calm'); else { cat.both=false; cat.how=Math.random()<0.5?'quick':'ready'; cat.wait=0.2+0.4*Math.random(); go(near.off>0.6?'stroll':'ready'); } } }
+  if(cat.st==='huff'){ Q={...CAT_HIPS,ht:t>0.3?0.16*figTick((t-0.3)*9):0}; if(t>=1.1){ go('calm'); cat.next=now+1500+900*Math.random(); } }
   cat.skid=false;
   const tug=cat.st==='hang'||cat.st==='held'?catTug(dt,cat.st==='hang'):null;
   if(cat.st==='held'&&cat.cur==='held'){
-    const {s,ux,uy,edge}=tug, c=tanh(1.15*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14?cat.idle+dt:0;
-    cat.grip=Math.min(1,cat.grip-dt*(0.02+0.40*Math.pow(Math.max(0,s-0.2),1.5)+0.0002*speed+(edge?0.25:0)+(t>7?1:0)-(s<0.2&&t<6?0.12:0))); // he tires; left in peace he gets his breath back
-    cat.ph+=dt*(9+5*s); const over=Math.max(0,s-0.45), jerk=0.35+0.65*Math.max(0,Math.sin(cat.ph)), hv=w*sm(0,0.16,t%0.95)*(1-sm(0.30,0.60,t%0.95)); // he heaves, about once a second
-    if(over>0&&Math.abs(ux)>0.2){ const v=ux*Math.min(7,5.2*over)*jerk; cat.bv+=(v-cat.bv)*(1-Math.exp(-dt*16)); cat.bx+=cat.bv*dt; cat.skid=true; } // dragged, in jerks
-    else catWalk(dt,s>0.3?cat.bx:0,1.5); // and back he goes with it
+    const {s,ux,uy,edge}=tug, firm=cat.firm, had=(now-cat.took)/1000, tired=had>(firm?12:8), c=tanh((firm?1.5:1.15)*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14?cat.idle+dt:0;
+    const tire=0.02+0.40*Math.pow(Math.max(0,s-0.2),1.5)+0.0002*speed+(edge?0.25:0)+(tired?1:0)-(s<0.2&&had<6?0.12:0); cat.grip=Math.min(1,cat.grip-dt*tire*(firm&&!tired?0.28:1)); // he tires; left in peace he gets his breath back
+    cat.ph+=dt*(9+5*s); const over=Math.max(0,s-(firm?0.7:0.45)), jerk=0.35+0.65*Math.max(0,Math.sin(cat.ph)), beat=firm?0.78:0.95, hv=w*sm(0,0.16,t%beat)*(1-sm(0.30,0.60,t%beat))*(firm?1.5:1); // he heaves, about once a second
+    if(over>0&&Math.abs(ux)>0.2){ const v=ux*Math.min(7,(firm?2.3:5.2)*over)*jerk; cat.bv+=(v-cat.bv)*(1-Math.exp(-dt*16)); cat.bx+=cat.bv*dt; cat.skid=true; cat.walk=false; cat.sideT=0; } // dragged, in jerks
+    else catWalk(dt,s>0.3?cat.bx:0,3.2); // and back he goes with it
     catWall(was,CAT_ROOM);
-    const up=0.28*sm(0.40,1.15,s*uy); // ordinarily just a little hop
-    Q={ct:(0.30*c+0.13*hv)*ux,hx:-0.44*ux*c,hy:-0.52*c*(1-0.8*sm(0,0.5,up))-0.14*hv+(uy<0?0.8*uy*c:0),ht:0.20*ux*c,y:up}; spread=0.10+0.42*c; lead=0.30*ux*c;
-    const pull=0.35+2.35*tanh(1.05*s)-0.85*hv, hx=2.35*sg*(1-w)+(1.1*sg+ux*pull)*w, hy=8.1*(1-w)+(6.5+uy*pull)*w; // nobody pulls: he holds it up and looks at it
-    catArm(R,Q,cat.k,cat.bx+hx,hy+up); if(w>0.35) catArm(R,Q,1-cat.k,cat.bx+hx-0.25*sg,hy+up-0.45); else if(!w&&t>0.7) Q.ht=-0.12*sg*Math.sin(t*3.4); // the other hand helps
-    shake=0.014*c*w*(1+1.8*(1-Math.max(0,cat.grip))); eye=[cat.bx+hx,hy];
-    if(cat.tight&&uy>0.62&&s*uy>0.38){ cat.dir=sg; go('hang'); }
-    else if(t>0.35&&(s>2.4||cat.grip<=0)) catLoose(now,cat.peak>1.25); else if(cat.idle>CAT_BORED) go('give');
+    const up=0.28*sm(0.40,1.15,s*uy), dig=firm?w:0; // ordinarily just a little hop
+    Q={ct:(0.30*c+0.13*hv+0.10*dig*c)*ux,hx:(-0.44*c-0.22*dig*c)*ux,hy:(-0.52*c-0.45*dig*c)*(1-0.8*sm(0,0.5,up))-0.14*hv+(uy<0?0.8*uy*c:0),ht:0.20*ux*c,cw:0.34*ux*c,hw:0.16*ux*c,y:up}; spread=0.10+(firm?0.62:0.42)*c; lead=(0.30+0.25*dig)*ux*c;
+    const pull=firm?0.35+1.75*tanh(0.8*s)-0.7*hv:0.35+2.35*tanh(1.05*s)-0.85*hv, proud=cat.show==='proud'&&!w?sm(0.75,1.0,t)*(1-sm(2.2,2.5,t)):0; // nobody pulls: he holds it up and looks at it, or shows it round
+    const fresh=t<0.24?0.42*(1-sm(0.04,0.24,t)):0, hx=(2.35-1.5*proud)*sg*(1-w)+(1.1*sg+ux*pull)*w+fresh*sg, hy=(8.1+1.75*proud+0.22*proud*Math.sin(t*13))*(1-w)+(6.5+uy*pull)*w-1.4*(1-w)*figWin(0,0.10,0.16,0.42,t); // it comes back in an arc, not in a line
+    catArm(R,Q,cat.k,cat.bx+hx,hy+up); if(w>0.35||(firm&&w>0.1)||(cat.both&&t<0.5)) catArm(R,Q,1-cat.k,cat.bx+hx-0.25*sg,hy+up-0.45); else if(proud){ Q[o+'r']=0.8; Q[o+'f']=-1.62; } else if(!w&&t>0.7) Q.ht=-0.12*sg*Math.sin(t*3.4); // the other hand helps
+    shake=0.014*c*w*(1+1.8*(1-Math.max(0,cat.grip)))*(firm?1.5:1); eye=[cat.bx+hx,hy];
+    cat.over=raw&&raw[1]>CAT_TOP+0.35?cat.over+dt:0;
+    if(t>0.22&&cat.over>0&&(cat.over>(firm?0.7:0.35)||s*uy>(firm?0.55:0.30))){ // the mouse is higher than he can reach: up he goes
+      const h=catFist(cat.k); cat.dir=sg; cat.hg={x:h[0],y:0,o:h[0]-cat.bx}; cat.hv={}; cat.phi=cat.phv=0; cat.walk=false; go('hang'); }
+    else if(t>0.35&&(s>(firm?3.6:2.4)||cat.grip<=0)) catLoose(now,cat.peak>1.25); else if(cat.idle>cat.bored){ cat.exit=catDraw('give',['offer','flick']); go('give'); }
     if(cat.st!=='held') t=0;
   }
-  if(cat.st==='hang'){ // both hands lock, the knees scramble, then one hand slips
-    const lift=sm(0.02,0.27,t), slip=sm(0.73,0.91,t);
-    const kick=figWin(0.08,0.26,0.37,0.54,t)-figWin(0.39,0.55,0.67,0.83,t);
-    cat.bv=0;
-    const x=cat.bx+sg*0.21+0.36*cat.ux, y=lift*(0.76+0.14*Math.min(1,cat.pull)-0.12*slip);
-    Q={y,hx:-0.32*sg*kick,ct:0.055*sg*kick,ht:0.11*sg,ny:-0.10-0.07*slip,
-       Lx:-0.45,Rx:0.45,Ly:lift*(0.78+0.65*kick),Ry:lift*(0.78-0.65*kick),Lkx:-0.95,Rkx:0.95};
-    catArm(R,Q,cat.k,x,y+9.61);
-    catArm(R,Q,1-cat.k,x-sg*(0.42+2.9*slip),y+9.60-2.6*slip);
-    shake=0.016*lift; eye=null;
-    if(t>=1.02||(t>0.52&&tug.uy<0.08)){ catReleaseLift(now); t=0; }
+  if(cat.st==='hang'){ // he hangs from it by both hands and goes where the mouse goes, swinging below it. The end: one hand slips, then the other
+    const top=cat.firm?3.3:2.5, was=cat.hv.x||0, in0=sm(0,0.28,t), firm=cat.firm;
+    catEase(cat.hg,cat.hv,'x',lim(raw[0],CAT_ROOM+1.4),8.5,dt); catEase(cat.hg,cat.hv,'y',Math.max(0,Math.min(top,raw[1]-CAT_TOP)),8,dt);
+    const acc=lim((cat.hv.x-was)/Math.max(dt,0.004),70), H=CAT_TOP-R.mid; cat.phv+=(-20*Math.sin(cat.phi)-0.155*acc*Math.cos(cat.phi)-1.9*cat.phv)*dt; cat.phi=lim(cat.phi+cat.phv*dt,0.62);
+    cat.grip-=dt/cat.hangS*(1+0.0005*speed+(now-cat.took>16000?3:0)); const slip=sm(0.24,0.12,1-cat.grip>0.76?cat.grip:1), kick=1-sm(0.9,1.5,t%(firm?2.6:3.4)), k=t*13, y=cat.hg.y; // he kicks, then just hangs there a while
+    cat.bx=cat.hg.x+H*Math.sin(cat.phi)-cat.hg.o*(1-in0); cat.bv=0; cat.goal=0;
+    Q={y:y+H*(1-Math.cos(cat.phi)),rot:cat.phi,ny:-0.10-0.07*slip,ht:0.10*sg-0.4*cat.phi,hx:-0.16*Math.sin(k*0.5)*kick,ct:0.05*Math.sin(k*0.5)*kick};
+    const air=sm(0.05,0.5,y); Object.assign(Q,{Lx:(0.12+0.45*Math.sin(k)*kick)*air,Rx:(-0.12-0.45*Math.sin(k)*kick)*air,Ly:(0.10+kick*(0.62+0.55*Math.cos(k)))*air,Ry:(0.10+kick*(0.62-0.55*Math.cos(k)))*air,Lkx:-0.75,Rkx:0.75});
+    const hx=cat.hg.x, hy=y+CAT_TOP; catArm(R,Q,cat.k,hx,hy); catArm(R,Q,1-cat.k,hx-sg*(0.30+2.7*slip),hy-0.12-2.6*slip);
+    shake=0.012*in0*(1+2*(1-Math.max(0,cat.grip))); eye=null;
+    if(cat.grip<=0){ catReleaseLift(now); t=0; }
+    else if(t>0.4&&raw[1]<CAT_TOP&&y<0.05){ cat.gx=cat.x; cat.gy=cat.y; cat.over=0; cat.idle=0; cat.peak=0; cat.goal=cat.bx; go('held'); } // let down again, and he still has it
   }
   if(cat.st==='drop'){ // the cursor is already free. Fall from the actual height of the last frame.
-    const y=cat.height-18*t*t, brace=sm(0.04,0.20,t);
-    Q={y:Math.max(0,y),Lr:1.88-1.08*brace,Rr:1.88-1.08*brace,Lf:0.26,Rf:0.26,Lx:-0.58,Rx:0.58,Lkx:-0.8,Rkx:0.8,ny:-0.13};
-    eye=null;
+    const y=cat.height-18*t*t, brace=sm(0.04,0.20,t), was=cat.bx;
+    Q={y:Math.max(0,y),rot:cat.phi*(1-sm(0,0.24,t)),Lr:1.88-1.08*brace,Rr:1.88-1.08*brace,Lf:0.26,Rf:0.26,Lx:-0.58,Rx:0.58,Lkx:-0.8,Rkx:0.8,ny:-0.13};
+    cat.bx+=cat.bv*dt; catWall(was,CAT_ROOM+1); eye=null;
     if(y<=0){ catLand(now); t=0; cat.V.y=0; }
   }
-  if(cat.st==='give'){ Q={ct:-0.10*sg,ht:t>0.3?-0.16*sg:0}; catArm(R,Q,cat.k,cat.bx+sg*4.1,7.0); eye=p; // there you go
-    if(t>=0.30&&cat.cur==='held') catFly(now); if(t>=0.95){ go('calm'); catRest(now,4500); } }
+  if(cat.st==='give'){ // there you go. Or over his shoulder with it
+    const flick=cat.exit==='flick', u=flick?0.34:0.30; if(!flick){ Q={ct:-0.10*sg,ht:t>0.3?-0.16*sg:0,cw:0.25*sg}; catArm(R,Q,cat.k,cat.bx+sg*4.1,7.0); eye=p; }
+    else { const v=sm(0.16,0.34,t), z=sm(0.62,0.80,t); Q={ct:0.12*sg*v*(1-z),hy:-0.25*(1-v),cw:(0.3-0.6*v*(1-z))*sg,ht:-0.12*sg*z}; if(t<0.7) catArm(R,Q,cat.k,cat.bx+sg*(1.9-1.2*v),5.6+4.4*v); Q[o+'r']=0.8; Q[o+'f']=-1.62; eye=[cat.bx-sg*8,9]; }
+    if(t>=u&&cat.cur==='held') catFly(now); if(t>=(flick?1.15:0.95)){ go('calm'); catRest(now,2600); } }
   const flop=cat.st==='flop', land=cat.st==='land', down=land||flop||cat.st==='loose'||cat.st==='fall', air=cat.st==='leap'||cat.st==='rise'||cat.st==='hang'||cat.st==='drop';
   if(down){
-    const fall=cat.st==='fall', K=land?CAT_LAND[cat.landing]:flop?CAT_FLOP:fall?CAT_FALL:CAT_LOOSE, was=cat.bx, up=flop?1.0:1.44; Q=figKeys(K,t); eye=null; cat.goal=0; cat.bv*=Math.exp(-dt*(flop?6:fall?3.2:4.5)); cat.bx+=cat.bv*dt; catWall(was,flop?CAT_ROOM+2:CAT_ROOM); // he slides on
+    const fall=cat.st==='fall', K=land?CAT_LAND[cat.landing]:flop?CAT_FLOP:fall?CAT_FALL:CAT_LOOSE[cat.exit]||CAT_LOOSE.shrug, was=cat.bx, up=flop?1.0:1.44; Q=figKeys(K,t); eye=null; cat.goal=0; cat.bv*=Math.exp(-dt*(flop?6:fall?3.2:4.5)); cat.bx+=cat.bv*dt; catWall(was,flop?CAT_ROOM+2:CAT_ROOM); // he slides on
     if(fall||flop){ const low=1.62-R.mid; // the same fall as the somersault's
       if(t<up){ const f=flop?1:Math.max(0,Math.min(1,(t-0.08)/0.46)), b=flop?-1:(t-0.54)/0.26, b2=flop?t/0.2:(t-0.80)/0.16; Q.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); Q.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
       else { const u=Math.min(1,(t-up)/0.32); Q.rot=Math.PI/2*(1-u); Q.y=low*(1-u)+5.2*u*(1-u); } }
-    if(cat.dir<0) Q=figMir(Q); if(t>=K[K.length-1][0]+0.25){ go('calm'); catRest(now,1800); }
-  } else if(!air&&cat.st!=='held') catWalk(dt,cat.st==='give'?cat.bx:cat.goal,cat.st==='back'?8:4.5);
-  if(eye){ const dx=eye[0]-cat.bx, w=1-sm(9,18,Math.abs(dx)); Q.nx=0.17*w*tanh(dx/4); Q.ny=0.07*w*tanh((eye[1]-8.3)/3); if(cat.st==='calm'){ Q.ht=-0.09*w*tanh(dx/4); Q.ct=-0.025*w*tanh(dx/4); } } // he looks at it
-  const P=cat.P, W=cat.st==='leap'?18+20*sm(0,0.16,t):CAT_W[cat.st]; catTurned(R,Q); let alive=cat.st!=='calm'||cat.bx!==0;
+    if(cat.dir<0) Q=figMir(Q); if(t>=K[K.length-1][0]+0.25){ go('calm'); catRest(now,1400); }
+  } else if(!air&&cat.st!=='held') catWalk(dt,cat.st==='give'?cat.bx:cat.goal,vmax,face);
+  if(down||air){ cat.walk=false; cat.sideT=0; }
+  if(eye){ const dx=eye[0]-cat.bx, w=1-sm(9,18,Math.abs(dx)); Q.nx=0.17*w*tanh(dx/4); Q.ny=(Q.ny||0)+0.07*w*tanh((eye[1]-8.3)/3); if(cat.st==='calm'){ Q.ht=-0.09*w*tanh(dx/4); Q.ct=-0.025*w*tanh(dx/4); } } // he looks at it
+  const P=cat.P, W=cat.st==='leap'?18+20*sm(0,0.16,t):cat.st==='snatch'&&cat.sudden?46:CAT_W[cat.st]; const busy=[0,1].map(k=>{ const n=k?'R':'L'; return Q[n+'hx']!==undefined||Q[n+'r']||Q[n+'f']; }); catTurned(R,Q); let alive=cat.st!=='calm'||cat.bx!==0;
   for(const n in Q) if(P[n]===undefined) P[n]=0;
-  const off=down||air, flight=cat.st==='leap'||cat.st==='drop';
+  const off=down||air, flight=cat.st==='leap'||cat.st==='drop'||cat.st==='hang';
+  catEase(cat.fs,cat.fv,'side',cat.sideT,cat.sideT?13:10,dt); if(!cat.sideT&&Math.abs(cat.fs.side)<0.003){ cat.fs.side=0; cat.fv.side=0; } if(cat.fs.side) alive=true;
   for(const n in P){
     if(!off&&/^[LR](kx|x|y)$/.test(n)) continue;
     const to=Q[n]||0;
@@ -5340,23 +5469,26 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
     catEase(P,cat.V,n,to,W,dt); if(Math.abs(P[n]-to)>0.002||to) alive=true; else P[n]=to;
   }
   catEase(cat.fs,cat.fv,'s',spread,13,dt); catEase(cat.fs,cat.fv,'l',lead,13,dt); if(!spread&&!lead&&Math.abs(cat.fs.s)+Math.abs(cat.fs.l)<0.002) cat.fs.s=cat.fs.l=0;
-  if(off) cat.ft.forEach((f,k)=>{ const n=k?'R':'L'; f.x=cat.bx+(P[n+'x']||0); f.y=P[n+'y']||0; f.t=1; }); // they go with him
-  else { catFeet(P,dt,cat.fs.s,cat.fs.l); if(P.y>0.12&&cat.st==='held'){ P.Ly+=0.35+0.3*Math.sin(now*0.021); P.Ry+=0.35-0.3*Math.sin(now*0.021); } if(cat.ft.some(f=>f.t<1||Math.abs(f.x)>1e-4)) alive=true; P.Lkx=-0.8; P.Rkx=0.8; }
+  if(off) cat.ft.forEach((f,k)=>{ const n=k?'R':'L'; f.x=cat.bx+(P[n+'x']||0); f.y=P[n+'y']||0; f.t=1; f.p*=Math.exp(-dt*16); }); // they go with him
+  else { catFeet(P,dt,cat.fs.s,cat.fs.l); if(P.y>0.12&&cat.st==='held'){ P.Ly+=0.35+0.3*Math.sin(now*0.021); P.Ry+=0.35-0.3*Math.sin(now*0.021); } if(cat.ft.some(f=>f.t<1||f.p||Math.abs(f.x)>1e-4)) alive=true; const a=Math.abs(cat.fs.side), f=cat.fs.side<0?-0.92:0.92; P.Lkx=-0.8+(f+0.8)*a; P.Rkx=0.8+(f-0.8)*a; } // walking, his knees point where he is going
+  [0,1].forEach(k=>{ const n='a'+k; catEase(cat.fs,cat.fv,n,busy[k]?0:1,12,dt); });
   if(!alive){ cat.P={}; cat.V={}; return null; }
-  const out={...P,x:cat.bx}; if(shake){ out.ct=(P.ct||0)+shake*Math.sin(now*0.074); out.hx=(P.hx||0)+shake*Math.sin(now*0.061+1); }
+  const out={...P,x:cat.bx,side:cat.fs.side,Lp:cat.ft[0].p,Rp:cat.ft[1].p}; if(shake){ out.ct=(P.ct||0)+shake*Math.sin(now*0.074); out.hx=(P.hx||0)+shake*Math.sin(now*0.061+1); }
+  if(!off) catGait(R,out,[cat.fs.a0,cat.fs.a1]);
   catBones(R,out); return out;
 }
-function catRest(now,ms){ cat.next=now+ms*Math.min(2.2,1+0.2*cat.caught); cat.reachT=Math.max(cat.reachT,now+700); } // the more often he had it, the longer he leaves it alone
+function catRest(now,ms){ cat.next=now+ms*(0.7+0.6*Math.random())*Math.min(1.6,1+0.12*cat.caught); } // the more often he had it, the longer he leaves it alone
 function catTake(now,h,leap){
-  cat.tight=Math.random()<1/3; // once per catch, regardless of how long he is pulled
-  if(!leap) catGo('held',now); cat.cur='held'; cat.caught++; cat.gx=cat.x0=cat.x; cat.gy=cat.y0=cat.y; cat.grip=1; cat.idle=cat.pull=cat.peak=cat.ph=0; cat.ox=cat.x-h[0]; cat.oy=cat.y-h[1]; cat.sx=cat.x; cat.sy=cat.y; cat.rot=cat.ux=0; cat.dir=cat.k?1:-1; cat.goal=0;
+  cat.firm=catDraw('grip',['','','','firm'])==='firm'; // one catch in four he will not give up for anything
+  cat.show=Math.random()<0.4?'proud':'look'; cat.bored=2.8+2.2*Math.random(); cat.hangS=cat.firm?5.5:2.3+1.5*Math.random(); cat.over=0; cat.took=now;
+  if(!leap) catGo('held',now); cat.cur='held'; cat.caught++; cat.gx=cat.x0=cat.x; cat.gy=cat.y0=cat.y; cat.grip=1; cat.idle=cat.pull=cat.peak=cat.ph=0; cat.ox=cat.x-h[0]; cat.oy=cat.y-h[1]; cat.sx=cat.x; cat.sy=cat.y; cat.rot=cat.ux=0; cat.hx=h[0]; cat.dir=cat.k?1:-1; cat.goal=0;
   document.documentElement.classList.add('cat-held'); hideCalTip(); if(stopFacets) for(const F of pageFacets()) for(const b of F.btns) b.hover=!!b.kf;
-  clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,14000); // whatever happens to the drawing, the cursor comes back
+  clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,cat.firm?20000:14000); // whatever happens to the drawing, the cursor comes back
 }
 function catFly(now){ catFingers.style.display='none'; cat.cur='fly'; cat.flyT=now; cat.fx=cat.sx; cat.fy=cat.sy; cat.flyMs=Math.max(110,Math.min(190,Math.hypot(cat.x-cat.sx,cat.y-cat.sy)/2.4)); }
-function catLoose(now,torn){ const v=torn?Math.min(9,4+2.4*cat.pull):2+2.2*Math.min(1.5,cat.pull); catGo(torn?'fall':'loose',now); cat.bv=-cat.dir*v; if(cat.cur==='held') catFly(now); }
-function catReleaseLift(now){
-  cat.height=cat.P.y||0; catGo('drop',now); catFly(now);
+function catLoose(now,torn){ const v=torn?Math.min(9,4+2.4*cat.pull):2+2.2*Math.min(1.5,cat.pull); cat.exit=catDraw('loose',Object.keys(CAT_LOOSE)); catGo(torn?'fall':'loose',now); cat.bv=-cat.dir*v; if(cat.cur==='held') catFly(now); }
+function catReleaseLift(now){ // let go in the air: he flies on the way he was swung
+  cat.height=cat.P.y||0; cat.bv=Math.max(-5,Math.min(5,0.7*(cat.hv.x||0)+3*cat.phv)); catGo('drop',now); catFly(now);
 }
 function catDrop(){ // the real cursor is back, this instant
   if(cat.st==='hang'){
@@ -5371,7 +5503,7 @@ function updateCat(now,dt){ // after the figure has moved: the drawn cursor sits
   if(uiState!=='journey'||!welcome.active||!figure.F||figure.F!==welcome.F||welcome.F.state!=='hold'||!cat.on){ catDrop(); return; }
   if(cat.cur==='held'){
     const h=catScreen(...catFist(cat.k)), u=(catScreen(0,1)[1]-catScreen(0,2)[1])/20, e=1-Math.exp(-dt*9); cat.ox+=(-CAT_STEM[0]-cat.ox)*e; cat.oy+=(-CAT_STEM[1]-cat.oy)*e;
-    cat.sx=h[0]+cat.ox; cat.sy=h[1]+cat.oy; cat.rot+=(18*cat.ux*Math.tanh(cat.pull)-cat.rot)*e;
+    cat.sx=h[0]+cat.ox; cat.sy=h[1]+cat.oy; const sway=(h[0]-cat.hx)/u/Math.max(dt,0.004); cat.hx=h[0]; cat.rot+=(18*cat.ux*Math.tanh(cat.pull)+Math.max(-24,Math.min(24,0.055*sway))-cat.rot)*e; // it tilts with the pull and with his swing
     catFingers.style.display=''; catFingers.style.transform='scale('+u.toFixed(2)+')'; // as big as the rest of him
   } else { const k=Math.min(1,(now-cat.flyT)/cat.flyMs), q=1-Math.pow(1-k,3); if(k>=1){ catDrop(); return; } cat.sx=cat.fx+(cat.x-cat.fx)*q; cat.sy=cat.fy+(cat.y-cat.fy)*q; cat.rot*=1-q; }
   const D=devicePixelRatio||1, r=v=>Math.round(v*D)/D; // on whole pixels, as sharp as the real one
@@ -6317,7 +6449,7 @@ const BUD_CLIPS={
         const X=mix(mix(sx+(Math.sin(a[0])*L.ua+Math.sin(a[0]+a[1])*L.fa)*c,x+h*(q?3.4:3.75)*c,w),q?J[0]+h*1.2*c:J[4]+h*2.4*c,u), Y=mix(mix(sy-(Math.cos(a[0])*L.ua+Math.cos(a[0]+a[1])*L.fa)*c,y+0.4*c,w),q?J[1]+1.7*c:J[5]-1.0*c,u);
         budBend(sx,sy,X,Y,L.ua*c,L.fa*c,h,J,k); } }}; },
   /* the dances of the big figure (FIG_FX), read off his joints: `rig` is a figure of joints only. He skips `lead`, the wait for the disco ball */
-  dance:(name,cut,start)=>{ const B=BUD, fx=FIG_FX[name], t0=start===undefined?fx.lead||0:start, s=cut||fx.s-t0; if(!budRig.R){ budRig.R=figRig([[12.5,35],[12.5,12],[12.5,4.2],[3.4,17],[2.2,27],[1.6,34],[21.9,17],[23.3,27],[23.5,34],[7,61],[17.8,61]].map(([c,r])=>({c,r})),WFIG.scene);
+  dance:(name,cut,start)=>{ const B=BUD, fx=FIG_FX[name], t0=start===undefined?fx.lead||0:start, s=cut||fx.s-t0; if(!budRig.R){ budRig.R=figRig([[12.5,35],[12.5,12],[12.5,4.2],[3.4,17],[2.2,27],[1.6,34],[21.9,17],[23.3,27],[23.5,34],[7,61],[17.8,61]].map(([c,r])=>({c,r})),WFIG.scene,true);
       budRig.o={sc:new Float32Array(11),op:new Float32Array(11),tint:new Float32Array(BUD_R.n),rnd:new Float32Array(33)}; }
     return {s,cells:0,go(t){ const R=budRig.R, m=BUD_K, c=B.c; fx.go(BUD_R,t+t0,budRig.o); this.cells=budWin(0,0.2,s-0.24,s,t); fx.go(R,t+t0,budRig.o); const X=R.x, Y=R.y, ang=(a,b)=>Math.atan2(X[b]-X[a],Y[b]-Y[a]), wrap=v=>Math.atan2(Math.sin(v),Math.cos(v)), lean=ang(0,1), tn=Math.max(-1,Math.min(1,(R.z[3]-R.z[6])/2.3)); B.y=budStand(); B.turn=B.turnT=Math.abs(tn)<0.12?0:tn;
       const arm=(sg,e)=>{ const cs=Math.cos(lean), sn=Math.sin(lean), w=Math.cos(BUD_YAW*tn), sx=X[1]+sg*1.2*w*cs-0.79*sn, sy=Y[1]-sg*1.2*w*sn-0.79*cs, a=Math.atan2(X[e]-sx,sy-Y[e]), b=Math.atan2(X[e+1]-X[e],Y[e]-Y[e+1]); return [a,wrap(b-a)]; };
@@ -7808,7 +7940,7 @@ function initWelcomeTypeTitle(){
   const cells=spec.cells.map(c=>{ const m=acquireGlyph('#');
     const to=new THREE.Vector3().copy(F.anchor).addScaledVector(F.right,c.x*F.f).addScaledVector(F.up,c.y*F.f);
     m.position.copy(to); m.scale.setScalar(0.01); m.material.opacity=0; m.material.color.set(inverted?GLYPH_DARK:'#ffffff'); m.visible=false;
-    return {m,to,s:c.s*F.f,key:c.key}; });
+    return {m,to,s:c.s*F.f,key:c.key,x:c.x,y:c.y}; });
   const cursor=[];
   for(let r=0;r<7;r++){ const m=acquireGlyph('#'); m.scale.setScalar(0.01); m.material.opacity=0; m.visible=false; cursor.push({m,r}); }
   welcome.typeTitle={F,holdT0:F.holdT0,spec,cells,cursor}; glyphsDirty=true;
@@ -7830,7 +7962,7 @@ function updateWelcomeTitle(now){
   for(const r of T.cells){
     const p=Math.max(0,Math.min(1,(elapsed-welcomeKeyAt(r.key))/WTW_POP)), m=r.m;
     if(p<=0){ m.visible=false; m.material.opacity=0; continue; }
-    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); m.material.opacity=p;
+    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); m.material.opacity=p*(figure.dim?figClear(r.x,r.y):1);
     m.scale.setScalar(r.s*(0.72+0.28*easeOutCubic(p)+0.14*Math.sin(Math.PI*p)));
   }
   const lastAt=welcomeKeyAt(spec.text.length-1)+WTW_POP, cursorOn=elapsed>=0&&elapsed<lastAt+650&&((elapsed/230)|0)%2===0;
