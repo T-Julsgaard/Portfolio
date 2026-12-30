@@ -143,7 +143,7 @@ more resistance (twice), a hand that goes out for the cursor, no turning head, s
 The two columns stay on screen on every page (`sideNav`, built once from acquired glyphs) and work as
 lists. A row with a `+` has entries behind it: clicking it unfolds them in place (`sideRowClick`) and the
 visitor stays on the page they are on. Only clicking an entry goes anywhere (`openEntry(k,i)`). Rows
-without a list (Contact, Download CV) act at once. The rule is the same on every page.
+without a list (Contact, Download CV) act at once. TIRED OF ME? opens a question instead (below). The rule is the same on every page.
 
 - One row is open at a time across both columns: opening one closes the other; clicking it again folds it. On Welcome everything starts folded.
   After a page change only the row of the page on screen is open.
@@ -160,6 +160,18 @@ without a list (Contact, Download CV) act at once. The rule is the same on every
 - There is no BACK TO WELCOME row and the headings are plain headings; see "Getting around" in
   `journey.md`. All scrollbar options are gone from the dev panel.
 
+### TIRED OF ME? (2026-12-30)
+
+The last row under ABOUT ME, on every page, is the only way into the fight with the small Thomas (`small-thomas.md`). A click turns its
+letters one after the other into WANT TO BEAT ME UP? and ✓ YES and ✗ NO appear under it. YES calls `fgtCall()`, NO or another
+click on the row turns it back.
+
+- It is a row like the others with `k` = `DARE.page` (-3) and one line of entries, so unfolding, the space for it and closing the other
+  open list come from `sideY`/`sideState`. `layDare` lays both texts from the same tiles: each one knows its place in the question
+  (`ask`), and the tiles the longer text needs in addition stay hidden until then. `updateSideNav` moves them; the button's width follows.
+- `dareClick('ask'|'yes'|'no')`; the current page's own list folds meanwhile and comes back. Keyboard twins in the left rail (`dareEls`).
+- `dareAble`: not on phones (the fight needs a keyboard) and not with reduced motion. ✓ and ✗ are glyphs in `BTN_FONT`.
+
 After a page change the commit banner's glyphs wait unseen at the banner; after the dive they fly in. Sections below about column
 scrollbars, project rows and the project donor pool are history.
 
@@ -171,7 +183,7 @@ the same four `PORTFOLIO_PROJECTS` records for its project cards.
 
 ## 2026-12-21: CV download
 
-The DOWNLOAD CV row in About Me uses CV_LINK and supports clicks, taps and Enter. Replace it by updating `pdfs/CV - Thomas Julsgaard.pdf`. The same file is available in Welcome, Experience and Contact through mobile Details and desktop panels.
+The DOWNLOAD CV row is the last one under PORTFOLIO (until 2026-12-30 under About Me). It uses CV_LINK and supports clicks, taps and Enter. Replace it by updating `pdfs/CV - Thomas Julsgaard.pdf`. The same file is available in Welcome, Experience and Contact through mobile Details and desktop panels.
 
 ## 2026-10-05: Chess Review repository traffic
 

@@ -16,7 +16,7 @@ This file is a lean index; the detailed subsystem documentation (architecture, v
 | The welcome stop (GitHub calendar, commit banner, mini-me figure, section nav, stats pipeline) | `docs/welcome-stop.md` |
 | Repository traffic collection, archive/history, Actions token, or project clone counts | `docs/repository-traffic.md` |
 | The music bar, YouTube player, muted autostart, song list, playlist modal | `docs/music-bar.md` |
-| The small Thomas on the other pages (standing on titles, climbing, HOME click, picking up and throwing, hanging on to the cursor, the W A S D fight), or anything that changes how a page's text is laid out as items | `docs/small-thomas.md` |
+| The small Thomas on the other pages (standing on titles, climbing, HOME click, picking up and throwing, hanging on to the cursor, the TIRED OF ME? fight and its intro), or anything that changes how a page's text is laid out as items | `docs/small-thomas.md` |
 | The last fight (Thomas's health bar, the climb on the notes of his own piece inside the picture on the Piano page, its camera, sound and endings) | `docs/final-fight.md` **then** `docs/small-thomas.md` |
 | The visitor counter | `docs/visitor-counter.md` |
 | Mobile layout, touch gestures, safe areas, mobile navigation/sheets, rotation, keyboard handling, or mobile performance | `docs/mobile.md` **then** the affected subsystem doc above |

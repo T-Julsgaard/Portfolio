@@ -7,7 +7,7 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 
 ## What happens
 
-1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. `finCall`, asked every frame by `fgtTravel`, waits for a quiet moment and opens
+1. Thomas's health (`FGT.hp`) falls to `FGT_LAST`. They must have fought on at least 4 pages before (`FGT_ROUND`). `finCall`, asked every frame by `fgtTravel`, waits for a quiet moment and opens
    Interests > Piano. The recording starts, from the very beginning of the piece (`FIN.st` = `page`).
 2. After 1.8 s `finRise`: both leap into the picture, and the camera zooms in on it (`rise`, `FIN_RISE` seconds) until the keyboard runs from
    one side of the window to the other.

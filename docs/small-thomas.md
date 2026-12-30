@@ -224,7 +224,7 @@ All of it is in the `CLG`/`clg*` block between his pointer code and the fight.
   5 s more he leaps to a line within reach, after 8 s to the nearest one anywhere. He never ends in the void by himself.
   Catching the cursor on the piano page is no opt-out: `budGrab(p,true)` leaves `budStopped` alone.
 - **Never a trap.** Links, wheel and page changes work under him and he comes along. A click only jolts him (within 0.45 s of the catch it
-  still counts as the click on him it was meant to be). Leaving the window, a hidden tab, W A S D, Welcome and Roam give the cursor back at once (`clgEnd`).
+  still counts as the click on him it was meant to be). Leaving the window, a hidden tab, the start of a fight, Welcome and Roam give the cursor back at once (`clgEnd`).
 
 **Traps.** Whatever he does by his own strength needs its counterforce on his own body (`head`, the knees), or he swings himself over the
 top. With both hands on one point his arms can also prop him up *above* it, where he would stay: `clgForce` pushes him back under it.
@@ -232,21 +232,38 @@ A slipped hand reaches back by force and is pinned only once it is there; pinned
 
 ## The fight
 
-W, A, S or D on any page but Welcome drops a **solid white fighter** from the sky onto the title. The visitor plays the
-white one and Thomas is the opponent (the user's decision; the first version had it the other way round). All of it is in the
+**TIRED OF ME?**, the last row under ABOUT ME on every page, turns into WANT TO BEAT ME UP? with ✓ YES and ✗ NO under it
+(`DARE`, `layDare`, `dareClick`; see `welcome-stop.md`). YES (`fgtCall`) starts the fight, and nothing else does: until
+2026-12-30 it was W, A, S or D, which people pressed by accident or never. It begins on the page one is on. From Welcome (he is
+too big there) and from the Piano page (that is where it ends) it first opens a page from the list below. `updateBuddy` starts it once
+the page holds and Thomas has landed; after 9 s the call lapses. Then a **solid white fighter** drops from the sky onto the title.
+The visitor plays the white one and Thomas is the opponent (the user's decision; the first version had it the other way round). All of it is in the
 `fgt*`/`FGT*` block after his pointer code; the rest of the page only knows the hooks listed below. In the code `FGT.me` is
 the visitor and `FGT.him` is Thomas.
 
+- **The way in** (`FGI`, `fgiStep`; 4.5 s, any key or a click skips to its end, Esc leaves). `wait` until he stands on a line, then
+  `him`: the camera rushes up to Thomas while the page is slashed away behind him, red lines shoot past, the red outline climbs up him,
+  thicker than later, and THOMAS slams in. `me`: a cut, and the white one crashes down, YOU. `out`: back to the page, FIGHT!, the
+  HUD comes, and for 5 s a small YOU with an arrow hangs over the white one (`fgiTag`). Thomas waits 1.5 s before he moves (`FGT.from`).
+  - The camera does not move. `fgiLens` cuts a piece out of the page's own view (`camera.setViewOffset`), `fgiCamera` only tips it over.
+    A camera that really moves sideways pulls the figures apart: their characters, tiles and outline lie at different depths.
+  - The lines are one plane over the whole window right behind the figures (`fgiMesh`, `renderOrder` -4, writes depth). Its shader
+    fills a grid with characters from a small canvas (`fgiAtlas`) and keeps it dark round the figure and behind the word.
+    The outline is drawn without depth meanwhile, as in the last fight.
+  - Neither of them can do anything until it is over. The CSS class `fight-intro` hides the HUD, music, links, chess board and form.
+  - `fgiEnd` clears everything and is called by `fgtDrop`, on a page change and at the end. A page change in the middle of it drops
+    the white one in on the new page.
 - **Keys** (`fgtKey`, capture phase, by `e.code`): A/D run, W or Space jump (again in the air: second jump), S drop through a
   line, H hit, K kick, Esc stop. H H H is jab, cross, uppercut; running + K a slide; W + K a flying kick; S + K in the air a
-  stomp that bounces. H, K, Space and Esc only belong to the fight while it is on. Nothing happens in a text field, with
+  stomp that bounces. All of them only belong to the fight while it is on. Nothing happens in a text field, with
   Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
 - **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove` with the same speed, strength and
   weight. Only a tie, both blows landing in the same step, goes to Thomas (`fgtHits(him)` comes first). Every blow adds to a percentage, and the percentage makes the next one push further
   (`fgtStrike`: `1+hurt*0.024`). A point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
 - **Thomas's health** (`FGT.hp`, per cent, `fgtHp`). Only he has it; the visitor keeps the percentage. A point of damage costs
-  him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30) the last fight begins, see `final-fight.md`. He keeps `FGT_FLOOR` for it. If that cannot
+  him `FGT_HP_HIT`, leaving the page `FGT_HP_OUT`. At `FGT_LAST` (30), and not before they have fought on `FGT_ROUND` (4) pages, the last fight
+  begins (if he is low earlier, the pages change every 5 s until then), see `final-fight.md`. He keeps `FGT_FLOOR` for it. If that cannot
   start (the piece did not load) the bar runs out on the page: `FGT.over`, the blow throws him, and `fgtOver` ends the fight.
   In the HUD the bar is a row of `#`: white is left, red has just been lost.
   The bar only goes down, so patience alone gets even somebody mashing keys to the last fight, in about 2.5 to 3.5 minutes. It is
@@ -286,9 +303,12 @@ the visitor and `FGT.him` is Thomas.
   forward. The white one is one flat tone, characters and tiles alike, and is drawn 0.55 nearer. In the light palette he is ink.
 - **A hit** (`FGT_FLASH`, 0.22 s). The white one turns red and his pieces are knocked loose (`FGT_LOOSE`), then snap back. He must
   not get darker or show shading, or he looks like Thomas for a moment. Thomas's own characters take on some red, no more.
-- **The arena changes by itself** (`fgtTravel`) every 15–24 s (`FGT_STAY`), in a shuffled round through `FGT_ARENAS`: any
-  Experience entry, ITU, Moonlight Sonata, AI in radiology, Secret sharing, Erdős problem 45, Chess Review (the user's list; never
-  Download CV). Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
+- **The arena changes by itself** (`fgtTravel`) every 15–24 s (`FGT_STAY`), in rounds through `FGT_ARENAS`: any
+  Experience entry, ITU, Moonlight Sonata, AI in radiology, Secret sharing, Erdős problem 45, Chess Review, Contact (the user's list; never
+  Download CV). Plain shuffling felt "always the same": Piano was among the first three in 43 % of the fights and the two research pages
+  followed each other in 29 %. So `fgtDeal` picks the best of up to 80 shuffles: nothing that was among the last three (`FGT.past`, kept from one
+  fight to the next) and never two entries of the same page in a row. `fgtArena` skips Piano until 4 pages are behind them (`FGT.seen`)
+  and again under 50 health, when the last fight is near. Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
   the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
   `budDrop` end it (`fgtStop`, `fgtDrop`). From the replay keys on Chess he gets his own size back first.
