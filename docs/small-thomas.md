@@ -251,6 +251,14 @@ the visitor and `FGT.him` is Thomas.
   In the HUD the bar is a row of `#`: white is left, red has just been lost.
   The bar only goes down, so patience alone gets even somebody mashing keys to the last fight, in about 2.5 to 3.5 minutes. It is
   there that it has to be hard to win.
+- **The red line round him** (`FGT_RIM`, `fgtRimStep`, `fgtRim`). He is dark on black and was hard to follow. When a fight starts a red
+  outline climbs from his feet to his head (`on` 1.1 s), and when it ends it goes back down (`off`). A light keeps running round it, faster
+  the less health he has, and the line grows from `px` 1.6 to about 2 screen pixels. It turns white (black on the white page) when he is hit.
+  - Behind each of his 1,120 characters lie two flat boxes, a red one and, just in front, one in the colour of the page that is the
+    line's width smaller. Only the silhouette shows, in any pose. One `InstancedMesh` of its own, so it takes nothing from the glyph pool;
+    it exists only while the line does. `budDraw` draws it, so whoever is not drawn has no line.
+  - Not `GLYPH_MAT`: that turns a shape towards the camera before the instance matrix scales it, which bends boxes that are not square.
+  - About 0.13 ms a frame.
 - **Thomas's head** (`fgtThink`). He has to be very hard to beat, "only a true gamer should be able to" (the user's words; the
   first version went easy on people and lost 2:4 to somebody mashing keys). He does it by thinking ahead, not by cheating:
   - Close to the visitor (`fgtPlan`) he looks, weighs some two dozen ideas (`fgtIdeas`: a few keys at certain moments) and acts on the

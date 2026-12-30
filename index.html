@@ -5702,7 +5702,7 @@ function budDraw(now){
     const d=near-Z[n]+(q.bg?0.015:0), w=B.U*d, x=X[n]*w, y=Y[n]*w; m.position.set(O.x+D.x*d+R.x*x+U.x*y,O.y+D.y*d+R.y*x+U.y*y,O.z+D.z*d+R.z*x+U.z*y);
     m.scale.setScalar((q.bg?0.72:sc)*c*w); m.material.opacity=o; const C=m.material.color;
     if(q.bg) C.copy(bg).lerp(ink,K.tone*(K.base+q.L)*body*(1+0.6*lit)*Math.min(1,W[n])); else { setImgColor(C,q.L); if(body>0) C.lerp(ink,K.lift*body+0.25*lit).lerp(bg,K.dim*body*(1-lit)); if(W[n]<1) C.lerp(bg,1-W[n]); else if(W[n]>1) C.lerp(ink,W[n]-1); } }
-  glyphsDirty=renderDirty=true;
+  if(FGT_RIM.k>0) fgtRim(F,near); glyphsDirty=renderDirty=true;
 }
 function budShow(){ if(BUD.its) return; const T=String.fromCharCode(BTN_TILE+15); BUD.its=BUD_CELLS.map(q=>{ const m=acquireGlyph(q.bg?T:q.ch); m.visible=false; m.material.opacity=0; return m; }); }
 function budDrop(){ fgtDrop(); if(BUD.its) for(const m of BUD.its) releaseGlyph(m); BUD.its=null; BUD.co=null; BUD.lit=0; budSignDrop(); BUD.mode='off'; BUD.clip=null; BUD.q.length=0; BUD.F=null; BUD.key=''; BUD.hover=false; glyphsDirty=true; }
@@ -6441,7 +6441,7 @@ function budSky(){ // back from nowhere
   budPlay(BUD_CLIPS.jump(t,roll?x:B.x,{T:1.0,h:0.3,crouch:0,land:roll?0:0.5})); if(roll) budQueue(()=>BUD_CLIPS.roll(4.2,d),()=>BUD_CLIPS.run(B.x+d*0.6,4)); budQueue(()=>B.thrown?BUD_CLIPS.small('shake'):null,()=>{ B.thrown=false; return budArrive(); });
 }
 function updateBuddy(now){
-  const B=BUD; let dt=Math.min(0.12,(now-(B.now||now))/1000); B.now=now; B.clock+=dt; clgTick(now,dt); // its own step: frame() caps dt lower, and he has to land with the text
+  const B=BUD; let dt=Math.min(0.12,(now-(B.now||now))/1000); B.now=now; B.clock+=dt; clgTick(now,dt); fgtRimStep(dt); // its own step: frame() caps dt lower, and he has to land with the text
   if(uiState!=='journey'){ if(B.mode!=='off'||B.its){ if(uiState==='exiting'&&B.its){ budLeave(now); } else budDrop(); } B.F=null; B.wasHome=false; return; }
   const F=budFacet(); if(!F){ if(B.its) budDrop(); B.F=null; return; }
   if(F!==B.F&&!(morph&&morph.armed)){ budPage(F); B.wasHome=stopFacets.k===STATION_IDX; }
@@ -6875,6 +6875,33 @@ const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; r
 const FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // a hit: how long it shows, and how far each piece of the white one is knocked loose
 const FGT_LAST=30, FGT_HP_HIT=0.5, FGT_HP_OUT=15; // Thomas's health, in per cent: when the last fight begins; what a point of damage costs him, and leaving the page
 const FGT={on:false, hp:100, over:null, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, want:-1e9, solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
+/* --- the red line round Thomas while he is the enemy; without it he is hard to see. Two flat boxes lie behind each of his characters, a red one and, in front of
+   it, one in the colour of the page, a pixel or two smaller on every side: only the outline of him is left. It has its own mesh, the characters are needed elsewhere --- */
+const FGT_RIM={px:1.6, on:1.1, off:0.45, k:0, turn:0, mesh:null, at:null, dark:[new THREE.Color(0xff2a1c),new THREE.Color(0xff9466)], light:[new THREE.Color(0xe01a0c),new THREE.Color(0xff7a4a)]}; // px: how wide; on, off: seconds to come and go; k: how far it has come; turn: where the light that runs round him is; the colours: the line, the light
+const _rimC=new THREE.Color();
+function fgtRimStep(dt){ // every frame, before he is drawn. Whoever is not drawn has no line either
+  const R=FGT_RIM, G=FGT; if(R.mesh&&R.mesh.count){ R.mesh.count=0; renderDirty=true; }
+  R.k=Math.max(0,Math.min(1,R.k+(G.on?dt/R.on:-dt/R.off))); R.turn=(R.turn+dt*(0.4+0.9*(1-G.hp/100)))%1; // the worse off he is, the faster it runs, and the wider the line
+  if(!R.k&&R.mesh){ scene.remove(R.mesh); R.mesh.dispose(); R.mesh.geometry.dispose(); R.mesh.material.dispose(); R.mesh=null; }
+}
+function fgtRim(F,near){ // from budDraw, over the cells it has just placed
+  const R=FGT_RIM, B=BUD, n=BUD_R.own, c=B.c; let m=R.mesh;
+  if(!R.at){ const xs=[...new Set(BUD_CELLS.slice(0,n).map(q=>+q.x.toFixed(3)))].sort((a,b)=>a-b), ys=[...new Set(BUD_CELLS.slice(0,n).map(q=>+q.h.toFixed(3)))].sort((a,b)=>a-b), gap=a=>Math.min(...a.slice(1).map((v,i)=>v-a[i]).filter(v=>v>0.02));
+    R.w=gap(xs)*0.62; R.h=gap(ys)*0.62; R.at=BUD_CELLS.slice(0,n).map(q=>[(q.h+BUD_L.neck)/22,Math.atan2(q.x,11-q.h-BUD_L.neck)/(2*Math.PI)]); } // half a character with a little overlap, for limbs that turn; where each one is as he stands: how high up, and on the way round him
+  if(!m){ m=R.mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),2*n); // not GLYPH_MAT: that one turns a shape before it is scaled, which bends a box that is not square
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(6*n),3).setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false; scene.add(m); }
+  const px=2*B.vt/innerHeight, [line,light]=inverted?R.light:R.dark, hit=FGT.on?Math.max(0,FGT.him.flash/FGT_FLASH):0, wide=R.px*(1+0.3*(1-FGT.hp/100)); let i=0;
+  const M=m.instanceMatrix.array, K=m.instanceColor.array, O=B.O, r=F.right, u=F.up, D=F.dir;
+  for(const paper of [false,true]){ const d=near+(paper?0.27:0.30), w=B.U*d, ox=O.x+D.x*d, oy=O.y+D.y*d, oz=O.z+D.z*d; // written straight into the arrays: there are two thousand of them
+    for(let j=0;j<n;j++){ if(B.A[j]<0.35||!B.its[j].visible) continue; let e=0, C=scene.background;
+      if(!paper){ const [up,a]=R.at[j], k=figS(0,0.2,R.k*1.22-up); if(k<0.02) continue; // it climbs from his feet to his head
+        const run=Math.abs(((a+1.5-R.turn)%1)-0.5), g=Math.max(Math.exp(-run*run*90)*0.8*R.k,4*k*(1-k)); // the light at its tip, later the one going round
+        e=px*wide*k*(1+0.35*g); C=_rimC.copy(line).lerp(light,g).lerp(inverted?FIG_INK:FIG_LIGHT,0.85*hit); }
+      const x=B.X[j]*w, y=B.Y[j]*w, p=(R.w*c+e)*w, q=(R.h*c+e)*w, o=i*16, l=i*3; i++;
+      M[o]=r.x*p; M[o+1]=r.y*p; M[o+2]=r.z*p; M[o+4]=u.x*q; M[o+5]=u.y*q; M[o+6]=u.z*q; M[o+8]=D.x; M[o+9]=D.y; M[o+10]=D.z; M[o+12]=ox+r.x*x+u.x*y; M[o+13]=oy+r.y*x+u.y*y; M[o+14]=oz+r.z*x+u.z*y; M[o+15]=1;
+      K[l]=C.r; K[l+1]=C.g; K[l+2]=C.b; } }
+  m.count=i; m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+}
 /* --- two figures out of one: the fields of BUD that are a body, swapped for the other one's while he is posed and drawn --- */
 const FGT_BODY=['x','y','ln','air','flat','up','curl','turn','turnT','clip','co','sign','o','lit','T','J','J0','S','X','Y','Z','A','W','its','off','offT','offS'];
 function fgtBody(){ const n=BUD_R.n, f=k=>new Float32Array(k); return {x:0,y:0,ln:null,air:false,flat:false,up:0,curl:0,turn:0,turnT:0,clip:null,co:null,sign:null,o:1,lit:0,T:f(22),J:f(22),J0:f(22),S:f(8),X:f(n),Y:f(n),Z:f(n),A:f(n),W:f(n),its:null,off:f(22),offT:-9,offS:0.1}; }
