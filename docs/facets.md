@@ -1,5 +1,13 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-30: Small Thomas on Piano and Chess
+
+The two Piano entries point to separate routines through `vids[].ballet`. The in-scene video
+remains the clock. On Chess, keep `updateChessBoard` before `updateBuddy` and the silhouette
+mask after it. The fixed `#cb-layer` keeps the mask in viewport coordinates while `#cboard`
+keeps its own transform and native controls. `budMask` also serves Contact with its original
+panel offsets. Only the replay advances the moves. See `small-thomas.md`.
+
 ## 2026-12-29: living research figures, chess page, pausing films
 
 **Research figures** (`RESEARCH_ART`, `LIVE_ART`). Each figure is a brightness for every cell at time t:

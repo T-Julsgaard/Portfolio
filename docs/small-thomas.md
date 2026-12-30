@@ -45,12 +45,33 @@ is documented in `welcome-stop.md`.
   `FIG_FX.flip`. Allow at least 14 seconds between standalone bows.
 - **He is not always good at it.** `leap` crosses the gap between two words; a third of the time he is too short, catches the
   edge and pulls himself up. `budHop` sometimes needs two jumps. Some arrivals on a new title are too short as well.
-- **He keeps still** (`budQuiet()`) while somebody types, a film plays or READ MORE is open. He sits down where
-  he is and stays there through the whole film; on the Piano page he sways.
+- **He keeps still** (`budQuiet()`) while somebody types, watches a project film or has READ MORE open.
+  The two Piano recordings and the Interests chess replays have their own performances.
 - **Page-specific:** `BUD_HERE` (title pattern → first-visit act, favourite act) with `BUD_STOP` as fallback per page.
   Half of first visits on the title start with that page's act. The rest go straight to his usual mix.
   Special moments: `budWon()` (the chess scene on Chess Review ends) and `budCheer()` (contact form sent).
 - On Welcome there is only the big figure. He never returns from the sky there.
+
+## Performing on Interests
+
+`budPerform(F)` takes over from the current pose on the settled page. Its clips use the same joints, glyphs,
+HOME hit test and pickup as his other activities. A grab or page turn replaces the clip and its local
+state. Reduced motion skips both performances.
+
+- **Piano.** Each recording selects a `BUD_BALLET` sequence by its `ballet` key. The cues give the end
+  time in seconds, step, landing relative to the title centre, count and optional direction. Moonlight
+  builds from a slow arm opening to travelling split leaps. Pathétique starts with quicker alternating
+  balances. Both finish with a bow. `budBallet` samples the active video's `currentTime`, including during
+  pauses. The `approach` flag prevents the next frame from restarting the jump to the title.
+- **Chess.** `budChess` watches the next move and jumps to its source during the preceding gap.
+  He sometimes holds his place for a reply. He stands on the crown or hangs off the side, choosing
+  space at both ends of a move. His ride uses the same `cbAnim.moves`, `cbIndex` and `cbAnim.progress`
+  as the board. No square is a ragdoll platform. A manual step gives him a brief visit to the last
+  mover, then he jumps clear. `budSquare` maps the board to his plane. Desktop uses the facet fit,
+  phones unproject the fixed board. The board updates before him and `budMask` follows his draw.
+
+Check Moonlight at 6.1 s and Pathétique at 18.8 s, including pause, switching and leaving mid-air.
+On Chess check both board orientations, manual navigation, switching games and a page turn during a ride.
 
 ## How he is built
 

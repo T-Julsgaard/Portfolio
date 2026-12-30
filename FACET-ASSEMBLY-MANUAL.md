@@ -77,6 +77,14 @@ Real-data/AST validation measures a 1,679-record maximum project reserve; Welcom
 that reserve leaves 8,152 of 13,268 glyphs spare. See `docs/facets.md` for full counts.
 
 
+## 2026-12-30 addendum: the performer on Interests
+
+The Piano recordings select choreography via their shared `vids[].ballet` keys. Chess advances
+before the character update so he can ride the current frame's move. The screen-space layer
+around the transformed board uses the same silhouette technique as Contact. These performances
+use Small Thomas's own glyphs and leave cover claims, playback and positions untouched.
+See `docs/small-thomas.md` for the two clocks and how to check the performances.
+
 ## 2026-12-28 addendum: Chess.com replays and clocks
 
 Append Interests games to `CHESS_GAMES` with the starting seconds in `base` and
