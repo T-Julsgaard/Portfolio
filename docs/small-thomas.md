@@ -54,25 +54,32 @@ is documented in `welcome-stop.md`.
 
 ## Performing on Interests
 
-`budPerform(F)` takes over from the current pose on the settled page. Its clips use the same joints, glyphs,
-HOME hit test and pickup as his other activities. A grab or page turn replaces the clip and its local
-state. Reduced motion skips both performances.
+The two performances use his usual joints, glyphs, HOME hit test and pickup. Reduced motion skips
+both. Crossing the drag threshold adds the active recording key or `chess` to `budStopped` until
+reload. On release `budWait` seats him on a nearby ledge or at his released hips in open space.
+In these activities even a quick release is a placement. A click still goes HOME. The other
+recording can call him back when it starts playing. Replay controls work while he sits.
 
 - **Piano.** He lands at the middle of the title on entry and waits there in a breathing pose.
   The `approach` flag keeps the jump from restarting, and `ready` keeps idle exploration from taking
   him away. Keep the dance at ordinary brightness. The `lit` flag is for page transitions.
   Each recording selects a `BUD_BALLET` sequence by its `ballet` key. The cues give end time in
-  seconds, step, landing relative to the title centre, beat count and optional lead side. Kicks,
-  twists, shuffles and small hops follow the quicker pulses between balances and split leaps.
-  `budBallet` samples the video's `currentTime`, including during pauses.
-- **Chess.** He drops onto Next and stays at the controls. `cbMeasure` caches the untransformed
+  seconds, step, landing relative to the title centre, beat count and optional lead side. An array
+  in place of the count gives the interior beat times in absolute media seconds. `budBallet`
+  samples `currentTime` for both single beats and longer gestures such as the développé. A pause
+  holds the pose. Both scores finish upright. Only the active video reaching `ended` starts
+  `budCurtain` on his own clock for three claps and a bow to each side, then `budReady`.
+- **Chess.** `budPage` sends him directly to Next at normal size. `budChess` measures the hidden
+  controls before the board opens and uses the frame clock on approach. `cbMeasure` caches the untransformed
   top centre of each button. `budKey` maps those centres to his plane using the desktop facet
   projection or the phone's fixed screen coordinates. `budChess` and `cvTick` share the clock and
   landing deadline in `cv.strike`. He hops in place for another press, leaps across to change
   direction and sits on the key at the last move. The silhouette mask follows his draw.
 
 Check Moonlight at 6.2 s and Pathétique at 18.55 s, including pause, switching and leaving mid-air.
-On Chess alternate both arrows rapidly, interrupt autoplay, jump to the end and switch games mid-hop.
+Pause just before the end, resume and check both bows. On Chess alternate both arrows rapidly,
+interrupt autoplay, jump to the end and switch games mid-hop. Drag him on each activity and check
+that replay and track selection respect the independent opt-outs.
 
 ## How he is built
 

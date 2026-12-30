@@ -79,10 +79,12 @@ that reserve leaves 8,152 of 13,268 glyphs spare. See `docs/facets.md` for full 
 
 ## 2026-12-30 addendum: the performer on Interests
 
-The Piano recordings select choreography via their shared `vids[].ballet` keys. Chess applies
-manual and automatic presses at Thomas's landing time. The screen-space layer around the board
-and controls uses the same silhouette technique as Contact. These performances use Small
-Thomas's own glyphs and leave cover claims and recorded chess positions untouched.
+The Piano recordings select choreography via their shared `vids[].ballet` keys. The video ending
+triggers applause and a bow to each side. Chess measures the hidden controls during assembly for
+a direct jump to Next and applies manual and automatic presses at Thomas's landing time. Dragging
+him away suspends that recording's dance or the chess performance until reload. The screen-space layer
+around the board and controls uses the same silhouette technique as Contact. Both performances
+use Thomas's own glyphs and leave cover claims and recorded chess positions untouched.
 See `docs/small-thomas.md` for the two clocks and how to check the performances.
 
 ## 2026-12-28 addendum: Chess.com replays and clocks

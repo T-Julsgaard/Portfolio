@@ -3,16 +3,17 @@
 ## 2026-12-30: Small Thomas on Piano and Chess
 
 The two Piano entries point to separate routines through `vids[].ballet`. The in-scene video
-remains the clock. On Chess, keep `updateChessBoard` before `updateBuddy` and the silhouette
-mask after it. The fixed `#cb-layer` includes the controls in both profiles. Desktop leaves
-the board projection unchanged and lowers the controls by 52 internal px to give Thomas room.
+sets the timing until it ends, when Thomas starts his claps and two bows. On Chess, keep
+`updateChessBoard` before `updateBuddy` and the silhouette mask after it. The fixed `#cb-layer` includes the controls in both profiles. Desktop leaves
+the board projection unchanged with a 10 px gap below the player bar. Measure the hidden keys
+before reveal so Thomas can jump directly onto Next at his usual size.
 `budMask` also serves Contact with its original panel offsets.
 
 `cvRequest` queues manual presses from clicks and arrow keys. `cvTick` shares a landing time
 with `budChess`, and `cvPress` applies the action and button animation on that frame. A manual
 press preempts an automatic hop. Repeated inputs shorten the hop and keyboard autorepeat is
 limited to two outstanding presses. A game change or leaving the board clears pending requests.
-Reduced motion and an unavailable Thomas leave the controls usable without waiting for a landing.
+When Thomas is absent, dragged away or in reduced motion, manual controls respond immediately.
 See `small-thomas.md`.
 
 ## 2026-12-29: living research figures, chess page, pausing films
