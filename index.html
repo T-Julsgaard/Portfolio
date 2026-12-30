@@ -1851,6 +1851,22 @@ function tileGeo(ch){ // a crisp piece of a button plate, drawn as geometry inst
   g.setIndex(idx); g.computeBoundingBox(); g.userData.glyphChar=ch; g.userData.cy=0;
   _geoCache.set(ch,g); return g;
 }
+function glyphShapes(font,ch){
+  if(ch!=='ø'||font.data.glyphs[ch]) return font.generateShapes(ch,1);
+  // The local fonts are ASCII subsets. Keep the active face's o and baseline,
+  // adding the diagonal to the same geometry so ø still occupies one cell.
+  const shapes=font.generateShapes('o',1);
+  const {min,max}=new THREE.Box2().setFromPoints(shapes[0].getPoints(2));
+  const dx=(max.x-min.x)*0.065, dy=(max.y-min.y)*0.06;
+  const slash=new THREE.Shape();
+  slash.moveTo(min.x,min.y-dy);
+  slash.lineTo(min.x+2*dx,min.y-dy);
+  slash.lineTo(max.x,max.y+dy);
+  slash.lineTo(max.x-2*dx,max.y+dy);
+  slash.closePath();
+  shapes.push(slash);
+  return shapes;
+}
 function glyphGeo(ch){
   if(_geoCache.has(ch)) return _geoCache.get(ch);
   if(ch.charCodeAt(0)>=BTN_TILE&&ch.charCodeAt(0)<=BTN_TILE+16) return tileGeo(ch);
@@ -1859,7 +1875,7 @@ function glyphGeo(ch){
     /* flat glyphs (v28): the same font outlines the old extruded TextGeometry used
        (identical front-face triangulation), minus the back face and 0.02-deep side
        walls — invisible anyway on billboarded, unlit glyphs — so half the triangles */
-    g=new THREE.ShapeGeometry(FONT.generateShapes(ch,1.0),2);
+    g=new THREE.ShapeGeometry(glyphShapes(FONT,ch),2);
     g.computeBoundingBox();
     if(!g.boundingBox || !isFinite(g.boundingBox.min.x) || g.boundingBox.min.x===g.boundingBox.max.x) throw 0;
     g.userData.cy=(g.boundingBox.min.y+g.boundingBox.max.y)/2; // pre-center bbox midpoint in the font's BASELINE coords — chBase() uses it to baseline-align assembled text
@@ -1908,7 +1924,7 @@ function glyphGeoT(ch){
   if(_geoCacheT.has(key)) return _geoCacheT.get(key);
   let g;
   try{
-    g=new THREE.ShapeGeometry(TFONT.generateShapes(ch,1.0),2);
+    g=new THREE.ShapeGeometry(glyphShapes(TFONT,ch),2);
     g.computeBoundingBox();
     if(!g.boundingBox || !isFinite(g.boundingBox.min.x) || g.boundingBox.min.x===g.boundingBox.max.x) throw 0;
     g.userData.cy=(g.boundingBox.min.y+g.boundingBox.max.y)/2;
@@ -2195,7 +2211,7 @@ function terrainH(x,y){ /* tallest glyph within ~±3 units of (x,y); minZ where 
    as small bordered buttons under the text.
    In "Characters assemble" mode (dev panel > Stop Info) the title + body are rebuilt
    out of the scene's own glyphs: layout, wrapping and view-fit are automatic, and
-   non-ASCII characters are transliterated for the 3D font (ø→oe etc.) — so just edit
+   unsupported characters are transliterated for the 3D font (æ→ae etc.) — so just edit
    the text here and both display modes follow. Keep bodies to a few sentences: the
    assembled text scales down to fit, so shorter reads bigger. media/links stay HTML. */
 /* ================= EDIT YOUR CHESS GAMES HERE (v66) =================
@@ -3673,7 +3689,7 @@ function welcomeZoomFrame(F){
 const wrapAng=a=>{ while(a>Math.PI)a-=2*Math.PI; while(a<-Math.PI)a+=2*Math.PI; return a; };
 function asciiSafe(s){ // transliterate what the helvetiker 3D font lacks; the HTML panel keeps the original text
   return s.replace(/[—–]/g,'-').replace(/·/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"')
-          .replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa')
+          .replace(/æ/g,'ae').replace(/å/g,'aa')
           .replace(/Æ/g,'Ae').replace(/Ø/g,'Oe').replace(/Å/g,'Aa').replace(/é/g,'e').replace(/ő/g,'o').replace(/Ő/g,'O');
 }
 function stencilSafe(s){ // v69: stencil titles — keep any char BTN_FONT can draw (it has Ø, which the
