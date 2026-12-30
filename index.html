@@ -7517,17 +7517,17 @@ function fgtHudHp(){ const H=FGT.hud, p=FGT.hp; if(!H) return; for(const e of H.
 function fgtHudHit(f){ const e=FGT.hud.hurt[f.me?0:1]; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 function fgtHudScore(f){ const e=FGT.hud.score[f.me?0:1]; e.textContent=f.score; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 /* --- every frame --- */
-/* --- the camera. High up on the page the two of them ran out of the picture. It stays where it is and tips up after them, the way it does when the visitor
-   drags the view down, and never further than that goes (DOCK_LOOK_PITCH). The visitor's own fighter leads; Thomas stays in the picture as long as that costs the
-   visitor nothing. Not in the last fight: there the picture fills the window, and there is nothing above it --- */
-const FGT_LOOK={a:0, v:0, base:0, down:false, room:4.9, air:0.7, lead:0.24}; // a, v: how far, how fast (radians); base: the height he last stood at; down: he has landed since he dropped in; room, air: what is kept free over his head, on a line (enough for a jump, so that the page does not bob with every one) and in the air; lead: how far ahead it looks while he rises, in seconds, or a kick would have him out at the top before it is there
+/* --- the camera. It stays where it is and holds still, until the visitor's fighter would leave the picture at the top. Then it tips up after him, just far enough to keep
+   his head in it, the way it does when the visitor drags the view down, and never further than that goes (DOCK_LOOK_PITCH). Not in the last fight: there the picture
+   fills the window, and there is nothing above it --- */
+const FGT_LOOK={a:0, v:0, down:false, air:0.3, lead:0.24}; // a, v: how far, how fast (radians); down: he has landed since he dropped in; air: what is then kept free over his head; lead: how far ahead it looks while he rises, in seconds and never higher than he will get, or a kick would have him out before it is there
 function fgtLook(dt){
-  const G=FGT, L=FGT_LOOK, me=G.me, him=G.him, U=BUD.U, half=THREE.MathUtils.degToRad(camera.fov/2), at=y=>Math.atan(y*U); let to=0, w=3.2;
+  const G=FGT, L=FGT_LOOK, me=G.me; let to=0, w=4;
   if(!G.on&&!L.a) return 0;
   if(G.on&&!FGI.st&&!FIN.on){
-    if(me.st==='out') L.down=false; else if(me.ln||me.st==='hang'){ L.down=true; L.base=me.y; } else L.base=Math.min(L.base,me.y+2); // a hop does not count until his head needs the room
-    if(L.down){ const up=Math.max(0,me.vy), head=me.y+BUD_H+Math.min(up*L.lead,up*up/(2*FGT_G)), must=at(head+0.3)-half, want=Math.max(at(L.base+BUD_H+L.room),at(head+L.air))-half, low=him.st==='out'?1e3:at(him.y-0.6)+half;
-      to=Math.max(0,Math.min(DOCK_LOOK_PITCH,Math.max(must,Math.min(want,low)))); if(to>L.a||me.y<0) w=7; } } // up at once, down at leisure, unless he is on his way to the foot of the page
+    if(me.st==='out') L.down=false; else if(me.ln||me.st==='hang') L.down=true;
+    if(L.down&&me.st!=='arc'){ const up=me.ln?0:Math.max(0,me.vy), head=me.y+BUD_H+Math.min(up*L.lead,up*up/(2*FGT_G)); // arc: another page is opening, he comes down by himself
+      if(head>BUD.vt) to=Math.min(DOCK_LOOK_PITCH,Math.atan((head+L.air)*BUD.U)-THREE.MathUtils.degToRad(camera.fov/2)); if(to>L.a||me.y<0) w=7; } } // up at once, down at leisure, unless he is on his way to the foot of the page
   L.v+=((to-L.a)*w*w-2*w*L.v)*dt; L.a+=L.v*dt; if(!to&&Math.abs(L.a)<1e-5&&Math.abs(L.v)<1e-4) L.a=L.v=0; return L.a;
 }
 function fgtFrame(now,dt){

@@ -387,13 +387,15 @@ the visitor and `FGT.him` is Thomas.
   the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
   `budDrop` end it (`fgtStop`, `fgtDrop`).
-- **The camera looks up after them** (`FGT_LOOK`, `fgtLook`, added to the pitch in `frame()`). On a title there was hardly any room over their heads, and
-  who was kicked up was gone. It stays where it is and only tips, like the visitor's own drag, and the two together never go past that
-  limit (`DOCK_LOOK_PITCH`, 12°).
-  - The visitor's fighter leads. `room` is the space over the line he stands on, enough for a jump, so the page does not bob with every one. Rising faster than that it
-    looks ahead by `lead` seconds, or it would be late. Thomas's feet stay in the picture unless that costs the visitor his head.
-  - At 16:9: 3.6° on a title, 4.3° in a jump from there, 7.9° when kicked up at 30, the full 12° from about 40, and then he is out of the picture for a moment.
-    Nothing below a line at about 11.5 page units. Up at once, down slowly, unless he falls to the foot of the page.
+- **The camera looks up after him** (`FGT_LOOK`, `fgtLook`, added to the pitch in `frame()`), but only when the visitor's fighter would leave the picture at the top:
+  the user's wish. The first version kept room for a jump over whatever line he stood on, and in a wide window it was tipped all the time.
+  - It stays where it is and only tips, like the visitor's own drag, just far enough to keep his head in the picture. The two together never go past the drag's limit
+    (`DOCK_LOOK_PITCH`, 12°).
+  - While he rises it looks ahead by `lead` seconds, never higher than he will get, or it would be late. Up at once, down slowly. Thomas alone up there does not move it,
+    nor does a page change (`arc`) or the drop from the sky.
+  - How much that is depends on the window: **the wider it is, the lower its upper edge** (`BUD.vt`: 20.6 at 16:9, 18 at 1920 x 945, 15.7 at 2560 x 1080). Check a change here in all three.
+    On the MSc page no jump tips it in any of them, a kick straight up (30) by 0, 2 and 4.4°. From the Chess title, the highest, a jump is 0.6° at 16:9 and 2.2° at 1920 x 945, a double jump
+    4.2 and 6.5°, that kick 7.4 and 9.8°.
   - Not in the way in, and not in the last fight: there the picture fills the window and there is nothing above it.
 - **On the Chess board** the pieces move under them and carry them along (`budCarried`). `budMask` cuts the white one out of the board 3 px wider all round:
   that dark line is what keeps him apart from the light squares.
