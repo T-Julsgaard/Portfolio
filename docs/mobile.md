@@ -133,6 +133,7 @@ The five replay buttons occupy one row in both orientations. `cbMeasure` refresh
 positions after layout changes so Small Thomas lands on the correct key even after rotation.
 Portrait keeps a 12 px gap between the lower player bar and the 112 px controls.
 Compact clock padding leaves room for Thomas on Next at his normal size.
+`cbMobileLayout()` also records the squares' place in `mobileChessBox`: the pieces are solid for Thomas (`small-thomas.md`).
 In landscape up to 560 px high, the controls sit beside the board. The two clocks sit above Thomas, attached to
 `#cb-ctl` so they stay still when the middle button depresses.
 

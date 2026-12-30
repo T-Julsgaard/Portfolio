@@ -109,7 +109,8 @@ that replay and track selection respect the independent opt-outs.
   pull-up `budBrace()` lets the elbow fold out as his shoulder crosses the planted hand.
 - **Ground.** `budLines(F)` turns the page's items into strips with a height profile (`BUD.lines`, top to bottom;
   `BUD.title` is the first wide one). Stencil lines carry `ln` (`layStencilLine`), typeset lines are grouped by size
-  and baseline, covers and buttons are flat. Live scenes (`it.demo`) are not solid. `budTop(ln,x)` is the ground under
+  and baseline, buttons are flat, pictures and chess pieces have their own outline (see "Pictures and chess pieces"). The
+  rest of a live scene (`it.demo`) is not solid. `budTop(ln,x)` is the ground under
   a foot; `budDip()` lets letters give when he lands. `budTops(ln)` are the
   stretches at full height and `budSeat(ln,d)` puts his hips on one: the top row of an R stops short of the letter's width, so
   `ln.x1` is **not** where he can sit. `budWords(ln)` joins segments into words.
@@ -132,6 +133,25 @@ that replay and track selection respect the independent opt-outs.
 - `B.lit`: while he changes size he is brighter and nearer than the flying letters, otherwise he drowns in them.
 - If he is `gone`, or the 'classic' figure is chosen, there is nothing to hand over and the page simply builds the big one.
 
+## Pictures and chess pieces
+
+- **Pictures** (`budCover`, kind `cover`). The strip follows the photo that is on show, not its ASCII cover: `budRim(key)` reads
+  from `COVER_PHOTOS` where each column stops being black (threshold 40). So the ITU letters and Nordic Mining's mark
+  with its words are ground, and the black around them is not. Gaps narrower than `BUD_SLIT` are closed. Until the photo is
+  decoded the ASCII cover stands in, and `budGround()` swaps the strip in place.
+- **Heights differ a lot within one picture.** Use `budHigh(ln,x)`, never `ln.top`, for anything about a `cover`. In the fight a
+  rise of more than 1.5 is a wall and a drop of more than 1.2 is a fall.
+- **Chess pieces** (`budMen`, `budBoard`, kind `piece`), on the Interests board and in the Chess Review scene. Neighbouring
+  pieces on a rank make one strip, with a height per kind of piece (`BUD_MEN`). `budBoard()` runs every frame and does
+  nothing until the position changes. Then it changes `BUD.lines` in place: no new array, or everybody's `ln` is stale.
+  On Chess Review the names and moves beside the board are ground as well.
+- **When a piece moves,** whoever stands on it goes with it (`budCarried`): in a fight he slides along on it (`f.car`), and Thomas
+  alone leaps after it (`budShift`). A piece that is taken leaves its square to the one that takes it.
+- **Phones** put the Interests board in a fixed place on the screen (`cbMobileLayout`), not where the page has it.
+  `mobileChessBox` holds that place and `budMenAt()` turns it into page units, every frame because the view can move. In
+  landscape there is no name above the board, upright there is (38 px at scale 1).
+- The replay stands still in a hidden tab. To test riding, override `document.hidden`.
+
 ## Picked up and thrown
 
 `budGrab` → mode `held`, `budThrow` → mode `rag`, `budRagEnd` → back to clips. Verlet, fixed 120 steps a second
@@ -139,9 +159,11 @@ that replay and track selection respect the independent opt-outs.
 
 - Lines are **one-way**: solid only from above (compared with the position at the start of the step), so he can be
   dragged up through text. The ragdoll uses the flat `ln.top`, not the profile: letters of different height would let
-  limbs fall through. The side columns are added by `budSolids()`: the two headings, and on desktop every link as well (`ln.row`).
+  limbs fall through. Pictures are the exception: `budHigh(ln,x)` gives their height at that spot. The side columns are added by `budSolids()`: the two headings, and on desktop every link as well (`ln.row`).
   Links move when the lists open and close; `budRide()` moves him along, and he hops off when his link folds away.
-- Let go slowly just above a line: he lands on his feet. Otherwise he tumbles, lies for a moment, sits up, shakes his
+- Let go slowly just above a line: he lands on his feet. A picture or chess piece under his feet is asked first (`budThrow`),
+  even with his legs still swinging. The text above it is closer than he is tall (3.5 units over the ITU logo), and it
+  used to catch his arms, so he could be put on any line but not on the logo. Otherwise he tumbles, lies for a moment, sits up, shakes his
   head, or pulls himself up if he ended below the edge. He stays where he fell, unless he is in the way there (over text, on a
   link): then he goes somewhere else (`budGo`).
 - Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long) by the real clock (`B.goneT` is a
@@ -210,25 +232,34 @@ A slipped hand reaches back by force and is pinned only once it is there; pinned
 
 ## The fight
 
-W, A, S or D on any page but Welcome drops a **solid white fighter** from the sky onto the title and gives Thomas to the
-visitor (the user's idea: "a small entirely like white character that would fight me"). All of it is in the `fgt*`/`FGT*` block
-after his pointer code; the rest of the page only knows the hooks listed below.
+W, A, S or D on any page but Welcome drops a **solid white fighter** from the sky onto the title. The visitor plays the
+white one and Thomas is the opponent (the user's decision; the first version had it the other way round). All of it is in the
+`fgt*`/`FGT*` block after his pointer code; the rest of the page only knows the hooks listed below. In the code `FGT.me` is
+the visitor and `FGT.him` is Thomas.
 
 - **Keys** (`fgtKey`, capture phase, by `e.code`): A/D run, W or Space jump (again in the air: second jump), S drop through a
   line, H hit, K kick, Esc stop. H H H is jab, cross, uppercut; running + K a slide; W + K a flying kick; S + K in the air a
   stomp that bounces. H, K, Space and Esc only belong to the fight while it is on. Nothing happens in a text field, with
   Ctrl/Alt/Cmd, on phones (no keyboard) or with reduced motion.
-- **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove`; the rival has no other
-  strength or speed. Every blow adds to a percentage, and the percentage makes the next one push further
+- **Rules** (`fgtStep`, 120 steps a second, `FGT_ATK` for the moves). Both obey the same `fgtMove`; Thomas has no other
+  speed, and his blows are weaker at first (0.62, rising with his level). Every blow adds to a percentage, and the percentage makes the next one push further
   (`fgtStrike`: `1+hurt*0.024`). Nobody has a life bar: a point is scored by getting the other one **off the screen**. Lines are
   ground from above only, as for the thrown Thomas; hands catch the end of a line when there is nothing below (`fgtReach`).
-- **The rival's head** (`fgtThink`). He looks before he jumps: `fgtSim` flies a jump ahead of time by the numbers of `fgtMove`,
+- **Thomas's head** (`fgtThink`). He looks before he jumps: `fgtSim` flies a jump ahead of time by the numbers of `fgtMove`,
   so he practically never falls off by himself, and when knocked away he steers and jumps back to the nearest line. To
   somebody further off he takes the quickest chain of jumps (`fgtRoutes`, `fgtRoute`); after 7 s far apart he loses patience
-  and crosses the page in one leap. `FGT.level` starts at 1, goes up when he loses a point and down when Thomas does: it
+  and crosses the page in one leap. `FGT.level` starts at 1, goes up when he loses a point and down when the visitor does: it
   shortens his reaction, makes him dodge and combine. He stops attacking after 9 s without a key, and the fight ends after 30 s.
-- **Two bodies, one skeleton.** `fgtBe(f,fn)` lends the rival's fields (`FGT_BODY`) to `BUD` while `fn` runs, so `budPose`,
-  `budSkin` and `budDraw` serve both. Thomas is drawn a little nearer (`BUD.fwd`) and brighter (`BUD.lit`) than usual.
+- **Two bodies, one skeleton.** Thomas is `BUD` itself. `fgtBe(f,fn)` lends the white one's fields (`FGT_BODY`) to `BUD` while
+  `fn` runs, so `budPose`, `budSkin` and `budDraw` serve both.
+- **Looks.** Thomas looks exactly as he does the rest of the time (the user's wish): no `BUD.lit`, no brighter tiles, not moved
+  forward. The white one is one flat tone, characters and tiles alike, and is drawn 0.55 nearer. In the light palette he is ink.
+- **A hit** (`FGT_FLASH`, 0.22 s). The white one turns red and his pieces are knocked loose (`FGT_LOOSE`), then snap back. He must
+  not get darker or show shading, or he looks like Thomas for a moment. Thomas's own characters take on some red, no more.
+- **The arena changes by itself** (`fgtTravel`) every 15–24 s (`FGT_STAY`), in a shuffled round through `FGT_ARENAS`: any
+  Experience entry, ITU, Moonlight Sonata, AI in radiology, Secret sharing, Erdős problem 45, Chess Review (the user's list; never
+  Download CV). Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
+  the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
   `budDrop` end it (`fgtStop`, `fgtDrop`). From the replay keys on Chess he gets his own size back first.
 - **Effects:** sparks are glyphs from the page's pool (`FGT.fx`), text near a blow is pushed aside (`fgtShock`), K.O. is built from
