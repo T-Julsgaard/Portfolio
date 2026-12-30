@@ -307,7 +307,7 @@ the visitor and `FGT.him` is Thomas.
   Experience entry, ITU, Moonlight Sonata, AI in radiology, Secret sharing, Erdős problem 45, Chess Review, Contact (the user's list; never
   Download CV). Plain shuffling felt "always the same": Piano was among the first three in 43 % of the fights and the two research pages
   followed each other in 29 %. So `fgtDeal` picks the best of up to 80 shuffles: nothing that was among the last three (`FGT.past`, kept from one
-  fight to the next) and never two entries of the same page in a row. `fgtArena` skips Piano until 4 pages are behind them (`FGT.seen`)
+  fight to the next) and never two entries of the same page in a row, if possible not with one page between them either. `fgtArena` skips Piano until 4 pages are behind them (`FGT.seen`)
   and again under 50 health, when the last fight is near. Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
   the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and

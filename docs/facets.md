@@ -9,6 +9,8 @@ Share Tech Mono if ready, otherwise monospace) stays. At page size a note is thr
 key, two on a black one. The left hand has cooler, quieter ink. The keys have a coarser grid here too, with
 extra room between them on phones. A played key lights up in `@#` for the length of the sound. Three loose
 letters rise from each strike and burn out in 0.4 s. Reduced motion leaves out the sparks and holds the letters still.
+At page size the black keys are plain black and the white ones brighter than in the fight (`keyInk`, by `uFine`); otherwise the keyboard is one grey band.
+The still picture before PLAY (`ASCII_COVERS.reverie`, `COVER_PHOTOS.reverie`) is this drawing at 60.4 s, 768x432. When the drawing changes, remake it.
 The sound file is the clock (`F.vEl` is an `<audio>` element, which has the same `play`,
 `paused`, `ended` and `currentTime` as a video), so pausing, switching and the end need nothing of their own.
 Notes, beats and sections come from `audio/wildfire-reverie.json` (`PIECE`, `loadPiece`), fetched when the

@@ -6984,7 +6984,7 @@ const fgtArt=g=>g.project?g.project.demo:g.vids&&g.vids[0]?g.vids[0].ascii:g.img
 function fgtDeal(){ // shuffled, and of many shuffles the one with the least to say against it: nothing comes back that was just there, not even another entry of the same page
   const G=FGT, past=G.past.slice(-3); let best=null, least=1e9;
   for(let n=0;n<80&&least>0;n++){ const q=FGT_ARENAS.map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]), row=[...past,...q]; let c=0;
-    for(let i=past.length;i<row.length;i++){ if(i&&row[i-1][0]===row[i][0]) c+=2; if(row.slice(Math.max(0,i-3),i).includes(row[i])) c+=3; } if(c<least){ least=c; best=q; } }
+    for(let i=past.length;i<row.length;i++){ if(i&&row[i-1][0]===row[i][0]) c+=2; if(i>1&&row[i-2][0]===row[i][0]) c++; if(row.slice(Math.max(0,i-3),i).includes(row[i])) c+=3; } if(c<least){ least=c; best=q; } }
   return best; }
 function fgtArena(){ // the next one: {k page, i entry on it, name}. Piano has to wait for the others, and near the end it is left for the last fight
   const G=FGT; for(let round=0;round<2;round++){ if(!G.bag.length) G.bag=fgtDeal();
