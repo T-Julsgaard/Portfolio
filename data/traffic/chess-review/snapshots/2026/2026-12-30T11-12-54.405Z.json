@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "repository": "T-Julsgaard/Chess-Review",
+  "generatedAt": "2026-12-30T11:12:54.405Z",
+  "windowDays": 14,
+  "views": {
+    "count": 829,
+    "uniques": 384,
+    "views": [
+      {
+        "timestamp": "2026-12-16T00:00:00Z",
+        "count": 89,
+        "uniques": 41
+      },
+      {
+        "timestamp": "2026-12-17T00:00:00Z",
+        "count": 69,
+        "uniques": 25
+      },
+      {
+        "timestamp": "2026-12-18T00:00:00Z",
+        "count": 40,
+        "uniques": 17
+      },
+      {
+        "timestamp": "2026-12-19T00:00:00Z",
+        "count": 38,
+        "uniques": 22
+      },
+      {
+        "timestamp": "2026-12-20T00:00:00Z",
+        "count": 95,
+        "uniques": 25
+      },
+      {
+        "timestamp": "2026-12-21T00:00:00Z",
+        "count": 50,
+        "uniques": 28
+      },
+      {
+        "timestamp": "2026-12-22T00:00:00Z",
+        "count": 59,
+        "uniques": 41
+      },
+      {
+        "timestamp": "2026-12-23T00:00:00Z",
+        "count": 56,
+        "uniques": 32
+      },
+      {
+        "timestamp": "2026-12-24T00:00:00Z",
+        "count": 40,
+        "uniques": 23
+      },
+      {
+        "timestamp": "2026-12-25T00:00:00Z",
+        "count": 37,
+        "uniques": 26
+      },
+      {
+        "timestamp": "2026-12-26T00:00:00Z",
+        "count": 32,
+        "uniques": 22
+      },
+      {
+        "timestamp": "2026-12-27T00:00:00Z",
+        "count": 62,
+        "uniques": 27
+      },
+      {
+        "timestamp": "2026-12-28T00:00:00Z",
+        "count": 98,
+        "uniques": 41
+      },
+      {
+        "timestamp": "2026-12-29T00:00:00Z",
+        "count": 64,
+        "uniques": 35
+      }
+    ]
+  },
+  "clones": {
+    "count": 442,
+    "uniques": 146,
+    "clones": [
+      {
+        "timestamp": "2026-12-16T00:00:00Z",
+        "count": 12,
+        "uniques": 9
+      },
+      {
+        "timestamp": "2026-12-17T00:00:00Z",
+        "count": 11,
+        "uniques": 8
+      },
+      {
+        "timestamp": "2026-12-18T00:00:00Z",
+        "count": 6,
+        "uniques": 6
+      },
+      {
+        "timestamp": "2026-12-19T00:00:00Z",
+        "count": 5,
+        "uniques": 4
+      },
+      {
+        "timestamp": "2026-12-20T00:00:00Z",
+        "count": 10,
+        "uniques": 8
+      },
+      {
+        "timestamp": "2026-12-21T00:00:00Z",
+        "count": 41,
+        "uniques": 8
+      },
+      {
+        "timestamp": "2026-12-22T00:00:00Z",
+        "count": 47,
+        "uniques": 16
+      },
+      {
+        "timestamp": "2026-12-23T00:00:00Z",
+        "count": 51,
+        "uniques": 16
+      },
+      {
+        "timestamp": "2026-12-24T00:00:00Z",
+        "count": 35,
+        "uniques": 19
+      },
+      {
+        "timestamp": "2026-12-25T00:00:00Z",
+        "count": 21,
+        "uniques": 16
+      },
+      {
+        "timestamp": "2026-12-26T00:00:00Z",
+        "count": 4,
+        "uniques": 4
+      },
+      {
+        "timestamp": "2026-12-27T00:00:00Z",
+        "count": 16,
+        "uniques": 11
+      },
+      {
+        "timestamp": "2026-12-28T00:00:00Z",
+        "count": 26,
+        "uniques": 15
+      },
+      {
+        "timestamp": "2026-12-29T00:00:00Z",
+        "count": 157,
+        "uniques": 22
+      }
+    ]
+  },
+  "referrers": [
+    {
+      "referrer": "Google",
+      "count": 104,
+      "uniques": 77
+    },
+    {
+      "referrer": "chatgpt.com",
+      "count": 93,
+      "uniques": 79
+    },
+    {
+      "referrer": "github.com",
+      "count": 33,
+      "uniques": 18
+    },
+    {
+      "referrer": "search.brave.com",
+      "count": 18,
+      "uniques": 14
+    },
+    {
+      "referrer": "Bing",
+      "count": 7,
+      "uniques": 6
+    },
+    {
+      "referrer": "t-julsgaard.github.io",
+      "count": 2,
+      "uniques": 2
+    },
+    {
+      "referrer": "darsycertificationconsumer-wu2.azurewebsites.net",
+      "count": 1,
+      "uniques": 1
+    },
+    {
+      "referrer": "perplexity.ai",
+      "count": 1,
+      "uniques": 1
+    },
+    {
+      "referrer": "prod.outgoing.prod.webservices.mozgcp.net",
+      "count": 1,
+      "uniques": 1
+    }
+  ],
+  "paths": [
+    {
+      "path": "/T-Julsgaard/Chess-Review",
+      "title": "Overview",
+      "count": 533,
+      "uniques": 342
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/tree/main/icons",
+      "title": "/tree/main/icons",
+      "count": 28,
+      "uniques": 11
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/pulls",
+      "title": "/pulls",
+      "count": 21,
+      "uniques": 7
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/issues",
+      "title": "/issues",
+      "count": 17,
+      "uniques": 12
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/tree/main",
+      "title": "/tree/main",
+      "count": 16,
+      "uniques": 11
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/blob/main/PRIVACY.md",
+      "title": "/blob/main/PRIVACY.md",
+      "count": 11,
+      "uniques": 11
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/blob/main/tools/calibration/BRILLIANT_MOVES.md",
+      "title": "/blob/main/tools/calibration/BRILLIANT_MOVES.md",
+      "count": 10,
+      "uniques": 7
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/blob/main/ATTRIBUTIONS.md",
+      "title": "/blob/main/ATTRIBUTIONS.md",
+      "count": 9,
+      "uniques": 8
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/tree/main/.claude",
+      "title": "/tree/main/.claude",
+      "count": 8,
+      "uniques": 6
+    },
+    {
+      "path": "/T-Julsgaard/Chess-Review/pull/51",
+      "title": "/pull/51",
+      "count": 8,
+      "uniques": 1
+    }
+  ]
+}
