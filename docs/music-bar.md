@@ -15,6 +15,13 @@ the transport and track title stationary. Keyboard focus also reveals it. Contro
 use accessible names and the track link uses an accessible description without
 native hover tooltips.
 
+The range has a transparent hit area (38 px wide on desktop, 48 px on phones).
+Only the line and thumb are visible. `syncSlider()` updates the native value
+and `--level` together so the bright part of the line follows the thumb, even
+after a wheel adjustment or unmuting from zero. The line grows down using
+`background-size` and the thumb scales in with a slight overshoot. Neither
+transition moves the input. Reduced motion skips the reveal and the thumb pop.
+
 ## 2026-12-30: the slider counts for the page's own recordings too
 
 It is where the visitor says what is comfortable, so whatever plays music follows it: the three recordings on Piano, the Chess Review
