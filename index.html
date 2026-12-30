@@ -6882,8 +6882,8 @@ const FGT_ATK={ // s: seconds in all; on..off: when it lands; kx ky: the push; r
   stomp:{s:0.95,on:0.12,off:0.95,dmg:11,kx:3,  ky:-20,reach:1.1, y0:-1.0,y1:2.0,at:0.2,stun:0.36,air:true}
 };
 const FGT_FLASH=0.22, FGT_RED=new THREE.Color(0xff2a1c), FGT_LOOSE=BUD_CELLS.map(()=>[Math.random()**2*0.85-0.05,(Math.random()-0.5)*0.5]); // a hit: how long it shows, and how far each piece of the white one is knocked loose
-const FGT_LAST=30, FGT_FLOOR=24, FGT_HP_HIT=0.5, FGT_HP_OUT=15; // Thomas's health, in per cent: when the last fight begins, and what he keeps for it; what a point of damage costs him, and leaving the page
-const FGT={on:false, hp:100, over:null, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, call:-1e9, from:0, seen:0, past:[], solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
+const FGT_LAST=30, FGT_FLOOR=24, FGT_HP_HIT=0.4, FGT_HP_OUT=12; // Thomas's health, in per cent: when the last fight begins, and what he keeps for it; what a point of damage costs him, and leaving the page
+const FGT={on:false, hp:100, over:null, lvl:0.75, run:0, met:0, me:null, him:null, time:0, acc:0, stop:0, slow:0, dry:false, idle:0, call:-1e9, from:0, seen:0, past:[], solid:[], lines:null, down:new Set(), lastX:0, fx:[], hud:null, ac:null, routes:new Map(), rows:0, think:2, stay:0, next:null, bag:[]};
 /* --- the red line round Thomas while he is the enemy; without it he is hard to see. Two flat boxes lie behind each of his characters, a red one and, in front of
    it, one in the colour of the page, a pixel or two smaller on every side: only the outline of him is left. It has its own mesh, the characters are needed elsewhere --- */
 const FGT_RIM={px:1.6, on:1.1, off:0.45, k:0, turn:0, mesh:null, at:null, dark:[new THREE.Color(0xff2a1c),new THREE.Color(0xff9466)], light:[new THREE.Color(0xe01a0c),new THREE.Color(0xff7a4a)]}; // px: how wide; on, off: seconds to come and go; k: how far it has come; turn: where the light that runs round him is; the colours: the line, the light
@@ -6921,7 +6921,7 @@ function fgtBe(f,go){
 }
 function fgtNew(me){ return {me, body:me?fgtBody():null, x:0, y:0, vx:0, vy:0, dir:1, ln:null, st:'free', t:0, hurt:0, score:0, jumps:1, coy:0, inv:0, ph:0, rot:0, spin:0, flip:9, land:9, landV:0, downT:0, noHang:0,
   key:'', atk:null, atkN:0, struck:false, flew:false, hop:false, stun:0, tumble:false, bounced:false, flash:0, trail:0, drop:null, last:null, fall:false, hang:null, clip:null, arc:null, entry:false, wait:0,
-  car:null, in:{x:0,up:false,down:false}, want:{jump:-9,hit:-9,kick:-9}, ai:{next:0,plan:null,stuck:0,rest:-9,joy:false, goal:null, goalT:0, fuss:0, air:false, lone:0, mind:FGT_MIND, look:null, play:null, t0:0, seen:0, stood:false, lost:false, habit:{hit:1,kick:0.8,jump:0.7,back:0.6}}}; }
+  car:null, in:{x:0,up:false,down:false}, want:{jump:-9,hit:-9,kick:-9}, ai:{next:0,plan:null,stuck:0,rest:-9,joy:false, goal:null, goalT:0, fuss:0, air:false, lone:0, hold:0, mind:{...FGT_MIND}, look:null, play:null, t0:0, seen:0, stood:false, lost:false, habit:{hit:1,kick:0.8,jump:0.7,back:0.6}}}; }
 const fgtSay=(f,st)=>{ f.st=st; f.t=0; };
 const fgtOther=f=>f.me?FGT.him:FGT.me;
 const fgtHere=()=>FGT.on&&FGT.him.st!=='out'; // Thomas, that is
@@ -6936,7 +6936,8 @@ function fgtCall(){ // "Want to beat me up?", yes. It begins on the page one is 
   if(s.k===STATION_IDX||fgtPiano(s.k,s.scrollIndex)){ const n=fgtArena(); if(n) openEntry(n.k,n.i); } G.call=performance.now(); }
 function fgtStart(){
   const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); if(B.clip&&B.clip.board) budScale(1); // off the replay keys, his own size again
-  G.on=true; G.hp=100; G.over=null; G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
+  G.on=true; G.hp=100; G.lvl=Math.min(1,G.lvl+0.2*G.met); G.met=1; G.run=0; G.over=null; // he remembers how good they were, and begins a little above that
+  G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
   B.mode='fight'; B.clip=null; B.co=null; B.q.length=0; B.path=[]; B.hover=false; B.o=1; renderer.domElement.style.cursor='';
   him.x=B.x; him.y=B.y; him.dir=B.turn<-0.1?-1:1; him.ln=was==='on'&&!B.air&&B.ln?B.ln:null; him.vx=B.clock-B.mvT<0.1?B.mv:0;
   G.call=-1e9; G.seen=1; G.bag=[]; { const P=stopFacets, st=STOPS[P.k], at=FGT_ARENAS.find(([id,pic])=>id===st.id&&(!pic||fgtArt(st.gallery[st.scrollOrder[P.scrollIndex]])===pic)); if(at) G.past.push(at); } if(was==='gone'){ him.st='out'; him.wait=0.1; }
@@ -7062,6 +7063,7 @@ function fgtAttack(f,kind){
   const name=kind==='hit'?(f.ln?'jab':I.down?'stomp':'swing'):kind==='kick'?(f.ln?(Math.abs(f.vx)>8.5&&I.x?'dash':'kick'):I.down?'stomp':'fly'):kind, a=f.atk=FGT_ATK[name];
   f.struck=false; f.atkN++; fgtSay(f,'atk'); if(a.step) f.vx=f.dir*Math.max(a.step,name==='dash'?Math.abs(f.vx)+4:0);
   if(name==='fly'){ f.vx=f.dir*Math.max(12,Math.abs(f.vx)); if(!f.flew) f.vy=Math.max(f.vy,5); f.flew=true; } if(name==='stomp'){ f.vx*=0.3; f.vy=f.flew?-8:3; f.flew=true; }
+  if(FGT.dry) return; if(!f.me) f.ai.hold=Math.max(f.ai.hold,FGT.time+f.ai.mind.hold*0.6);
   fgtSnd('whoosh',a.dmg>7?1.3:0.8);
 }
 function fgtHits(f){
@@ -7078,18 +7080,18 @@ function fgtOver(dt){ // the end is played out, then the page is his again
 }
 function fgtStrike(f,foe,a){
   const G=FGT; foe.hurt=Math.min(250,foe.hurt+a.dmg); if(!foe.me) fgtHp(a.dmg*(FIN.in?FIN_HP_HIT:FGT_HP_HIT)); const last=!foe.me&&G.over&&G.hp<=0;
-  const m=1+foe.hurt*0.024; let vx=f.dir*a.kx*m, vy=a.ky*m; const light=a.light&&foe.ln&&foe.hurt<150&&!last;
+  const m=(1+foe.hurt*0.024)*(1+(FGT_PUSH[f.me?1:0]-1)*(1-G.lvl)); let vx=f.dir*a.kx*m, vy=a.ky*m; const light=a.light&&foe.ln&&foe.hurt<150&&!last;
   foe.atk=foe.hang=foe.clip=null; foe.dir=-f.dir; foe.jumps=Math.max(1,foe.jumps); foe.flew=false; foe.bounced=false; foe.flash=FGT_FLASH; foe.rot=0; foe.flip=9; foe.hop=false; foe.ai.plan=foe.ai.play=foe.ai.look=null;
   if(light){ foe.tumble=false; foe.vx=f.dir*a.kx*(1+foe.hurt*0.003); foe.stun=a.stun; }
   else { if(foe.ln&&vy<0){ vy=-vy*0.75; fgtDip(foe.ln,foe.x,0.45); fgtShock(foe.x,foe.ln.top-0.3,20); } foe.ln=null; foe.coy=0; foe.y+=0.05; foe.vx=vx; foe.vy=a.light?6*m:vy; const v=Math.hypot(vx,vy); foe.tumble=v>9; foe.stun=a.stun+Math.min(0.55,v*0.009); foe.spin=-f.dir*(3+v*0.24); }
   if(last){ foe.ln=null; foe.vx=f.dir*Math.max(24,Math.abs(foe.vx)); foe.vy=Math.max(19,foe.vy); foe.tumble=true; foe.stun=99; foe.spin=-f.dir*13; fgtWord('K.O.'); fgtSnd('ko'); } // the one that ends it
   fgtSay(foe,'hurt'); const v=light?8:Math.hypot(foe.vx,foe.vy), x=f.x+f.dir*Math.min(a.reach*0.85,Math.max(0.6,Math.abs(foe.x-f.x)-0.2)), y=f.y+a.at;
   if(a===FGT_ATK.stomp){ f.vy=17; f.jumps=1; f.atk=null; fgtSay(f,'free'); f.flip=9; f.hop=false; } else if(a.air){ f.vx*=0.45; f.vy=Math.max(f.vy,7); }
-  if(G.dry) return; G.stop=0.035+Math.min(0.12,v*0.0036); if(v>27) G.slow=0.22; if(last){ G.stop=0.22; G.slow=0.9; } if(f.me) G.idle=0;
+  if(G.dry) return; fgtLearn(f.me); if(!f.me){ const A=f.ai; A.hold=G.time+A.mind.hold; if(A.play&&A.mind.hold>0.4) A.play={...A.play,more:0}; } G.stop=0.035+Math.min(0.12,v*0.0036); if(v>27) G.slow=0.22; if(last){ G.stop=0.22; G.slow=0.9; } if(f.me) G.idle=0;
   fgtSpray(x,y,f.dir,v); fgtShock(x,y,v*0.7); fgtSnd('hit',Math.min(2,0.5+v/20)); fgtHudHit(foe);
 }
 function fgtOut(f){ // off the page
-  const G=FGT, B=BUD, foe=fgtOther(f); f.st='out'; f.t=0; if(G.dry) return; f.wait=f.me?1.0:1.5; f.ln=null; f.atk=f.hang=f.clip=null; foe.score++;
+  const G=FGT, B=BUD, foe=fgtOther(f); f.st='out'; f.t=0; if(G.dry) return; f.wait=f.me?1.0:1.5; f.ln=null; f.atk=f.hang=f.clip=null; foe.score++; if(f.me) fgtLearn(false); // harder on them than any blow
   const x=Math.max(-B.vw+0.5,Math.min(B.vw-0.5,f.x)), y=Math.max(-B.vt+0.4,f.y), inx=f.x>B.vw?-1:f.x<-B.vw?1:0;
   for(let i=0;i<34;i++) fgtSpark(x+budRnd(-0.5,0.5),y,inx?inx*budRnd(4,26):budRnd(-8,8),inx?budRnd(-6,9):budRnd(8,34),budRnd(0.5,1.0),budRnd(0.2,0.42),30);
   if(!f.me) fgtHp(FGT_HP_OUT); if(!(G.over&&G.over.t>0)){ G.slow=0.4; fgtWord('K.O.'); fgtSnd('ko'); } foe.ai.joy=true; fgtHudScore(foe);
@@ -7103,7 +7105,7 @@ function fgtStep(h){
 function fgtApart(me,him,h){ // two bodies, not one
   const dx=him.x-me.x, near=1.1-Math.abs(dx); if(near>0&&me.ln&&him.ln&&Math.abs(me.y-him.y)<2.5&&me.st!=='down'&&him.st!=='down') for(const [f,s] of [[me,dx<0?1:-1],[him,dx<0?-1:1]]){ const x=f.x+s*Math.min(near*0.5,5*h); if(budOver(f.ln,x,0.3)) f.x=x; }
 }
-/* --- Thomas's head in a fight. He is meant to be very hard to beat, and by thinking, not by cheating: same speed, same blows.
+/* --- Thomas's head in a fight. At his best he is very hard to beat, and by thinking: same speed, same blows. How good he is at the moment depends on the visitor (FGT.lvl, below).
    Close to the visitor he plays the next moments through by the rules themselves, with two ghosts nobody sees (G.dry): what
    he might do (fgtIdeas) against what they might do (fgtGuess, which remembers their habits), and does what ends best.
    He sees bodies and blows that have begun, never the keys, and acts FGT_MIND.see seconds after he looked: that is the way to beat him.
@@ -7132,7 +7134,15 @@ function fgtRoute(from,to,x){
   const G=FGT, goal=fgtId(to), done=new Set(), open=[{id:fgtId(from),c:0,x,first:null}]; while(open.length){ let k=0; for(let i=1;i<open.length;i++) if(open[i].c<open[k].c) k=i; const q=open.splice(k,1)[0]; if(q.id===goal) return q.first; if(done.has(q.id)) continue; done.add(q.id);
     const l=G.solid.find(e=>fgtId(e)===q.id); if(l) for(const e of fgtRoutes(l)) if(!done.has(e.to)) open.push({id:e.to,c:q.c+Math.abs(e.x-q.x)/FGT_RUN+e.t+0.3,x:e.at,first:q.first||e}); }
   return null; }
-const FGT_MIND={see:0.06,ideas:24,ahead:0.62,pain:1.5,worst:0.2,near:0.75,edge:6,guesses:4,own:210,open:9,off:8}; // see: how late he acts on what he sees; ideas: how many he weighs each time; ahead: how far he plays them through
+const FGT_MIND={see:0.06,ideas:24,ahead:0.62,pain:1.5,worst:0.2,near:0.75,edge:6,guesses:4,own:210,open:9,off:8,hold:0}; // see: how late he acts on what he sees; ideas: how many he weighs each time; ahead: how far he plays them through; hold: how long he waits after a blow before the next one
+/* --- how good he is just now: FGT.lvl, 1 all of the above, 0 FGT_EASY. Every blow that lands moves it, the visitor's up, his own down, and the more so the longer the
+   run. The two steps are of unequal size, and that is the whole trick: it comes to rest where the visitor lands the share of all blows that fgtAim asks for, whoever they are.
+   That share grows: at first he lands about three for each of theirs, later they land two or three for each of his. It should feel like getting better --- */
+const FGT_EASY={see:0.48,ideas:5,pain:0.1,guesses:2,hold:3}, FGT_PUSH=[0.55,1.3], FGT_AIM=[0.25,0.42,0.58,0.68,0.72], FGT_AIM_LAST=[0.5,0.74], FGT_WIND=0.25, FGT_STEP=0.13; // the visitor's share on the first page, the second ...; in the last fight, at its beginning and its end; how much better he gets when that begins; how far one blow moves him. FGT_PUSH: at level 0 his blows push this much, and the visitor's; at 1 both push the same
+const fgtAim=()=>FIN.in?FGT_AIM_LAST[0]+(FGT_AIM_LAST[1]-FGT_AIM_LAST[0])*Math.min(1,FIN.tau/FIN.plan.end):FGT_AIM[Math.max(0,Math.min(FGT_AIM.length,FGT.seen)-1)];
+function fgtLearn(mine){ // a blow has landed, the visitor's or his
+  const G=FGT, a=fgtAim(); G.run=mine?Math.max(0,G.run)+1:Math.min(0,G.run)-1; G.lvl=Math.max(0,Math.min(1,G.lvl+(mine?1-a:-a)*FGT_STEP*(1+0.35*Math.min(4,Math.abs(G.run)-1)))); }
+function fgtTune(M){ const k=FGT.lvl; for(const q in FGT_EASY) M[q]=FGT_EASY[q]+(FGT_MIND[q]-FGT_EASY[q])*k; M.ideas=Math.round(M.ideas); M.guesses=Math.round(M.guesses); }
 /* --- playing it through --- */
 const FGT_SAME=['me','x','y','vx','vy','dir','ln','st','t','hurt','jumps','coy','inv','ph','rot','spin','flip','land','landV','downT','noHang','atk','atkN','struck','flew','hop','stun','tumble','bounced','drop','last','fall','arc','wait','entry'];
 const fgtGhost=()=>({in:{x:0,up:false,down:false},want:{jump:-9,hit:-9,kick:-9},ai:{},flash:0,trail:9,hang:null,clip:null,car:null,score:0}), FGT_GHOSTS=[fgtGhost(),fgtGhost()];
@@ -7168,6 +7178,7 @@ function fgtIdeas(f,foe,n,carry){
     while(L.length<n){ const t=R(0,0.4), k=r(); add(pick(d,d,d,0,-d),R(0.05,0.35),pick(d,d,0,-d),k<0.3?{hit:t}:k<0.55?{kick:t}:k<0.7?{jump:t,kick:t+R(0.05,0.3)}:k<0.85?{jump:t,hit:t+R(0.05,0.3)}:k<0.95?{low:t,kick:t+0.02}:{}); }
   }
   if(finSky()) for(const q of finWays(f,foe).slice(0,f.ln?6:4)) L.push(finIdea(f,q));
+  if(FGT.time<f.ai.hold) for(const q of L) q.hit=q.kick=q.more=undefined; // he gives them a moment
   return L; }
 /* --- what the visitor may do: go on as they are, or one of the two things they do most --- */
 function fgtGuess(A,foe,f){
@@ -7178,7 +7189,7 @@ function fgtWatch(A,foe,f,h){ // what they do near him, the last quarter of a mi
   if(foe.atkN!==A.seen){ A.seen=foe.atkN; if(foe.atk) H[foe.atk.light||foe.atk===FGT_ATK.swing?'hit':'kick']++; } if(up&&A.stood) H.jump++; A.stood=!!foe.ln; if(foe.ln&&foe.st==='free'&&foe.vx*(foe.x-f.x)>0&&Math.abs(foe.vx)>5) H.back+=h*2; }
 function fgtPlan(f,h){ // a look, then a few ideas per step until it is time to act on the best
   const G=FGT, A=f.ai, M=A.mind, foe=fgtOther(f), T=G.time; let S=A.look;
-  if(!S){ const el=T+M.see-A.t0, P=A.play, late=k=>P[k]===undefined?undefined:P[k]-el, carry=P&&{...P,tx:P.tx-el,jump:late('jump'),again:late('again'),hit:late('hit'),kick:late('kick'),low:late('low'),fall:late('fall')};
+  if(!S){ if(!f.me) fgtTune(M); const el=T+M.see-A.t0, P=A.play, late=k=>P[k]===undefined?undefined:P[k]-el, carry=P&&{...P,tx:P.tx-el,jump:late('jump'),again:late('again'),hit:late('hit'),kick:late('kick'),low:late('low'),fall:late('fall')};
     S=A.look={T,i:0,top:null,done:[],L:fgtIdeas(f,foe,M.ideas,carry),G:fgtGuess(A,foe,f), near:G.solid.filter(l=>l===FIN.floor||[f,foe].some(q=>l.x1>q.x-15&&l.x0<q.x+15&&l.top>q.y-16&&l.top<q.y+11))}; if(finSky()) S.near=finFrozen(S.near,[f,foe]);
     for(const g of S.G){ g.a=fgtCopy(fgtGhost(),f); g.b=fgtCopy(fgtGhost(),foe); if(S.near.sky) for(const q of [g.a,g.b]) finThaw(q,S.near.sky); Object.assign(g.b.want,{jump:-9,hit:-9,kick:-9}); fgtDry(g.a,g.b,S.near,()=>fgtPlay(M,g.a,g.b,P,g.p,T-A.t0,0,M.see)); } }
   const [a,b]=FGT_GHOSTS, n=Math.ceil(S.L.length*h/M.see); for(let k=0;k<n&&S.i<S.L.length;k++){ const p=S.L[S.i++]; let v=0, low=1e9; for(const g of S.G){ fgtCopy(a,g.a); fgtCopy(b,g.b); const w=fgtDry(a,b,S.near,()=>{ G.time=S.T+M.see; return fgtPlay(M,a,b,p,g.p,0,M.see,M.ahead)+fgtWorth(M,a,b); }); v+=g.w*w; low=Math.min(low,w); if(S.top!==null&&w<S.top-30){ v=-1e6; break; } }
@@ -7426,7 +7437,7 @@ for(const n of ['pointerdown','wheel']) addEventListener(n,e=>{ if(!FGI.st||e.ta
    middle, FIN.z the camera's zoom. The two fighters are as large as on the page at first and as large as
    the picture's units at the end (FV). FIN.p goes from 0, the page, to 1, the picture. docs/final-fight.md */
 const FIN_HALF=16, FIN_WIDE=32, FIN_V=5.2, FIN_KEYS=5, FIN_SHOW=3.4, FIN_RISE=2.7, FIN_BACK=2.0, FIN_SAFE=2.5, FIN_LOUD=48, FIN_APART=5; // half the view, in units of the arena: at least this high, and this wide (on the page it is 37 wide); how fast notes fall; how tall the keys are; the seconds of music the picture on the page shows (rollDraw); the way in and back; for how long before the last note the keys are safe; so many loud notes may be red, and seconds between two red ones in a quiet part
-const FIN_HP_HIT=0.15, FIN_HP_OUT=4, FIN_HP_HOT=1; // what he loses here: per point of damage, on the keys, from a red one. So little that even a strong player seldom beats him before the piece is over
+const FIN_HP_HIT=0.15, FIN_HP_OUT=3, FIN_HP_HOT=1; // what he loses here: per point of damage, on the keys, from a red one. So little that a strong player beats him near the end of the piece, if at all, and most others hear all of it
 const FIN={on:false, in:false, st:'', t:0, p:0, tau:0, rate:1, v:FIN_V, y0:0, top:0, z:1, zoom:1, k:1, cx:0, cy:0, d:1, vt:FIN_HALF, vw:FIN_HALF, floor:null, song:false, pic:null, plan:null, keep:null, K:[], live:[], near:[], a:null, vol:1, shake:0, mesh:null, made:0, play:false, press:new Map(), aspect:0};
 const FV={k:1,x:0,y:0}; // how the figures and sparks are put on the page: their scale, and where their middle is, in the world. Only the last fight changes it
 const finSm=figS, finHigh=()=>FIN.in&&FIN.st!=='back', finSky=()=>finHigh()&&!FIN.floor; // finHigh: the notes are the arena. finSky: and the keys below them squash, which is what his thinking is about
@@ -7496,7 +7507,7 @@ function finTick(now){ // every frame, before the camera is set
   Z.shake*=Math.exp(-dt*7); finPose(); finTops(); if(Z.st==='on'||Z.st==='end') finHot(); finDraw(); renderDirty=true;
 }
 function finRise(){ // in they go. Both leap, and come down on the notes when the camera has arrived
-  const Z=FIN, G=FGT, B=BUD, F=B.F, N=sideNav.F, m=F.vPlane; Z.st='rise'; Z.t=0; Z.p=0; Z.said=false; Z.in=true; Z.keep={vt:B.vt,vw:B.vw}; Z.d=B.D+0.2; // in front of the page, behind the figures
+  const Z=FIN, G=FGT, B=BUD, F=B.F, N=sideNav.F, m=F.vPlane; G.lvl=Math.min(1,G.lvl+FGT_WIND); G.run=0; Z.st='rise'; Z.t=0; Z.p=0; Z.said=false; Z.in=true; Z.keep={vt:B.vt,vw:B.vw}; Z.d=B.D+0.2; // in front of the page, behind the figures
   _finV.copy(m.position).sub(B.O); const s=1/(B.U*_finV.dot(N.dir)); Z.pic={x:_finV.dot(N.right)*s,y:_finV.dot(N.up)*s,w:F.lay.imgW*F.f*s/2,h:F.lay.imgH*F.f*s/2};
   dockZoomT=1; resetDockLook(); document.documentElement.classList.add('last-fight'); fgtHudNext(' '); finLayout(); finPose(); finTops(); finMesh();
   G.me.hurt=Math.min(G.me.hurt,40); G.him.hurt=Math.min(G.him.hurt,60); let not=null; const y1=FIN_KEYS-Z.vt;
@@ -7524,7 +7535,7 @@ function finEdge(f){ // in the picture: walls at the sides, and the keys
 /* --- squashed, and the red notes --- */
 function finHurt(d){ const G=FGT; if(G.over) return; fgtHp(d); if(G.over){ fgtWord('K.O.'); fgtSnd('ko'); } } // the keys or a red note have cost Thomas some health, maybe the last of it
 function finSquash(f){
-  const Z=FIN; f.y=Z.y0; f.vx=f.vy=f.rot=0; f.ln=f.atk=f.hang=f.clip=f.drop=null; f.tumble=false; f.flash=FGT_FLASH; f.inv=9; Z.shake=0.55; FGT.stop=0.05; fgtOther(f).score++; fgtHudScore(fgtOther(f)); fgtSay(f,'squish'); fgtSnd('hit',1.8); fgtSnd('ko');
+  const Z=FIN; f.y=Z.y0; f.vx=f.vy=f.rot=0; f.ln=f.atk=f.hang=f.clip=f.drop=null; f.tumble=false; f.flash=FGT_FLASH; f.inv=9; Z.shake=0.55; FGT.stop=0.05; if(f.me) fgtLearn(false); fgtOther(f).score++; fgtHudScore(fgtOther(f)); fgtSay(f,'squish'); fgtSnd('hit',1.8); fgtSnd('ko');
   for(let k=ROLL_LO;k<=ROLL_HI;k++) if(Math.abs(Z.K[k].x-f.x)<1.7) Z.press.set(k,Z.tau); fgtDust(f.x,Z.y0,12); if(!f.me) finHurt(FIN_HP_OUT); fgtHudHit(f);
 }
 function finBurst(f){ for(let i=0;i<40;i++) fgtSpark(f.x+budRnd(-1.4,1.4),FIN.y0+0.3,budRnd(-13,13),budRnd(9,32),budRnd(0.5,1.0),budRnd(0.2,0.42),34); f.st='out'; f.t=0; f.wait=f.me?0.8:1.3; f.inv=0; }

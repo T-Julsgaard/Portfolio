@@ -90,18 +90,23 @@ JavaScript, so the syntax check says nothing. The symptom was that Thomas never 
 
 ## Checked how
 
-Run without drawing at 16:9, whole songs, counted for Thomas starting with 27 health (he comes in with 24 to 30). The test players see him late, as
-people do, and think ahead like he does, only worse (`FGT_MIND` with other values).
+How good he is adapts to the visitor in here as well (`FGT.lvl`, see `small-thomas.md`). He begins with a second wind (`FGT_WIND`), and
+`FGT_AIM_LAST` lets the visitor's share of the blows grow from a half to about three quarters.
 
-| Player | Beat him | Score at the end |
-|---|---|---|
-| very strong (0.24 s late, 9 ideas) | 2 of 19 songs, after 100 and 102 s | his in 18 of 19 |
-| strong (0.35 s late, 4 ideas) | 0 of 12 | his in 12 of 12 |
-| does nothing | 0 of 1 | 0:15 |
+Run without drawing at 16:9, whole songs, for Thomas starting with 27 health (he comes in with 24 to 30, mostly 24 or 25). The same players as in `small-thomas.md`:
 
-With 24 health the first of them beat him in 4 of 19, with 30 in 1 of 19. That is what `FIN_HP_HIT` 0.15, `FIN_HP_OUT` 4 and `FIN_HP_HOT` 1 are for: Thomas
-wants most fights to last the whole song. With 0.3, 5 and 2 (made for a visitor with three lives) the first beat him in 9 of 10, some after less than a
-minute; with 0.18, 4 and 1 in 4 of 10. Nearly all of what he loses is from blows, about 75 to 105 points of damage a song, so `FIN_HP_HIT` is the one to turn.
+| Player | Beat him | Their share of the blows | Squashed them : him, per song |
+|---|---|---|---|
+| beginner | 1 of 22 songs | 59 to 66 % | 10 : 2 |
+| casual | 0 of 17 | 61 to 67 % | 8 : 2 |
+| mashing keys | 2 of 18 | 58 to 81 % | 10 : 2 |
+| good | 3 of 14 | 52 to 72 % | 5 : 2 |
+| strong | 6 of 6, after 78 to 94 s | 44 to 68 % | 3 : 3 |
+| very strong | 4 of 4, after 83 to 95 s | 51 to 83 % | 3 : 3 |
+
+So most fights last the whole song, which is what Thomas wants, and whoever beats him does so in the last half minute. From 24 health the good one would
+have beaten him in 5 of 14. Those who do not are left with the score, which counts K.O.s and not blows: falling on the keys is what loses it for them.
+To turn it: `FIN_HP_OUT` (with 4, and without the second wind, the good one beat him in 9 of 29) or `FIN_HP_HIT`.
 In the browser: all three verdicts, K.O. by a kick and on the keys, Esc and leaving during the last chord, and the music to its last second. Thinking
 costs about 0.5 ms a step. How it feels for a person has not been measured.
 
