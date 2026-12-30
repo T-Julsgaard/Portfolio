@@ -5019,21 +5019,40 @@ const FIG_INK=new THREE.Color('#000000');
    him), and leaving the window or the page does too (catDrop).
    About one try in five (catDares) is a leap: he backs off, crouches, and throws himself at it (catPlan). With it in his hand
    he gets up again; without it he lies there a moment.
-   States (cat.st): calm, reach, ready, wind, snatch, miss, huff, held, give, loose, fall; back, crouch, leap, rise, flop. Mouse only.
+   States (cat.st): calm, reach, ready, wind, snatch, miss, huff, held, give, loose, fall; hang, drop, land; back, crouch, leap, rise, flop. Mouse only.
    Movement: catPose() sets where every number of the pose should go (Q), a critically damped spring takes it there
    (cat.P, cat.V), so nothing ever jumps. His place on the floor (cat.bx) and his feet (catFeet) are apart from that. */
 const CAT_REACH=3.05, CAT_BORED=3.6, CAT_STEM=[7,13], CAT_ROOM=4, CAT_DARE=[0.04,0.10,0.15,0.20,0.30,0.40,0.60,1]; // reach: shoulder to fist; stem: where he holds it, px from its tip; room: how far from his place he can be dragged; dare: chance of a leap 0, 1, 2 ... tries after the last (one in five on average)
 function catPull(dx,dy){ // px of elastic at which he has to give it all; less where the window ends soon (above him), or he could never be lifted
   const d=Math.hypot(dx,dy)||1, X=dx>0?innerWidth-cat.x0:cat.x0, Y=dy>0?innerHeight-cat.y0:cat.y0, room=Math.min(X*d/(Math.abs(dx)||1e-6),Y*d/(Math.abs(dy)||1e-6));
   return Math.max(150,Math.min(560,innerWidth*0.27,room*0.62)); }
-const CAT_W={calm:9,reach:19,ready:15,wind:30,snatch:48,miss:20,huff:20,held:18,give:16,loose:24,fall:32,back:14,crouch:20,rise:24,flop:30}; // how quick he is, per state
+const CAT_W={calm:9,reach:19,ready:15,wind:30,snatch:48,miss:20,huff:20,held:18,hang:18,drop:23,land:24,give:16,loose:24,fall:32,back:17,crouch:26,rise:24,flop:30}; // how quick he is, per state
 const catEl=document.createElement('div'); catEl.id='cat-cur'; catEl.setAttribute('aria-hidden','true');
 catEl.innerHTML='<svg width="13" height="20" viewBox="0 0 13 20"><path d="M.5.5v16.2l3.8-3.6 2.4 5.7 2.5-1.1-2.4-5.5h5.3z"/><g><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/></g></svg>'; document.body.appendChild(catEl); const catFingers=catEl.querySelector('g');
 if(/Mac/.test(navigator.platform)) catEl.classList.add('mac');
 const cat={on:false,x:0,y:0,vx:0,vy:0,mt:0, st:'calm',t0:0,next:0,wait:0.45,miss:0,caught:0,reachT:0,reachS:1.4, k:1,P:{},V:{},aim:null,hold:null,
   bx:0,bv:0,goal:0,skid:false,fs:{s:0,l:0},fv:{},ft:[{x:0,y:0,t:1,a:0},{x:0,y:0,t:1,a:0}],
+  tight:false,height:0,landing:'',feint:false,
   cur:'',gx:0,gy:0,x0:0,y0:0,peak:0,grip:1,idle:0,ph:0,ox:0,oy:0,sx:0,sy:0,rot:0,flyT:0,flyMs:150,fx:0,fy:0,dir:1,pull:0,ux:0,dog:0,tries:(Math.random()*3)|0,lp:null,hands:null,rest:null,R:null};
 const CAT_HIPS={Lr:0.8,Lf:-1.62,Rr:0.8,Rf:-1.62};
+// A knee down, a long look up at the escaped cursor, then a very deliberate victory pose.
+const CAT_KNEEL={hy:-2.72,hx:0.48,ct:-0.42,ht:-0.18,Lx:-1.65,Lkx:0.83,Rx:0.65,Rkx:0.95,Lr:1.55,Lf:0.24,Rr:0.12};
+const CAT_SEAT={hy:-3.05,Lx:-2.26,Rx:2.26,Lkx:-0.65,Rkx:0.65,Lr:0.25,Rr:0.25,ny:-0.13};
+const CAT_LAND={
+  kneel:[[0,0.10,CAT_KNEEL],[0.37,0.12,{...CAT_KNEEL,ht:0.52,ny:0.08}],
+    [0.72,0.23,{...CAT_HIPS,ny:0.09}],[1.04,0.14,{...CAT_HIPS,ht:-0.14}],[1.38,0.21,{}]],
+  seat:[[0,0.13,{...CAT_SEAT,Lr:1.15,Rr:1.15,ht:0.22}],
+    [0.14,0.13,{...CAT_SEAT,hy:-2.55,Ly:0.7,Ry:0.7,Lr:1.8,Rr:1.8}],
+    [0.28,0.12,CAT_SEAT],[0.60,0.12,{...CAT_SEAT,ht:-0.26}],[0.87,0.14,{...CAT_SEAT,ht:0.24}],
+    [1.21,0.19,{hy:-1.75,Lkx:-0.9,Rkx:0.9,Lr:0.52,Rr:0.52,Lf:-1.28,Rf:-1.28}],[1.51,0.26,{}]]
+};
+try{ cat.landing=sessionStorage.getItem('pf_last_landing')||''; }catch(e){}
+function catLand(now){
+  const kneel=cat.landing?cat.landing==='seat':Math.random()<0.5;
+  cat.landing=kneel?'kneel':'seat';
+  try{ sessionStorage.setItem('pf_last_landing',cat.landing); }catch(e){}
+  catGo('land',now);
+}
 /* it slipped out: he staggers back (to the left; figMir for the other side), looks at his empty hands, shrugs */
 const CAT_LOOSE=[[0,0.12,{hx:-0.55,ct:0.24,ht:0.2,hy:-0.2,Lr:1.7,Rr:1.9,Lf:0.5,Rf:0.5,Rx:0.3,Ry:0.7,Lx:-0.7}],[0.26,0.14,{hx:-0.3,ct:-0.10,hy:-0.3,Lr:1.1,Rr:1.2,Lf:0.4,Rf:0.4,Lx:-0.7}],
   [0.58,0.18,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,ny:-0.12}],[0.90,0.12,{Lr:0.45,Rr:0.45,Lf:-1.95,Rf:-1.95,ny:-0.12,ht:0.16}],[1.16,0.16,{Lr:0.55,Rr:0.55,Lf:1.15,Rf:1.15,ht:-0.14,hy:-0.08}],[1.66,0.2,{}]];
@@ -5089,7 +5108,7 @@ function catPlan(R,k,p){ // the leap that brings fist k to p: how far he leans (
   for(let th=0.10;th<1.37;th+=0.09) for(let d=-0.2;d<1.1;d+=0.2){ const C=Math.cos(th), N=Math.sin(th)*sg, X=p[0]-a*C-b*N-sg*Math.sin(th+d)*2.85, Y=p[1]-R.mid+a*N-b*C-Math.cos(th+d)*2.85;
     const go=Math.max(1,Math.min(room,sg*(X-cat.bx))), x=cat.bx+sg*go, y=Math.max(catLow(R,th)+0.1,Math.min(2.6,Y)), cost=6*Math.hypot(X-x,Y-y)+0.4*Math.abs(go-2.2-2.6*th)+0.35*Math.abs(d);
     if(!L||cost<L.cost) L={cost,th,d,x,y}; }
-  L.target=p; L.T=0.33+0.022*Math.abs(L.x-cat.bx); L.vx=(L.x-cat.bx)/L.T; L.vy=(L.y+21*L.T*L.T)/L.T; L.x0=cat.bx; L.flat=L.th>0.5; return L; }
+  L.target=p; L.T=0.29+0.021*Math.abs(L.x-cat.bx); L.vx=(L.x-cat.bx)/L.T; L.vy=(L.y+21*L.T*L.T)/L.T; L.x0=cat.bx; L.flat=L.th>0.5; return L; }
 function catTug(dt,safe){ // the elastic between where he got it and where the real one is by now; safe: he cannot lose it yet
   const edge=cat.x<4||cat.y<4||cat.x>innerWidth-5||cat.y>innerHeight-5, e=edge?0:1-Math.exp(-dt/1.3); cat.gx+=(cat.x-cat.gx)*e; cat.gy+=(cat.y-cat.gy)*e; // it gives; not while the mouse has no room left to pull
   let dx=cat.x-cat.gx, dy=cat.gy-cat.y, d=Math.hypot(dx,dy); const L=catPull(dx,-dy); if(safe&&d>1.1*L){ const q=1.1*L/d; dx*=q; dy*=q; d*=q; cat.gx=cat.x-dx; cat.gy=cat.y+dy; }
@@ -5117,7 +5136,7 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   const free=cat.on&&!dragging&&!moreOpen&&!autoTour&&!inspectActive()&&(welcome.wavePlayed||!WAVE_STYLES[welcomeWave]); camera.updateMatrixWorld();
   const p=free?catPoint(cat.x+CAT_STEM[0],cat.y+CAT_STEM[1]):null, speed=Math.hypot(cat.vx,cat.vy), sm=figS, tanh=Math.tanh;
   let t=(now-cat.t0)/1000, Q={}, eye=p, shake=0, spread=0, lead=0; const go=st=>{ catGo(st,now); t=0; };
-  if(cat.cur==='held'&&!p) catDrop();
+  if(cat.cur==='held'&&!p){ catDrop(); t=0; }
   if(!p&&/reach|ready|wind|snatch|miss|huff|back|crouch/.test(cat.st)) go('calm');
   // Reacquire if the pointer crosses him during the wind-up. Once airborne
   // the jump is committed, so dodging him can still make him miss.
@@ -5126,9 +5145,13 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   }
   if(p&&/calm|reach|ready/.test(cat.st)&&Math.abs(p[0]-cat.bx)>0.45) cat.k=p[0]>cat.bx?1:0;
   const near=p?catReach(R,cat.k,p[0],p[1],true):null, sg=cat.k?1:-1, S=R.sides[cat.k], o=cat.k?'L':'R'; // o: the other hand
-  const dares=()=>Math.abs(p[0])<7.5&&p[1]>1.2&&p[1]<12&&catDares();
+  const dares=()=>{
+    if(Math.abs(p[0])>=7.5||p[1]<=1.2||p[1]>=12||!catDares()) return false;
+    cat.feint=Math.random()<0.45;
+    return true;
+  };
   const follow=lim=>{ const d=p[0]-cat.bx; if(Math.abs(d)>3) cat.goal=Math.max(-lim,Math.min(lim,p[0]-Math.sign(d)*2.5)); else cat.goal=cat.bx; }; // he goes after it, a few steps
-  if(/calm|reach/.test(cat.st)&&near&&near.off<0.9&&now>=cat.next){ go('ready'); cat.wait=0.40; cat.miss=0; }
+  if(/calm|reach/.test(cat.st)&&near&&near.off<0.9&&now>=cat.next){ go('ready'); cat.wait=0.23+0.34*Math.random(); cat.miss=0; }
   if(cat.st==='calm'){
     if(!near||near.d>17) cat.goal=0;
     else if(now>=cat.reachT&&now-cat.mt<4500){ go('reach'); cat.reachS=0.95+0.42*((Math.random()*3)|0); follow(1.6); } }
@@ -5145,17 +5168,26 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
       if(t>=cat.wait+(near.off<=0.05?0:0.6)) go(dares()?'back':'wind'); } } // just out of reach he tries it all the same
   if(cat.st==='back'){ // a few steps back, eyes on it
     const g=p[0]-sg*8.2; cat.goal=Math.max(-CAT_ROOM,Math.min(CAT_ROOM,sg*(g-cat.bx)>0?cat.bx:g)); Q={hy:-0.45,ct:-0.10*sg,Lr:0.35,Rr:0.35,Lf:0.5,Rf:0.5}; spread=0.2;
-    if(t>=0.7||Math.abs(cat.goal-cat.bx)<0.12) go('crouch'); }
-  if(cat.st==='crouch'){ // down, arms back, a wiggle, like a cat
-    cat.goal=cat.bx; Q={hy:-1.7,ct:-0.22*sg,hx:-0.25*sg+0.17*Math.sin(t*30)*sm(0.10,0.18,t)*(1-sm(0.38,0.44,t))}; for(const k of [0,1]) catArm(R,Q,k,cat.bx-sg*(k===cat.k?1.0:2.9),4.0); spread=0.34;
-    if(t>=0.48){
+    if(t>=0.58||Math.abs(cat.goal-cat.bx)<0.12) go('crouch'); }
+  if(cat.st==='crouch'){ // sometimes he seems to give up, then springs from a single sharp dip
+    cat.goal=cat.bx;
+    const delay=cat.feint?0.44:0, load=sm(delay,delay+0.13,t), fake=cat.feint?figWin(0,0.13,0.34,0.49,t):0;
+    Q={hy:-0.36+0.36*fake-1.15*load,ct:-sg*(0.08+0.17*load),hx:-0.46*sg*load,ht:sg*(0.23*fake+0.12*load)};
+    for(const k of [0,1]){
+      const side=k?1:-1;
+      catArm(R,Q,k,cat.bx+side*(2.1-0.64*fake)*(1-load)-sg*(k===cat.k?0.45:2.9)*load,4.55-0.52*fake-0.7*load);
+    }
+    spread=0.22+0.25*load; lead=0.18*sg*load;
+    if(t>=delay+0.22){
       cat.lp=Math.abs(p[0])<7.5&&p[1]>1.2&&p[1]<12?catPlan(R,cat.k,p):null;
       if(cat.lp) go('leap'); else { cat.wait=0.12; go('ready'); }
     } }
   if(cat.st==='leap'){
     const L=cat.lp, y=L.vy*t-21*t*t, th=t<L.T?L.th*sm(0,0.9,t/L.T):L.th+((L.flat?Math.PI/2:0)-L.th)*sm(0,0.26,t-L.T), low=catLow(R,th), was=cat.bx;
     cat.bx=t<L.T?L.x0+L.vx*t:cat.bx+0.6*L.vx*dt; cat.bv=0.6*L.vx; catWall(was,CAT_ROOM+2); cat.goal=0;
-    Q={rot:-sg*th,y:Math.max(low,y),Lx:0.1,Rx:-0.1,Ly:L.flat?0.25:0.5,Ry:L.flat?0.6:0.5};
+    const push=figWin(0,0.42,0.73,1.18,t/L.T);
+    Q={rot:-sg*th,y:Math.max(low,y),Lx:0.1,Rx:-0.1,Ly:0.32,Ry:0.32};
+    Q[o+'x']=-sg*1.1*push; Q[o+'y']+=0.85*push; // trailing foot kicks up as the lead arm shoots out
     // Reach along the dive from takeoff. Track a small dodge, but don't
     // swing both arms back across his face after a cursor that got away.
     const s=catTrunk(R,Q,...S.sh), live=p&&!cat.cur&&!L.had&&t<L.T+0.1&&Math.hypot(p[0]-s[0],p[1]-s[1])<4.6;
@@ -5182,26 +5214,46 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   if(cat.st==='miss'){ Q={...cat.hold,y:0}; spread=0.3; if(t>=0.24){ go(cat.miss>=3?'huff':'ready'); cat.wait=0.25+0.45*Math.random(); if(cat.miss>=3) cat.miss=0; } }
   if(cat.st==='huff'){ Q={...CAT_HIPS,ht:t>0.3?0.16*figTick((t-0.3)*9):0}; if(t>=1.1){ go('calm'); cat.next=now+2200; cat.reachT=now+900; } }
   cat.skid=false;
+  const tug=cat.st==='hang'||cat.st==='held'?catTug(dt,cat.st==='hang'):null;
   if(cat.st==='held'&&cat.cur==='held'){
-    const {s,ux,uy,edge}=catTug(dt), c=tanh(1.15*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14?cat.idle+dt:0;
+    const {s,ux,uy,edge}=tug, c=tanh(1.15*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14?cat.idle+dt:0;
     cat.grip=Math.min(1,cat.grip-dt*(0.02+0.40*Math.pow(Math.max(0,s-0.2),1.5)+0.0002*speed+(edge?0.25:0)+(t>7?1:0)-(s<0.2&&t<6?0.12:0))); // he tires; left in peace he gets his breath back
     cat.ph+=dt*(9+5*s); const over=Math.max(0,s-0.45), jerk=0.35+0.65*Math.max(0,Math.sin(cat.ph)), hv=w*sm(0,0.16,t%0.95)*(1-sm(0.30,0.60,t%0.95)); // he heaves, about once a second
     if(over>0&&Math.abs(ux)>0.2){ const v=ux*Math.min(7,5.2*over)*jerk; cat.bv+=(v-cat.bv)*(1-Math.exp(-dt*16)); cat.bx+=cat.bv*dt; cat.skid=true; } // dragged, in jerks
     else catWalk(dt,s>0.3?cat.bx:0,1.5); // and back he goes with it
     catWall(was,CAT_ROOM);
-    const up=uy>0?1.25*sm(0.40,1.15,s*uy):0; // off his feet
+    const up=0.28*sm(0.40,1.15,s*uy); // ordinarily just a little hop
     Q={ct:(0.30*c+0.13*hv)*ux,hx:-0.44*ux*c,hy:-0.52*c*(1-0.8*sm(0,0.5,up))-0.14*hv+(uy<0?0.8*uy*c:0),ht:0.20*ux*c,y:up}; spread=0.10+0.42*c; lead=0.30*ux*c;
     const pull=0.35+2.35*tanh(1.05*s)-0.85*hv, hx=2.35*sg*(1-w)+(1.1*sg+ux*pull)*w, hy=8.1*(1-w)+(6.5+uy*pull)*w; // nobody pulls: he holds it up and looks at it
     catArm(R,Q,cat.k,cat.bx+hx,hy+up); if(w>0.35) catArm(R,Q,1-cat.k,cat.bx+hx-0.25*sg,hy+up-0.45); else if(!w&&t>0.7) Q.ht=-0.12*sg*Math.sin(t*3.4); // the other hand helps
     shake=0.014*c*w*(1+1.8*(1-Math.max(0,cat.grip))); eye=[cat.bx+hx,hy];
-    if(t>0.35&&(s>2.4||cat.grip<=0)) catLoose(now,cat.peak>1.25); else if(cat.idle>CAT_BORED) go('give');
+    if(cat.tight&&uy>0.62&&s*uy>0.38){ cat.dir=sg; go('hang'); }
+    else if(t>0.35&&(s>2.4||cat.grip<=0)) catLoose(now,cat.peak>1.25); else if(cat.idle>CAT_BORED) go('give');
     if(cat.st!=='held') t=0;
+  }
+  if(cat.st==='hang'){ // both hands lock, the knees scramble, then one hand slips
+    const lift=sm(0.02,0.27,t), slip=sm(0.73,0.91,t);
+    const kick=figWin(0.08,0.26,0.37,0.54,t)-figWin(0.39,0.55,0.67,0.83,t);
+    cat.bv=0;
+    const x=cat.bx+sg*0.21+0.36*cat.ux, y=lift*(0.76+0.14*Math.min(1,cat.pull)-0.12*slip);
+    Q={y,hx:-0.32*sg*kick,ct:0.055*sg*kick,ht:0.11*sg,ny:-0.10-0.07*slip,
+       Lx:-0.45,Rx:0.45,Ly:lift*(0.78+0.65*kick),Ry:lift*(0.78-0.65*kick),Lkx:-0.95,Rkx:0.95};
+    catArm(R,Q,cat.k,x,y+9.61);
+    catArm(R,Q,1-cat.k,x-sg*(0.42+2.9*slip),y+9.60-2.6*slip);
+    shake=0.016*lift; eye=null;
+    if(t>=1.02||(t>0.52&&tug.uy<0.08)){ catReleaseLift(now); t=0; }
+  }
+  if(cat.st==='drop'){ // the cursor is already free. Fall from the actual height of the last frame.
+    const y=cat.height-18*t*t, brace=sm(0.04,0.20,t);
+    Q={y:Math.max(0,y),Lr:1.88-1.08*brace,Rr:1.88-1.08*brace,Lf:0.26,Rf:0.26,Lx:-0.58,Rx:0.58,Lkx:-0.8,Rkx:0.8,ny:-0.13};
+    eye=null;
+    if(y<=0){ catLand(now); t=0; cat.V.y=0; }
   }
   if(cat.st==='give'){ Q={ct:-0.10*sg,ht:t>0.3?-0.16*sg:0}; catArm(R,Q,cat.k,cat.bx+sg*4.1,7.0); eye=p; // there you go
     if(t>=0.30&&cat.cur==='held') catFly(now); if(t>=0.95){ go('calm'); catRest(now,4500); } }
-  const flop=cat.st==='flop', down=flop||cat.st==='loose'||cat.st==='fall', air=cat.st==='leap'||cat.st==='rise';
+  const flop=cat.st==='flop', land=cat.st==='land', down=land||flop||cat.st==='loose'||cat.st==='fall', air=cat.st==='leap'||cat.st==='rise'||cat.st==='hang'||cat.st==='drop';
   if(down){
-    const fall=cat.st==='fall', K=flop?CAT_FLOP:fall?CAT_FALL:CAT_LOOSE, was=cat.bx, up=flop?1.0:1.44; Q=figKeys(K,t); eye=null; cat.goal=0; cat.bv*=Math.exp(-dt*(flop?6:fall?3.2:4.5)); cat.bx+=cat.bv*dt; catWall(was,flop?CAT_ROOM+2:CAT_ROOM); // he slides on
+    const fall=cat.st==='fall', K=land?CAT_LAND[cat.landing]:flop?CAT_FLOP:fall?CAT_FALL:CAT_LOOSE, was=cat.bx, up=flop?1.0:1.44; Q=figKeys(K,t); eye=null; cat.goal=0; cat.bv*=Math.exp(-dt*(flop?6:fall?3.2:4.5)); cat.bx+=cat.bv*dt; catWall(was,flop?CAT_ROOM+2:CAT_ROOM); // he slides on
     if(fall||flop){ const low=1.62-R.mid; // the same fall as the somersault's
       if(t<up){ const f=flop?1:Math.max(0,Math.min(1,(t-0.08)/0.46)), b=flop?-1:(t-0.54)/0.26, b2=flop?t/0.2:(t-0.80)/0.16; Q.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); Q.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
       else { const u=Math.min(1,(t-up)/0.32); Q.rot=Math.PI/2*(1-u); Q.y=low*(1-u)+5.2*u*(1-u); } }
@@ -5210,8 +5262,13 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   if(eye){ const dx=eye[0]-cat.bx, w=1-sm(9,18,Math.abs(dx)); Q.nx=0.17*w*tanh(dx/4); Q.ny=0.07*w*tanh((eye[1]-8.3)/3); if(cat.st==='calm'){ Q.ht=-0.09*w*tanh(dx/4); Q.ct=-0.025*w*tanh(dx/4); } } // he looks at it
   const P=cat.P, W=cat.st==='leap'?18+20*sm(0,0.16,t):CAT_W[cat.st]; catTurned(R,Q); let alive=cat.st!=='calm'||cat.bx!==0;
   for(const n in Q) if(P[n]===undefined) P[n]=0;
-  const off=down||air; if(cat.st==='leap') for(const n of ['y','rot']){ cat.V[n]=(Q[n]-(P[n]||0))/Math.max(dt,0.004); P[n]=Q[n]; } // a flight is exact, not eased
-  for(const n in P){ if((!off&&/^[LR](kx|x|y)$/.test(n))||(cat.st==='leap'&&(n==='y'||n==='rot'))) continue; const to=Q[n]||0; catEase(P,cat.V,n,to,W,dt); if(Math.abs(P[n]-to)>0.002||to) alive=true; else P[n]=to; }
+  const off=down||air, flight=cat.st==='leap'||cat.st==='drop';
+  for(const n in P){
+    if(!off&&/^[LR](kx|x|y)$/.test(n)) continue;
+    const to=Q[n]||0;
+    if(flight&&(n==='y'||n==='rot')){ cat.V[n]=(to-P[n])/Math.max(dt,0.004); P[n]=to; continue; } // exact flight
+    catEase(P,cat.V,n,to,W,dt); if(Math.abs(P[n]-to)>0.002||to) alive=true; else P[n]=to;
+  }
   catEase(cat.fs,cat.fv,'s',spread,13,dt); catEase(cat.fs,cat.fv,'l',lead,13,dt); if(!spread&&!lead&&Math.abs(cat.fs.s)+Math.abs(cat.fs.l)<0.002) cat.fs.s=cat.fs.l=0;
   if(off) cat.ft.forEach((f,k)=>{ const n=k?'R':'L'; f.x=cat.bx+(P[n+'x']||0); f.y=P[n+'y']||0; f.t=1; }); // they go with him
   else { catFeet(P,dt,cat.fs.s,cat.fs.l); if(P.y>0.12&&cat.st==='held'){ P.Ly+=0.35+0.3*Math.sin(now*0.021); P.Ry+=0.35-0.3*Math.sin(now*0.021); } if(cat.ft.some(f=>f.t<1||Math.abs(f.x)>1e-4)) alive=true; P.Lkx=-0.8; P.Rkx=0.8; }
@@ -5221,13 +5278,21 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
 }
 function catRest(now,ms){ cat.next=now+ms*Math.min(2.2,1+0.2*cat.caught); cat.reachT=Math.max(cat.reachT,now+700); } // the more often he had it, the longer he leaves it alone
 function catTake(now,h,leap){
+  cat.tight=Math.random()<1/3; // once per catch, regardless of how long he is pulled
   if(!leap) catGo('held',now); cat.cur='held'; cat.caught++; cat.gx=cat.x0=cat.x; cat.gy=cat.y0=cat.y; cat.grip=1; cat.idle=cat.pull=cat.peak=cat.ph=0; cat.ox=cat.x-h[0]; cat.oy=cat.y-h[1]; cat.sx=cat.x; cat.sy=cat.y; cat.rot=cat.ux=0; cat.dir=cat.k?1:-1; cat.goal=0;
   document.documentElement.classList.add('cat-held'); hideCalTip(); if(stopFacets) for(const F of pageFacets()) for(const b of F.btns) b.hover=!!b.kf;
   clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,14000); // whatever happens to the drawing, the cursor comes back
 }
 function catFly(now){ catFingers.style.display='none'; cat.cur='fly'; cat.flyT=now; cat.fx=cat.sx; cat.fy=cat.sy; cat.flyMs=Math.max(110,Math.min(190,Math.hypot(cat.x-cat.sx,cat.y-cat.sy)/2.4)); }
 function catLoose(now,torn){ const v=torn?Math.min(9,4+2.4*cat.pull):2+2.2*Math.min(1.5,cat.pull); catGo(torn?'fall':'loose',now); cat.bv=-cat.dir*v; if(cat.cur==='held') catFly(now); }
+function catReleaseLift(now){
+  cat.height=cat.P.y||0; catGo('drop',now); catFly(now);
+}
 function catDrop(){ // the real cursor is back, this instant
+  if(cat.st==='hang'){
+    if(cat.P.y>0.05) catReleaseLift(performance.now());
+    else catLoose(performance.now(),false); // interrupted before his feet left the floor
+  }
   clearTimeout(cat.dog); if(!cat.cur) return; cat.cur=''; if(cat.st==='held'||cat.st==='give'){ catGo('calm',performance.now()); catRest(performance.now(),1800); }
   document.documentElement.classList.remove('cat-held'); catEl.style.display='none'; }
 function updateCat(now,dt){ // after the figure has moved: the drawn cursor sits in his fist, or flies back to the real one
@@ -5249,7 +5314,8 @@ function catMove(e){ // true: he has the cursor, so nothing under the real one m
 function catDown(e){ // true: this press was a click on him
   if(cat.cur!=='held') return false; const now=performance.now(); catFly(now); catGo('calm',now); if(e.button===0) figClick(); return true; }
 function catGone(){ // out of the window: pulled out of his hands
-  if(cat.cur==='held'){ catLoose(performance.now(),cat.peak>0.9); catDrop(); } else catDrop(); cat.on=false; }
+  if(cat.cur==='held'&&cat.st!=='hang') catLoose(performance.now(),cat.peak>0.9);
+  catDrop(); cat.on=false; }
 document.documentElement.addEventListener('pointerleave',catGone); addEventListener('blur',catGone); document.addEventListener('visibilitychange',()=>{ if(document.hidden) catGone(); });
 /* ===== THE SMALL THOMAS =========================================================
    On every page but Welcome the figure is a small character who treats the page's letters as solid.
