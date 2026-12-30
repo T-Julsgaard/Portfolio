@@ -61,7 +61,13 @@ go back to 0.
 - **Every note is a line** (`finPlan`, `finKey`, `finTops`): `budFlat` of kind `note`, as wide as its key, as tall as it is long (at least 0.55),
   and its lower edge reaches the keys when it sounds. Nothing is widened, merged, moved or left out. About 100 are on
   screen. Solid from above only: up through them with a jump, down with S.
-- `finTops` moves them once per frame and carries whoever stands on one. Nobody hangs from an edge in here.
+- `finTops` moves them once per frame and carries whoever stands on one.
+- **A near miss is caught** (`FIN_GRAB`, `finReach`, `finLedge`, `finPull`, 2026-12-30; the user's wish). Whoever comes down with his feet less than 2.1 below
+  the top of a note, half his height, and at most 0.95 beside it, gets hold of the edge and pulls himself up by himself. It takes 0.17 s for a
+  hair's breadth and 0.38 s for all of it. The note goes on falling and takes him along (`pull` in `fgtMove`, `clip.up`). Only once his
+  jumps are spent or while W is held, so that it never takes a jump away from anybody, and not with S held. Not on red notes, nor on one that has
+  less than 0.9 s left. Nobody stays hanging here, unlike on the pages. The same rule for both: `fgtSim` and the ghosts know it.
+- The camera does not look up after them as it does on the pages (`fgtLook`): the picture fills the window, and the notes come down to them anyway.
 - **Red ones**: 24 in the piece, the first after 11 s. Of the loudest (`FIN_LOUD`) those at least 0.9 s apart; they nearly all come from Agitato on,
   so in the quiet parts the loudest note around is red too, `FIN_APART` seconds from any other. In their own place and at the same speed as the rest. Not to stand on, and
   touching one throws a fighter down (or up, if he came from above).
@@ -103,6 +109,10 @@ Run without drawing at 16:9, whole songs, for Thomas starting with 27 health (he
 | good | 3 of 14 | 52 to 72 % | 5 : 2 |
 | strong | 6 of 6, after 78 to 94 s | 44 to 68 % | 3 : 3 |
 | very strong | 4 of 4, after 83 to 95 s | 51 to 83 % | 3 : 3 |
+
+**This was measured before they could catch a note.** With that, a clumsy player who does nothing but climb fell 0 times in a song instead of 6, and Thomas 0 instead of 2. With blows
+as well it was 2 and 1 instead of 3 and 3, and he lost about as much health (21 % against 19 %). One song each, so no more than a hint. Expect
+fewer falls on both sides and more draws; `FIN_GRAB.up` turns it down.
 
 So most fights last the whole song, which is what Thomas wants, and whoever beats him does so in the last half minute. From 24 health the good one would
 have beaten him in 5 of 14. Those who do not are left with the score, which counts K.O.s and not blows: falling on the keys is what loses it for them.

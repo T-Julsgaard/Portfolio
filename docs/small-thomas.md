@@ -48,7 +48,7 @@ is documented in `welcome-stop.md`.
 - **He is not always good at it.** `leap` crosses the gap between two words; a third of the time he is too short, catches the
   edge and pulls himself up. `budHop` sometimes needs two jumps. Some arrivals on a new title are too short as well.
 - **He keeps still** (`budQuiet()`) while somebody types, watches a project film or has READ MORE open.
-  The three Piano recordings and the Interests chess replays have their own performances.
+  The three Piano recordings have their own performances, and on Chess he has a seat of his own.
 - **Page-specific:** `BUD_HERE` (title pattern → first-visit act, favourite act) with `BUD_STOP` as fallback per page.
   Half of first visits on the title start with that page's act. The rest go straight to his usual mix.
   Special moments: `budWon()` (the chess scene on Chess Review ends) and `budCheer()` (contact form sent).
@@ -56,13 +56,13 @@ is documented in `welcome-stop.md`.
 
 ## Performing on Interests
 
-The two performances use his usual joints, glyphs, HOME hit test and pickup. Reduced motion skips
+What he does on Piano and Chess uses his usual joints, glyphs, HOME hit test and pickup. Reduced motion skips
 both. A click still goes HOME.
 
 **Dragged away** he does not go back to his act (the user's wish). Dragged while a recording plays, or on
 Chess at any time, he gives up that act until reload (`budStopped`, per recording). Moved while nothing plays, he only
 stays off the title until something does (`BUD.away`). `budOff(F)` answers for both, `budRecital(F)` gives the recording key
-when he still wants to join in. Another recording calls him back. Replay controls work without him.
+when he still wants to join in. Another recording calls him back.
 Apart from that he is let go as on any page: he falls, lands, sits for 8 to 14 s (`budSitOut`), or until the recording is
 over (`budQuiet`), and then lives on. Until 2026-12-30 he was seated for good where he was let go, in mid-air as well, and
 looked frozen in space. Never give him a clip that lasts for ever without something that ends it.
@@ -82,17 +82,24 @@ looked frozen in space. Never give him a clip that lasts for ever without someth
   At `ended`, he returns to the title first if needed. The return jump carries the recording key
   in `curtain` so switching tracks cancels the salute. `budCurtain` runs on his own clock for three
   claps and a bow to each side, then `budReady`.
-- **Chess.** `budPage` sends him directly to Next at normal size. `budChess` measures the hidden
-  controls before the board opens and uses the frame clock on approach. `cbMeasure` caches the untransformed
-  top centre of each button. `budKey` maps those centres to his plane using the desktop facet
-  projection or the phone's fixed screen coordinates. `budChess` and `cvTick` share the clock and
-  landing deadline in `cv.strike`. He hops in place for another press, leaps across to change
-  direction and sits on the key at the last move. The silhouette mask follows his draw.
+- **Chess.** He sits on the S of SOFTWARE PROJECTS and watches. After 30 s (`BUD_PASS`) he takes the short way over
+  to ABOUT ME, across the board from piece to piece, sits down at the end of EXPERIENCE, and comes back the same way every 55 to 85 s.
+  Until later on 2026-12-30 he hopped on the replay keys for every move; the user did not like it.
+  - `budPerches()` lists his seats, the best first. `budPage` sends him to the first. If he already sits in the other column he stays
+    on that side. Where the columns are not on the screen the title is his seat, on phones the edge of the board (see "Pictures and chess pieces").
+  - `budWatch()`, called first thing in `budIdle`, seats him and starts a crossing (`BUD.trip`). It needs an open board with more than
+    11 pieces: in an endgame there is nothing to climb on.
+  - `budPass()` is **one stretch of the way**. It is asked again wherever he lands, because the letters and the pieces may have changed. Next comes the
+    piece (or, on desktop, a line of the list of games) that is some way ahead and not much higher or lower, with some chance in it. If nothing is
+    within reach of his seat he stays and tries again 10 s later. He never goes round over the title.
+  - Measured over 300 s at 16:9: 17 crossings of 6.3 to 7.7 s, 3 to 5 pieces each. After 16 s he gives up wherever he is.
+  - **The replay waits while he is on his way** (`budPassing()` in `cvTick`), or the ground would leave from under him. The visitor's own
+    presses are never held back: a piece that moves takes him along or he leaps after it, as anywhere.
 
 Check Moonlight at 6.2 s, Pathétique at 18.55 s and the original piece at 5 and 17 s, including pause, switching and leaving mid-air.
-Pause just before the end, resume and check both bows. On Chess alternate both arrows rapidly,
-interrupt autoplay, jump to the end and switch games mid-hop. Drag him on each activity into open space, check
-that he lands and moves on, and that replay and track selection respect the independent opt-outs.
+Pause just before the end, resume and check both bows. On Chess set `BUD.passAt` to the present and let him cross: both ways, with
+arrow keys, another game and another page in the middle of it. Drag him on each activity into open space, check
+that he lands and moves on, and that Chess and each recording respect their own opt-out.
 
 
 ## How he is built
@@ -181,6 +188,9 @@ The scenes of Utilr, Cairn, DocuRAG and Entropy Forge are solid too, for him and
 - **Phones** put the Interests board in a fixed place on the screen (`cbMobileLayout`), not where the page has it.
   `mobileChessBox` holds that place and `budMenAt()` turns it into page units, every frame because the view can move. In
   landscape there is no name above the board, upright there is (38 px at scale 1).
+  The board covers the title there, so `mobileChessBox.edge` gives him a line of kind `edge` to sit on: over the name beside the clock if
+  the music bar leaves 64 px, otherwise the top of the box with the keys, in landscape the end of that box next to the board. With only one
+  seat he goes over the pieces and back (`trip.turn`). The line moves in page units while the view sways, so he follows `ln.seat`.
 - The replay stands still in a hidden tab. To test riding, override `document.hidden`.
 
 ## Picked up and thrown
@@ -263,7 +273,7 @@ A slipped hand reaches back by force and is pinned only once it is there; pinned
 
 ## The fight
 
-**TIRED OF ME?**, the last row under ABOUT ME on every page, turns into WANT TO BEAT ME UP? with ✓ YES and ✗ NO under it
+**TIRED OF ME?**, the last row under ABOUT ME on every page, turns into DOWN FOR A FIGHT? with ✓ YES and ✗ NO under it
 (`DARE`, `layDare`, `dareClick`; see `welcome-stop.md`). YES (`fgtCall`) starts the fight, and nothing else does: until
 2026-12-30 it was W, A, S or D, which people pressed by accident or never. It begins on the page one is on. From Welcome (he is
 too big there) and from the Piano page (that is where it ends) it first opens a page from the list below. `updateBuddy` starts it once
@@ -375,8 +385,15 @@ the visitor and `FGT.him` is Thomas.
   Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. The key tips under the score count down
   the last 3 s. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text); READ MORE too. Welcome, Roam and
-  `budDrop` end it (`fgtStop`, `fgtDrop`). From the replay keys on Chess he gets his own size back first.
-  On those keys he has no line under him and counts as in the air, so `updateBuddy` lets the fight start from there by `clip.board`; without that YES did nothing on Chess.
+  `budDrop` end it (`fgtStop`, `fgtDrop`).
+- **The camera looks up after them** (`FGT_LOOK`, `fgtLook`, added to the pitch in `frame()`). On a title there was hardly any room over their heads, and
+  who was kicked up was gone. It stays where it is and only tips, like the visitor's own drag, and the two together never go past that
+  limit (`DOCK_LOOK_PITCH`, 12°).
+  - The visitor's fighter leads. `room` is the space over the line he stands on, enough for a jump, so the page does not bob with every one. Rising faster than that it
+    looks ahead by `lead` seconds, or it would be late. Thomas's feet stay in the picture unless that costs the visitor his head.
+  - At 16:9: 3.6° on a title, 4.3° in a jump from there, 7.9° when kicked up at 30, the full 12° from about 40, and then he is out of the picture for a moment.
+    Nothing below a line at about 11.5 page units. Up at once, down slowly, unless he falls to the foot of the page.
+  - Not in the way in, and not in the last fight: there the picture fills the window and there is nothing above it.
 - **On the Chess board** the pieces move under them and carry them along (`budCarried`). `budMask` cuts the white one out of the board 3 px wider all round:
   that dark line is what keeps him apart from the light squares.
 - **Effects:** sparks are glyphs from the page's pool (`FGT.fx`), text near a blow is pushed aside (`fgtShock`), K.O. is built from

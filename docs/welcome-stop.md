@@ -195,7 +195,7 @@ without a list (Contact, Download CV) act at once. TIRED OF ME? opens a question
 ### TIRED OF ME? (2026-12-30)
 
 The last row under ABOUT ME, on every page, is the only way into the fight with the small Thomas (`small-thomas.md`). A click turns its
-letters one after the other into WANT TO BEAT ME UP? and ✓ YES and ✗ NO appear under it. YES calls `fgtCall()`, NO or another
+letters one after the other into DOWN FOR A FIGHT? and ✓ YES and ✗ NO appear under it. YES calls `fgtCall()`, NO or another
 click on the row turns it back.
 
 - It is a row like the others with `k` = `DARE.page` (-3) and one line of entries, so unfolding, the space for it and closing the other

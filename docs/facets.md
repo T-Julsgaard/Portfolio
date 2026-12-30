@@ -25,16 +25,14 @@ Captions of a tracklist (`switchArrows:false`) share one size, that of the longe
 The two Beethoven entries point to separate dances through `vids[].ballet`. The in-scene video
 sets the timing until it ends, when Thomas starts his claps and two bows. On Chess, keep
 `updateChessBoard` before `updateBuddy` and the silhouette mask after it. The fixed `#cb-layer` includes the controls in both profiles. Desktop leaves
-the board projection unchanged with a 10 px gap below the player bar. Measure the hidden keys
-before reveal so Thomas can jump directly onto Next at his usual size.
+the board projection unchanged with a 10 px gap below the player bar.
 `budMask` also serves Contact with its original panel offsets.
 
-`cvRequest` queues manual presses from clicks and arrow keys. `cvTick` shares a landing time
-with `budChess`, and `cvPress` applies the action and button animation on that frame. A manual
-press preempts an automatic hop. Repeated inputs shorten the hop and keyboard autorepeat is
+`cvRequest` queues manual presses from clicks and arrow keys, and `cvTick` works them off at once, one per frame. `cvPress`
+applies the action; the button moves for the visitor's presses only, not for the autoplay. Keyboard autorepeat is
 limited to two outstanding presses. A game change or leaving the board clears pending requests.
-When Thomas is absent, dragged away or in reduced motion, manual controls respond immediately.
-See `small-thomas.md`.
+Thomas no longer presses the keys (until later the same day every move waited for him to land on one). He watches from the side columns and
+now and then crosses the board over the pieces; the autoplay waits for him meanwhile, the visitor's presses do not. See `small-thomas.md`.
 
 ## 2026-12-29: living research figures, chess page, pausing films
 

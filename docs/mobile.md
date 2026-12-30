@@ -129,12 +129,12 @@ and project-sheet repository links read Open repo, matching the terrain OPEN REP
 ### Chess
 
 The 360 px board and unscaled controls share the silhouette mask on `#cb-layer`.
-The five replay buttons occupy one row in both orientations. `cbMeasure` refreshes their
-positions after layout changes so Small Thomas lands on the correct key even after rotation.
+The five replay buttons occupy one row in both orientations.
 Portrait keeps a 12 px gap between the lower player bar and the 112 px controls.
-Compact clock padding leaves room for Thomas on Next at his normal size.
+Small Thomas sits on the edge of all this (`mobileChessBox.edge`, set in `cbMobileLayout()`): over the upper name beside the clock, on the box
+with the keys when the music bar is too close (375 x 667), and in landscape at the end of that box next to the board. After 30 s he takes a trip over the pieces and back.
 `cbMobileLayout()` also records the squares' place in `mobileChessBox`: the pieces are solid for Thomas (`small-thomas.md`).
-In landscape up to 560 px high, the controls sit beside the board. The two clocks sit above Thomas, attached to
+In landscape up to 560 px high, the controls sit beside the board. The two clocks sit above them, attached to
 `#cb-ctl` so they stay still when the middle button depresses.
 
 The unscaled controls keep 48 px touch targets for the move buttons, play/pause

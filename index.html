@@ -2401,7 +2401,7 @@ const STOPS=[]; JOURNEY.forEach((w,i)=>{ if(w.stop){ w.stop._wp=i; STOPS.push(w.
 const ABOUT_ORDER=['work','edu','interests','contact'], PORTFOLIO_ORDER=['software','research','cases'];
 /* The way into the fight (docs/small-thomas.md): the last row under ABOUT ME. A click turns its letters into the
    question, with yes and no under it. Not where there is no fight: it needs a keyboard, and it moves a lot. */
-const DARE={t:'TIRED OF ME?', ask:'WANT TO BEAT ME UP?', yes:'\u2713 YES', no:'\u2717 NO', page:-3}, dareAble=!MOBILE_UI&&!REDUCED_MOTION;
+const DARE={t:'TIRED OF ME?', ask:'DOWN FOR A FIGHT?', yes:'\u2713 YES', no:'\u2717 NO', page:-3}, dareAble=!MOBILE_UI&&!REDUCED_MOTION;
 /* The software projects, one curated source for the scene and the phone sheets. `hook` is the one
    sentence beside the title, `demo` the small live scene that shows what the thing does (DEMOS),
    `facts` up to four [value,label] pairs; `blurb` is the longer text for the phone sheet. */
@@ -3046,7 +3046,7 @@ for(const [nav,order] of [[railAbout,ABOUT_ORDER],[railPortfolio,PORTFOLIO_ORDER
   (st.scrollOrder||[]).forEach((gi,i)=>addRailButton(nav,st.label+': '+entryLabel(st.gallery[gi]),b=>b.data===k&&b.sub===i,()=>openEntry(k,i),{k,i}));
 }
 addRailButton(railPortfolio,'Download CV',b=>b.kind==='wcv',()=>downloadCV(CV_LINK.href));
-if(dareAble) for(const [w,t] of [['ask','Tired of me?'],['yes','Yes, beat him up'],['no','No, leave him be']]) { dareEls[w]=addRailButton(railAbout,t,b=>b.dare===w,()=>dareClick(w)); dareEls[w].hidden=w!=='ask'; }
+if(dareAble) for(const [w,t] of [['ask','Tired of me?'],['yes','Yes, fight him'],['no','No, leave him be']]) { dareEls[w]=addRailButton(railAbout,t,b=>b.dare===w,()=>dareClick(w)); dareEls[w].hidden=w!=='ask'; }
 for(const r of [railAbout,railPortfolio]){
   r.addEventListener('keydown',e=>{
     if(e.key!=='ArrowUp'&&e.key!=='ArrowDown'&&e.key!=='Home'&&e.key!=='End') return;
@@ -5577,7 +5577,7 @@ function budTrunk(cT,sT,cH,sH,pT,pH){ const K=BUD_TRUNK, E=K.to; for(let i=0;i<E
   for(const [q,r] of K.cells){ const head=q.hd>0.5; if(Math.abs(q.fi+(head?pH:pT))>1.46) continue; const u=q.x*cT+q.z*sT, v=q.x*cH+q.z*sH, o=r*4; if(u<E[o]) E[o]=u; if(u>E[o+1]) E[o+1]=u; if(v<E[o+2]) E[o+2]=v; if(v>E[o+3]) E[o+3]=v; if(!q.hd){ if(u<K.lo) K.lo=u; if(u>K.hi) K.hi=u; } } }
 function budTuck(q,u,k){ let a=1e6, b=-1e6; const E=BUD_TRUNK.to; for(const r of q.rows){ a=Math.min(a,E[r*4+k]); b=Math.max(b,E[r*4+k+1]); } if(a>b) return u; a+=BUD_TRUNK.in; b-=BUD_TRUNK.in; return a>b?(a+b)/2:Math.max(a,Math.min(b,u)); }
 const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0, prose:[], springs:new Set(),
-  plans:[], lastPlan:'', lastSide:0, lastBow:-Infinity,
+  plans:[], lastPlan:'', lastSide:0, lastBow:-Infinity, trip:null, passAt:0,
   T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, S:new Float32Array(8),
   its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:null, free:0, won:-1, drawT:0, side:[], sideOf:null, past:[], path:[], up:0, curl:0, mv:0, mvT:-9, tried:false, more:false, thrown:false, away:'', q:[], lines:[], title:null, cover:null, men:null, scene:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
 const budSm=figS, budWin=figWin;
@@ -5642,6 +5642,8 @@ function budBoard(){ // every frame; there is nothing to do until a piece moves
   if(!F.games&&M.k>=0){ demoFrame('chess',M.k*0.5+0.01); for(const r of [1,7,16]){ let e=-1, y=0; for(let c=30;c<48;c++){ const q=demoCh[r*DEMO_COLS+c]; if(q!==' '){ e=c; y=Math.max(y,M.ink(q)); } } // the names, and the moves between them
       if(e>30) now.push(Object.assign(was.find(l=>l.rank===20+r)||{kind:'piece',items:[],rank:20+r},budFlat((30-DEMOS.chess.cols/2)*M.cw,(e+1-DEMOS.chess.cols/2)*M.cw,y0+M.ch-(r+0.72)*M.ch+y,0.8,'piece'),{f0:0,f1:0,words:null,tops:null})); } }
   if(F.games&&!MOBILE_UI) now.push(was.find(l=>l.kind==='button')||budFlat(x0,x0+8*S,M.foot,1.2,'button')); // the replay keys
+  if(F.games&&MOBILE_UI&&mobileChessBox.edge){ const e=mobileChessBox.edge, [p,q,s]=[e.x0,e.x1,e.seat].map(x=>budPoint(x,e.y)); // the edge he sits on there
+    if(p&&q&&s) now.push(Object.assign(was.find(l=>l.kind==='edge')||{},budFlat(p[0],q[0],p[1],1,'edge'),{seat:s[0],face:e.face,words:null,tops:null})); }
   const rest=B.lines.filter(l=>!was.includes(l)); B.lines.length=0; B.lines.push(...rest,...now); B.lines.sort((p,q)=>q.top-p.top); if(!old) return;
   const gone=[], came=[], to=new Map(), white=p=>p<'a'; for(let i=0;i<64;i++) if(old[i]!==sq[i]) (sq[i]===' '?gone:came).push(i);
   if(gone.length+came.length<5) for(const g of gone){ let t=came.find(c=>sq[c]===old[g]); if(t===undefined) t=came.find(c=>white(sq[c])===white(old[g])); if(t!==undefined) to.set(g,t); } // which piece went where. A new game, or a leap through this one, carries nobody
@@ -6072,67 +6074,52 @@ function budBallet(score,time){
     return;
   }
 }
-/* Replay control centres in Thomas's plane. Cache the untransformed button
-   boxes on layout changes. The desktop strip follows the board's perspective,
-   while on phones it stays fixed even during a drag or pinch. */
-function cbMeasure(F){
-  F.keys={};
-  for(const el of cbCtl.querySelectorAll('button')){
-    F.keys[el.dataset.a]={el,x:cbCtl.offsetLeft+cbCtl.clientLeft+el.offsetLeft+el.offsetWidth/2,
-      y:cbCtl.offsetTop+cbCtl.clientTop+el.offsetTop};
-  }
+/* --- Chess on Interests. He does not play along: he sits on the S of SOFTWARE PROJECTS and watches. After half a minute he takes the short way over
+   to ABOUT ME, straight across the board from piece to piece, and watches from there; a good while later he comes back the same way. The replay waits
+   while he is on it, or the ground would leave from under him. Where the columns are not on the screen he sits on the title, on phones (the board
+   covers it there) on the edge of the board or of the replay keys, and goes over the board and back --- */
+const BUD_PASS=[30,55,85]; // seconds until he goes over the first time; between which two, every time after that
+const budWatching=F=>!!F&&!!F.games&&!REDUCED_MOTION&&!budStopped.has('chess');
+const budPassing=()=>BUD.mode==='on'&&!!BUD.trip;
+const budSame=(a,b)=>!!a&&!!b&&(a===b||!!a.row&&a.row===b.row); // the lines of the columns are made anew every time somebody asks
+function budPerches(){ // where he can sit on this page, the best place first: {id, ln, x, d: which side his legs hang over, 0 in front}
+  const B=BUD, N=sideNav.F, out=[], t=B.title;
+  if(!MOBILE_UI&&N) for(const [id,page,d] of [['portfolio','software',-1],['about','work',1]]){
+    const k=STOPS.findIndex(s=>s.id===page), ln=budSolids().find(l=>l.row&&l.row.data===k&&l.row.sub===undefined); if(ln&&budSeen(ln)) out.push({id,ln,x:budSeat(ln,d),d}); }
+  const e=B.lines.find(l=>l.kind==='edge'); if(!out.length&&e) out.push({id:'edge',ln:e,x:e.seat,d:e.face}); if(!out.length&&t) out.push({id:'title',ln:t,x:budSeat(t,1),d:1}); return out;
 }
-function budKey(F,a){
-  const key=F.keys[a], B=BUD;
-  if(MOBILE_UI){
-    const p=budPoint(key.x,key.y);
-    return p?{x:p[0],y:p[1]}:null;
-  }
-  const L=F.lay, q=F.f/F.dist/B.U, unit=Math.min(L.imgW/CB_W,L.imgH/CB_H);
-  return {x:(L.imgCX+(key.x-CB_W/2)*unit)*q,y:(L.imgCY+(CB_H/2-key.y)*unit)*q};
+function budWatch(){ // from budIdle. true: this page has something for him to do
+  const B=BUD, C=BUD_CLIPS, on=B.ln, M=B.men; if(!budWatching(B.F)) return false;
+  if(B.trip){ B.q.push(budPass); return true; }
+  const S=budPerches(), at=S.find(p=>budSame(p.ln,on)&&Math.abs(p.x-B.x)<0.4); if(!S.length) return false;
+  if(!at){ const p=budAside(on)?S.reduce((a,b)=>Math.abs(b.x-B.x)<Math.abs(a.x-B.x)?b:a):S[0], dx=Math.abs(p.x-B.x); // whoever sits in the left column already may stay on that side
+    B.q.push(()=>budSame(p.ln,B.ln)?C.run(p.x,5):budAside(on)||dx<9?C.jump(p.ln,p.x,{h:1+0.12*dx}):budWay(p.ln,p.x)); return true; }
+  const wait=B.passAt-B.clock, men=M?M.lines.filter(l=>l.rank<8).reduce((n,l)=>n+l.f1-l.f0+1,0):0;
+  if(wait<=0&&B.F.cbOn&&B.F.cbRevealDone&&men>11){ const to=S.find(p=>p!==at); B.trip={t0:B.clock,to:(to||at).id,d:Math.sign((to?to.x:M.x0+4*M.S)-at.x)||-1,turn:!to,away:false,ran:false}; B.q.push(budPass); return true; }
+  const sit=C.sit(wait>0?Math.max(5,wait):8,at.d,{keep:budQuiet}), go=sit.go; if(at.ln.seat!==undefined) sit.go=function(t){ B.x+=(at.ln.seat-B.x)*Math.min(1,(B.dt||0.016)*12); go.call(this,t); }; // the edge of the board stays where it is on a phone's screen while the view moves
+  B.q.push(()=>sit); return true;
 }
-function budChess(F,flightTime=610){
-  // The hidden controls already have layout during the page morph. Aim there
-  // from takeoff, before the cover develops or the replay clock starts.
-  if(MOBILE_UI) cbMobileLayout(F);
-  cbMeasure(F);
-  const B=BUD;
-  let target='next', start=B.now, end=start+flightTime, x=B.x,y=B.y,g=B.g, seen=null;
-  return {s:Infinity,board:true,air:true,go(){
-    const tap=cv.strike, now=tap?cv.now:B.now;
-    if(tap!==seen){
-      seen=tap; x=B.x; y=B.y; g=B.g;
-      start=now; end=now+260; target='next';
-      if(tap){
-        target=tap.a;
-        if(!tap.done){ start=tap.start; end=tap.end; }
-      }
-    }
-    const key=budKey(F,target); if(!key) return;
-    const u=now>=end?1:Math.max(0,(now-start)/(end-start)), k=budSm(0,1,u);
-    const flight=4*u*(1-u), dir=Math.sign(key.x-x), across=Math.abs(key.x-x)>0.6;
-    if(g!==1) budScale(k===1?1:g+(1-g)*k); // only the big Welcome figure shrinks
-    const c=B.c, elapsed=now-end, hit=budWin(-18,0,20,150,elapsed);
-    if(tap&&tap.done&&u===1) B.offS=0; // the foot must reach the key even if he was still arriving
-    const seated=cv.ply===cv.sans.length&&cv.ply>0&&u===1;
-    const sit=seated?budSm(0,115,elapsed):0, idle=Math.sin(B.clock*3);
-    B.air=true; B.ln=null;
-    B.x=x+(key.x-x)*k; B.y=y+(key.y-y)*k+c*((across?10:5.5)*flight-1.1*hit);
-    B.turnT=dir*0.68*flight;
-    // The leading boot comes down first. Give under the impact, then straighten.
-    const tuck=budWin(0,0.35,0.6,1,u), d=dir||1;
-    const foot=s=>[B.x+s*c*(1.2+3.1*flight),B.y+c*tuck*(s===d?1.1:4.7)];
-    const o={py:-0.35-3.1*hit-0.18*idle,lean:dir*0.32*flight+0.08*hit,hd:0.06*idle,
-      aL:[-0.22-1.78*flight-0.64*hit,0.16-0.72*tuck],aR:[0.22+1.78*flight+0.64*hit,-0.16+0.72*tuck],
-      fL:foot(-1),fR:foot(1)};
-    if(sit){
-      o.py-=sit*(BUD_L.stand-1.55); o.lean=-0.08*sit;
-      // Perch on the edge with his legs forward and heels swinging.
-      o.fL=[B.x-1.65*c,B.y-(4.8+0.5*idle)*sit*c];
-      o.fR=[B.x+1.65*c,B.y-(4.8-0.5*idle)*sit*c];
-    }
-    budPose(o);
-  }};
+function budPass(){ // the next stretch of his way over the board. Asked again wherever he comes down
+  const B=BUD, C=BUD_CLIPS, T=B.trip, on=B.ln; if(!T||!on) return null;
+  const S=budPerches(), to=S.find(p=>p.id===T.to)||S[0], x=B.x, y=B.y, over=s=>{ B.trip=null; B.passAt=B.clock+s; }; if(!to||B.clock-T.t0>16){ over(BUD_PASS[1]); return null; }
+  if(!budSame(on,to.ln)) T.away=true; else if(T.away){ over(budRnd(BUD_PASS[1],BUD_PASS[2])); return C.run(to.x,5); }
+  const d=T.d, ahead=(budEdge(on,d)-x)*d;
+  if(ahead>2.4&&!budSame(on,to.ln)&&!T.ran){ T.ran=true; B.q.unshift(budPass); return C.run(x+d*Math.min(ahead-0.4,budRnd(1.8,4.6)),8,true); } // over the heads of those that stand side by side
+  T.ran=false; const left=(to.x-x)*d; let best=null; // the next one: some way ahead, not much higher or lower, and at the end about as high as the place he is going to
+  for(const l of B.lines){ if(l===on||!(l.kind==='piece'&&l.rank<8||l.kind==='text'&&!MOBILE_UI&&l.x0>B.men.x0+8*B.men.S&&l.top>-4)) continue;
+    for(const s of [2.6,3.8,5.0,6.4,7.8,9.4]){ const p=budOn(l,x+d*s,0.5), g=(p-x)*d, up=l.top-y; if(g<1.9||g>10.5||up>5.4||up<-6.5||!T.turn&&left<g+2) continue;
+      const c=Math.abs(g-4.4)*0.5+(up>0?up*0.3:-up*0.2)+Math.random()*2.4+(T.turn?0:Math.abs(l.top-to.ln.top+2)*0.25*Math.max(0.2,1-Math.max(0,left-9)/18)); if(!best||c<best.c) best={c,l,p}; } }
+  if(best&&(T.turn||left>9.5)){ // quick, and without stopping: shorter in the air than he usually is, and off again at once
+    const {l,p}=best, g=Math.abs(p-x), up=l.top-y, r=Math.random(), fast={T:0.30+0.04*g+0.03*Math.max(0,up),h:0.6+0.10*g,crouch:budMoving(d)?0:0.10}; B.q.unshift(budPass);
+    if(up>4.2){ B.q.unshift(()=>C.hang(l,p,0.18,0.5*d),()=>C.pull(l,p,0.5)); return C.jump(null,p,{...fast,y1:budHands(l,p),reach:true,land:0}); }
+    return C.jump(l,p,{...fast,land:0.06,spin:g>4&&r<0.4?1:0,star:g>6&&r>0.7}); }
+  if(!T.away||on.row){ if(!T.walked&&ahead>2.4){ T.walked=true; B.q.unshift(budPass); return C.run(budEdge(on,d)-d*0.6,9,true); } over(10); return null; } // nobody within reach from where he sits: to the end of it, and if that does not help another time
+  if(T.turn){ T.turn=false; T.d=-d; T.ran=true; B.q.unshift(budPass); return C.stand(0.12); } // the far side: back again
+  const tx=to.ln.kind==='edge'?budOn(to.ln,x+d*Math.min(left,7),0.5):to.x, last=(tx-x)*d; // where he comes down there. The edge is long: at the near end, and he walks the rest
+  if(last>14){ B.q.unshift(budPass); return budWay(to.ln,to.x); } // nobody to step on
+  const h=0.9+0.10*Math.abs(last), up=to.ln.top-y; B.q.unshift(budPass);
+  if(up>4.4||Math.random()<0.35){ B.q.unshift(()=>C.hang(to.ln,tx,0.3,0.5*d),()=>C.pull(to.ln,tx,0.7)); return C.jump(null,tx,{y1:budHands(to.ln,tx),reach:true,h,land:0,crouch:0.05}); }
+  return C.jump(to.ln,tx,{h,crouch:0.05,land:0.34,spin:Math.random()<0.5?1:0});
 }
 function budPiano(F){ return F.vids&&F.vids[F.vIdx].ballet; }
 // Dragged off in the middle of his act he gives it up until the page is loaded again, each recording on its own. Moved while
@@ -6173,10 +6160,6 @@ function budPerform(F){
     return;
   }
   B.away='';
-  if(F.games){
-    if(!cl.board&&live&&cbOnDom){ B.q.length=0; budPlay(budChess(F),0.10); }
-    return;
-  }
   if(live&&piano){
     const started=F.vOn&&F.vLive, ended=started&&F.vEl.ended, playing=started&&!ended;
     const curtain=ended&&(cl.score===piano||cl.curtain===piano);
@@ -6226,7 +6209,7 @@ function budNext(){ // the next step; while the pointer is on him he stands stil
 /* Keep the remaining choices across page changes, never the old page's footholds. */
 const budPick=a=>a[(Math.random()*a.length)|0], budRnd=(a,b)=>a+Math.random()*(b-a);
 function budIdle(){
-  const B=BUD, C=BUD_CLIPS, ln=B.ln;
+  const B=BUD, C=BUD_CLIPS, ln=B.ln; if(budWatch()) return;
   if(!budCan(ln)){ B.q.push(budGo); return; }
   if(!B.plans.length) B.plans=['visit','run','dance','play','rest'];
   const plan=budPick(B.plans.filter(p=>p!==(B.lastPlan||'rest')));
@@ -6600,14 +6583,15 @@ function budPage(F){ // the page has just changed under him
       if(figure.wait&&figure.F===F){ figure.wait=false; figRest(); }
       budDrop(); B.F=F;
     }; }; return; }
-  B.F=F; B.away=''; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
+  B.F=F; B.away=''; B.trip=null; B.passAt=B.clock+BUD_PASS[0]; budLines(F); const t=B.title; if(!t){ budDrop(); B.F=F; return; }
   if(B.mode==='fight'){ FGT.seen++; fgiEnd(); fgtPage(T); return; }
   budShow(); B.q.length=0; B.tried=false;
-  if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION&&!budRecital(F)&&!(F.games&&!budStopped.has('chess'))) return; // he sits in a side column: that one stays, and so does he
+  if(B.mode==='on'&&B.g===1&&!B.air&&budAside(B.ln)&&!REDUCED_MOTION&&!budRecital(F)) return; // he sits in a side column: that one stays, and so does he
   if(REDUCED_MOTION){ B.mode='on'; B.ln=t; B.x=budIn(t,t.x1-1.2,0.8); B.y=budStand(); budScale(1); B.o=1; budPlay(BUD_CLIPS.stand(1e9),0.01); B.off.fill(0); return; }
-  if(F.games&&!budStopped.has('chess')&&(B.mode==='on'||B.mode==='home'||(B.mode==='off'&&take&&B.big))){
-    if(B.mode==='off') budLaunchPose(take);
-    B.mode='on'; budPlay(budChess(F,T*1000),0.14); return;
+  const perch=budWatching(F)&&(B.mode==='on'||B.mode==='home'||B.mode==='off'&&take&&B.big)&&budPerches()[0];
+  if(perch){ // on Chess he goes straight to his seat
+    const off=B.mode==='off'; if(off){ B.ln=null; B.air=true; budLaunchPose(take); } const g=off?B.big.g:B.g; B.mode='on';
+    budPlay(BUD_CLIPS.jump(perch.ln,perch.x,{T:off?T-0.02:T,h:1.4,crouch:off?0.20:0,grow:g===1?null:[g,1]})); return;
   }
   if(B.mode==='off'){
     if(take&&B.big){ // the big figure himself, from the very pose he is in
@@ -6642,7 +6626,6 @@ function budArrive(){ // first thing on a new page
 }
 function budSky(){ // back from nowhere
   const B=BUD, t=B.title; B.mode='on'; B.ln=null; budScale(1); B.x=budIn(t,(Math.random()-0.5)*(t.x1-t.x0)*0.6,1); B.y=B.vt+5; B.o=1; B.turn=0; BUD_CLIPS.stand(1).go(0); B.J.set(B.T);
-  if(B.F.games&&!budStopped.has('chess')){ budPlay(budChess(B.F,850)); return; }
   if(budRecital(B.F)&&!budOff(B.F)){ budPlay(BUD_CLIPS.jump(t,budMid(t),{T:0.85,h:0.3,crouch:0})); B.clip.approach=true; return; }
   const d=B.x>budMid(t)?-1:1, x=budIn(t,B.x+d*2.5,1), roll=(d>0?t.x1-x:x-t.x0)>5&&Math.random()<0.7; // he comes in at a slant and rolls it off
   budPlay(BUD_CLIPS.jump(t,roll?x:B.x,{T:1.0,h:0.3,crouch:0,land:roll?0:0.5})); if(roll) budQueue(()=>BUD_CLIPS.roll(4.2,d),()=>BUD_CLIPS.run(B.x+d*0.6,4)); budQueue(()=>B.thrown?BUD_CLIPS.small('shake'):null,()=>{ B.thrown=false; return budArrive(); });
@@ -6656,7 +6639,7 @@ function updateBuddy(now){
   if(B.co&&B.clock===B.coT) dt=0; // the elapsed frame belongs to Welcome, before he turned or lit up for the jump
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   budGround();
-  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&(!!B.clip&&!!B.clip.board||!B.air&&!(B.mode==='on'&&!B.ln&&!CLG.on))&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page. On the replay keys of Chess he has no line under him
+  if(FGT.call>now-9000&&F.state==='hold'&&!morph&&!B.air&&!(B.mode==='on'&&!B.ln&&!CLG.on)&&fgtCan()) fgtStart(); // asked for (fgtCall), and he has arrived on the page
   if(B.mode==='fight') fgtFrame(now,dt); if(FGT.fx.length) fgtFx(dt); if(B.mode==='fight') return;
   if(B.mode==='gone'){ if(performance.now()>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else { budDips(); return; } }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
@@ -6697,7 +6680,7 @@ function budGrab(start,self){
   const activity=budActivity(B.F);
   if(activity){ if(!self){ if(B.F.games||budFilm()) budStopped.add(activity); else B.away=activity; } budScale(1); } // self: he took the cursor, nobody took him away from there
   clgEnd(); R.pin2=-1;
-  B.mode='held'; B.clip=null; B.q.length=0; B.ln=null; B.air=true; B.hover=false; B.goneT=0; budSignDrop();
+  B.mode='held'; B.trip=null; B.clip=null; B.q.length=0; B.ln=null; B.air=true; B.hover=false; B.goneT=0; budSignDrop();
 }
 // Wedged in a paragraph. He braces, loses a little ground, shoves again
 // and springs up onto a real line. A second bank of letters can catch him too.
@@ -6951,7 +6934,7 @@ function clgWatch(F,dt){
   const dx=p[0]-B.x, dy=p[1]-B.y, near=Math.hypot(dx,dy-2.4)<4.6;
   C.tease=near?C.tease+dt*(C.sp0>1.2?1:0.2):Math.max(0,C.tease-dt*0.7);
   if(C.tease<C.need||B.clock<C.next||F.state!=='hold'||morph||F.moreSwap||budQuiet()||budTold()) return false;
-  if(!B.ln||B.air||B.co||cl.board||cl.score||cl.salute||cl.approach||cl.wedged||cl.lit||Math.hypot(dx,dy-2.4)>6||dy<1.0) return false; // waits for a moment when he can
+  if(!B.ln||B.air||B.co||B.trip||cl.score||cl.salute||cl.approach||cl.wedged||cl.lit||Math.hypot(dx,dy-2.4)>6||dy<1.0) return false; // waits for a moment when he can
   C.tease=0; C.need=budRnd(1.2,2.6); if(Math.random()>=CLG_ODDS[Math.min(CLG_ODDS.length-1,C.tries++)]){ C.next=B.clock+1.5; return false; }
   B.q.length=0; B.hover=false; budSignDrop(); budPlay(clgLeap(p),0.14); return false;
 }
@@ -7117,12 +7100,12 @@ const fgtMid=f=>f.y+2.3;
 function fgtNear(x,y,not){ // the nearest place to stand
   let best=1e9, to=null; for(const ln of FGT.solid){ if(ln.x1-ln.x0<1.8||Math.max(ln.x0-x,x-ln.x1)>best) continue; const p=budOn(ln,x), d=Math.hypot(p-x,(budHigh(ln,p)-y)*1.2)+(not!==undefined&&Math.abs(p-not)<3?6:0); if(d<best){ best=d; to={ln,x:p}; } } return to; }
 /* --- in and out --- */
-function fgtCan(){ const B=BUD; return !FGT.on&&!REDUCED_MOTION&&!MOBILE_UI&&uiState==='journey'&&!!B.its&&!!B.F&&!!B.title&&!B.press&&stopFacets&&stopFacets.k!==STATION_IDX&&(B.mode==='on'&&(B.g===1||!!B.clip&&!!B.clip.board)||B.mode==='rag'||B.mode==='gone'||CLG.on); }
-function fgtCall(){ // "Want to beat me up?", yes. It begins on the page one is on, or on another one: he is too big on Welcome, and Piano is where it ends
+function fgtCan(){ const B=BUD; return !FGT.on&&!REDUCED_MOTION&&!MOBILE_UI&&uiState==='journey'&&!!B.its&&!!B.F&&!!B.title&&!B.press&&stopFacets&&stopFacets.k!==STATION_IDX&&(B.mode==='on'&&B.g===1||B.mode==='rag'||B.mode==='gone'||CLG.on); }
+function fgtCall(){ // "Down for a fight?", yes. It begins on the page one is on, or on another one: he is too big on Welcome, and Piano is where it ends
   const G=FGT, s=stopFacets; if(G.on||!dareAble||uiState!=='journey'||!s) return; if(autoTour) applyAutoTour(false); G.seen=0; finPrep();
   if(s.k===STATION_IDX||fgtPiano(s.k,s.scrollIndex)){ const n=fgtArena(); if(n) openEntry(n.k,n.i); } G.call=performance.now(); }
 function fgtStart(){
-  const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); if(B.clip&&B.clip.board) budScale(1); // off the replay keys, his own size again
+  const B=BUD, G=FGT, me=G.me=fgtNew(true), him=G.him=fgtNew(false), was=B.mode; clgEnd(); budSignDrop(); B.trip=null;
   G.on=true; G.hp=100; G.lvl=Math.min(1,G.lvl+0.2*G.met); G.met=1; G.run=0; G.over=null; // he remembers how good they were, and begins a little above that
   G.time=10; G.acc=G.stop=G.slow=G.idle=0; G.solid=budSolids(); G.lines=B.lines; G.routes.clear(); G.next=null; G.stay=budRnd(...FGT_STAY);
   B.mode='fight'; B.clip=null; B.co=null; B.q.length=0; B.path=[]; B.hover=false; B.o=1; renderer.domElement.style.cursor='';
@@ -7191,7 +7174,8 @@ function fgtMove(f,h){
   if(f.st==='arc'){ const a=f.arc, y1=Math.min(a.hi-0.1,budHigh(a.ln,a.x1)), u=Math.min(1,f.t/a.T), p=Math.sqrt(a.hi-a.y0), q=Math.sqrt(a.hi-y1), k=p/(p+q); f.x=a.x0+(a.x1-a.x0)*u; f.y=u<k?a.hi-(a.hi-a.y0)*(1-u/k)**2:a.hi-(a.hi-y1)*((u-k)/(1-k))**2; f.vx=0; f.vy=-14; if(u>=1){ fgtSay(f,'free'); fgtLand(f,a.ln); } return; }
   if(f.st==='hang'){ f.vx=f.vy=0; if(!f.hang.ln){ fgtSay(f,'free'); return; }
     if(f.t>0.16){ if(I.down||f.t>4){ f.noHang=0.45; f.hang=null; fgtSay(f,'free'); } else if(I.up||T-W.jump<0.2||I.x*f.dir>0.5&&f.t>0.3){ W.jump=-9; f.clip=G.dry?{s:0.46}:BUD_CLIPS.pull(f.hang.ln,f.x,0.46); f.inv=Math.max(f.inv,0.5); fgtSay(f,'pull'); } } return; }
-  if(f.st==='pull'){ if(f.t>=f.clip.s){ f.ln=f.hang.ln; f.y=f.ln?budHigh(f.ln,f.x):f.y+BUD_L.hang*B.c; f.hang=f.clip=null; f.jumps=1; f.flew=false; fgtSay(f,'free'); } return; }
+  if(f.st==='pull'){ const c=f.clip, l=f.hang.ln; if(c.up&&l){ const e=figS(0,1,f.t/c.s); f.x=c.x0+(c.x1-c.x0)*e; f.y=l.top-c.up*(1-e); } // up: onto a note (finReach), which sinks meanwhile
+    if(f.t>=c.s){ f.ln=l; f.y=l?budHigh(l,f.x):f.y+(c.up?0:BUD_L.hang*B.c); f.hang=f.clip=null; f.jumps=1; f.flew=false; fgtSay(f,'free'); } return; }
   if(f.st==='clip'){ f.vx=0; if(f.t>=f.clip.s||f.t>0.2&&(I.x||T-W.jump<0.1||T-W.hit<0.1||T-W.kick<0.1)){ f.clip=null; fgtSay(f,'free'); } }
   if(f.st==='hurt'&&f.t>f.stun&&(!f.tumble||!f.ln)){ f.tumble=false; f.rot=0; fgtSay(f,'free'); }
   if(f.st==='down'&&!(G.over&&!f.me)&&f.t>0.22&&(f.t>0.5||I.x||T-W.jump<0.2||T-W.hit<0.2||T-W.kick<0.2)){ f.inv=Math.max(f.inv,0.42); fgtSay(f,'up'); }
@@ -7226,7 +7210,7 @@ function fgtMove(f,h){
     if(f.vy<=0){ let to=null; const through=f.st==='free'&&I.down&&f.downT>0.07;
       let hi=-1e6; for(const l of G.solid){ if(f.y>l.top||y0<l.top-0.02&&l.kind!=='cover'||l===f.drop||!budOver(l,f.x,0.45)) continue; const top=budHigh(l,f.x); if(y0>=top-0.02&&f.y<=top&&top>hi&&!(through&&fgtBelow(f.x,top))){ to=l; hi=top; } }
       if(to) fgtLand(f,to); }
-    if(!f.ln&&f.st==='free'&&f.vy<1.5&&!I.down&&f.noHang<=0&&!FIN.in) fgtReach(f);
+    if(!f.ln&&f.st==='free'&&f.vy<1.5&&!I.down&&f.noHang<=0) (FIN.in?finReach:fgtReach)(f);
     if(f.st==='hurt'&&Math.hypot(f.vx,f.vy)>15&&(f.trail-=h)<0){ f.trail=0.022; fgtSpark(f.x+budRnd(-0.4,0.4),fgtMid(f)+budRnd(-0.6,0.6),f.vx*0.12,f.vy*0.12,0.34,0.15,0); }
   }
   if(!FIN.in&&(f.y<-B.vt-4.4||Math.abs(f.x)>B.vw+2.6)) fgtOut(f);
@@ -7302,6 +7286,7 @@ function fgtSim(x,y,vx,vy,d,again,skip){
   const h=1/45, fall=finSky()?FIN.v:0, S=fall?FIN.near:FGT.solid, sky=S.sky, hot=sky?sky.hot:FIN.hot, keys=fall?finKeys():0, v=BUD.vt; for(let n=0;n<120;n++){ if(again&&vy<=0){ vy=FGT_JUMP2; again=false; } // fall: the notes of the last fight stand still here, and he comes down that much slower
     vx+=Math.max(-FGT_AIR*h,Math.min(FGT_AIR*h,d*FGT_RUN-vx)); vy=Math.max(-FGT_FALL,vy-FGT_G*h); const y0=y; x+=vx*h; y+=(vy+fall)*h;
     if(fall){ if(vy<0) for(const l of S) if(y<=l.top&&y0>=l.top-0.02&&l!==skip&&x>l.x0-0.25&&x<l.x1+0.25) return {ln:l,x,y:l.top,t:n*h,edge:false};
+      if(vy<FIN_GRAB.vy&&!again){ const l=finLedge(x,y,d,S,skip); if(l) return {ln:l,x:budIn(l,x,0.3),y:l.top,t:n*h+FIN_GRAB.s(l.top-y),edge:false}; }
       for(const l of hot) if(x>l.x0-0.8&&x<l.x1+0.8&&l.top>y&&l.top-l.h<y+4.1) return null; if(y<keys+fall*n*h) return null; continue; }
     if(vy<0) for(const l of S){ if(l===skip) continue; if(y<=l.top&&budOver(l,x,0.25)){ const top=budHigh(l,x); if(y0>=top-0.02&&y<=top) return {ln:l,x,y:top,t:n*h,edge:false}; }
       const u=(l.kind==='cover'?budTop(l,budIn(l,x,0.45)):l.top)-y; if(!again&&u>3.1&&u<4.8&&l.x1-l.x0>1.2&&(x>l.x0-1.1&&x<l.x0+0.3&&d>=0||x<l.x1+1.1&&x>l.x1-0.3&&d<=0)&&!S.some(q=>q.top<y+0.5&&q.top>y-6&&budOver(q,x,0.3))) return {ln:l,x,y:l.top,t:n*h,edge:true}; }
@@ -7334,7 +7319,7 @@ function fgtTune(M){ const k=FGT.lvl; for(const q in FGT_EASY) M[q]=FGT_EASY[q]+
 /* --- playing it through --- */
 const FGT_SAME=['me','x','y','vx','vy','dir','ln','st','t','hurt','jumps','coy','inv','ph','rot','spin','flip','land','landV','downT','noHang','atk','atkN','struck','flew','hop','stun','tumble','bounced','drop','last','fall','arc','wait','entry'];
 const fgtGhost=()=>({in:{x:0,up:false,down:false},want:{jump:-9,hit:-9,kick:-9},ai:{},flash:0,trail:9,hang:null,clip:null,car:null,score:0}), FGT_GHOSTS=[fgtGhost(),fgtGhost()];
-function fgtCopy(g,f){ for(const k of FGT_SAME) g[k]=f[k]; g.hang=f.hang?{ln:f.hang.ln}:null; g.clip=f.clip?{s:f.clip.s}:null; Object.assign(g.in,f.in); Object.assign(g.want,f.want); return g; }
+function fgtCopy(g,f){ for(const k of FGT_SAME) g[k]=f[k]; g.hang=f.hang?{ln:f.hang.ln}:null; g.clip=f.clip?{s:f.clip.s,up:f.clip.up,x0:f.clip.x0,x1:f.clip.x1}:null; Object.assign(g.in,f.in); Object.assign(g.want,f.want); return g; }
 function fgtDry(a,b,near,go){ // go() with these two as the fighters and these lines around them, and the world none the wiser
   const G=FGT, k=[G.me,G.him,G.time,G.solid]; G.dry=true; G.solid=near; G.me=a.me?a:b; G.him=a.me?b:a; try{ return go(); } finally{ G.dry=false; [G.me,G.him,G.time,G.solid]=k; } }
 /* An idea is a handful of keys: x the way he runs until tx and x2 after that; jump, again, hit, kick, fall: when; low: S held from then on for a moment; more: how a blow that lands goes on */
@@ -7350,7 +7335,7 @@ function fgtFate(f){ // on his own from here, doing what he can: does he get bac
   const G=FGT, I=f.in, h=1/45, sky=G.solid.sky; if(sky&&f.st!=='hurt'&&f.st!=='out'){ const b=finWays(f,null)[0]; if(b){ f.x=b.r.x; f.y=b.r.y; G.time+=b.r.t; } return !!b; } for(let n=0;n<70;n++){ if(f.st==='out') return false; if(f.ln||f.st==='hang'||f.st==='pull') return true; if(n%10===0){ const p=(sky?finNear:fgtNear)(f.x,f.y); I.up=true; I.down=false; I.x=p?Math.sign(p.x-f.x):0; if(f.jumps>0&&f.vy<-6&&f.st==='free'&&!fgtBelow(f.x,f.y)) f.want.jump=G.time; } G.time+=h; fgtMove(f,h); if(sky) finGhost(f,h); } return fgtBelow(f.x,f.y); }
 function fgtWorth(M,a,b){ // how he likes what he sees at the end of it
   let v=0; const w=BUD.vw, lost=f=>f.st==='out'||!f.ln&&f.st!=='hang'&&f.st!=='pull'&&f.st!=='arc'&&(f===a||!fgtBelow(f.x,f.y)||f.st==='hurt'&&Math.hypot(f.vx,f.vy)>13)&&!fgtFate(f); // about himself he wants to know for certain: a kick carries him on
-  const dx=b.x-a.x, dy=b.y-a.y, far=Math.hypot(dx,dy), aln=a.ln, bln=b.ln, ast=a.st, bst=b.st, bt=b.stun-b.t, fa=a.dir*dx>0, ax=a.x, bx=b.x, open=!bln&&!fgtBelow(bx,b.y), hangs=!aln&&!fgtBelow(ax,a.y);
+  const dx=b.x-a.x, dy=b.y-a.y, far=Math.hypot(dx,dy), aln=a.ln, bln=b.ln, ast=a.st, bst=b.st, bt=b.stun-b.t, fa=a.dir*dx>0, ax=a.x, bx=b.x, open=!bln&&!fgtBelow(bx,b.y), hangs=!aln&&!(ast==='pull'&&a.clip.up)&&!fgtBelow(ax,a.y);
   if(lost(a)) v-=M.own; if(lost(b)) return v+150; const sky=FGT.solid.sky; if(sky) v+=finWorth(M.fin||FIN_MIND,a,b,open,hangs);
   if(bst==='hurt') v+=2.5+6*Math.max(0,bt); else if(bst==='down') v+=4; if(ast==='hurt'||ast==='down') v-=5; else if(ast==='atk'&&far<4) v-=2;
   return v-M.near*Math.max(0,far-2.7)+(sky?0:M.edge*(Math.abs(bx)-Math.abs(ax))/w)-(aln?0:1)+(fa?0.5:0)+(open&&!sky?M.open:0)-(hangs&&!sky?M.off:0); }
@@ -7514,6 +7499,19 @@ function fgtHudHp(){ const H=FGT.hud, p=FGT.hp; if(!H) return; for(const e of H.
 function fgtHudHit(f){ const e=FGT.hud.hurt[f.me?0:1]; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 function fgtHudScore(f){ const e=FGT.hud.score[f.me?0:1]; e.textContent=f.score; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
 /* --- every frame --- */
+/* --- the camera. High up on the page the two of them ran out of the picture. It stays where it is and tips up after them, the way it does when the visitor
+   drags the view down, and never further than that goes (DOCK_LOOK_PITCH). The visitor's own fighter leads; Thomas stays in the picture as long as that costs the
+   visitor nothing. Not in the last fight: there the picture fills the window, and there is nothing above it --- */
+const FGT_LOOK={a:0, v:0, base:0, down:false, room:4.9, air:0.7, lead:0.24}; // a, v: how far, how fast (radians); base: the height he last stood at; down: he has landed since he dropped in; room, air: what is kept free over his head, on a line (enough for a jump, so that the page does not bob with every one) and in the air; lead: how far ahead it looks while he rises, in seconds, or a kick would have him out at the top before it is there
+function fgtLook(dt){
+  const G=FGT, L=FGT_LOOK, me=G.me, him=G.him, U=BUD.U, half=THREE.MathUtils.degToRad(camera.fov/2), at=y=>Math.atan(y*U); let to=0, w=3.2;
+  if(!G.on&&!L.a) return 0;
+  if(G.on&&!FGI.st&&!FIN.on){
+    if(me.st==='out') L.down=false; else if(me.ln||me.st==='hang'){ L.down=true; L.base=me.y; } else L.base=Math.min(L.base,me.y+2); // a hop does not count until his head needs the room
+    if(L.down){ const up=Math.max(0,me.vy), head=me.y+BUD_H+Math.min(up*L.lead,up*up/(2*FGT_G)), must=at(head+0.3)-half, want=Math.max(at(L.base+BUD_H+L.room),at(head+L.air))-half, low=him.st==='out'?1e3:at(him.y-0.6)+half;
+      to=Math.max(0,Math.min(DOCK_LOOK_PITCH,Math.max(must,Math.min(want,low)))); if(to>L.a||me.y<0) w=7; } } // up at once, down at leisure, unless he is on his way to the foot of the page
+  L.v+=((to-L.a)*w*w-2*w*L.v)*dt; L.a+=L.v*dt; if(!to&&Math.abs(L.a)<1e-5&&Math.abs(L.v)<1e-4) L.a=L.v=0; return L.a;
+}
 function fgtFrame(now,dt){
   const B=BUD, G=FGT, two=[G.me,G.him]; B.dt=dt; if(!finHigh()) G.solid=budSolids(); // in the last fight finTops has just set it
   if(G.lines!==B.lines) fgtPage((CASE_SWAP_MS+CASE_SWAP_STAGGER)/1000); // READ MORE has just moved the letters
@@ -7707,7 +7705,7 @@ function finTops(){ // the notes where they are now; new ones above, and those t
   for(const l of Z.live){ l.h=Math.max(0.55,l.n.d*Z.fall-0.08); const y=Z.y0+(l.t-Z.tau)*Z.fall+l.h; l.by=l.top===null?0:y-l.top; l.top=y; }
   if(back) return;
   if(Z.tau>P.end-FIN_SAFE){ const l=Z.floor||(Z.floor=Object.assign(budFlat(0,1,0,1,'note'),{t:0,by:0})); l.x0=l.ox=-Z.vw; l.x1=Z.vw; l.dx=2*Z.vw; l.top=Z.y0; l.segs=[[l.x0,l.x1]]; } // no more notes to climb on: from here on the keys are ground like any other
-  Z.live=Z.live.filter(l=>{ if(l.top>Z.y0+0.04) return true; for(const f of [G.me,G.him]) if(f&&f.ln===l){ f.ln=Z.floor; f.coy=0; f.y=Z.y0; } return false; });
+  Z.live=Z.live.filter(l=>{ if(l.top>Z.y0+0.04) return true; for(const f of [G.me,G.him]) if(f&&f.ln===l){ f.ln=Z.floor; f.coy=0; f.y=Z.y0; } else if(f&&f.hang&&f.hang.ln===l) f.hang.ln=null; return false; });
   G.solid=Z.live.filter(l=>l.top<B.vt-1.2&&!l.n.hot); if(Z.floor) G.solid.push(Z.floor); Z.hot=Z.live.filter(l=>l.n.hot&&l.top-l.h<B.vt+4); if(G.on) for(const f of [G.me,G.him]) if(f.ln&&f.ln.t!==undefined) f.y+=f.ln.by; // carried down
 }
 /* --- the music --- */
@@ -7766,6 +7764,20 @@ function finKill(){ // everything is put away
   Object.assign(Z,{on:false,in:false,st:'',mesh:null,keep:null,play:false,p:0,floor:null,song:false}); Object.assign(FV,{k:1,x:0,y:0}); Z.live=[]; Z.hot=[]; renderDirty=true;
   if(G.on){ G.solid=budSolids(); for(const f of [G.me,G.him]){ if(f.ln&&f.ln.t!==undefined) f.ln=null; if(f.hang&&f.hang.ln&&f.hang.ln.t!==undefined) f.hang.ln=null; if(f.st==='squish') fgtSay(f,'free'); } fgtHudNext(''); }
 }
+/* Just too low for a note, or just beside it: he gets his hands on its edge and goes up onto it by himself. Only what he all but reached, or nobody would have to
+   jump any more, and only when his jumps are spent or W is held: anybody else may still want his second jump --- */
+const FIN_GRAB={up:2.1, side:0.95, vy:-5.5, s:up=>0.17+0.1*up, left:0.9}; // how far below its top his feet may be; how far past its ends he may be; he has to be on the way down, this fast; how long it takes, from a quick step to a real pull; so many seconds the note must still have
+function finLedge(x,y,d,S,skip){ // the note he would get hold of here, the highest one. Also asked by fgtSim, so Thomas reckons with it
+  let to=null; for(const l of S){ const up=l.top-y; if(up<=0.02||up>FIN_GRAB.up||l===skip||l===FIN.floor||x<l.x0-FIN_GRAB.side||x>l.x1+FIN_GRAB.side||(x<l.x0?d<-0.2:x>l.x1&&d>0.2)||finLeft(l.top)<FIN_GRAB.left) continue; if(!to||l.top>to.top) to=l; } return to; }
+function finReach(f){
+  if(f.vy>FIN_GRAB.vy||f.jumps>0&&!f.in.up||!finHigh()) return; const l=finLedge(f.x,f.y,f.in.x,FGT.solid,f.drop); if(!l) return;
+  const x0=f.x, x1=budIn(l,x0,0.3), up=l.top-f.y, s=FIN_GRAB.s(up); if(Math.abs(x1-x0)>0.1) f.dir=x1<x0?-1:1; f.hang={ln:l}; f.vx=f.vy=0; f.jumps=1; f.flew=false; f.inv=Math.max(f.inv,s); f.flip=9;
+  f.clip={s,up,x0,x1}; if(!FGT.dry){ f.clip.go=finPull(f,l,s); l.hit=FIN.tau; fgtDust(x1,l.top,4); fgtSnd('land'); } fgtSay(f,'pull');
+}
+const finPull=(f,l,s)=>t=>{ // both hands on the edge, a push, one foot, the other. Where he is comes from fgtMove
+  const B=BUD, c=B.c, u=t/s, x=B.x, y=B.y, d=f.dir, top=l.top, mid=f.clip?f.clip.x1:x, rel=budSm(0.72,1,u), foot=(sg,a,b)=>{ const k=budSm(a,b,u); return [x+sg*(1.0+0.9*Math.sin(Math.PI*k))*c,y+(top-y)*k+1.3*c*Math.sin(Math.PI*k)-0.5*c*(1-k)]; }, hand=sg=>[mid+(x-mid)*rel+sg*(2.2+0.9*rel)*c,top+(y+9.8*c-top)*rel];
+  B.turnT=d*0.45*(1-rel); budPose({x,y,brace:true,py:-1.5*budWin(0.30,0.55,0.70,1,u),lean:d*0.22*budWin(0,0.25,0.6,1,u),hd:-d*0.10*(1-rel),hL:hand(-1),hR:hand(1),fL:foot(-1,d>0?0.52:0.22,d>0?0.95:0.66),fR:foot(1,d>0?0.22:0.52,d>0?0.66:0.95)});
+};
 function finEdge(f){ // in the picture: walls at the sides, and the keys
   const Z=FIN, w=Z.vw-0.6; if(/^(out|arc|squish)$/.test(f.st)) return; if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0){ if(f.st==='hurt'&&Math.abs(f.vx)>9){ Z.shake=Math.max(Z.shake,0.25); fgtSpray(f.x,fgtMid(f),-Math.sign(f.x),12); fgtSnd('land',1.6); f.vx*=-0.55; } else f.vx=0; } }
   if(Z.floor){ if(f.y<Z.y0-0.05){ f.y=Z.y0; f.vy=0; f.ln=Z.floor; f.drop=null; } } else if(f.y<=Z.y0+0.02) finSquash(f);
@@ -7797,7 +7809,7 @@ function finLook(f){ const S=FGT.solid; FIN.near=S.filter(l=>Math.abs(budMid(l)-
 function finFrozen(near,who){ // the notes as they are at this moment, for the ghosts
   const Z=FIN, of=new Map(), L=near.map(l=>{ const q={...l}; of.set(l,q); return q; }); L.sky={T:FGT.time,v:Z.v,y0:Z.y0,of,hot:Z.hot.filter(l=>who.some(q=>Math.abs(budMid(l)-q.x)<16&&l.top>q.y-16&&l.top-l.h<q.y+15)).map(l=>({...l}))}; return L;
 }
-function finThaw(g,K){ const q=l=>l&&K.of.get(l)||null; g.ln=q(g.ln); g.drop=q(g.drop); g.hang=null; }
+function finThaw(g,K){ const q=l=>l&&K.of.get(l)||null; g.ln=q(g.ln); g.drop=q(g.drop); if(g.hang) g.hang.ln=q(g.hang.ln); }
 function finGhost(f,h){ // finTops, finEdge and finHot for somebody he only imagines
   const K=FGT.solid.sky, w=FIN.vw-0.6, keys=finKeys(); if(f.st==='out'||f.st==='arc') return; if(!f.ln) f.y+=K.v*h;
   if(Math.abs(f.x)>w){ f.x=Math.sign(f.x)*w; if(f.vx*f.x>0) f.vx=f.st==='hurt'&&Math.abs(f.vx)>9?f.vx*-0.55:0; }
@@ -8777,7 +8789,7 @@ function cbPlayMove(prev,mv,st,now){ // set a single move forward in motion
   cbx.setTransform(k); ASCII_COVERS.chessboard={cols:8*CW,rows:8*CH,cw:2/3,ch:1,g};
 })();
 const CV_MOVE_MS=850; // a new game plays by itself until the visitor takes over
-const cv={auto:false, next:0, taps:[], strike:null, now:0, gi:-1, ply:0, pos:[], sans:[], moves:[], clks:[], flip:false, topW:false, err:null};
+const cv={auto:false, next:0, taps:[], gi:-1, ply:0, pos:[], sans:[], moves:[], clks:[], flip:false, topW:false, err:null};
 function cvSecs(s){ const p=s.split(':').map(Number); let t=0; for(const v of p) t=t*60+v; return t; } // '0:00:57.5' -> 57.5
 function cvFmtClk(t){ // 57.5 -> '0:57.5' (bullet keeps the tenths — that's half the drama)
   const m=Math.floor(t/60), s=t-m*60, w=Math.floor(s), d=Math.round((s-w)*10);
@@ -8841,8 +8853,7 @@ function cvLabel(){ // the middle button carries the state and the place in the 
   cbN.setAttribute('aria-label',cv.auto?'Pause the replay':'Play the game'); cbN.title=cv.auto?'Pause':'Play';
 }
 function cvAuto(on){ cv.auto=on; cv.next=performance.now()+(on?250:0); cvLabel(); }
-// A tap is a request. Only the landing changes the game. Keep manual presses
-// in order, and let one interrupt an automatic step right up to impact.
+// A tap is a request, answered on the next frame, one move per frame and in order.
 function cvRequest(a,repeat=false){
   if(repeat&&cv.taps.length>=2) return; // a held key must stop promptly on release
   cv.taps.push(a);
@@ -8850,9 +8861,9 @@ function cvRequest(a,repeat=false){
 cbCtl.addEventListener('click',e=>{
   const a=e.target.dataset.a; if(a) cvRequest(a);
 });
-function cvPress(F,a,automatic,now){
-  const button=F.keys[a].el;
-  if(!REDUCED_MOTION&&button.animate){
+function cvPress(a,automatic,now){
+  const button=cbCtl.querySelector('[data-a="'+a+'"]');
+  if(!automatic&&!REDUCED_MOTION&&button.animate){
     if(button.press) button.press.cancel();
     button.press=button.animate([
       {transform:'translateY(2px) scale(0.94)',backgroundColor:'#deded9',color:'#111',borderColor:'#fff'},
@@ -8871,37 +8882,16 @@ function cvPress(F,a,automatic,now){
     cvShow(a==='first'?0:a==='last'?cv.sans.length:cv.ply+(a==='next'?1:-1));
   }
 }
-function cvResetPresses(){ cv.taps.length=0; cv.strike=null; }
 function cvTick(F,now){
-  cv.now=now;
-  if(!F.keys) cbMeasure(F);
-  const manual=cv.taps[0], auto=!manual&&cv.auto&&F.cbRevealDone&&!document.hidden;
-  const performing=!REDUCED_MOTION&&!budStopped.has('chess')&&BUD.F===F&&BUD.mode==='on'&&BUD.clip&&(!BUD.press||BUD.clip.board);
-  if(auto&&cv.ply===cv.sans.length&&now>=cv.next){
-    facetChessGame(F,(cv.gi+1)%CHESS_GAMES.length); renderDirty=true;
-  } else if(manual||(auto&&cv.ply<cv.sans.length&&now>=cv.next-110)){
-    const a=manual||'next';
-    let tap=cv.strike;
-    if(!tap||tap.done||(manual&&tap.auto)){
-      const same=tap&&tap.a===a, fast=cv.taps.length>1;
-      const ms=fast?(same?43:70):(same?78:128);
-      const end=manual?now+ms:Math.max(cv.next,now+(performing?55:0));
-      tap=cv.strike={a,auto:!manual,start:now,end,done:false};
-    }
-    // Reduced motion, an absent figure or a visitor holding him must never
-    // lock the controls. Autoplay still observes its normal deadline.
-    if(!performing&&manual) tap.end=now;
-    if(now>=tap.end){
-      tap.done=true;
-      if(manual) cv.taps.shift();
-      cvPress(F,a,tap.auto,now);
-    }
-  }
+  const manual=cv.taps.shift(), auto=!manual&&cv.auto&&F.cbRevealDone&&!document.hidden&&now>=cv.next&&!budPassing(); // while Thomas is on his way over the pieces the game waits
+  if(manual) cvPress(manual,false,now);
+  else if(auto&&cv.ply===cv.sans.length){ facetChessGame(F,(cv.gi+1)%CHESS_GAMES.length); renderDirty=true; }
+  else if(auto) cvPress('next',true,now);
   drawChess(now);
 }
 function facetChessGame(F,gi){ // match selection or auto-develop: hang that game over the cover
   if(!F.games||!F.games[gi]) return;
-  cvResetPresses();
+  cv.taps.length=0;
   if(cv.gi!==gi) cvLoad(gi); else if(F.cbOn){ cvShow(0); cvAuto(!REDUCED_MOTION); } // picked again: from the start; otherwise the same game keeps its position — a look-away/return resumes where you were
   F.cbIdx=gi; F.cbOn=true;
   if(!F.cbDis){ F.cbDis=performance.now(); F.cbRevealDone=false; // the ASCII cover dissolves while board squares develop individually
@@ -8932,7 +8922,7 @@ function facedSwitchFacet(){ // v68: the facet the visitor faces, if it has a ve
 let cbOnDom=false;
 let mobileChessLayout='';
 let mobileChessBox=null; // the squares on a phone: their upper left corner on the screen, and the scale
-function cbHide(){ if(cbOnDom){ cvResetPresses(); cbOnDom=false; cbLayer.classList.remove('behind-thomas'); cbWrap.classList.remove('on');
+function cbHide(){ if(cbOnDom){ cv.taps.length=0; cbOnDom=false; cbLayer.classList.remove('behind-thomas'); cbWrap.classList.remove('on');
     cbWrap.setAttribute('aria-hidden','true'); ROOT.classList.remove('mobile-chess-open');
     cbCtl.classList.remove('mobile-on');
     for(const el of cbBars) el.style.opacity='0'; cbCtl.style.opacity='0'; } }
@@ -8959,7 +8949,7 @@ function cbMobileLayout(F){
   const musicBottom=musicEl?musicEl.getBoundingClientRect().bottom:48;
   const top=landscape?8:Math.max(64,musicBottom+8);
   const regionH=Math.max(120,navTop-top);
-  // A single row for all five transport keys, with room for Thomas above it.
+  // A single row for all five transport keys.
   const ctlH=112;
   let s,x,y,ctlX,ctlY,ctlW;
   if(landscape){
@@ -8978,13 +8968,15 @@ function cbMobileLayout(F){
     ctlY=y+stackH*s+12;
   }
   mobileChessBox={x,y:y+(landscape?0:38)*s,s}; // no name over it in landscape
+  // Where Thomas sits: over the name, beside the clock, if the music bar leaves him room there, otherwise on the box with the keys. Sideways at the end of that one.
+  const roomy=!landscape&&y-musicBottom>64, seat=x+(CB_W-84)*s;
+  mobileChessBox.edge=landscape?{x0:ctlX,x1:ctlX+ctlW,y:ctlY,seat:ctlX+24,face:0}:roomy?{x0:x,x1:x+CB_W*s,y,seat,face:0}:{x0:ctlX,x1:ctlX+ctlW,y:ctlY,seat,face:0};
   const layout=[landscape,s,x,y,ctlX,ctlY,ctlW,ctlH].map(v=>typeof v==='number'?v.toFixed(2):v).join('|');
   if(layout!==mobileChessLayout){
     mobileChessLayout=layout;
     cbWrap.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
     cbCtl.style.left=ctlX.toFixed(1)+'px'; cbCtl.style.top=ctlY.toFixed(1)+'px';
     cbCtl.style.width=ctlW.toFixed(1)+'px'; cbCtl.style.height=ctlH.toFixed(1)+'px';
-    F.keys=null;
   }
   return s;
 }
@@ -10870,7 +10862,7 @@ function frame(){
         if(Math.abs(dockLookYaw-dockLookYawT)<1e-5) dockLookYaw=dockLookYawT;
         if(Math.abs(dockLookPitch-dockLookPitchT)<1e-5) dockLookPitch=dockLookPitchT;
         const yawOffset=Math.max(-DOCK_LOOK_YAW,Math.min(DOCK_LOOK_YAW,dockLookYaw-(cursorSway?lookTX*0.05:0)));
-        const pitchOffset=Math.max(-DOCK_LOOK_PITCH,Math.min(DOCK_LOOK_PITCH,dockLookPitch-(cursorSway?lookTY*0.04:0)));
+        const pitchOffset=Math.max(-DOCK_LOOK_PITCH,Math.min(DOCK_LOOK_PITCH,dockLookPitch+fgtLook(dt)-(cursorSway?lookTY*0.04:0)));
         const cy=stopFacets.yaw0+freeYaw+yawOffset;
         const zoomPitch=zoomFrame&&zoomFrame.max>1
           ?zoomFrame.pitch*Math.min(1,(1-1/dockZoom)/(1-1/zoomFrame.max)):0;
@@ -10931,8 +10923,8 @@ function frame(){
   updateMorph(now);       // page change: the characters on screen become the next page
   updateAssembly(now,dt); // stop-text glyph flights (instance buffers sync just below)
   updateCat(now,dt);      // the cursor in the figure's fist (Welcome)
-  updateChessBoard();     // resolve the current key and its landing before posing Thomas
-  if(MOBILE_UI&&(cbOnDom||(BUD.clip&&BUD.clip.board))) camera.updateMatrixWorld();
+  updateChessBoard();     // before Thomas: the pieces are ground
+  if(MOBILE_UI&&BUD.F&&BUD.F.games) camera.updateMatrixWorld();
   updateBuddy(now);       // the small Thomas on the letters (every page but Welcome)
   if(cbOnDom&&!REDUCED_MOTION) budMask(cbLayer,cbThomasPath,0,innerHeight);
   if(MOBILE_UI) mobileSyncPicks();
