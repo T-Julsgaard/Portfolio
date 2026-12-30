@@ -55,10 +55,15 @@ is documented in `welcome-stop.md`.
 ## Performing on Interests
 
 The two performances use his usual joints, glyphs, HOME hit test and pickup. Reduced motion skips
-both. Crossing the drag threshold adds the active recording key or `chess` to `budStopped` until
-reload. On release `budWait` seats him on a nearby ledge or at his released hips in open space.
-In these activities even a quick release is a placement. A click still goes HOME. The other
-recording can call him back when it starts playing. Replay controls work while he sits.
+both. A click still goes HOME.
+
+**Dragged away** he does not go back to his act (the user's wish). Dragged while a recording plays, or on
+Chess at any time, he gives up that act until reload (`budStopped`, per recording). Moved while nothing plays, he only
+stays off the title until something does (`BUD.away`). `budOff(F)` answers for both, `budRecital(F)` is the dance he still
+wants to do. The other recording calls him back. Replay controls work without him.
+Apart from that he is let go as on any page: he falls, lands, sits for 8 to 14 s (`budSitOut`), or until the recording is
+over (`budQuiet`), and then lives on. Until 2026-12-30 he was seated for good where he was let go, in mid-air as well, and
+looked frozen in space. Never give him a clip that lasts for ever without something that ends it.
 
 - **Piano.** He lands at the middle of the title on entry and waits there in a breathing pose.
   The `approach` flag keeps the jump from restarting, and `ready` keeps idle exploration from taking
@@ -78,8 +83,9 @@ recording can call him back when it starts playing. Replay controls work while h
 
 Check Moonlight at 6.2 s and Pathétique at 18.55 s, including pause, switching and leaving mid-air.
 Pause just before the end, resume and check both bows. On Chess alternate both arrows rapidly,
-interrupt autoplay, jump to the end and switch games mid-hop. Drag him on each activity and check
-that replay and track selection respect the independent opt-outs.
+interrupt autoplay, jump to the end and switch games mid-hop. Drag him on each activity into open space, check
+that he lands and moves on, and that replay and track selection respect the independent opt-outs.
+
 
 ## How he is built
 
@@ -212,7 +218,7 @@ All of it is in the `CLG`/`clg*` block between his pointer code and the fight.
 
 - **Tempted** (`clgWatch`): the cursor must keep *moving* near him for 1.2–2.6 s; one that rests there hardly counts. Then the dice:
   `CLG_ODDS`, 35% the first time, more each time after. Afterwards he leaves it alone for 18–34 s. Not while he plays the piano or
-  the chess board or sits where he was put there (`waiting`), while somebody types, during a fight, on touch or with reduced motion.
+  the chess board, while somebody types, during a fight, on touch or with reduced motion.
 - **The leap** (`clgLeap`) steers a little; a quick hand can pull the cursor away, and he closes his hands on nothing and drops back.
 - **Hanging** (`clgHang`, `clgForce`): mode `held` with `CLG.on`, the ragdoll with both hands pinned (`R.pin`, `R.pin2`). A page
   cannot hold the real cursor: it is hidden (`html.bud-cling`) and the one the big figure uses (`#cat-cur`, `welcome-stop.md`) is
