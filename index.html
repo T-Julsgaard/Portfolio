@@ -4670,14 +4670,13 @@ function restoreBannerGlyphs(){ for(const rec of welcome.pool){ const m=rec.m; m
    right in any window: above the greeting when there is room there, otherwise beside him, past the end of
    the greeting. The ball is a weight on a chain of length L: gravity, and when the chain is taut the part of
    its speed that pulls on it comes back at DISCO_BOUNCE. Only the picture of the slack chain is drawn, not simulated.
-   One lattice of beams (discoBeam) turns with the ball: it places the spots of light and tells which of his
-   characters and of the greeting's one is passing over. All characters are its own (acquireGlyph) and are given back. */
+   The wall turns with the ball. Its spots draw behind the page and the moving silhouette cuts them off. */
 const DISCO_G=46, DISCO_BOUNCE=0.40, DISCO_WALL=9, DISCO_STEP=0.235, DISCO_WAIT=2.05, DISCO_GAPS=0.42, DISCO_LINK=0.62; // WAIT: seconds before he starts to dance
-const disco={mode:'off',F:null,t0:0,x:0,y:0,vx:0,vy:0,L:1,R:1.7,px:0,py:0,rx:0,ry:0,hit:0,spin:0,w:0,on:0,op:1,up:0,tiles:null,links:null,spots:null,lit:null};
+const disco={mode:'off',F:null,t0:0,x:0,y:0,vx:0,vy:0,L:1,R:1.7,px:0,py:0,rx:0,ry:0,hit:0,spin:0,w:0,on:0,op:1,up:0,tiles:null,links:null,spots:null,wall:null,cover:null};
 const DISCO_DOTS=[]; for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++){ const d=Math.hypot(r,c); if(d<2.3) DISCO_DOTS.push([c,r,d<0.5?1:d<1.5?0.88:0.55]); } // a spot of light is a small round halftone: across, up, size of the dot
 const discoHash=(a,b)=>{ const v=Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
 const discoRing=r=>Math.max(1,Math.round(2*Math.PI*Math.cos(r*DISCO_STEP)/DISCO_STEP)); // beams in ring r
-const _dV=new THREE.Vector3(), _dC=new THREE.Color();
+const _dV=new THREE.Vector3(), _dC=new THREE.Color(), _dM=new THREE.Matrix4();
 function discoTopAt(F,x,px){ // layout height at which screen row px lies, straight above x
   _dV.copy(F.anchor).addScaledVector(F.right,x*F.f).addScaledVector(F.up,10*F.f).project(camera);
   const nx=_dV.x; _dV.set(nx,1-2*px/innerHeight,0.5).unproject(camera).sub(camera.position);
@@ -4704,24 +4703,55 @@ function discoStart(F,now){
     D.tiles=[]; const N=15; for(let r=0;r<N;r++){ const a=((r+0.5)/N-0.5)*Math.PI, n=Math.max(3,Math.round(2*N*Math.cos(a))); // rows of small mirrors
       for(let k=0;k<n;k++) D.tiles.push({m:hide(acquireGlyph(T)),a:a+(discoHash(r,k)-0.5)*0.10,l:(k+(r&1)*0.5)/n*2*Math.PI,h:discoHash(k,r+40),y:Math.sin(a),q:Math.cos(a)}); }
     D.links=[]; D.spots=[];
-    for(let r=-5;r<=2;r++){ const n=discoRing(r); for(let k=0;k<n;k++) if(discoHash(r,k)>DISCO_GAPS) D.spots.push({dots:DISCO_DOTS.map(()=>hide(acquireGlyph(T))),seen:false,r,k,n,b:0.65+0.35*discoHash(k,r)}); }
-    D.lit=F.items.filter(it=>!it.me&&it.L==null&&!it.btnKind&&!it.ws).map(it=>({c:it.m.material.color,x:it.lx,y:it.ly,it})); // greeting and labels
+    for(let r=-5;r<=2;r++){ const n=discoRing(r); for(let k=0;k<n;k++) if(discoHash(r,k)>DISCO_GAPS) D.spots.push({r,k,n,b:0.65+0.35*discoHash(k,r)}); }
+    // One transparent draw before even the calendar (-1). No spot can write depth over a turning limb.
+    const title=welcome.typeTitle;
+    D.cover=F.items.concat(sideNav.F?sideNav.F.items:[],title?title.cells:[],title?title.cursor:[],welcome.pool||[]);
+    const cap=D.spots.length*DISCO_DOTS.length+D.cover.length, geo=new THREE.PlaneGeometry(1,1), mat=GLYPH_MAT.clone();
+    mat.onBeforeCompile=GLYPH_MAT.onBeforeCompile; mat.depthWrite=false;
+    geo.setAttribute('instanceOpacity',new THREE.InstancedBufferAttribute(new Float32Array(cap),1).setUsage(THREE.DynamicDrawUsage));
+    const wall=D.wall=new THREE.InstancedMesh(geo,mat,cap);
+    wall.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    wall.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3).setUsage(THREE.DynamicDrawUsage);
+    wall.renderOrder=-2; wall.frustumCulled=false; wall.count=0; scene.add(wall);
   }
   D.mode='down'; D.t0=now;
 }
 function discoDrop(){ const D=disco; if(D.mode==='off') return;
-  for(const o of [...D.tiles.map(q=>q.m),...D.links,...D.spots.flatMap(q=>q.dots)]) releaseGlyph(o);
-  if(D.F.state==='hold') for(const q of D.lit) setImgColor(q.c,q.it.L);
-  D.mode='off'; D.F=D.tiles=D.links=D.spots=D.lit=null; D.on=0; glyphsDirty=renderDirty=true; }
-/* the beam nearest to the point (x,y): how much of it falls there, 0..1 */
-function discoBeam(x,y){
-  const D=disco, l=Math.atan2(x-D.x,DISCO_WALL), r=Math.round(Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP); if(r<-5||r>2) return 0;
-  const n=discoRing(r), u=(l-D.spin)/(2*Math.PI)*n, k=Math.round(u), i=((k%n)+n)%n; if(discoHash(r,i)<=DISCO_GAPS) return 0;
-  const dx=(u-k), dy=Math.atan((y-D.y)*Math.cos(l)/DISCO_WALL)/DISCO_STEP-r, d=Math.hypot(dx,dy);
-  return D.on*(1-figS(0.20,0.46,d));
+  for(const q of D.tiles) releaseGlyph(q.m);
+  for(const m of D.links) releaseGlyph(m);
+  scene.remove(D.wall); D.wall.dispose(); D.wall.geometry.dispose(); D.wall.material.dispose();
+  D.mode='off'; D.F=D.tiles=D.links=D.spots=D.wall=D.cover=null; D.on=0; glyphsDirty=renderDirty=true; }
+function discoWall(D,beat,gone){
+  const wall=D.wall, opacity=wall.geometry.attributes.instanceOpacity, F=D.F, f=F.f;
+  wall.count=0;
+  if(D.on<0.01) return;
+  const square=(pos,size,color,alpha)=>{
+    const i=wall.count++;
+    wall.setMatrixAt(i,_dM.makeScale(size,size,size).setPosition(pos));
+    wall.setColorAt(i,color); opacity.setX(i,alpha);
+  };
+  const half=discoHalf(F)+2;
+  _dC.set(inverted?GLYPH_DARK:'#ffffff');
+  for(const q of D.spots){
+    const l=q.k/q.n*2*Math.PI+D.spin, cl=Math.cos(l);
+    if(cl<0.17) continue;
+    const x=D.x+DISCO_WALL*Math.tan(l); if(Math.abs(x)>half) continue;
+    const y=D.y+DISCO_WALL*Math.tan(q.r*DISCO_STEP)/cl;
+    const g=Math.min(1.9,1/cl), w=0.165*g, a=0.46*q.b*D.on*beat*D.op*figS(0.17,0.4,cl);
+    if(a<=0.01) continue;
+    for(const [dx,dy,s] of DISCO_DOTS){
+      _dV.copy(F.anchor).addScaledVector(F.right,(x+dx*w*(0.9+0.1*g))*f).addScaledVector(F.up,(y+dy*w)*f).addScaledVector(F.dir,0.5*f);
+      square(_dV,w*0.62*s*f,_dC,a*s);
+    }
+  }
+  if(!wall.count) return;
+  // Back each occupied cell after the dots, before the real ink. Follow the final pose, including
+  // turns and blends. His taller rows need a little overlap. Spaces between limbs and letters stay open.
+  if(!gone) for(const {m,me} of D.cover) if(m.visible&&m.material.opacity>0.01)
+    square(m.position,m.scale.x*(me?1.2:1),scene.background,m.material.opacity);
+  wall.instanceMatrix.needsUpdate=wall.instanceColor.needsUpdate=opacity.needsUpdate=true;
 }
-function discoLight(c,x,y){ // the lamps go down a little, and a passing beam brings the letters back to white
-  const k=0.5*disco.on; _dC.set(inverted?BG_LIGHT:BG_DARK); c.lerp(_dC,k); const b=discoBeam(x,y); if(b>0.02) c.lerp(_dC.set(inverted?GLYPH_DARK:'#ffffff'),b); }
 function updateDisco(now,dt){
   const D=disco, F=welcome.F, dancing=figure.fx===FIG_FX.fever&&figure.F===F&&!!F&&F.state==='hold'&&uiState==='journey';
   const want=dancing&&now-figure.t0<(DISCO_WAIT+7.2)*1000;
@@ -4761,13 +4791,7 @@ function updateDisco(now,dt){
   D.links.forEach((m,i)=>{ const j=i>>1, u=(j+0.45)*DISCO_LINK/len, side=j&1; m.visible=j<N&&u<1&&!(side&&i&1); if(!m.visible) return;
     const G=glyphGeo(side?'|':i&1?')':'('), o=side?0:i&1?-DISCO_LINK*0.27:DISCO_LINK*0.27, w=sag*Math.sin(Math.PI*u)*(D.vx>0?-1:1); if(m.geometry!==G) m.geometry=G;
     put(m,tx+cx*u+w+nx*o,ty+cy*u+ny*o,0.6+(side?0.05:0)); m.scale.setScalar(DISCO_LINK*(side?1.15:1.25)*f); const g=(side?0.55:0.92)*dim; m.material.color.setRGB(g,g,g); m.material.opacity=D.op; });
-  /* spots of light on the wall behind him, faster and larger the further out they are */
-  const half=discoHalf(D.F)+2;
-  for(const q of D.spots){ const l=q.k/q.n*2*Math.PI+D.spin, cl=Math.cos(l), x=D.x+DISCO_WALL*Math.tan(l), y=D.y+DISCO_WALL*Math.tan(q.r*DISCO_STEP)/cl;
-    if(D.on<0.01||cl<0.17||Math.abs(x)>half){ if(q.seen) for(const m of q.dots) m.visible=false; q.seen=false; continue; }
-    const g=Math.min(1.9,1/cl), w=0.165*g, a=0.46*q.b*D.on*beat*D.op*figS(0.17,0.4,cl); q.seen=true;
-    q.dots.forEach((m,i)=>{ const d=DISCO_DOTS[i]; put(m,x+d[0]*w*(0.9+0.1*g),y+d[1]*w,-0.5); m.scale.setScalar(w*0.62*d[2]*f); m.material.color.set(inverted?GLYPH_DARK:'#ffffff'); m.material.opacity=a*d[2]; m.visible=a>0.01; }); }
-  if(!gone) for(const q of D.lit){ setImgColor(q.c,q.it.L); discoLight(q.c,q.x,q.y); }
+  discoWall(D,beat,gone);
   glyphsDirty=renderDirty=true;
 }
 /* ===== THE FIGURE'S BODY AND WHAT HE DOES WHEN CLICKED ==========================
@@ -4958,8 +4982,7 @@ const FIG_FX={
     const W=DISCO_WAIT, wait={...hip,Rr:0.8,Rf:-1.62};
     K.push([0.62,0.10,{hy:-0.5,Lr:0.75,Rr:0.75,Lf:0.5,Rf:0.5,ht:0.14}],[1.05,0.16,wait],[1.40,0.10,{...wait,ht:0.18}],[1.72,0.10,{...wait,ht:-0.14}]);
     side(W,0,false); K.push([W+3.15,0.14,{hy:-0.3}],[W+3.35,0.20,{hy:-0.12,yaw:TAU/2}],[W+3.63,0.20,{hy:-0.12,yaw:TAU}]); side(W+3.93,TAU,true); K.push([W+7.2,0.22,{yaw:TAU}]);
-    return {s:W+7.5,lead:W,joints:true,go(R,t,o){ figPose(R,figKeys(K,t));
-      if(disco.on>0.01) for(let i=0;i<R.n;i++){ const b=discoBeam(R.x[i]+figure.bx,R.y[i]+figure.by); if(b>0.02) o.tint[i]=0.9*b; } }}; })()
+    return {s:W+7.5,lead:W,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })()
 };
 const FIG_FIRST=['twist','pop','fever','flip']; // the first round, always starting with the twist; after that shuffled
 /* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
@@ -7258,7 +7281,7 @@ function initWelcomeTypeTitle(){
   const cells=spec.cells.map(c=>{ const m=acquireGlyph('#');
     const to=new THREE.Vector3().copy(F.anchor).addScaledVector(F.right,c.x*F.f).addScaledVector(F.up,c.y*F.f);
     m.position.copy(to); m.scale.setScalar(0.01); m.material.opacity=0; m.material.color.set(inverted?GLYPH_DARK:'#ffffff'); m.visible=false;
-    return {m,to,s:c.s*F.f,key:c.key,x:c.x,y:c.y}; });
+    return {m,to,s:c.s*F.f,key:c.key}; });
   const cursor=[];
   for(let r=0;r<7;r++){ const m=acquireGlyph('#'); m.scale.setScalar(0.01); m.material.opacity=0; m.visible=false; cursor.push({m,r}); }
   welcome.typeTitle={F,holdT0:F.holdT0,spec,cells,cursor}; glyphsDirty=true;
@@ -7280,7 +7303,7 @@ function updateWelcomeTitle(now){
   for(const r of T.cells){
     const p=Math.max(0,Math.min(1,(elapsed-welcomeKeyAt(r.key))/WTW_POP)), m=r.m;
     if(p<=0){ m.visible=false; m.material.opacity=0; continue; }
-    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); if(disco.on>0.01) discoLight(m.material.color,r.x,r.y); m.material.opacity=p;
+    m.visible=true; m.position.copy(r.to); m.material.color.set(ink); m.material.opacity=p;
     m.scale.setScalar(r.s*(0.72+0.28*easeOutCubic(p)+0.14*Math.sin(Math.PI*p)));
   }
   const lastAt=welcomeKeyAt(spec.text.length-1)+WTW_POP, cursorOn=elapsed>=0&&elapsed<lastAt+650&&((elapsed/230)|0)%2===0;

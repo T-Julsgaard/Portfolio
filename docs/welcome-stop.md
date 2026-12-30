@@ -49,12 +49,16 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   - Works in any window: `discoTopAt()` finds the top edge of the screen through the camera each frame, and `discoPlace()`
     hangs it above the greeting, or beside him when there is no room there (zoomed in). The side is settled once per visit.
   - The ball is a weight on a chain of length `L` (gravity, bounce when taut); the slack chain is only drawn, not simulated.
-  - `discoBeam(x,y)` is one lattice of beams turning with the ball. It places the spots on the wall and lights his
-    characters where a beam passes; the greeting dims a little and is brought back to white by it (`discoLight`), so light and
-    ball always agree. All light is white: coloured light was rejected. Spots are small halftones; loose letters were
-    tried and looked like confetti.
+  - `discoWall()` turns the white halftone spots with the ball behind the whole page. Thomas and the text
+    keep their normal colours. Draw the wall before the calendar and glyphs with depth writes off.
+    Depth alone failed because his limbs can turn farther back than the wall and the ASCII strokes have holes.
+  - `disco.cover` references the Welcome cells, navigation, typed greeting and banner. Each visible cell
+    covers the dots with a background square at its final position and opacity. His squares overlap slightly
+    (1.2 times the glyph scale) to span the taller row pitch. Keep gaps between his limbs and between letters open.
+    Run this after the pose and text updates in both layouts. Skip the cover once the page hands its glyphs away.
   - The chain is typed: links seen from the front `( )` and from the side `|`, in turn (`DISCO_LINK` is the pitch).
-  - About 2,400 own characters while it hangs (`acquireGlyph`), all given back by `discoDrop()`; none from the portrait.
+  - Only the mirrors and chain use `acquireGlyph`. `discoDrop()` returns those glyphs and disposes the
+    separate instanced wall, including its material and geometry. No extra portrait glyphs are needed.
 - **He leaves and comes back himself.** When the page turns, his characters become the small Thomas instead of new text, and
   on the way back `figure.wait` keeps his place empty until the small one has landed in it (clicks do nothing until then).
   Both must stay the same picture: a change to `WFIG.scene`, its grid or `figRig` also changes the small one. See `small-thomas.md`.
