@@ -1,5 +1,13 @@
 # Rendering, load animations, bloom and dev tools
 
+## 2026-12-30: Welcome disco lights
+
+`discoWall()` draws the halftone spots and then the foreground cell backgrounds in one transparent
+`InstancedMesh`. It reuses the glyph shader for billboarding and instance opacity. Its own material
+disables depth writes and its render order is −2, before the calendar tiles (−1) and glyph pools (0).
+Keep these settings local to the wall. The ordinary pools still handle the mirror ball and chain.
+See `welcome-stop.md` for the moving silhouette and cleanup.
+
 ## 2026-12-29: glyphs beyond the portrait
 
 The side columns and the ENTER word use extra proxies from `acquireGlyph(ch)`, released with
