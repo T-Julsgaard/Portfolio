@@ -18,28 +18,37 @@ is documented in `welcome-stop.md`.
   Keep the deadline through grabs, page changes, Home and Roam. Landing and touch never trigger the sign.
   The cursor, click, tap and drag still work after expiry. Only his face brightens a little. If he
   was lying down he sits up. He does **not** raise an arm (the user asked for that to go). **A drag picks him up**. A button under him always wins.
-- **What he does by himself** (`budIdle()`): he takes it easy. `budRest` (20–50 s) → he gets up,
-  stretches or looks about → now and then a little play (`leap`, `bounce`, `letters`, `slip`, `flip`; twist and disco only
-  while the site's music plays) → `budGo` to another place → rest again. The user's wish: his purpose must **not** be to
-  get back to the top; he sits until he feels like something else. So nothing sends him to the title by itself.
-- **Running free** (`budGo`, 78 % of the time): `budRoute()` picks 2–4 stops far from each other, `budDash()` takes him one
+- **What he does by himself** (`budIdle()`). He picks five activities in random order before repeating the set.
+  He visits a heading, goes exploring, dances, plays a trick and rests. His very first choice is active.
+  `B.plans` and `B.lastPlan` survive page changes so even short visits show a mix. Keep only the names there.
+  The steps in `B.q` refer to the current page's letters and must be cleared on a page or detail change.
+  Both twist and disco can happen in silence. Playing music makes disco more likely.
+- **Running free** (78% of `budGo` outings): `budRoute()` picks 2–4 stops far from each other, `budDash()` takes him one
   leg on and is asked again on arrival, `budAlong()` puts cartwheels, flips and dives into a long run, `budFly()` takes him off a
   line. A fall ends in a `roll` where there is room for it, the last stretch often in a `slide` to the edge, where he stays
-  sitting (`B.sat`). Speed carries over between clips: a clip that ends at a run calls `budCarry(v)`, the next one asks
+  sitting for 3–6 seconds. Speed carries over between clips: a clip that ends at a run calls `budCarry(v)`, the next one asks
   `budMoving(dir)`. `budSet()` puts a tumbling pose on the ground by its lowest point; `B.curl` rounds his back.
   Otherwise he walks there calmly (`budWay`, `budHop`).
-- **Resting** has three forms: `sit` facing you on the edge, `sit` at the end of a line with his legs over the side, `lie`
+- **Resting** (`budRest`, 5–11 seconds) has three forms: `sit` facing you on the edge, `sit` at the end of a line with his legs over the side, `lie`
   on his back (`budBed` finds the room for it: 4.1 units with nothing above). On small type (`ln.h<1.2`) he never sits
   facing you, his legs would hide the words. `keep:budQuiet` lets a rest go on for as long as somebody types or watches.
 - **Places** (`budCan`): the title (`BUD.title`), a wide enough line, picture or logo further down (`budSpot`, where he
   hides little text), and the headings [ ABOUT ME ] and [ PORTFOLIO ] (`BUD.side`, made by `budSides()`, used only
   where they are on the screen: not on upright phones). `budWay(ln,x)` takes him there one leap at a time, over the lines
   in between if that makes the leaps shorter; what is too high he catches by the edge (`budHop`).
+- **Long jumps.** `budVisit()` alternates visible headings when leaving the centre. On upright phones he
+  runs across the title instead. Both walking and running use `budStep()` to favour smaller climbs and
+  `budCross()` for the wide gaps. He takes a run-up from the facing edge, going via the title between columns.
+  On 68% of crossings he reaches for the edge, swings and pulls up. The others land on his feet.
+  Interrupting the run-up by hovering cancels the queued jump so he cannot launch from the wrong spot.
+  After a crossing or long finishing run, `budBow()` has a 40% chance to play the salute from 2.78 s into
+  `FIG_FX.flip`. Allow at least 14 seconds between standalone bows.
 - **He is not always good at it.** `leap` crosses the gap between two words; a third of the time he is too short, catches the
   edge and pulls himself up. `budHop` sometimes needs two jumps. Some arrivals on a new title are too short as well.
 - **He keeps still** (`budQuiet()`) while somebody types, a film plays or READ MORE is open. He sits down where
   he is and stays there through the whole film; on the Piano page he sways.
 - **Page-specific:** `BUD_HERE` (title pattern → first-visit act, favourite act) with `BUD_STOP` as fallback per page.
+  Half of first visits on the title start with that page's act. The rest go straight to his usual mix.
   Special moments: `budWon()` (the chess scene on Chess Review ends) and `budCheer()` (contact form sent).
 - On Welcome there is only the big figure. He never returns from the sky there.
 
@@ -128,7 +137,10 @@ checks for nearby ink on the page's typeset rows. Stencils, controls, captions, 
 the side navigation stay in place. A single line still catches him normally.
 
 He braces with one hand just ahead of the other, the gap closes partway, then he pushes harder and springs up onto
-real letters. He can get caught twice more on the way out. Each shove and hop is an ordinary
+real letters. Each hop searches nearby ink within 2.2 units sideways and 3.4 units up from the braced
+pose. Keep the lowest trapped row within reach. An empty spot at the far end of a paragraph used to
+outscore nearby letters. He can get caught twice more on the way out. If still crowded after three hops
+he can run to the nearer end. Each shove and hop is an ordinary
 clip, so picking him up again or changing pages interrupts it. He can wriggle out while
 READ MORE is open, then settles down as usual.
 
@@ -144,8 +156,8 @@ To check, open a case study's READ MORE and drop him into Methods. Try closing i
 
 `off` (Welcome, Roam: no characters allocated) · `on` · `held` · `rag` · `gone` · `home` (growing back) · `leave`
 (Roam: his characters fly into the portrait). Every page change goes through `budPage(F)` whatever the mode.
-The columns outlive the page: if he sits in one he stays there. Otherwise he jumps to the new title, sometimes to another
-place (`budNew`); out of the big figure always to the title.
+The columns outlive the page. If he stands or sits in one he stays there. Otherwise `budNew` favours the new
+title or a nearby foothold when the page changes mid-climb or mid-flight. He always leaves Welcome for the title.
 
 ## Invariants and traps
 
