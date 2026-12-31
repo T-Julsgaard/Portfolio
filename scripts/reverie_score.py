@@ -69,19 +69,5 @@ BARS[51] = dict(BARS[4])
 for _b in range(52, 64):  # the return is the same music
     BARS[_b] = dict(BARS[_b - 47])
 
-# above the staff: bar, beat, words, dotted quarters a minute as played
-WORDS = [(1, 0, "Rubato", 100), (4, 0, "più mosso", 156), (16, 6, "rit.", 0), (17, 0, "Cantabile", 144), (28, 6, "rit.", 0),
-         (29, 0, "Agitato", 178), (41, 0, "Appassionato", 160), (45, 0, "Descent", 148), (47, 0, "rit.", 0),
-         (48, 0, "Tempo primo", 100), (51, 0, "più mosso", 156), (63, 6, "rit.", 0), (64, 0, "Coda", 84)]
-# between the staves
-_REPRISE = lambda d: [(4 + d, 0, "p"), (8 + d, 6, "mf"), (11 + d, 0, "f"), (16 + d, 9, "p")]
-DYNAMICS = [(1, 0, "p")] + _REPRISE(0) + [(17, 3, "p"), (23, 0, "mf"), (26, 0, "mp"), (29, 0, "p"), (32, 0, "f"),
-            (41, 0, "ff"), (47, 0, "p"), (48, 0, "p")] + _REPRISE(47) + [(64, 0, "pp")]
-DYNAMICS = [d for d in DYNAMICS if d[:2] not in ((16, 9), (63, 9))]
-_HAIR = lambda d: [(6 + d, 0, 7 + d, 9, 1), (13 + d, 0, 15 + d, 9, -1)]
-HAIRPINS = _HAIR(0) + [(21, 0, 22, 9, 1), (27, 6, 28, 9, -1), (30, 0, 31, 9, 1), (39, 6, 40, 9, 1), (45, 0, 46, 9, -1)] + _HAIR(47)
-# phrases of the right hand: from bar, eighth to bar, eighth
-_SLUR = lambda d: [(4 + d, 0, 5 + d, 9), (6 + d, 0, 7 + d, 9), (9 + d, 0, 10 + d, 9), (11 + d, 0, 12 + d, 9), (13 + d, 0, 14 + d, 9), (15 + d, 0, 16 + d, 9)]
-SLURS = [(1, 3, 1, 11), (2, 3, 2, 11), (3, 0, 3, 11.5)] + _SLUR(0) + [
-         (17, 0, 17, 11), (18, 0, 18, 11), (19, 0, 19, 11), (20, 0, 20, 11), (21, 0, 21, 11), (22, 0, 22, 11), (23, 0, 23, 11), (24, 0, 24, 11), (25, 0, 25, 11),
-         (26, 0, 27, 9), (33, 0, 34, 9), (35, 0, 36, 9), (37, 0, 38, 9), (45, 0, 46, 9), (48, 3, 48, 9), (49, 3, 49, 8), (50, 1, 50, 11.5)] + _SLUR(47)
+# dotted quarters a minute as played, from this bar on
+TEMPI = [(1, 100), (4, 156), (17, 144), (29, 178), (41, 160), (45, 148), (48, 100), (51, 156), (64, 84)]

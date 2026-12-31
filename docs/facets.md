@@ -15,31 +15,37 @@ Otherwise the still re-assembles as for any other recording. `vidArt(F)` names t
 no photograph, so `F.photoKey` is null; the photo block in `updateFacet` therefore also runs for `F.tiles`, or the photograph
 of the recording before it would never fold away.
 
+**How it looks** (the user's wishes, after a first version that looked handwritten, on cream paper, with a title, Italian words, a frame of
+characters and a page that curled over: "trying too hard to be like Beethoven"). White paper, black ink, one line width, straight flags, the
+site's own IBM Plex Mono for numbers. No title, because the piece has no name yet, and no name of the composer. Nothing that was not played: no slurs,
+dynamics or words, only the tempo. No characters round the paper. Keep it that way.
+
 **The paper** (`F.sh`, `buildSheet`, `updateSheet`) is one plane with one shader, over the film and under the glyphs. It is larger than the
-picture (`sheetSize`): from the subtitle to the tracklist, on phones the width of the picture. All lengths in the shader are staff
-spaces. It opens from the middle when the still is complete, and the still's cells go under its edge.
-- Two textures at most: this page and the next (`sheetTex`, `sheetKeep`). Red is ink, green the printed lines. The next page is
-  drawn 350 ms after a turn. Drawn only when it is needed it could cost a frame in the middle of the music.
-- The sound file is the clock. `sheetPage(t)` turns `SHEET.lead` (0.55 s) before the first beat of the next page. The turn itself runs on
-  its own clock, so a pause never leaves a page in the air. Playing again after the end brings page 1 down over the last one.
-- The turn is a cylinder of radius `R` that travels along `n`. Three layers for each pixel: the next page with a shadow, the old page up to
-  the cylinder, and its back with the writing showing through. `textureGrad` is needed, because the derivatives jump at the fold.
-- What leaves the paper on the left becomes characters. The characters round the paper come from `rollAtlas`. They stand higher over the
-  keys that were just struck: the right hand above, the left hand below (`sheetNotes`, `uSwell`), one column per pitch.
-- Sounding notes glow in a copper red. Every head knows its note in `wildfire-reverie.json` (`notes` in the pages: index, x, y).
+picture (`sheetSize`): from the subtitle to the tracklist and at most 60% of the window, on phones the width of the picture.
+`sheetPlace` follows a window that changes its shape. All lengths in the shader are staff spaces.
+- **A page change** is a wave from the upper left (`wave`). Each cell of a grid shows the old page, then the old page as characters, then the next
+  one as characters, then the next page (`typed`: how much ink a cell holds is its place on the ramp of `rollAtlas`). The paper opens and
+  closes with the same wave (`uOpen`), and the still's cells go where it has come.
+- The new page begins in the upper left, where one reads on, while the last notes in the lower right are still there. So
+  `sheetPage(t)` starts `SHEET.lead` (0.75 s) before the first beat of the next page. The wave runs on its own clock, so a pause never
+  leaves a page half changed. Playing again after the end brings back page 1 in the same way.
+- Two textures at most: this page and the next (`sheetTex`, `sheetKeep`). Red is ink, green the staff lines. The next page is
+  drawn 350 ms after a change. Drawn only when it is needed it could cost a frame in the middle of the music.
+- Sounding notes turn red. Every head knows its note in `wildfire-reverie.json` (`notes` in the pages: index, x, y).
 - No pause sign and no dimming (`updateVideoPause`): one may want to read a page while it is paused.
 - The film plane stays hidden and `rollShow` rests while the paper covers it. Without that, PLAY showed a flash of falling notes.
-- Colours in the shader are linear and go through the ACES curve of the blit, which takes the warmth out of them. The paper is
-  much more yellow in the code than on the screen.
-- Reduced motion: no opening, no curl, only a short cross-fade; the characters hold still.
+- Colours in the shader are linear and go through the ACES curve of the blit, which makes a light grey of 1. So the paper is 1.9 (`PAPER`), on phones 1,
+  as their target holds no more. `cover` darkens half-covered pixels, otherwise stems and staff lines vanish at page size.
+- Reduced motion: no wave, only a short cross-fade.
 - If the pages cannot be loaded the view falls back to the falling notes.
 Thomas stands on the paper's upper edge while it is open (`budPaper`).
 
 **The score** was transcribed by hand from the recording's notes, in 12/8 (all of them are triplets of a 4/4 grid), 64 bars:
-`scripts/reverie_score.py`. `scripts/reverie_pen.py` is a broad-nib pen that draws clefs, notes and letters.
-`python scripts/engrave-piece.py` sets the pages and writes `audio/wildfire-reverie-sheet.json` in a second. It pairs every written
+`scripts/reverie_score.py`. `scripts/reverie_signs.py` draws clefs, notes and rests and takes the numbers from `fonts/IBMPlexMono-Regular.ttf` (needs
+`fonttools`). `python scripts/engrave-piece.py` sets the pages and writes `audio/wildfire-reverie-sheet.json` in a second. It pairs every written
 note with a played one and stops at the first that does not fit, so the sheet cannot drift away from the recording. If the recording changes,
-change the score and run it again. Eight pages of 124 x 60 staff spaces, two systems of four bars each; the same pages for desktop and phones.
+change the score and run it again. Eight pages of 127 x 56 staff spaces, two systems of four bars each; the same pages for desktop and phones.
+`ASCII_COVERS.score` is sampled from page 1; make it anew when that page changes.
 
 ## 2026-12-30: Thomas's own piece on Piano
 

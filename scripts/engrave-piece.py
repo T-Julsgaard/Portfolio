@@ -2,23 +2,23 @@
 
     python scripts/engrave-piece.py
 
-What is written is in reverie_score.py, the pen in reverie_pen.py. Here the bars are checked against
+What is written is in reverie_score.py, the signs in reverie_signs.py. Here the bars are checked against
 the notes of the recording (audio/wildfire-reverie.json), one by one, and laid out on pages.
 All sizes are in staff spaces. See docs/facets.md, "The sheet music".
 """
-import bisect, json, random, re, sys
+import bisect, json, re, sys
 from math import hypot
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reverie_pen import glyphs, nib, text
-from reverie_score import BARS, DYNAMICS, HAIRPINS, SLURS, WORDS
+from reverie_signs import ADVANCE, RAW, line, signs
+from reverie_score import BARS, TEMPI
 
 AUDIO = Path(__file__).resolve().parent.parent / "audio"
 LETTER = dict(c=0, d=1, e=2, f=3, g=4, a=5, b=6)
 SEMI = (0, 2, 4, 5, 7, 9, 11)
-GLYPHS = glyphs()
-PAGE = 124, 60, (4.6, 2.2)       # width, height, margins left (outside the brace) and right
+GLYPHS = signs()
+PAGE = 127, 56, (6.0, 3.6)       # width, height, margins left (outside the brace) and right
 LINES = [[4, 4]] * 8              # bars to a system, systems to a page
 
 
@@ -151,24 +151,19 @@ class Layer:
         if box: s.block(x + box[0], x + box[1], y + box[2], y + box[3])
 
 
-rnd = random.Random(7)
-wob = lambda a: rnd.uniform(-a, a)
-ACC = {1: "#", -1: "b", 0: "n"}
+ACC = {1: "#", -1: "b", 0: "x"}
 CLEF = {"G": 38, "F": 26}  # the note on the top line
 
 
-def hand_line(x0, y0, x1, y1, w0, w1=None):
-    """A line drawn along a ruler, a little stronger where the pen starts."""
-    w1 = w0 if w1 is None else w1
+def stroke(x0, y0, x1, y1, w):
+    """A straight line, w to either side of the middle."""
     d = hypot(x1 - x0, y1 - y0) or 1
-    nx, ny = -(y1 - y0) / d, (x1 - x0) / d
-    mx, my, wm = (x0 + x1) / 2 + nx * wob(0.02), (y0 + y1) / 2 + ny * wob(0.02), (w0 + w1) / 2 * (1 + wob(0.08))
-    return [(x0 + nx * w0, y0 + ny * w0), (mx + nx * wm, my + ny * wm), (x1 + nx * w1, y1 + ny * w1),
-            (x1 - nx * w1, y1 - ny * w1), (mx - nx * wm, my - ny * wm), (x0 - nx * w0, y0 - ny * w0)]
+    nx, ny = -(y1 - y0) / d * w, (x1 - x0) / d * w
+    return [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
 
 
 def bow(p0, c0, c1, p1, mid, end=0.035):
-    """A slur or a tie: thin, full in the middle, thin."""
+    """A tie: thin, full in the middle, thin."""
     up, dn, n = [], [], max(10, int(hypot(p1[0] - p0[0], p1[1] - p0[1]) * 1.2))
     n = min(n, 48)
     for i in range(n + 1):
@@ -259,7 +254,7 @@ class System:
         c = clefs[s.bars[0]] if name == "R" else "F"
         L.sign(c, s.x0 + 2.35, 3 if c == "G" else 1, (-1.4, 1.6, -4.6 if c == "G" else -1.1, 2.7))
         if s.first:
-            L.sign("t1", s.x0 + 5.35, 1); L.sign("t2", s.x0 + 6.45, 1); L.sign("t8", s.x0 + 6.0, 3)
+            s.write(L, "12", "t", s.x0 + 4.7, 1.96); s.write(L, "8", "t", s.x0 + 4.7 + ADVANCE["t"] / 2, 3.96)
         if name == "R":
             for bar, x in s.small: L.sign(change[bar] + "s", x + 0.35, 3 if change[bar] == "G" else 1, (-1, 1.2, -3.2 if change[bar] == "G" else -1, 2))
         for bar in s.bars:
@@ -273,8 +268,7 @@ class System:
                     key = (t, p.dia)
                     if key not in seen:
                         seen[key] = True
-                        jy = wob(0.03)
-                        L.sign(("h" if e.dur >= 6 else "n") + str(rnd.randrange(4)), x, y + jy, (-0.72, 0.72, -0.52, 0.52))
+                        L.sign("h" if e.dur >= 6 else "n", x, y, (-0.72, 0.72, -0.52, 0.52))
                         n = s.index.get((bar, t, name, p.midi)) if e.first and not p.tied else None
                         if n is not None: L.notes.append((n, x, y))
                         a = s.acc.get(bar, {}).get((name, t, p.dia))
@@ -283,14 +277,14 @@ class System:
                             if q >= y - 0.01: lines.add((x, q))
                         for q in range(5, int(y + 0.01) + 1): lines.add((x, q))
                     if e.dur in (3, 6, 1.5):
-                        L.sign("dot", x + 1.18, y - (0.5 if p.dia % 2 == top % 2 else 0) + wob(0.03), (-0.2, 0.2, -0.2, 0.2))
+                        L.sign("dot", x + 1.18, y - (0.5 if p.dia % 2 == top % 2 else 0), (-0.2, 0.2, -0.2, 0.2))
                 if e.roll:
                     ys = [(top - p.dia) / 2 for p in e.p]; a, b = min(ys) - 0.7, max(ys) + 0.7
                     P, y, k = [], a, 1
                     while y < b + 0.2: P.append((x - 1.75 + 0.17 * k, y)); y += 0.42; k = -k
-                    L.poly(nib(P, 0.12, 0.05, -30)); L.block(x - 2, x - 1.5, a, b)
+                    L.poly(line(P, 0.15)); L.block(x - 2, x - 1.5, a, b)
             for x, q in lines:
-                L.poly(hand_line(x - 1.0, q + wob(0.02), x + 1.0, q + wob(0.03), 0.075, 0.06)); L.block(x - 1, x + 1, q - 0.1, q + 0.1)
+                L.poly(stroke(x - 1.0, q, x + 1.0, q, 0.07)); L.block(x - 1, x + 1, q - 0.1, q + 0.1)
             for v, side in ((up, -1), (low, 1 if up else 0)):
                 if v: s.voice(L, bar, v, side, top, up if v is low else low)
         for a in s.ties(name, clefs): L.poly(a)
@@ -329,12 +323,11 @@ class System:
             tip = near[0] + side * want
             if side < 0 and near[0] > 5: tip = min(tip, 2.0)
             if side > 0 and near[0] < -1: tip = max(tip, 2.0)
-            lean = wob(0.05)
-            L.poly(hand_line(x, far[0] - side * 0.12 * -1, x + lean, tip, 0.062, 0.055))
+            L.poly(stroke(x, far[0] + side * 0.12, x, tip, 0.06))
             L.block(x - 0.12, x + 0.12, min(far[0], tip), max(far[0], tip)); e.tip = (x, tip)
             if e.dur < 2:
-                L.sign("fu" if side < 0 else "fd", x + lean - 0.03, tip, (0, 0.95, 0 if side < 0 else -2.6, 2.6 if side < 0 else 0))
-                if e.dur < 1: L.sign("fu" if side < 0 else "fd", x + lean - 0.03, tip - side * 0.8)
+                L.sign("fu" if side < 0 else "fd", x, tip, (0, 1.05, 0 if side < 0 else -2.6, 2.6 if side < 0 else 0))
+                if e.dur < 1: L.sign("fu" if side < 0 else "fd", x, tip - side * 0.8)
             return
         a, z = near[0], near[-1]
         span = xs[-1] - xs[0]
@@ -350,12 +343,10 @@ class System:
         if side > 0 and max(near) < -0.8: base = max(base, 1.8)
         by = lambda x: base + line(x)
         th = 0.25
-        jig = [wob(0.035) for _ in range(4)]
-        beam = lambda xa, xb, o: L.poly([(xa - 0.06, by(xa) + o - th + jig[0]), ((xa + xb) / 2, (by(xa) + by(xb)) / 2 + o - th - 0.03), (xb + 0.06, by(xb) + o - th + jig[1]),
-                                         (xb + 0.06, by(xb) + o + th + jig[2]), ((xa + xb) / 2, (by(xa) + by(xb)) / 2 + o + th + 0.02), (xa - 0.06, by(xa) + o + th + jig[3])])
+        beam = lambda xa, xb, o: L.poly([(xa - 0.06, by(xa) + o - th), (xb + 0.06, by(xb) + o - th), (xb + 0.06, by(xb) + o + th), (xa - 0.06, by(xa) + o + th)])
         beam(xs[0], xs[-1], 0)
         for i, (e, x) in enumerate(zip(run, xs)):
-            L.poly(hand_line(x + wob(0.03), far[i] + side * 0.12, x, by(x), 0.06, 0.055))
+            L.poly(stroke(x, far[i] + side * 0.12, x, by(x), 0.06))
             L.block(x - 0.12, x + 0.12, min(far[i], by(x)), max(far[i], by(x))); e.tip = (x, by(x))
         for i in range(len(run) - 1):
             m0, m1 = by(xs[i]), by(xs[i + 1]); L.block(xs[i], xs[i + 1], min(m0, m1) - th, max(m0, m1) + th)
@@ -400,106 +391,34 @@ class System:
         return out
 
     # ---- around the staves ----
-    def slur(s, sl):
-        b0, t0, b1, t1 = sl
-        if b1 < s.bars[0] or b0 > s.bars[-1]: return
-        L = s.R
-        key = lambda b, t: min((k for k in s.xs if k[0] == b), key=lambda k: abs(k[1] - t))
-        starts, ends = b0 >= s.bars[0], b1 <= s.bars[-1]
-        xa = s.xs[key(b0, t0)] + 0.1 if starts else s.x0 + s.head_room() - 1.2
-        xb = s.xs[key(b1, t1)] + 0.1 if ends else s.x1 + 0.1
-        near = lambda x, w=0.8: L.top(x - w, x + w, 1.0) - 0.55
-        ya = near(xa) if starts else min(-0.6, near(xa + 1.4, 2))
-        yb = near(xb) if ends else min(-0.6, near(xb - 1.4, 2))
-        if not starts: ya = min(ya, yb + 1)
-        n, w = 40, xb - xa
-        sky = [(i / n, L.top(xa + w * i / n - 0.3, xa + w * i / n + 0.3, 1.0) - 0.45) for i in range(2, n - 1)]
-        best = None
-        for lift in [0.0, 0.4, 0.8, 1.2, 1.7, 2.3, 3.0]:
-            h = min(0.9 + w * 0.018, 1.7)
-            while h < 7:
-                y0, y1 = ya - lift * (0.4 if ya < yb else 1), yb - lift * (1 if ya < yb else 0.4)
-                q = 0.16 if w > 20 else 0.24
-                c0, c1 = (xa + w * q, y0 - h * 1.33), (xb - w * q, y1 - h * 1.33)
+    def write(s, L, t, size, x, y):
+        """Letters of the site's typeface as signs. -> the x where they end"""
+        for ch in t: L.sign(size + ch, x, y); x += ADVANCE[size]
+        return x
 
-                def at(x):  # the curve's height over x
-                    lo, hi = 0, 1
-                    for _ in range(18):
-                        t = (lo + hi) / 2; X = (1 - t) ** 3 * xa + 3 * t * (1 - t) ** 2 * c0[0] + 3 * t * t * (1 - t) * c1[0] + t ** 3 * xb
-                        if X < x: lo = t
-                        else: hi = t
-                    return (1 - t) ** 3 * y0 + 3 * t * (1 - t) ** 2 * c0[1] + 3 * t * t * (1 - t) * c1[1] + t ** 3 * y1
-                if all(at(xa + w * u) <= sy for u, sy in sky): break
-                h += 0.15
-            cost = h * 1.0 + lift * 0.9
-            if h < 7 and (best is None or cost < best[0]): best = (cost, (xa, y0), c0, c1, (xb, y1), at)
-        if not best: return
-        _, p0, c0, c1, p1, at = best
-        L.poly(bow(p0, c0, c1, p1, 0.17))
-        for i in range(n):
-            x = xa + w * (i + .5) / n; y = at(x); L.block(x - w / n / 2, x + w / n / 2, y - 0.2, y + 0.2)
-
-    def words(s):
+    def marks(s):
+        """The number of the first bar, and the tempo where it changes."""
         L = s.R
-        if s.bars[0] > 1:  # the number of the first bar, small, over the clef
-            P, w = text(str(s.bars[0]), 0.85, weight=0.10)
-            x, y = s.x0 + 0.2, L.top(s.x0, s.x0 + 3.8, 0) - 0.55
-            for p in P: L.poly([(x + a, y + b) for a, b in p])
-            L.block(x, x + w, y - 1.3, y)
-        for bar, at, t, speed in WORDS:
+        if s.bars[0] > 1:
+            x, y = s.x0 + 0.1, L.top(s.x0, s.x0 + 3.8, 0) - 0.7
+            L.block(x, s.write(L, str(s.bars[0]), "s", x, y), y - 1.2, y)
+        for bar, speed in TEMPI:
             if bar not in s.bars: continue
-            k = min((q for q in s.xs if q[0] == bar), key=lambda q: abs(q[1] - at))
-            size = 1.0 if t in ("rit.",) else 1.32
-            P, w = text(t, size)
-            x = s.xs[k] - 0.7
-            if at == 0 and bar == s.bars[0]: x = s.x0 + (4.6 if s.first else 4.4)
-            if speed: w2 = w + 1.2; Q, q = text(f"= {speed}", 0.92); full = w2 + 2.0 + q
-            else: full = w
-            x = min(x, s.x1 - full)
-            y = min(L.top(x - 0.5, x + full + 0.5, 0) - 0.9, -1.8)
-            for p in P: L.poly([(x + a, y + b) for a, b in p])
-            if speed:
-                hx = x + w2 + 0.5
-                sc = lambda pts, X, Y, z: [(X + a * z, Y + b * z) for a, b in pts]
-                L.poly(sc(GLYPHS["n1"][0], hx, y - 0.32, 0.72)); L.poly(hand_line(hx + 0.42, y - 0.40, hx + 0.44, y - 2.35, 0.05)); L.poly(sc(GLYPHS["dot"][0], hx + 0.86, y - 0.36, 0.8))
-                for p in Q: L.poly([(hx + 1.35 + a, y + b) for a, b in p])
-            L.block(x, x + full, y - 2.2, y + (0.95 if any(c in t for c in "pg") else 0.1))
+            first = bar == s.bars[0]
+            full = 2.2 + ADVANCE["m"] * 4
+            x = min(s.x0 + 4.4 if first else s.xs[min(k for k in s.xs if k[0] == bar)] - 0.6, s.x1 - full)
+            y = min(L.top(x - 0.5, x + full + 0.5, 0) - 1.0, -1.7)
+            L.sign("q", x + 0.5, y - 0.36); s.write(L, str(speed), "m", s.write(L, "=", "m", x + 1.75, y) + 0.4, y); L.block(x, x + full, y - 2.7, y + 0.1)
 
     def join(s):
-        """How far apart the staves have to be, with room for what stands between them."""
-        need, n = 5.2, 160
-        marks = []
-        for bar, at, g in DYNAMICS:
-            if bar in s.bars:
-                x = s.xs[min((q for q in s.xs if q[0] == bar), key=lambda q: abs(q[1] - at))]
-                marks.append((x - 1.3, x + 1.3, 2.7, g))
-        for b0, t0, b1, t1, way in HAIRPINS:
-            if b1 < s.bars[0] or b0 > s.bars[-1]: continue
-            xa = s.xs[min((q for q in s.xs if q[0] == b0), key=lambda q: abs(q[1] - t0))] if b0 >= s.bars[0] else s.x0 + s.head_room() - 1
-            xb = s.xs[min((q for q in s.xs if q[0] == b1), key=lambda q: abs(q[1] - t1))] + 1 if b1 <= s.bars[-1] else s.x1 - 0.6
-            marks.append((xa, xb, 1.7, (way, b0 >= s.bars[0], b1 <= s.bars[-1])))
+        """How far apart the staves have to be."""
+        need, n = 4.6, 160
         w = (s.x1 - s.x0) / n
         for i in range(n):
             x = s.x0 + w * i
             need = max(need, s.R.low(x - 0.3, x + w + 0.3) - 4 - s.L.top(x - 0.3, x + w + 0.3) + 0.7)
-        for x0, x1, h, _ in marks:
-            if x1 - x0 < 4: need = max(need, s.R.low(x0, x1) - 4 - s.L.top(x0, x1) + h + 0.3)
-            else:
-                m = 12  # a hairpin may follow the notes a little, but stays straight
-                lo = max(s.R.low(x0 + (x1 - x0) * i / m, x0 + (x1 - x0) * (i + 1) / m) for i in range(m)); hi = min(s.L.top(x0 + (x1 - x0) * i / m, x0 + (x1 - x0) * (i + 1) / m) for i in range(m))
-                need = max(need, min(lo - 4 - hi + h + 0.3, 11.5))
         s.gap = need
-        s.marks = marks
         s.dy = 4 + need  # from the top line of the right hand to that of the left
-
-    def between(s):
-        for x0, x1, h, g in s.marks:
-            lo, hi = s.R.low(x0, x1) , s.dy + s.L.top(x0, x1)
-            y = (lo + hi) / 2
-            if isinstance(g, str): s.R.sign(g, (x0 + x1) / 2 + 0.4, y + 0.45); continue
-            way, a, b = g
-            o0, o1 = (0.10 if a else 0.35, 0.72) if way > 0 else (0.72, 0.10 if b else 0.35)
-            for k in (-1, 1): s.R.poly(hand_line(x0, y + k * o0, x1, y + k * o1, 0.06, 0.055))
 
     def extent(s):
         t = min([b[2] for b in s.R.box] + [-1.2]); b = s.dy + max([b[3] for b in s.L.box] + [4.4])
@@ -521,12 +440,12 @@ class System:
             page.notes += [(n, x, y + dy) for n, x, y in L.notes]
         a, b = y0, y0 + s.dy + 4
         page.rule.append(("v", s.x0, a, b))
-        for x in s.lines[:-1] if s.last else s.lines: page.ink.append(hand_line(x + wob(0.04), a - 0.02, x + wob(0.04), b + 0.02, 0.07))
-        if s.last: page.ink += [hand_line(s.x1 - 0.95, a, s.x1 - 0.95 + wob(0.03), b, 0.07), hand_line(s.x1 - 0.2, a, s.x1 - 0.2, b, 0.24)]
+        for x in s.lines[:-1] if s.last else s.lines: page.ink.append(stroke(x, a - 0.05, x, b + 0.05, 0.07))
+        if s.last: page.ink += [stroke(s.x1 - 0.95, a - 0.05, s.x1 - 0.95, b + 0.05, 0.07), stroke(s.x1 - 0.22, a - 0.05, s.x1 - 0.22, b + 0.05, 0.22)]
         m, h = (a + b) / 2, (b - a) / 2
         X = s.x0 - 0.45
         for k in (-1, 1):  # the brace
-            page.ink.append(nib([(X - 1.15, m), (X - 0.50, m + k * h * 0.12), (X - 0.62, m + k * h * 0.5), (X - 0.72, m + k * h * 0.78), (X - 0.05, m + k * h)], 0.20, 0.07, 0, lambda u: 0.45 + 1.1 * (4 * u * (1 - u)) ** 1.2))
+            page.ink.append(line([(X - 0.95, m), (X - 0.42, m + k * h * 0.12), (X - 0.52, m + k * h * 0.5), (X - 0.58, m + k * h * 0.80), (X - 0.05, m + k * h)], 0.36, lambda u: 0.32 + 0.9 * 4 * u * (1 - u)))
 
 
 # ---------------------------------------------------------------- the book
@@ -546,28 +465,18 @@ def book(score, index, data):
             s = System(bars, score, index, bars[0] == 1, bars[-1] == 64, False)
             s.measure(clefs, carry); s.place(margin[0], w - margin[1], clefs, change)
             s.staff("R", clefs, change); s.staff("L", clefs, change)
-            if s.last:
-                x = s.xs[(64, 9)]; s.R.sign("ferm", x, s.R.top(x - 1, x + 1) - 0.5, (-1.2, 1.2, -1.2, 0.2))
-            for sl in SLURS: s.slur(sl)
-            s.words(); s.join(); s.between()
+            s.marks(); s.join()
             systems.append(s)
-        head = 0
-        if pi == 0:
-            T, tw = text("Wildfire · Reverie", 2.2); C, cw = text("Thomas Julsgaard", 1.35)
-            for p in T: P.ink.append([((w - tw) / 2 + a, 5.5 + b) for a, b in p])
-            for p in C: P.ink.append([(w - margin[1] - cw - 0.5 + a, 4.3 + b) for a, b in p])
-            head = 4.4
         # the systems move as close as their notes allow, not their highest and lowest ones; what is left over is shared out
         ext = [s.extent() for s in systems]
         ys = [0]
         for a, b in zip(systems, systems[1:]): ys.append(ys[-1] + a.under(b))
-        top = P0 = -ext[0][0]
-        if head: top = P0 = head - systems[0].R.top(w * 0.33, w, -1.2)  # the title stands beside the first words, not over them
+        top = -ext[0][0]
         need = top + ys[-1] + ext[-1][1]
         free = h - need
         report.append((page, [round(s.stretch, 2) for s in systems], round(need, 1), round(free, 1), [round(s.gap, 1) for s in systems]))
         edge = min(free * 0.34, 4.0); mid = (free - 2 * edge) / max(1, len(systems) - 1)
-        for i, (s, y) in enumerate(zip(systems, ys)): s.onto(P, P0 + edge + y + i * mid)
+        for i, (s, y) in enumerate(zip(systems, ys)): s.onto(P, top + edge + y + i * mid)
         first = sum(sum(q) for q in LINES[:pi]) + 1
         pages.append(dict(bar=first, at=round(data["beats"][(first - 1) * 4], 3), sheet=P))
     return pages, report
@@ -576,11 +485,11 @@ def book(score, index, data):
 R = lambda v: round(v * 100)
 
 
-def outline(polys, holes=False):
+def outline(polys, holes=False, raw=False):
     """An SVG path. Every shape runs the same way round, or two that overlap would cut a hole in each other."""
     out = []
     for i, p in enumerate(polys):
-        if (sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])) > 0) == bool(holes and i): p = p[::-1]
+        if not raw and (sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])) > 0) == bool(holes and i): p = p[::-1]
         x, y = R(p[0][0]), R(p[0][1]); s = f"M{x} {y}l"; d = []
         for a, b in p[1:]:
             a, b = R(a), R(b)
@@ -607,7 +516,7 @@ def main():
     pages, report = book(score, match(score, data), data)
     assert sorted(n for p in pages for n, _, _ in p["sheet"].notes) == list(range(len(data["notes"])))
     for r in report: print("bars %s  stretched %s  needs %s, free %s  staves apart %s" % r)
-    out = dict(glyphs={k: outline(v, k[0] == "h") for k, v in GLYPHS.items()}, **pack(pages))
+    out = dict(glyphs={k: outline(v, k == "h", k[0] in RAW and len(k) == 2) for k, v in GLYPHS.items()}, **pack(pages))
     f = AUDIO / "wildfire-reverie-sheet.json"
     f.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(data['notes'])} notes played, all of them written; {f.stat().st_size // 1024} KB -> {f.name}")

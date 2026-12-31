@@ -156,7 +156,7 @@ The in-scene Piano page shares desktop's two dances and the original piece's sea
 Thomas limits his recline when the title is close to the end of the subtitle.
 Dragging Thomas away seats him and disables that recording's routine until reload.
 The separate native players in Details retain their own controls and playback.
-The sheet music of the original piece is the same as on desktop, as wide as the picture, with larger characters round it and
+The sheet music of the original piece is the same as on desktop, as wide as the picture, with larger characters in the page change and
 smaller textures (`SHEET.px` 16). Pinch to read it closely. Its two words in the tracklist are tap targets like the lines.
 Rotation keeps the view (`view` in the nested state).
 
