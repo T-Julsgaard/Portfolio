@@ -9851,8 +9851,9 @@ function getVideoEl(src){
 }
 /* How loud the recordings are: the slider and the mute button of the music bar count for them too. They are mastered as loud as YouTube
    plays its songs (-14 to -15 LUFS), so the same level sounds the same. docs/music-bar.md */
-const PIANO_GAIN=1.25, isPiano=v=>v===_vidEls[PIECE.src]||/\/(piano-\d|wildfire-reverie)\./.test(v.src); // the three piano recordings a quarter louder than that: next to the songs they sounded soft
-function followSlider(v){ const l=window.pageLevel(); v.muted=!l; v.volume=Math.min(1,l*(isPiano(v)?PIANO_GAIN:1))||0.03; } // muted here, one can still turn it on in the film's own controls on a phone
+const PIANO_GAIN={beethoven:1.56, own:1.69}; // times that level: next to the songs the piano sounded soft, and his own piece the softest
+const pianoGain=v=>v===_vidEls[PIECE.src]||/\/wildfire-reverie\./.test(v.src)?PIANO_GAIN.own:/\/piano-\d\./.test(v.src)?PIANO_GAIN.beethoven:1;
+function followSlider(v){ const l=window.pageLevel(); v.muted=!l; v.volume=Math.min(1,l*pianoGain(v))||0.03; } // muted here, one can still turn it on in the film's own controls on a phone
 addEventListener('pagelevel',()=>{ for(const k in _vidEls) if(!(FIN.play&&_vidEls[k]===FIN.a)) followSlider(_vidEls[k]); if(MOBILE_UI) mobileSheetContent.querySelectorAll('video').forEach(followSlider); }); // the last fight has its own (finSound)
 /* Whoever plays a recording holds the music: a facet, or the phone's details sheet. It returns when the last of them has let go. */
 const musicBy=new Set();
