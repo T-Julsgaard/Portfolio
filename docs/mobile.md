@@ -156,6 +156,9 @@ The in-scene Piano page shares desktop's two dances and the original piece's sea
 Thomas limits his recline when the title is close to the end of the subtitle.
 Dragging Thomas away seats him and disables that recording's routine until reload.
 The separate native players in Details retain their own controls and playback.
+The sheet music of the original piece is the same as on desktop, as wide as the picture, with larger characters round it and
+smaller textures (`SHEET.px` 16). Pinch to read it closely. Its two words in the tracklist are tap targets like the lines.
+Rotation keeps the view (`view` in the nested state).
 
 Legacy read-more cards become bottom sheets with readable 13 px minimum copy and touch-sized close/download controls. The semantic stop sheet includes all shared marks/actions and both piano recordings with captions, `controls`, `playsinline`, and `preload="none"`; playing one pauses its sibling and holds the music player. Large media is fetched only after intent.
 

@@ -1,5 +1,46 @@
 # Facets and assembled stops (covers, buttons, cards, video, contact)
 
+## 2026-12-31: The sheet music
+
+Thomas's own piece can be seen in two ways, chosen on its own line in the tracklist: **Sheet music / Synthesia**. Sheet music
+is the default (the user's wish); the last fight always takes the falling notes.
+
+**The choice.** `SHEET.view` is what the visitor likes, `F.view` what this facet shows (`'sheet'` or `'notes'`). `buildCoverLayout`
+lays the words out after the caption (`vview` on the items, button kind `vview`) and centres the whole line.
+`facetGoVideo(F,vi,view)` does both changes: another recording, or the other view of this one. While the piece plays
+(`F.vOn&&F.vLive`) only `F.view` changes, so the music goes on and the paper opens over the falling notes or uncovers them.
+Otherwise the still re-assembles as for any other recording. `vidArt(F)` names the still: `score` for the sheet music.
+
+**The still** `ASCII_COVERS.score` is the opening of the piece sampled into the same 34 x 16 cells, five of them `-` lines per staff. It has
+no photograph, so `F.photoKey` is null; the photo block in `updateFacet` therefore also runs for `F.tiles`, or the photograph
+of the recording before it would never fold away.
+
+**The paper** (`F.sh`, `buildSheet`, `updateSheet`) is one plane with one shader, over the film and under the glyphs. It is larger than the
+picture (`sheetSize`): from the subtitle to the tracklist, on phones the width of the picture. All lengths in the shader are staff
+spaces. It opens from the middle when the still is complete, and the still's cells go under its edge.
+- Two textures at most: this page and the next (`sheetTex`, `sheetKeep`). Red is ink, green the printed lines. The next page is
+  drawn 350 ms after a turn. Drawn only when it is needed it could cost a frame in the middle of the music.
+- The sound file is the clock. `sheetPage(t)` turns `SHEET.lead` (0.55 s) before the first beat of the next page. The turn itself runs on
+  its own clock, so a pause never leaves a page in the air. Playing again after the end brings page 1 down over the last one.
+- The turn is a cylinder of radius `R` that travels along `n`. Three layers for each pixel: the next page with a shadow, the old page up to
+  the cylinder, and its back with the writing showing through. `textureGrad` is needed, because the derivatives jump at the fold.
+- What leaves the paper on the left becomes characters. The characters round the paper come from `rollAtlas`. They stand higher over the
+  keys that were just struck: the right hand above, the left hand below (`sheetNotes`, `uSwell`), one column per pitch.
+- Sounding notes glow in a copper red. Every head knows its note in `wildfire-reverie.json` (`notes` in the pages: index, x, y).
+- No pause sign and no dimming (`updateVideoPause`): one may want to read a page while it is paused.
+- The film plane stays hidden and `rollShow` rests while the paper covers it. Without that, PLAY showed a flash of falling notes.
+- Colours in the shader are linear and go through the ACES curve of the blit, which takes the warmth out of them. The paper is
+  much more yellow in the code than on the screen.
+- Reduced motion: no opening, no curl, only a short cross-fade; the characters hold still.
+- If the pages cannot be loaded the view falls back to the falling notes.
+Thomas stands on the paper's upper edge while it is open (`budPaper`).
+
+**The score** was transcribed by hand from the recording's notes, in 12/8 (all of them are triplets of a 4/4 grid), 64 bars:
+`scripts/reverie_score.py`. `scripts/reverie_pen.py` is a broad-nib pen that draws clefs, notes and letters.
+`python scripts/engrave-piece.py` sets the pages and writes `audio/wildfire-reverie-sheet.json` in a second. It pairs every written
+note with a played one and stops at the first that does not fit, so the sheet cannot drift away from the recording. If the recording changes,
+change the score and run it again. Eight pages of 124 x 60 staff spaces, two systems of four bars each; the same pages for desktop and phones.
+
 ## 2026-12-30: Thomas's own piece on Piano
 
 The third `vids` entry is a sound file with `roll:true`. There is no film of it. `bindRoll` gives the video plane a

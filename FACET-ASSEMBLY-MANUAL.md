@@ -78,6 +78,12 @@ Real-data/AST validation measures a 1,679-record maximum project reserve; Welcom
 that reserve leaves 8,152 of 13,268 glyphs spare. See `docs/facets.md` for full counts.
 
 
+## 2026-12-31 addendum: sheet music on Piano
+
+A recording with `roll:true` has two views, and with them two stills (`vidArt(F)`). `score` lies within the cells the other Piano stills
+already use, so it claims no more of the terrain; the choice on the tracklist adds 20 glyphs. The paper is a mesh of
+its own (`F.sh`), freed in `disposeFacetTiles` and folded in the instant restore. See "The sheet music" in `docs/facets.md`.
+
 ## 2026-12-30 addendum: the performer on Interests
 
 The Piano recordings select choreography via their shared `vids[].ballet` keys. Thomas dances to
