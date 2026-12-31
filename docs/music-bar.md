@@ -22,6 +22,23 @@ after a wheel adjustment or unmuting from zero. The line grows down using
 `background-size` and the thumb scales in with a slight overshoot. Neither
 transition moves the input. Reduced motion skips the reveal and the thumb pop.
 
+## 2026-12-31: the music gives way to a recording (`window.musicBar`)
+
+The user feared that a song could start over the piano. It could, in four ways: at the first key or wheel of the visit (`engage()` runs once
+for EACH kind of input, and started whatever was not playing), when a song was still loading at PLAY, when one went from one recording
+straight to the next, and by PLAY on the music bar. The old hold pressed the bar's own button, and only if the bar had the class
+`playing` at that moment. After a press by hand it even worked the wrong way round.
+
+- `musicHold(who)` / `musicRelease(who)` in the module: `who` is the facet, or `'details'` for the phone's sheet. The music returns when the last
+  of them has let go, and never because of one that did not hold it.
+- `musicBar.hold()` sets `held`, pauses the player and sets its volume to 0. **Whatever starts the music by itself has to ask `held` first** and
+  sets `back` instead: `engage`, `autostart`, `audibleVerdict`, `setTrack`. The PLAYING event is the last guard, because YouTube drops a
+  pause that comes while it is buffering. `release()` plays only if `back` is set: it was on, or on its way.
+- A press on the bar's PLAY, or a song picked from the list, is the visitor's own wish (`mine()`): the music plays and the recording pauses (event `musicmine`).
+- `off`: paused by hand. Then no first key or wheel starts it again.
+- `voice()` does every mute and unmute that may happen while `held`: YouTube's `unMute()` lifts a volume of 0 to 5.
+- Testing: a stand-in for `iframe_api` with delays for ready, start and pause shows all of this. A real player is needed only for its quirks.
+
 ## 2026-12-30: the slider counts for the page's own recordings too
 
 It is where the visitor says what is comfortable, so whatever plays music follows it: the three recordings on Piano, the Chess Review

@@ -1,11 +1,11 @@
-"""The signs of the sheet music: plain shapes drawn with one line width, and the site's own typeface.
+"""The signs of the sheet music: plain shapes drawn with one line width, and numbers in EB Garamond.
 
 A sign is a list of outlines around its own origin. Units are staff spaces, y points down.
 """
 from math import cos, sin, pi, hypot
 from pathlib import Path
 
-FONT = Path(__file__).resolve().parent.parent / "fonts" / "IBMPlexMono-Regular.ttf"
+FONT = Path(__file__).resolve().parent.parent / "fonts" / "EBGaramond-Regular.ttf"
 
 
 def curve(P, step=0.06):
@@ -55,8 +55,8 @@ def oval(rx, ry, ang=0, x=0, y=0, n=28):
     return [(x + rx * cos(t) * c - ry * sin(t) * s, y + rx * cos(t) * s + ry * sin(t) * c) for t in (2 * pi * i / n for i in range(n))]
 
 
-def letters(chars, high):
-    """Letters of the site's typeface as outlines. high: the height of a capital. -> {char: outlines}, advance"""
+def letters(chars, high, bold=0):
+    """Letters of the typeface as outlines. high: the height of a capital, bold: how much ink is added all round. -> {char: outlines}, {char: advance}"""
     from fontTools.ttLib import TTFont
     from fontTools.pens.recordingPen import DecomposingRecordingPen
     f = TTFont(FONT); gs, names = f.getGlyphSet(), f.getBestCmap()
@@ -72,11 +72,22 @@ def letters(chars, high):
                 for c, e in zip(a, on):
                     s = shapes[-1][-1]
                     shapes[-1] += [((1 - t) ** 2 * s[0] + 2 * t * (1 - t) * c[0] + t * t * e[0], (1 - t) ** 2 * s[1] + 2 * t * (1 - t) * c[1] + t * t * e[1]) for t in (.25, .5, .75, 1)]
-        out[ch] = [[(x * k, -y * k) for x, y in s] for s in shapes]
-    return out, gs["zero"].width * k
+        out[ch] = [fatter([(x * k, -y * k) for x, y in s], bold) for s in shapes]
+    return out, {ch: gs[names[ord(ch)]].width * k for ch in chars}
 
 
-SMALL, TEMPO, TIME = 1.05, 1.3, 1.92    # capital heights: bar numbers, tempo, time signature
+def fatter(P, d):
+    """Moves an outline away from its ink. The ink lies to the right of the way it is drawn, in holes as well."""
+    P = [p for i, p in enumerate(P) if hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > 1e-4]; out = []
+    for i, p in enumerate(P):
+        a, b = P[i - 1], P[(i + 1) % len(P)]
+        n = [((q[1] - o[1]) / h, -(q[0] - o[0]) / h) for o, q, h in ((a, p, hypot(p[0] - a[0], p[1] - a[1])), (p, b, hypot(b[0] - p[0], b[1] - p[1])))]
+        m = (n[0][0] + n[1][0], n[0][1] + n[1][1]); f = d / max(0.5, (m[0] ** 2 + m[1] ** 2) / 2)
+        out.append((p[0] + m[0] * f, p[1] + m[1] * f))
+    return out
+
+
+SMALL, TEMPO, TIME = 1.55, 1.75, 1.96    # capital heights: bar numbers, tempo, time signature
 ADVANCE = {}
 
 
@@ -101,9 +112,9 @@ def signs():
     G["fu"] = [[(-0.06, 0.0), (1.02, 0.86), (1.02, 1.32), (-0.06, 0.52)]]   # straight flags, like a beam that has been cut off
     G["fd"] = [[(x, -y) for x, y in p] for p in G["fu"]]
     G["q"] = [oval(0.48, 0.335, -22), post(0.42, -2.25, -0.12, 0.055), oval(0.15, 0.15, 0, 0.86, -0.02, 14)]
-    for key, chars, high in (("s", "0123456789", SMALL), ("m", "0123456789=", TEMPO), ("t", "128", TIME)):
-        G_, ADVANCE[key] = letters(chars, high)
-        G.update({key + c: v for c, v in G_.items()})
+    for key, chars, high, bold in (("s", "0123456789", SMALL, 0.02), ("m", "0123456789=", TEMPO, 0.02), ("t", "128", TIME, 0.05)):
+        shapes, wide = letters(chars, high, bold)
+        G.update({key + c: v for c, v in shapes.items()}); ADVANCE.update({key + c: w for c, w in wide.items()})
     return G
 
 

@@ -26,7 +26,7 @@ straight back to Piano. It did until 2026-12-30. The same goes for leaving Piano
 there is let go after 8 s. In the picture keys, wheel and buttons cannot turn the page, only the browser can. If the recording or the notes are not loaded, `finReady` is false and the health bar simply runs out on the page.
 Loading starts when his health is under 85 (`finPrep`).
 
-The fight needs the falling notes. The Piano page opens with sheet music, so `finCall` and `finTick` ask `facetGoVideo` for the view `'notes'`, and the paper
+The fight needs the falling notes. The Piano page may show the sheet music, so `finCall` and `finTick` ask `facetGoVideo` for the view `'notes'`, and the paper
 is never open while `FIN.on` (`updateSheet`). The visitor's own choice (`SHEET.view`) stays as it was.
 
 ## The way in

@@ -254,7 +254,7 @@ class System:
         c = clefs[s.bars[0]] if name == "R" else "F"
         L.sign(c, s.x0 + 2.35, 3 if c == "G" else 1, (-1.4, 1.6, -4.6 if c == "G" else -1.1, 2.7))
         if s.first:
-            s.write(L, "12", "t", s.x0 + 4.7, 1.96); s.write(L, "8", "t", s.x0 + 4.7 + ADVANCE["t"] / 2, 3.96)
+            s.write(L, "12", "t", s.x0 + 4.7, 1.96); s.write(L, "8", "t", s.x0 + 4.7 + ADVANCE["t8"] / 2, 3.96)
         if name == "R":
             for bar, x in s.small: L.sign(change[bar] + "s", x + 0.35, 3 if change[bar] == "G" else 1, (-1, 1.2, -3.2 if change[bar] == "G" else -1, 2))
         for bar in s.bars:
@@ -392,8 +392,8 @@ class System:
 
     # ---- around the staves ----
     def write(s, L, t, size, x, y):
-        """Letters of the site's typeface as signs. -> the x where they end"""
-        for ch in t: L.sign(size + ch, x, y); x += ADVANCE[size]
+        """Letters as signs. -> the x where they end"""
+        for ch in t: L.sign(size + ch, x, y); x += ADVANCE[size + ch]
         return x
 
     def marks(s):
@@ -405,7 +405,7 @@ class System:
         for bar, speed in TEMPI:
             if bar not in s.bars: continue
             first = bar == s.bars[0]
-            full = 2.2 + ADVANCE["m"] * 4
+            full = 2.2 + ADVANCE["m0"] * 4
             x = min(s.x0 + 4.4 if first else s.xs[min(k for k in s.xs if k[0] == bar)] - 0.6, s.x1 - full)
             y = min(L.top(x - 0.5, x + full + 0.5, 0) - 1.0, -1.7)
             L.sign("q", x + 0.5, y - 0.36); s.write(L, str(speed), "m", s.write(L, "=", "m", x + 1.75, y) + 0.4, y); L.block(x, x + full, y - 2.7, y + 0.1)

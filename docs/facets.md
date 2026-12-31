@@ -2,8 +2,9 @@
 
 ## 2026-12-31: The sheet music
 
-Thomas's own piece can be seen in two ways, chosen on its own line in the tracklist: **Sheet music / Synthesia**. Sheet music
-is the default (the user's wish); the last fight always takes the falling notes.
+Thomas's own piece can be seen in two ways, chosen on its own line in the tracklist: **Synthesia / Sheet music**. Synthesia
+(the falling notes) is the default, the user's choice after a day with the sheet music first. The last fight always takes the falling notes. The pages are fetched as soon as
+the piece is chosen, so they are there when one switches.
 
 **The choice.** `SHEET.view` is what the visitor likes, `F.view` what this facet shows (`'sheet'` or `'notes'`). `buildCoverLayout`
 lays the words out after the caption (`vview` on the items, button kind `vview`) and centres the whole line.
@@ -17,7 +18,7 @@ of the recording before it would never fold away.
 
 **How it looks** (the user's wishes, after a first version that looked handwritten, on cream paper, with a title, Italian words, a frame of
 characters and a page that curled over: "trying too hard to be like Beethoven"). White paper, black ink, one line width, straight flags, the
-site's own IBM Plex Mono for numbers. No title, because the piece has no name yet, and no name of the composer. Nothing that was not played: no slurs,
+numbers in EB Garamond (the user's choice; first they were in IBM Plex Mono). No title, because the piece has no name yet, and no name of the composer. Nothing that was not played: no slurs,
 dynamics or words, only the tempo. No characters round the paper. Keep it that way.
 
 **The paper** (`F.sh`, `buildSheet`, `updateSheet`) is one plane with one shader, over the film and under the glyphs. It is larger than the
@@ -41,8 +42,8 @@ picture (`sheetSize`): from the subtitle to the tracklist and at most 60% of the
 Thomas stands on the paper's upper edge while it is open (`budPaper`).
 
 **The score** was transcribed by hand from the recording's notes, in 12/8 (all of them are triplets of a 4/4 grid), 64 bars:
-`scripts/reverie_score.py`. `scripts/reverie_signs.py` draws clefs, notes and rests and takes the numbers from `fonts/IBMPlexMono-Regular.ttf` (needs
-`fonttools`). `python scripts/engrave-piece.py` sets the pages and writes `audio/wildfire-reverie-sheet.json` in a second. It pairs every written
+`scripts/reverie_score.py`. `scripts/reverie_signs.py` draws clefs, notes and rests and takes the numbers from `fonts/EBGaramond-Regular.ttf` (needs
+`fonttools`), with a little ink added all round (`fatter`), since the regular weight is too thin beside the notes. `python scripts/engrave-piece.py` sets the pages and writes `audio/wildfire-reverie-sheet.json` in a second. It pairs every written
 note with a played one and stops at the first that does not fit, so the sheet cannot drift away from the recording. If the recording changes,
 change the score and run it again. Eight pages of 127 x 56 staff spaces, two systems of four bars each; the same pages for desktop and phones.
 `ASCII_COVERS.score` is sampled from page 1; make it anew when that page changes.
