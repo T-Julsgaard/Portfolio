@@ -1,9 +1,5 @@
 # Repository traffic archive
 
-**On the site (2026-12-29):** the Chess Review page shows the two totals as facts, each with its history as
-a small bar chart made of characters. Totals that have not loaded are left out of the scene. The green SVG
-lines remain in the phone Details card.
-
 `scripts/fetch-traffic.js` collects the complete responses from the four GitHub
 traffic endpoints for `T-Julsgaard/Chess-Review`: daily views, daily clones,
 popular referrers, and popular paths. `.github/workflows/traffic.yml` runs at
@@ -72,20 +68,13 @@ API exposes, not every individual event.
 
 ## Portfolio display
 
-The Chess Review `PORTFOLIO_PROJECTS` record owns the traffic path, remote URL, and
-clone/view labels. The shared formatter drives two separated totals on one
-horizontal line above the video, the mobile project dialog's compact two-column
-footer, and the readable project card in Details. **Total GitHub clones** and
-**Total GitHub views** cover all recorded dates. Each has a thin green line graph
-directly below it, without axes, dates, captions, or a recent-window comparison.
-Both profiles use the same SVG generator with unquantized bin values. Desktop
-projects the lines onto the facet plane; mobile shows them in the native footer
-and card. Each metric scales to its own peak; the graphs show change over time,
-not relative clone/view magnitude. Unknown bins break the line, known zeros lie
-on the baseline, and isolated observations appear as points.
-Missing totals show `--`; a missing trend produces no graph. Older summaries without `totals` never silently
-substitute the 14-day count for the full recorded total. Dates and rolling-window
-values remain in the archived data for future use.
+Chess Review's `PORTFOLIO_PROJECTS` record owns the traffic path and remote URL.
+`loadProjectTraffic()` reads `totals.clones.count` across all recorded dates.
+`projectFacts()` combines this count with daily users and the store rating for
+the scene and phone Details. Both show a single centered row. The site leaves
+views, rolling counts and trend data in the archive and draws no traffic charts.
+Without a valid cumulative count the scene shows just the two static facts and
+Details shows `--` for clones. A recorded zero is valid.
 
 The deployed site reads the public summary from Portfolio's `main` branch at
 `raw.githubusercontent.com`, with the deployed JSON as a fallback. This avoids a

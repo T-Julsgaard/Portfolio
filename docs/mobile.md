@@ -11,11 +11,13 @@ portfolio pages; list pages show no cards, since they already show one entry at 
 counts entries ("2 / 5") and updates on every step; Details opens at the current entry. Software
 projects is a normal section, so its cards, Prev/Next and browser history need no special case, and
 the full-screen project dialog (`#project-live`, `#pl-traffic`) is gone. Chess Review's film is a normal
-video in its Details card. Portrait project pages use a 21-unit layout with facts and buttons two to a row.
+video in its Details card. Portrait project pages use a 21-unit layout with up to two buttons per row.
+Chess Review's three short facts fit on one centered row in both the scene and Details.
+Other projects keep two facts per row in portrait.
 Portrait keeps the DOM Enter bar, disabled until the face has finished; landscape shows the in-scene
 ENTER word. Landscape side columns slide 1.45x further out.
 
-## 2026-10-05: shared project traffic display
+## 2026-10-05: shared project traffic display (historical)
 
 Projects with a shared `traffic` record render only cumulative clone/view totals
 for all recorded dates, with tiny green graphs under the two columns in the

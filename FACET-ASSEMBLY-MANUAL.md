@@ -38,7 +38,14 @@ Written after v43 (July 2026). This is the playbook for extending or modifying t
 **Case studies**, changing clearing behavior, or debugging glyph transitions. It records
 what we built, *why* it's built that way, and the methodology that made v43 succeed.
 
-## 2026-10-05 addendum: archived Chess Review traffic totals
+## 2026-12-31: Chess Review facts
+
+`buildProjectLayout()` centers daily users, store rating and cumulative GitHub clones
+in three equal columns below the live scene, including on portrait phones. Values and
+labels use ordinary text glyphs. No traffic chart glyphs or extra vertical space are
+reserved. Phone Details shares `projectFacts()`. See `docs/repository-traffic.md`.
+
+## 2026-10-05 addendum: archived Chess Review traffic totals (historical)
 
 Chess Review's shared `traffic` record adds separated cumulative Total GitHub
 clones / Total GitHub views on the same line, with thin green SVG lines below,

@@ -155,9 +155,10 @@ section below that describes them is history.
 Case studies run from Disciplinary Divide through “Wegovy: A Matter of Fact”, AI in Radiology, Which VR-sion of You?,
 Autonomous Transport and Plant-Based Meat. The gallery and report links both follow this order.
 
-**Project page** (`buildProjectLayout(p)`): stencil title, one sentence (`hook`), a live scene, facts
-(value over label, GitHub totals with a small bar chart of their history), then the buttons. No frame
-around anything: the user strongly disliked the boxed dossier.
+**Project page** (`buildProjectLayout(p)`) lays out the stencil title, one sentence (`hook`), a live scene,
+facts (value over label), then the buttons. Chess Review centers daily users, store rating and GitHub
+clones in one row on both profiles. The scene and phone Details share `projectFacts()`. The traffic
+charts are gone. The material graph inside the chess replay belongs to the demo and stays in place.
 
 **Live scenes** (`DEMOS`): each is `{still, loop, draw(t,run)}` writing text into a shared 66 x 18 grid
 with `dText`. The layout samples a whole loop and claims one terrain glyph for every cell that is ever

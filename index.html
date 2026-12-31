@@ -32,15 +32,6 @@
   /* keyboard / screen-reader twins of the in-scene side columns (see addRailButton) */
   #journey-rails { position:fixed; left:0; top:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 
-  .project-traffic { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:12px 0; padding:10px 0;
-    border-top:1px solid rgba(255,255,255,.18); border-bottom:1px solid rgba(255,255,255,.18); }
-  .project-traffic strong { display:block; overflow-wrap:anywhere; font-size:22px; font-weight:500; }
-  .project-traffic .traffic-total { display:flex; align-items:baseline; gap:8px; min-width:0; }
-  .project-traffic .traffic-total strong { flex-shrink:0; white-space:nowrap; }
-  .project-traffic .traffic-total span { min-width:0; }
-  .project-traffic span { display:block; font-size:11px; line-height:1.5; }
-  .traffic-trend { display:block; width:100%; height:18px; margin-top:5px; }
-
   #panel {
     position:fixed; left:26px; top:50%; transform:translateY(calc(-50% + 16px));
     z-index:5; width:min(360px, 34vw); opacity:0; pointer-events:none;
@@ -660,8 +651,10 @@
   html.mobile-ui .ms-stat span { display:block; margin-top:4px; color:#bbb; font:12px/1.3 system-ui,sans-serif; }
   html.mobile-ui .ms-cover { display:block; float:right; width:24%; height:86px; object-fit:contain; margin:0 0 10px 12px; }
   html.mobile-ui .ms-detail,html.mobile-ui .ms-actions,html.mobile-ui .ms-tags { clear:both; }
-  html.mobile-ui .ms-card .project-traffic span { font-size:12px; margin:0; }
-  html.mobile-ui .ms-card .traffic-total { display:block; }
+  html.mobile-ui .ms-card .project-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;
+    margin:12px 0; padding:10px 0; text-align:center; border-block:1px solid rgba(255,255,255,.18); }
+  html.mobile-ui .ms-card .project-facts strong { overflow-wrap:anywhere; }
+  html.mobile-ui .ms-card .project-facts span { font-size:12px; margin:0; }
   html.mobile-ui .ms-card .ms-tags span { margin-top:0; }
   html.mobile-ui .ms-card .ms-action { flex:auto; padding:0 10px; letter-spacing:.06em; }
   html.mobile-ui .ms-card .ms-action.primary { flex-basis:100%; }
@@ -2472,12 +2465,12 @@ const DARE={t:'TIRED OF ME?', ask:'DOWN FOR A FIGHT?', yes:'\u2713 YES', no:'\u2
 const PORTFOLIO_PROJECTS=[
   {id:'chess-review', label:'Chess Review', repoName:'Chess-Review',
     repo:'https://github.com/T-Julsgaard/Chess-Review',
-    traffic:{path:'data/traffic/chess-review/summary.json', url:'https://raw.githubusercontent.com/T-Julsgaard/Portfolio/main/data/traffic/chess-review/summary.json', labels:{clones:'Total GitHub clones',views:'Total GitHub views'}},
+    traffic:{path:'data/traffic/chess-review/summary.json', url:'https://raw.githubusercontent.com/T-Julsgaard/Portfolio/main/data/traffic/chess-review/summary.json'},
     actionUrl:'https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en', actionLabel:'TRY IT OUT',
     video:'videos/chess-review-intro.mp4', poster:'images/chess-review-thumbnail.png', demo:'chess',
     hook:'One click turns any Chess.com or Lichess game into a full review, with Stockfish running in your own browser.',
     facts:[['4,000','daily users'],['4.8 / 5','store rating']],
-    blurb:"Free, open-source extension for one-click Chess.com and Lichess game reviews. Local Stockfish analysis delivers accuracy scores, move insights, and estimated ratings.\n\n4,000 daily users. Rated 4.8 out of 5."},
+    blurb:"Free, open-source extension for one-click Chess.com and Lichess game reviews. Local Stockfish analysis delivers accuracy scores, move insights, and estimated ratings."},
   {id:'utilr', label:'Utilr', repoName:'Utilr',
     repo:'https://github.com/T-Julsgaard/Utilr',
     actionUrl:'https://t-julsgaard.github.io/Utilr/', actionLabel:'TRY IT OUT',
@@ -2507,38 +2500,15 @@ STOPS.push({id:'software', label:'Software projects', title:'Software projects',
 { const order=['welcome'].concat(ABOUT_ORDER.slice(0,-1),PORTFOLIO_ORDER,'contact'); STOPS.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)); }
 const entryLabel=g=>g.nav||g.title;
 
-// Traffic copy and observations are shared by the glyph stage and phone surfaces.
-const PROJECT_TRAFFIC=new Map();
-function projectTrafficInfo(p){
-  const data=PROJECT_TRAFFIC.get(p.id);
-  const metrics=['clones','views'].map(name=>{
-    const total=data&&data.totals&&data.totals[name];
-    const series=data&&data.trends&&data.trends[name]||[];
-    return {name,label:p.traffic.labels[name],value:total&&total.recordedDays?total.count.toLocaleString('en-US'):'--',
-      series};
-  });
-  return {metrics};
+// The scene and phone Details share the same cumulative clone count.
+const PROJECT_CLONES=new Map();
+function projectFacts(p){
+  if(!p.traffic) return p.facts;
+  const count=PROJECT_CLONES.get(p.id);
+  return p.facts.concat([[count===undefined?'--':count.toLocaleString('en-US'),'GitHub clones']]);
 }
-function projectTrafficGraphHTML(metric){
-  const series=metric.series;
-  if(!series.length||!series.some(value=>value!==null)) return '';
-  const peak=Math.max(1,...series.filter(value=>value!==null)), segments=[];
-  let segment=[];
-  series.forEach((value,i)=>{
-    if(value===null){ if(segment.length) segments.push(segment); segment=[]; return; }
-    const x=series.length===1?100:2+i*196/(series.length-1), y=21-value/peak*18;
-    segment.push([x.toFixed(2),y.toFixed(2)]);
-  });
-  if(segment.length) segments.push(segment);
-  const lines=segments.map(points=>points.length===1?
-    '<circle cx="'+points[0][0]+'" cy="'+points[0][1]+'" r="1.2" fill="#39d353"/>':
-    '<path d="'+points.map((point,i)=>(i?'L':'M')+point.join(' ')).join(' ')+'" fill="none" stroke="#39d353" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>').join('');
-  return '<svg class="traffic-trend" viewBox="0 0 200 24" preserveAspectRatio="none" role="img" aria-label="GitHub '+mobileEsc(metric.name)+' trend over recorded history">'+lines+'</svg>';
-}
-function projectTrafficHTML(p){
-  if(!p||!p.traffic) return '';
-  const info=projectTrafficInfo(p);
-  return info.metrics.map(metric=>'<div><div class="traffic-total"><strong>'+mobileEsc(metric.value)+'</strong><span>'+mobileEsc(metric.label)+'</span></div>'+projectTrafficGraphHTML(metric)+'</div>').join('');
+function projectFactsHTML(p){
+  return projectFacts(p).map(([value,label])=>'<div><strong>'+mobileEsc(value)+'</strong><span>'+mobileEsc(label)+'</span></div>').join('');
 }
 
 /* Mobile accessibility/content layer. It reads the same STOPS, gallery and project
@@ -2620,7 +2590,7 @@ function mobileGalleryHTML(g,i,note){
 function mobileProjectHTML(p,i){
   return '<article class="ms-card"><span class="ms-meta">Software project</span><strong>'+mobileEsc(p.label)+'</strong><p>'+mobileEsc(p.blurb).replace(/\n\n/g,'</p><p>')+'</p>'+
     (p.video?'<video class="ms-video" controls playsinline preload="none" poster="'+mobileEsc(p.poster)+'" src="'+mobileEsc(p.video)+'" aria-label="'+mobileEsc(p.label)+' introduction"></video>':'')+
-    (p.traffic?'<section class="project-traffic" data-project-traffic="'+mobileEsc(p.id)+'" aria-label="Repository traffic">'+projectTrafficHTML(p)+'</section>':'')+
+    (p.traffic?'<section class="project-facts" data-project-facts="'+mobileEsc(p.id)+'" aria-label="Project facts">'+projectFactsHTML(p)+'</section>':'')+
     '<div class="ms-actions"><button class="ms-action primary" type="button" data-mobile-gallery="'+i+'">View in 3D</button>'+
     mobileAction(p.actionUrl,p.actionLabel||'Open',false)+mobileAction(p.repo,'Open repo',false)+'</div></article>';
 }
@@ -3327,19 +3297,14 @@ async function loadProjectTraffic(){
   await Promise.all(PORTFOLIO_PROJECTS.filter(p=>p.traffic).map(async p=>{
     try{
       const data=await fetchSnapshot(p.traffic.path,p.traffic.url);
+      const total=data.totals&&data.totals.clones;
       if(data.schemaVersion!==1||data.repository!==new URL(p.repo).pathname.slice(1)||data.windowDays!==14||
-        !Number.isFinite(Date.parse(data.generatedAt))||!['clones','views'].every(name=>data[name]&&Number.isSafeInteger(data[name].count)&&data[name].count>=0)) return;
-      if(data.totals&&!['clones','views'].every(name=>{
-        const total=data.totals[name];
-        return total&&Number.isSafeInteger(total.count)&&total.count>=0&&Number.isSafeInteger(total.recordedDays)&&total.recordedDays>=0&&
-          Number.isSafeInteger(total.missingDays)&&total.missingDays>=0&&(!total.recordedDays||
-          (Number.isFinite(Date.parse(total.from))&&Number.isFinite(Date.parse(total.through))&&total.from<=total.through));
-      })) return;
-      if(data.trends&&!['clones','views'].every(name=>Array.isArray(data.trends[name])&&data.trends[name].length<=28&&
-        data.trends[name].every(value=>value===null||(Number.isFinite(value)&&value>=0)))) return;
-      PROJECT_TRAFFIC.set(p.id,data);
-      document.querySelectorAll('[data-project-traffic="'+p.id+'"]').forEach(el=>{ el.innerHTML=projectTrafficHTML(p); });
-      // Fresh observations reach the dossier the next time its page is built.
+        !Number.isFinite(Date.parse(data.generatedAt))||!total||!Number.isSafeInteger(total.count)||total.count<0||
+        !Number.isSafeInteger(total.recordedDays)||total.recordedDays<=0||!Number.isSafeInteger(total.missingDays)||total.missingDays<0||
+        !Number.isFinite(Date.parse(total.from))||!Number.isFinite(Date.parse(total.through))||total.from>total.through) return;
+      PROJECT_CLONES.set(p.id,total.count);
+      document.querySelectorAll('[data-project-facts="'+p.id+'"]').forEach(el=>{ el.innerHTML=projectFactsHTML(p); });
+      // The scene picks up the count on the next layout without interrupting playback.
     }catch(e){} // Keep the last good observation; missing data never becomes a fake zero.
   }));
 }
@@ -4262,14 +4227,18 @@ function buildProjectLayout(p){
   for(let i=0;i<seen.length;i++){ if(!seen[i]) continue; const ch=demoCh[i], c=i%DEMO_COLS, r=(i/DEMO_COLS)|0;
     items.push({ch:ch===' '?'.':ch,x:-W/2+(c+0.5)*cw,y:top-(r+0.72)*chh+chBase(ch===' '?'.':ch)*s,s,L:demoLum(demoL[i]),tf:1,gh:ch===' '||undefined,demo:i}); }
   const dh=DEMO_ROWS*chh; y=top-dh-(narrow?1.45:1.70);
-  /* facts: value over label, evenly spread; GitHub totals carry their history as a small bar chart */
-  const facts=p.facts.map(f=>({v:f[0],l:f[1]}));
-  if(p.traffic) for(const m of projectTrafficInfo(p).metrics) if(m.value!=='--') facts.push({v:m.value,l:m.label.replace(/^Total /,''),series:m.series});
-  const per=narrow?2:facts.length, colW=W/per, fs=narrow?0.86:0.92, ls=narrow?0.56:0.44;
-  for(let a=0;a<facts.length;a+=per){ const row=facts.slice(a,a+per), y0=y; row.forEach((f,i)=>{ const x=(i-(row.length-1)/2)*colW; y=y0; line(asciiSafe(f.v),fs,x,1); y-=fs*0.35+ls+0.28; line(asciiSafe(f.l),ls,x,0.5);
-      if(f.series&&f.series.length){ const vals=f.series.map(v=>v||0), peak=Math.max(1,...vals), sw=Math.min(0.30,(colW-1)/vals.length);
-        vals.forEach((v,j)=>{ const h=Math.round(v/peak*4); for(let k=0;k<Math.max(1,h);k++) items.push({ch:h?'#':'.',x:x+(j-(vals.length-1)/2)*sw,y:y-1.42+k*0.22,s:0.21,L:h?0.62:0.25}); }); } });
-    y=y0-(fs*0.35+ls+0.28)-(row.some(f=>f.series&&f.series.length)?2.35:1.05)-(narrow?0.45:0); }
+  // Chess Review's short labels fit in one row even on portrait phones.
+  const facts=projectFacts(p).filter(([value])=>value!=='--');
+  const per=narrow&&!p.traffic?2:facts.length, colW=W/per, fs=narrow?0.86:0.92, ls=narrow?0.56:0.44;
+  for(let a=0;a<facts.length;a+=per){
+    const row=facts.slice(a,a+per), y0=y;
+    row.forEach(([value,label],i)=>{
+      const x=(i-(row.length-1)/2)*colW;
+      y=y0; line(asciiSafe(value),fs,x,1);
+      y-=fs*0.35+ls+0.28; line(asciiSafe(label),ls,x,0.5);
+    });
+    y-=narrow?1.50:1.05;
+  }
   const b=[]; if(p.actionUrl) b.push({t:p.actionLabel||'OPEN',kind:'link',data:p.actionUrl});
   if(p.video) b.push({t:'WATCH',kind:'vplay'});
   b.push({t:'OPEN REPO',kind:'repo',data:p.repo});
