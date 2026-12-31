@@ -122,7 +122,7 @@ that he lands and moves on, and that Chess and each recording respect their own 
   (`budFrame`). He is equally big everywhere; `BUD.c` is 1/22 of his height.
 - **Three layers.** (1) `budPose(o)` turns a few numbers into 11 joints (22 floats, order in the comment above
   `budFoot`), with two-bone IK for hands and feet. (2) `BUD_CLIPS` are movements `{s,go(t),end}`; one plays at a time,
-  `budPlay()` blends from wherever his joints are, `BUD.q` holds the next steps as functions that are evaluated only
+  `budPlay(cl,soft,swing)` blends from wherever his joints are (in a straight line, or as angles with `swing`, see "Getting up"), `BUD.q` holds the next steps as functions that are evaluated only
   when their turn comes. (3) `budSkin()` and `budDraw()` hang the characters on the bones. `budLimbs()` keeps every limb
   its own length while one clip blends into the next.
 - **Arms.** In `think`, fold from the resting angles and bring the elbows forward. The old hand target
@@ -205,8 +205,8 @@ The scenes of Utilr, Cairn, DocuRAG and Entropy Forge are solid too, for him and
   Links move when the lists open and close; `budRide()` moves him along, and he hops off when his link folds away.
 - Let go slowly just above a line: he lands on his feet. A picture or chess piece under his feet is asked first (`budThrow`),
   even with his legs still swinging. The text above it is closer than he is tall (3.5 units over the ITU logo), and it
-  used to catch his arms, so he could be put on any line but not on the logo. Otherwise he tumbles, lies for a moment, sits up, shakes his
-  head, or pulls himself up if he ended below the edge. He stays where he fell, unless he is in the way there (over text, on a
+  used to catch his arms, so he could be put on any line but not on the logo. Otherwise he tumbles, lies for a moment and gets up the way he
+  fell (see "Getting up"), or pulls himself up if he ended below the edge. He stays where he fell, unless he is in the way there (over text, on a
   link): then he goes somewhere else (`budGo`).
 - Off the screen: mode `gone`, 30 s (the user's wish; 5 s was too short, a minute too long) by the real clock (`B.goneT` is a
   `performance.now()` time: his own clock stands still in a hidden tab and lags on a slow page), then `budSky()` drops him onto the title of whatever page is open by then.
@@ -221,6 +221,43 @@ The scenes of Utilr, Cairn, DocuRAG and Entropy Forge are solid too, for him and
   physics simulation, kicks his free leg and reaches up twice. After 1.45 s he slips past just
   that row. The next one can still catch him. Another support under his body can end the struggle
   sooner. Grabbing him clears the hook. Check both ankles with clear space below the row.
+- On the edge of a picture he could be snagged, slip and be snagged again for ever (52 s in one test). After 9 s in the
+  ragdoll with a line under him, `budRagdoll` ends it.
+
+### Getting up
+
+He used to go from any heap straight into the seated clip, every joint in a straight line in 0.36 s: an upside-down body
+shrank through itself and came out upright, as if picked up. The user wants him to get out of it like a person, in the way that fits
+how he fell, and it may take longer (typically 4 to 5 s, at most about 8).
+
+`budRagEnd()` looks at the heap and picks one of:
+
+| How he ended | What he does |
+|---|---|
+| Lying or crumpled on a line (`budRise`, way 0) | over on his stomach, up on his hands (after a hard fall his arms may give way once), hands and knees, one foot forward, a hand on the knee, up |
+| Same, with room for his legs in front (way 1) | over on his back, sits up, a hand to his head, rocks forward (does not always make it the first time), feet under him, up |
+| No room for either: short words, edges (way 2) | props himself up on the lower arm, pushes, sits facing you, `sit` with `stay`, then `kneel` |
+| Folded over a line, head down (`neck<-1.2`) | hands on the edge, heaves himself back onto the line, hands and knees, up |
+| Arms over the line, the rest below (`budHook`) | kicks, heaves himself up a little, slips back, then `pull` from `u0=0.22` |
+| Hanging by his hands, or wedged | as before (`hang`, `budWedge`), but the blend turns him by angles |
+
+`R.hard` (0..1, the hardest hit of the fall) makes him lie longer, breathe longer and fail more often. Afterwards he mostly shakes himself.
+
+- **Poses are angles** (`budRead`/`budWrite`: hips, spine, head, then angle, bend and lengths of each limb), so his bones keep
+  their length and he turns over instead of through himself. `budPlay(…,swing)` blends the same way, and by itself when the clip before was `rising`.
+- **`budKeyed(ln,K,o)`** plays key poses. `budGlide` runs a smooth line through them without overshoot. A limb is either angles or a place
+  on the letters (`{x,h,s}`), and then it is solved from where the body is at that moment, so a planted hand or foot does not slide.
+- **`budHeap()`** is the first key: the heap itself, with everything that touches the ground also known as a place, so that it slides out from there.
+- Clip flags: `rising` (getting up: he does not leap for the cursor), `mid` (he is only halfway up, no shortcuts in `budNext`),
+  `toe` ([left, right], the foot follows the shin), `soft` (its own blend time).
+
+Traps:
+
+- Plant hands and feet only on `budTops()` stretches, and only where the letters are about as high as where he lies (`ok()`). Otherwise they sink
+  between two letters or stand on air. Past the end of a line use `over()`: the foot hangs out over the edge.
+- An arm that has far to go crosses **in front of him** (`Z.front`), it does not wheel round the shoulder. When a foot must pass right under low
+  hips (he fell in the splits), the knee is drawn up and swung over; solving it as a slide flips the knee in one frame.
+- A clip that ends halfway up must be `mid`, and so must the next one. Otherwise a pointer resting on him snaps him upright.
 
 ### Getting stuck between rows
 
@@ -448,3 +485,6 @@ and the joints `BUD.J` (no NaN, never `on` without ground, never off screen). Te
 is new ground. On the project pages let a whole scene run, start again included. In the way in: every key, Esc, no key at all, a page change and a new window size while it waits.
 Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling, fighting and gone, HOME cut short by another page, and
 leaving Welcome in the middle of a dance. Look at the change of size as a strip of frames in both palettes.
+For getting up: throw him a few hundred times at random (`budGrab`, a random pull, `budThrow`) on several pages and measure the largest joint
+movement per 1/60 s from `budRagEnd` until he stands. It should stay under about 3 c (6 and more was a flipped knee or arm), with no throw that never
+ends. Draw the worst ones as a strip of frames. Also grab him, turn the page and press HOME halfway up, and leave the pointer resting on him.
