@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-30T22:46:08.902Z",
+  "generatedAt": "2026-12-31T03:41:57.879Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 324,
-    "month": 806,
-    "year": 4028,
-    "total": 4070,
-    "currentStreak": 3,
+    "today": 287,
+    "month": 873,
+    "year": 4095,
+    "total": 4137,
+    "currentStreak": 4,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 3988,
+      "commits": 4055,
       "issues": 2,
       "pullRequests": 10,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 324,
-    "month": 797,
-    "year": 3988,
-    "total": 4026
+    "today": 287,
+    "month": 864,
+    "year": 4055,
+    "total": 4093
   },
   "calendar": [
     {
@@ -2226,9 +2226,15 @@
     },
     {
       "date": "2026-12-30",
-      "count": 220,
-      "level": "THIRD_QUARTILE",
+      "count": 228,
+      "level": "FOURTH_QUARTILE",
       "weekday": 3
+    },
+    {
+      "date": "2026-12-31",
+      "count": 59,
+      "level": "FIRST_QUARTILE",
+      "weekday": 4
     }
   ],
   "repos": {
@@ -2237,18 +2243,18 @@
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60431811,
-        "percent": 81.9
+        "bytes": 60507226,
+        "percent": 81.6
       },
       {
         "name": "JavaScript",
-        "bytes": 7185127,
-        "percent": 9.7
+        "bytes": 7484341,
+        "percent": 10.1
       },
       {
         "name": "Python",
-        "bytes": 3724455,
-        "percent": 5
+        "bytes": 3768638,
+        "percent": 5.1
       },
       {
         "name": "Lean",
@@ -2257,7 +2263,7 @@
       },
       {
         "name": "CSS",
-        "bytes": 751730,
+        "bytes": 752531,
         "percent": 1
       },
       {
@@ -2307,19 +2313,19 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-30T22:26:18Z",
-      "language": "HTML"
+      "name": "Chess-Review",
+      "description": "Free, open source chess game review. [4000+ daily users]",
+      "url": "https://github.com/T-Julsgaard/Chess-Review",
+      "pushedAt": "2026-12-31T03:34:12Z",
+      "language": "JavaScript"
     },
     "featured": [
       {
         "name": "Chess-Review",
-        "description": "Free, open source chess game review. [3000+ daily users]",
+        "description": "Free, open source chess game review. [4000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-30T19:15:09Z",
+        "pushedAt": "2026-12-31T03:34:12Z",
         "stars": 44,
         "language": "JavaScript"
       },
