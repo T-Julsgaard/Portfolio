@@ -7349,7 +7349,7 @@ function fgtDrop(){ // at once, without a word: the page is going away
   for(const m of G.me.body.its) releaseGlyph(m); G.me.body.its=null; G.on=false; if(BUD.mode==='fight') BUD.mode='on'; fgtHud(false); glyphsDirty=renderDirty=true;
 }
 function fgtStop(){ // the visitor falls apart, and Thomas is himself again
-  const B=BUD, G=FGT, f=G.him, h=G.me; if(!G.on) return; if(FIN.in){ if(finHigh()){ if(!G.over) G.over={t:0,win:false,quit:true}; finReturn(FIN_BACK); } return; } // out of the picture first
+  const B=BUD, G=FGT, f=G.him, h=G.me; if(!G.on) return; if(FIN.in){ if(finHigh()){ if(!G.over) G.over={t:0,win:false,quit:true}; else fgtVerdict(); finReturn(FIN_BACK); } return; } // out of the picture first
   const fx=G.fx; G.fx=[]; fgtDrop(); G.fx=fx; if(h.st!=='out') for(let i=0;i<46;i++) fgtSpark(h.x+budRnd(-0.7,0.7),h.y+budRnd(0,4.2),budRnd(-7,7),budRnd(1,13),budRnd(0.4,0.9),0.24,24);
   B.x=f.x; B.y=f.y; B.lit=0; B.q.length=0; B.hover=false;
   if(f.st==='out'){ B.mode='gone'; B.goneT=performance.now()+400; B.thrown=false; for(const m of B.its) m.visible=false; return; }
@@ -7470,10 +7470,13 @@ function fgtHits(f){
   f.struck=true; fgtStrike(f,foe,a);
 }
 function fgtHp(d){ // Thomas has lost some health. At nothing left he is beaten
-  const G=FGT; if(G.over||G.dry) return; if(G.hp<85) finPrep(); G.hp=Math.max(!FIN.in&&finReady()?FGT_FLOOR:0,G.hp-d); fgtHudHp(); if(G.hp<=0) G.over={t:0,win:true};
+  const G=FGT; if(G.over||G.dry) return; if(G.hp<85) finPrep(); G.hp=Math.max(!FIN.in&&finReady()?FGT_FLOOR:0,G.hp-d); fgtHudHp(); if(G.hp<=0) G.over={t:0,win:true,ko:true}; // win: he lies there beaten. Who has won the fight is for fgtVerdict
+}
+function fgtVerdict(){ // the fight was played to its end, by a K.O. or with the piece: whoever has more points has won
+  const G=FGT, O=G.over, a=G.me.score, b=G.him.score; if(O&&(O.ko||O.song)){ O.win=a>b; O.quit=a===b; }
 }
 function fgtOver(dt){ // the end is played out, then the page is his again
-  const G=FGT, O=G.over; O.t+=dt; if(O.t>(G.him.st==='out'?1.9:2.6)){ G.down.clear(); fgtStop(); return true; } return false;
+  const G=FGT, O=G.over; O.t+=dt; if(O.t>(G.him.st==='out'?1.9:2.6)){ fgtVerdict(); G.down.clear(); fgtStop(); return true; } return false;
 }
 function fgtStrike(f,foe,a){
   const G=FGT; foe.hurt=Math.min(250,foe.hurt+a.dmg); if(!foe.me) fgtHp(a.dmg*(FIN.in?FIN_HP_HIT:FGT_HP_HIT)); const last=!foe.me&&G.over&&G.hp<=0;
@@ -7893,7 +7896,7 @@ for(const n of ['pointerdown','wheel']) addEventListener(n,e=>{ if(!FGI.st||e.ta
    other, and both leap into it. Every note of the piece is a line to stand on, at its own key, time and length,
    solid from above only like all lines. They carry everybody down to the keys, and whoever gets there is
    squashed and comes back from above, as often as it takes. The loudest ones are red and not to be touched.
-   It is over when Thomas has no health left, or with the piece: then the score decides (finSong).
+   It is over when Thomas has no health left, or with the piece. Either way the score decides (fgtVerdict).
    FIN.tau is the time since the music began. The sound file corrects it, and where a note is follows from it.
    The picture never moves in the page: FIN.k is its scale (one unit of the arena in page units), FIN.cx cy its
    middle, FIN.z the camera's zoom. The two fighters are as large as on the page at first and as large as
@@ -8026,14 +8029,14 @@ function finRise(){ // in they go: both jump off the edge, and come down on the 
   for(const r of Z.ride){ const late=r.f.me?FIN_WAY.late:0; not=r.note=finNote(r.d,not); Object.assign(r,{x0:r.x,y0:r.y,hi:r.y+FIN_WAY.lift,t0:Z.s+late,T:FIN_RISE-late}); } // Thomas is a little quicker
 }
 function finSong(){ // the piece is over and both are still there: the score decides
-  const Z=FIN, G=FGT, a=G.me.score, b=G.him.score; Z.song=true; G.over={t:0,win:a>b,quit:a===b,song:true}; fgtHudNext('');
+  FIN.song=true; FGT.over={t:0,song:true}; fgtVerdict(); fgtHudNext('');
 }
 /* --- who won. The notes that are left crumble, two chords come up out of the keys, and each of them has to stand on one. The camera goes a little closer (push), and over their
    heads the score counts up. Then the verdict: the winner's chord rises, the other one sinks, and he celebrates. Only Esc leads out of it --- */
 const FIN_POD={x:8.6, keys:4, h:2.4, up:2.2, down:1.3, land:0.9, name:1.05, count:1.45, each:0.16, say:0.55, s:8.6, push:0.35}; // where the chords are, how many keys wide and how high; how far the winner's rises and the other one sinks; seconds: until they stand there, the names, the counting, per point, the pause before the verdict, all of it; how much closer
 const FIN_CONFETTI=[FGT_RED,new THREE.Color(0xffb678),null,null];
 function finStage(){
-  const Z=FIN, G=FGT, whites=[]; Z.st='show'; Z.t=0; Z.told=0; Z.signs=[]; G.down.clear(); G.hud.el.classList.remove('on'); fgtHudNext(''); finFloor(); for(let k=ROLL_LO;k<=ROLL_HI;k++) if(!Z.K[k].dark) whites.push(k);
+  const Z=FIN, G=FGT, whites=[]; fgtVerdict(); Z.st='show'; Z.t=0; Z.told=0; Z.signs=[]; G.down.clear(); G.hud.el.classList.remove('on'); fgtHudNext(''); finFloor(); for(let k=ROLL_LO;k<=ROLL_HI;k++) if(!Z.K[k].dark) whites.push(k);
   Z.pods=[G.me,G.him].map((f,i)=>{ const x=(i?1:-1)*FIN_POD.x, at=k=>Math.abs(Z.K[k].x-x), ks=whites.sort((a,b)=>at(a)-at(b)).slice(0,FIN_POD.keys).sort((a,b)=>a-b);
     const notes=ks.map(k=>{ const l=budFlat(0,1,0,1,'note'); l.n={k,h:i,v:96,d:1}; l.t=Z.tau-1; l.hit=-9; l.pod=true; finKey(l); return l; }); Z.live.push(...notes); return {f,notes,ln:Object.assign(budFlat(0,1,Z.y0,1,'note'),{t:0,by:0}),h:0,to:FIN_POD.h,n:-1,turn:0}; });
   finPods(0); for(const {f,ln} of Z.pods){ if(f.st==='out'||f.st==='squish'){ f.x=budMid(ln); f.y=BUD.vt+3; } Object.assign(f,{vx:0,vy:0,rot:0,stun:0,inv:0,flash:0,tumble:false,clip:null}); fgtArc(f,ln,budMid(ln),FIN_POD.land); }
@@ -8041,7 +8044,7 @@ function finStage(){
 }
 function finStill(){ for(const f of [FGT.me,FGT.him]){ f.in.x=0; f.in.up=f.in.down=false; f.want.jump=f.want.hit=f.want.kick=-9; } }
 function finPods(dt){ // every frame, in place of finTops, until they are back on the page
-  const Z=FIN, G=FGT, back=Z.st==='back', O=G.over||{}, draw=!!O.song&&O.quit, won=draw?null:O.win?G.me:G.him, t=Z.t, most=Math.max(G.me.score,G.him.score), told=FIN_POD.count+most*FIN_POD.each+FIN_POD.say; finFloor();
+  const Z=FIN, G=FGT, back=Z.st==='back', O=G.over||{}, draw=!!O.quit, won=draw?null:O.win?G.me:G.him, t=Z.t, most=Math.max(G.me.score,G.him.score), told=FIN_POD.count+most*FIN_POD.each+FIN_POD.say; finFloor();
   if(!back) Z.live=Z.live.filter(l=>{ if(l.pod||t<0.8&&Math.random()>dt*5) return true; if(l.top-l.h<BUD.vt) for(let i=0;i<3;i++) fgtSpark(budRnd(l.x0,l.x1),l.top-Math.random()*l.h,budRnd(-2,2),budRnd(-1,4),budRnd(0.4,0.9),0.5,16); return false; });
   for(const P of Z.pods){ const N=P.notes, l=P.ln; P.h+=(P.to-P.h)*Math.min(1,dt*(Z.told?6:9)); l.x0=l.ox=N[0].x0; l.x1=N[N.length-1].x1; l.dx=l.x1-l.x0; l.segs=[[l.x0,l.x1]]; const top=Z.y0+Math.max(0.05,P.h*(back?Z.p:1)); l.by=top-l.top; l.top=top;
     for(const q of N){ q.top=top; q.h=top-Z.y0+0.5; q.hit=Z.told&&P.f===won?Z.tau-(t-Z.told):-9; } if(P.f.ln===l) P.f.y+=l.by; }
@@ -8050,7 +8053,7 @@ function finPods(dt){ // every frame, in place of finTops, until they are back o
     if(t>FIN_POD.name&&!P.num){ P.name=finSign(f.me?'YOU':'THOMAS',0.21,c,over(6.1)); P.num=finSign('0',0.46,c,over(3.2)); P.n=0; Z.shake=0.2; if(f.me) fgtSnd('hit',1.2); }
     const n=Math.min(f.score,Math.max(0,Math.floor((t-FIN_POD.count)/FIN_POD.each)+1)); if(P.num&&n!==P.n){ P.n=n; finSpell(P.num,String(n)); P.num.pop=0.35; fgtSnd('key',1+n*0.06); }
     if(f.st==='free'&&f.ln){ f.dir=f.me?1:-1; f.vx=0; const i=P.turn++; if(Z.told&&f===won&&i%2){ f.ln=null; f.coy=0; f.vy=12.5; f.flip=0; f.hop=true; fgtSnd('jump'); } else { f.clip=!Z.told?BUD_CLIPS.stand(1.2):draw?BUD_CLIPS.small('scratch'):f===won?BUD_CLIPS.small('cheer'):finSad(f.dir); fgtSay(f,'clip'); } } }
-  if(!Z.told&&t>told){ Z.told=t; Z.shake=0.7; fgtSnd('ko'); fgtSnd('hit',2); const w=draw?'DRAW':won.me?(O.song?'YOU WIN':'YOU WIN BY K.O.'):'THOMAS WINS', cell=Math.min(0.62,34/stCols(w));
+  if(!Z.told&&t>told){ Z.told=t; Z.shake=0.7; fgtSnd('ko'); fgtSnd('hit',2); const w=draw?'DRAW':won.me?'YOU WIN':'THOMAS WINS', cell=Math.min(0.62,34/stCols(w));
     finSign(w,cell,won&&!won.me?FGT_RED:null,()=>[0,finEye()+Z.vt/(1+FIN_POD.push)-1.4-3.5*cell]); for(const P of Z.pods){ P.turn=0; if(won){ P.to+=P.f===won?FIN_POD.up:-FIN_POD.down; if(P.f!==won) P.num.dim=P.name.dim=0.4; } if(P.f.st==='clip'){ P.f.clip=null; fgtSay(P.f,'free'); } } }
   if(Z.told&&won&&t<Z.told+3.4){ const P=Z.pods.find(q=>q.f===won); for(let i=0;i<2;i++) if(Math.random()<dt*26){ const s=Math.random()<0.5?-1:1; fgtSpark(budMid(P.ln)+s*(P.ln.dx/2+0.5),Z.y0+0.3,budRnd(-1.5,3.5)*s,budRnd(13,21),budRnd(1.1,1.9),budRnd(0.45,0.75),13,undefined,FIN_CONFETTI[Math.random()*4|0]); } }
 }
@@ -8087,7 +8090,7 @@ function finEdge(f){ // in the picture: walls at the sides, a ceiling, and the k
 /* --- squashed, and the red notes --- */
 function finHurt(d){ const G=FGT; if(G.over) return; fgtHp(d); if(G.over){ fgtWord('K.O.'); fgtSnd('ko'); } } // the keys or a red note have cost Thomas some health, maybe the last of it
 function finSquash(f){
-  const Z=FIN; f.y=Z.y0; f.vx=f.vy=f.rot=0; f.ln=f.atk=f.hang=f.clip=f.drop=null; f.tumble=false; f.flash=FGT_FLASH; f.inv=9; Z.shake=0.55; FGT.stop=0.05; if(f.me) fgtLearn(false); fgtOther(f).score++; fgtHudScore(fgtOther(f)); fgtSay(f,'squish'); fgtSnd('hit',1.8); fgtSnd('ko');
+  const Z=FIN; f.y=Z.y0; f.vx=f.vy=f.rot=0; f.ln=f.atk=f.hang=f.clip=f.drop=null; f.tumble=false; f.flash=FGT_FLASH; f.inv=9; Z.shake=0.55; FGT.stop=0.05; if(f.me) fgtLearn(false); if(!(f.me&&FGT.over)){ fgtOther(f).score++; fgtHudScore(fgtOther(f)); } fgtSay(f,'squish'); fgtSnd('hit',1.8); fgtSnd('ko');
   for(let k=ROLL_LO;k<=ROLL_HI;k++) if(Math.abs(Z.K[k].x-f.x)<1.7) Z.press.set(k,Z.tau); fgtDust(f.x,Z.y0,12); if(!f.me) finHurt(FIN_HP_OUT); fgtHudHit(f);
 }
 function finBurst(f){ for(let i=0;i<40;i++) fgtSpark(f.x+budRnd(-1.4,1.4),FIN.y0+0.3,budRnd(-13,13),budRnd(9,32),budRnd(0.5,1.0),budRnd(0.2,0.42),34); f.st='out'; f.t=0; f.wait=f.me?0.8:1.3; f.inv=0; }

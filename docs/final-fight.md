@@ -15,7 +15,7 @@ Desktop only, like the fight it ends (`small-thomas.md`, "The fight"). Code: the
 3. `on`: they fight on the notes. Whoever is squashed comes back from above, as often as it takes: Thomas wants to hear his piece to the end
    (the visitor had three lives until 2026-12-30). A visitor who is squashed gives him a point, he himself also loses health.
 4. `end`, in one of two ways. His health is gone: K.O., the music dies away and the notes stop. Or the piece is over (`finSong`, at its last
-   note, `plan.end`): the score decides between YOU WIN, THOMAS WINS and DRAW, and the last chord rings out in full (`FIN.song`).
+   note, `plan.end`), and the last chord rings out in full (`FIN.song`). Either way the score decides between YOU WIN, THOMAS WINS and DRAW (`fgtVerdict`).
    The score is the one of the whole fight, from the pages on.
 5. `show`: who won, with both of them in the picture (below, "The verdict").
 6. `back`: out to the page, where he claps and bows, or cheers.
@@ -126,7 +126,10 @@ Until 2026-12-30 only the words YOU WIN flew together, and it was not clear who 
   both leap onto them; whoever was out drops in from above. The camera goes `FIN_POD.push` closer (`Z.push`, used by `finZoom` and `finCamera`).
 - YOU and THOMAS with their scores stand over their heads, in the stencil tiles of the way in (`finSign`, `finSpell`, `finSigns`), and the scores count up.
 - Then the verdict slams in. The winner's chord rises, he cheers and somersaults, and characters spray up beside him; the other chord sinks, its name and score go dim, and he hangs
-  his head (`finSad`). In a draw both scratch their heads. After a K.O. it says YOU WIN BY K.O., since the score may say otherwise.
+  his head (`finSad`). In a draw both scratch their heads.
+- **A K.O. ends the fight but does not win it** (2026-12-31, the user's wish). Until then an empty health bar won whatever the score, and YOU WIN BY K.O. under 4 : 9
+  looked like a mistake. `fgtHp` sets `FGT.over` with `ko` and `win`, which only means that he lies there beaten; `finStage` asks `fgtVerdict` once the points are final. If the last
+  blow sends him onto the keys, that point still counts. A visitor who falls after the end gives him none (`finSquash`).
 - The two chords are ordinary notes in `Z.live` (`pod`), but each fighter stands on one line over the four (`P.ln`). `finPods` takes the place of `finTops` until they are back on the
   page. Nobody can do anything meanwhile (`finStill`), and only Esc leads out early. The letters are pool glyphs; `finKill` gives them back.
 
@@ -156,7 +159,7 @@ How good he is adapts to the visitor in here as well (`FGT.lvl`, see `small-thom
 
 Run without drawing at 16:9, whole songs, for Thomas starting with 27 health (he comes in with 24 to 30, mostly 24 or 25). The same players as in `small-thomas.md`:
 
-| Player | Beat him | Their share of the blows | Squashed them : him, per song |
+| Player | Emptied his health | Their share of the blows | Squashed them : him, per song |
 |---|---|---|---|
 | beginner | 1 of 22 songs | 59 to 66 % | 10 : 2 |
 | casual | 0 of 17 | 61 to 67 % | 8 : 2 |
@@ -166,7 +169,7 @@ Run without drawing at 16:9, whole songs, for Thomas starting with 27 health (he
 | very strong | 4 of 4, after 83 to 95 s | 51 to 83 % | 3 : 3 |
 
 So most fights last the whole song, which is what Thomas wants, and whoever beats him does so in the last half minute. From 24 health the good one would
-have beaten him in 5 of 14. Those who do not are left with the score, which counts K.O.s and not blows: falling on the keys is what loses it for them.
+have done it in 5 of 14. Emptying his health won the fight when this was measured; now everybody is left with the score, which counts K.O.s and not blows: falling on the keys is what loses it for them.
 To turn it: `FIN_HP_OUT` (with 4, and without the second wind, the good one beat him in 9 of 29) or `FIN_HP_HIT`.
 In the browser: all three verdicts, K.O. by a kick and on the keys, Esc and leaving during the last chord, and the music to its last second. Thinking
 costs about 0.5 ms a step. How it feels for a person has not been measured.
