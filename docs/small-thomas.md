@@ -289,7 +289,17 @@ Move the cursor about close to him for a while and now and then he crouches, wig
 dangles from it and will not let go (the user's idea: "as if he's just not letting go of the cursor. Until eventually he will").
 All of it is in the `CLG`/`clg*` block between his pointer code and the fight.
 
-- **Tempted** (`clgWatch`): the cursor must keep *moving* near him for 1.2–2.6 s; one that rests there hardly counts. Then the dice:
+- **The first time** (`clgMeet`, the user's wish). Until he has had the cursor once after a page load (`CLG.met`) there are no dice and it
+  need not move: as soon as it is within `CLG_SEE` (13 units, three times his height) of him he hops, runs after it and jumps on to it. HOME keeps its
+  five seconds first. Once he has caught it `met` is true and everything below is as it was: no chase, no pounce.
+  - The chase is one step in his queue, `clgGo`, asked again wherever he comes down. **Whatever empties `B.q` ends it** (page change, READ MORE, a fight),
+    so there is no flag to reset; `clgAfter()` says whether he is at it. Meanwhile hovering does not stop him and `budPerform` leaves him alone.
+  - `clgSpot` picks the nearest place to leap from (`clgReach`), `clgRun` runs there, `budLeg` (shared with `budDash`) takes him to another line. When the
+    cursor has moved on the run is planned anew. Past the end of a line he makes a long leap from its edge (`wide`).
+  - What is lower than `CLG_LOW` above his feet his hands cannot reach by leaping up. He **pounces** on it, head first and through his own line (`dive` in `clgLeap`).
+    Without this he could reach only 7 to 70% of the middle of a page, as he mostly stands on the title. If he misses, `clgFall` finds him a line.
+  - A miss only makes him try again. After `CLG_TIRED` (10 s) of running he rests for 5 s; beyond `CLG_FAR`, or where no line is near enough, he looks out for it and gives up for now.
+- **Tempted**, every time after that (`clgWatch`): the cursor must keep *moving* near him for 1.2–2.6 s; one that rests there hardly counts. Then the dice:
   `CLG_ODDS`, 35% the first time, more each time after. Afterwards he leaves it alone for 18–34 s. Not while he plays the piano or
   the chess board, while somebody types, during a fight, on touch or with reduced motion.
 - **The leap** (`clgLeap`) steers a little; a quick hand can pull the cursor away, and he closes his hands on nothing and drops back.
@@ -485,6 +495,8 @@ and the joints `BUD.J` (no NaN, never `on` without ground, never off screen). Te
 is new ground. On the project pages let a whole scene run, start again included. In the way in: every key, Esc, no key at all, a page change and a new window size while it waits.
 Try page change, HOME and ROAM while he sits, lies, is in a column, held, falling, fighting and gone, HOME cut short by another page, and
 leaving Welcome in the middle of a dance. Look at the change of size as a strip of frames in both palettes.
+For the first chase: set `CLG.met=false` and `BUD.signUntil` to the past, put the cursor (`CLG.x/y/over`) at random places within 13 units on every
+page. A cursor at rest should be caught at the first leap wherever a line is near, and no joint should move more than about 1.1 units in 1/60 s.
 For getting up: throw him a few hundred times at random (`budGrab`, a random pull, `budThrow`) on several pages and measure the largest joint
 movement per 1/60 s from `budRagEnd` until he stands. It should stay under about 3 c (6 and more was a flipped knee or arm), with no throw that never
 ends. Draw the worst ones as a strip of frames. Also grab him, turn the page and press HOME halfway up, and leave the pointer resting on him.
