@@ -125,8 +125,10 @@ Until 2026-12-30 only the words YOU WIN flew together, and it was not clear who 
 
 - The notes that are left crumble. Two chords of four white keys come up out of the keyboard, the visitor's keys held down in white and Thomas's in red (`rollDraw`), and
   both leap onto them; whoever was out drops in from above. The camera goes `FIN_POD.push` closer (`Z.push`, used by `finZoom` and `finCamera`).
-- YOU and THOMAS with their scores stand over their heads, in the stencil tiles of the way in (`finSign`, `finSpell`, `finSigns`), and the scores count up.
-- Then the verdict slams in. The winner's chord rises, he cheers and somersaults, and characters spray up beside him; the other chord sinks, its name and score go dim, and he hangs
+- Their scores stand over their heads, in the stencil tiles of the way in (`finSign`, `finSpell`, `finSigns`), and count up: the visitor's in white, Thomas's in red.
+  Until 2026-12-31 YOU and THOMAS stood above the scores as well. In windows wider than about 16:9 the winner's name rose into the verdict, and the verdict names him anyway.
+  The view is lowest from 2:1 on (`FIN_HALF`); there about 0.4 units are left between the winner's score and the verdict, so nothing more fits above it.
+- Then the verdict slams in. The winner's chord rises, he cheers and somersaults, and characters spray up beside him; the other chord sinks, its score goes dim, and he hangs
   his head (`finSad`). In a draw both scratch their heads.
 - **A K.O. ends the fight but does not win it** (2026-12-31, the user's wish). Until then an empty health bar won whatever the score, and YOU WIN BY K.O. under 4 : 9
   looked like a mistake. `fgtHp` sets `FGT.over` with `ko` and `win`, which only means that he lies there beaten; `finStage` asks `fgtVerdict` once the points are final. If the last
