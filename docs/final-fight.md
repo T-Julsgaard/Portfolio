@@ -93,6 +93,7 @@ the way back take.
 ignored the slider and played at 1.0; then it got the level times 1.4, 0.042 at the default, and that was "way too quiet" (the user). The file is as loud as
 any song on YouTube (-13.5 LUFS), but the songs are only background, and here blows and falls play over it. So all the fight's sounds are
 turned down to `FIN_VOL.fx` (0.55) in the last fight (`fgtSnd`). To make the piece louder, lower `k`.
+Since 2026-12-31 the default level is 0.15, and the piece is never softer than on the Piano page (level times `PIANO_GAIN.own`, which is the larger of the two from about 0.14 up).
 `finSound` sets it every frame until `finKill`, which gives the element back to `followSlider`. Before that, the recording on the Piano page stayed silent after a K.O.
 The file is fetched whole and played from a blob: `python -m http.server` cannot send a file from the middle, and seeking would silently
 go back to 0.

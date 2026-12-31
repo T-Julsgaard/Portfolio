@@ -828,7 +828,7 @@
         <svg id="m-i-vol" width="11" height="11" viewBox="0 0 11 11"><path d="M1 4v3h2l2.6 2.4V1.6L3 4z"/><path d="M7.4 3.1a2.8 2.8 0 0 1 0 4.8l-.6-.9a1.75 1.75 0 0 0 0-3z"/></svg>
         <svg id="m-i-muted" width="11" height="11" viewBox="0 0 11 11" style="display:none"><path d="M1 4v3h2l2.6 2.4V1.6L3 4z"/><path d="m7.2 3.8.7-.7 1.2 1.2 1.2-1.2.7.7L9.8 5 11 6.2l-.7.7-1.2-1.2-1.2 1.2-.7-.7L8.4 5z"/></svg>
       </button>
-      <input type="range" id="m-slider" min="0" max="100" step="1" value="10" aria-label="Volume" aria-orientation="vertical">
+      <input type="range" id="m-slider" min="0" max="100" step="1" value="50" aria-label="Volume" aria-orientation="vertical">
     </div>
   </div>
   <div id="visits" hidden><span id="v-n" aria-hidden="true"></span><span id="v-l">visitors</span></div>
@@ -1282,10 +1282,15 @@
     if (TRACKS[idx].id === localStorage.getItem('pf_music_last')) idx = (idx + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length;
     localStorage.setItem('pf_music_last', TRACKS[idx].id);
   } catch (e) {}
-  const START_VOLUME = 10;
+  const START_VOLUME = 50;
   let vol = START_VOLUME;
-  // Keep a visitor's quieter setting, but never begin a new visit louder than 10%.
-  try { const v = localStorage.getItem('pf_music_vol'); if (v !== null && Number.isFinite(+v)) vol = Math.max(0, Math.min(START_VOLUME, +v)); } catch (e) {}
+  // Keep a visitor's quieter setting, but never begin a new visit louder than 50%. The old key is from when
+  // 10 was the start (and the cap): a 10 or more there was no choice for quiet, so only less than that counts.
+  try {
+    let v = localStorage.getItem('pf_music_vol2');
+    if (v === null) { v = localStorage.getItem('pf_music_vol'); if (v !== null && !(+v < 10)) v = null; }
+    if (v !== null && Number.isFinite(+v)) vol = Math.max(0, Math.min(START_VOLUME, +v));
+  } catch (e) {}
   function syncSlider() {
     slider.value = vol;
     slider.style.setProperty('--level', slider.value + '%');
@@ -1460,7 +1465,7 @@
   }
 
   function applyVolume() {
-    try { localStorage.setItem('pf_music_vol', String(vol)); } catch (e) {}
+    try { localStorage.setItem('pf_music_vol2', String(vol)); } catch (e) {}
     window.dispatchEvent(new Event('pagelevel'));
     if (player && ready) {
       stopFade(); fadeP = 1;      // a manual volume change takes over any in-progress fade
@@ -8020,7 +8025,7 @@ const FIN_VOL={k:0.55, fx:0.55}; // how loud the piece is in the last fight: the
 function finSound(dt){
   const Z=FIN, a=Z.a, l=window.pageLevel();
   Z.tau+=dt*Z.rate; if(Z.rate===1&&!a.paused&&!a.seeking){ const e=a.currentTime-0.015-Z.tau; if(Math.abs(e)<1.5) Z.tau+=e*Math.min(1,dt*2.5); else a.currentTime=Z.tau; } // without sound it simply goes on by itself
-  a.volume=Math.max(0,Math.min(1,Z.vol*Math.pow(l,FIN_VOL.k))); a.muted=!l;
+  a.volume=Math.max(0,Math.min(1,Z.vol*Math.max(Math.pow(l,FIN_VOL.k),l*PIANO_GAIN.own))); a.muted=!l; // never softer than on the Piano page
 }
 function finQuiet(){ const a=FIN.a; a.pause(); a.currentTime=0; if(BUD.F&&BUD.F.vids) stopFacetVideo(BUD.F); } // the still is back on the page
 document.addEventListener('visibilitychange',()=>{ const Z=FIN; if(!Z.play||Z.st==='back') return; const a=Z.a; if(document.hidden) a.pause(); else if(Z.rate===1) a.play().catch(()=>{}); });
@@ -9851,7 +9856,7 @@ function getVideoEl(src){
 }
 /* How loud the recordings are: the slider and the mute button of the music bar count for them too. They are mastered as loud as YouTube
    plays its songs (-14 to -15 LUFS), so the same level sounds the same. docs/music-bar.md */
-const PIANO_GAIN={beethoven:1.56, own:1.69}; // times that level: next to the songs the piano sounded soft, and his own piece the softest
+const PIANO_GAIN={beethoven:2.2, own:2.4}; // times that level: next to the songs the piano sounded soft, and his own piece the softest
 const pianoGain=v=>v===_vidEls[PIECE.src]||/\/wildfire-reverie\./.test(v.src)?PIANO_GAIN.own:/\/piano-\d\./.test(v.src)?PIANO_GAIN.beethoven:1;
 function followSlider(v){ const l=window.pageLevel(); v.muted=!l; v.volume=Math.min(1,l*pianoGain(v))||0.03; } // muted here, one can still turn it on in the film's own controls on a phone
 addEventListener('pagelevel',()=>{ for(const k in _vidEls) if(!(FIN.play&&_vidEls[k]===FIN.a)) followSlider(_vidEls[k]); if(MOBILE_UI) mobileSheetContent.querySelectorAll('video').forEach(followSlider); }); // the last fight has its own (finSound)
