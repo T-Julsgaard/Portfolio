@@ -51,17 +51,24 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   jump rotates the whole figure. `hello` is the plain one-armed greeting, kept only for the small Thomas.
   Rejected by the user and removed: a swell through his body, slices jumping sideways / standing there twice, a wave with
   both arms, turning into a heart, running out like sand. The first click after a load is always the twist (`FIG_FIRST`); after
-  the first round the order is shuffled, and none repeats before all have played. A click during an effect goes on to the next, blending
-  from the current pose over `FIG_BLEND` ms (clicks within 450 ms are ignored).
-- **The robot** closes the twist (it used to repeat the opening twist, which the user found one time too many). He is jacked up out
-  of the crouch in three clicks, his square arms change over with chest and hips turning as one block, then an elbow locks level and the
-  forearm drops off it and swings like a pendulum (`swing`), first the one arm, then the other. The classic robot arm was asked for. These key poses move with `figGear` (one
-  speed, dead stop; the optional fourth entry of a `figKeys` row) instead of `figSnap`; the springy overshoot spoils a machine.
-  Everything but the swinging forearm holds still meanwhile. `D1..E1` and `D2..E2` last a whole number of half swings plus a quarter, so the
-  forearm is caught exactly at the bottom; keep that when changing `W` or the lengths, or it jumps. The twist lasts 13.3 s.
+  the first round the order is shuffled, and none repeats before all have played. A dance always plays to its end:
+  clicks during one do nothing (asked for 2027-01-02, a quick second click used to cut it off). Only the greeting he gives by himself makes way
+  for a click, blending from the current pose over `FIG_BLEND` ms.
+- **The robot** closes the twist. Redone 2027-01-02: bent by `figPose` his arms went round like hoses and his jacket got a waist, and the
+  user wanted him blocky. He now has a second body for it, `figBlock(R,P,o)`: the same characters as 15 stiff boxes (`FIG_BOX`: rows, width,
+  depth) with a seam between them (`FIG_SEAM`). Every row is spread to the width of its box (`figBoxes`, worked out once per rig). Limbs turn about
+  the middle of a square joint, so elbows are corners. A box that turns shows its front and a darker side (`figFace`), and the rim of each box is
+  a little lighter. A lifted knee shortens the thigh only. It takes the pose numbers of `figPose` except `hr`, `nx`, `ny`, `cf`, `side` and
+  the whole-body ones. `P.bk` (0..1) locks the boxes one after the other from the feet up; 0 is `figPose` alone, so he starts and ends as himself.
+- **The robot's moves.** Jacked up out of the crouch in clicks while he locks, the head checks both ways, the arms go up one at a time and change
+  over with the chest turning under a still head, four marching steps, then the classic robot arm (asked for): an elbow stays level and the
+  forearm drops off it and swings like a pendulum (`swing`), one side and then the other. Then his power goes: both forearms drop, he sinks, and is
+  himself again. One part moves at a time. Use `figGear` (one speed, dead stop) or `figCog` (the same in three notches), never `figSnap`: the
+  springy overshoot spoils a machine. `D1..E1`, `D2..E2` and `D3..E3` last a whole number of half swings plus a quarter, so the forearm is caught
+  exactly at the bottom; keep that when changing `W` or the lengths, or it jumps. The twist lasts 17.2 s.
 - **The disco ball** (`disco`, `updateDisco`) belongs to `fever`. It falls in from above the screen on a chain, is caught,
   bounces, swings, starts to turn; the lights flicker on and he dances (`DISCO_WAIT`, 2.05 s; he starts when it lands
-  and then waits, hands on hips; the small Thomas skips that wait through `lead`). When the dance ends, is clicked away or the page turns, it is reeled in.
+  and then waits, hands on hips; the small Thomas skips that wait through `lead`). When the dance ends or the page turns, it is reeled in.
   - Works in any window: `discoTopAt()` finds the top edge of the screen through the camera each frame, and `discoPlace()`
     hangs it above the greeting, or beside him when there is no room there (zoomed in). The side is settled once per visit.
   - The ball is a weight on a chain of length `L` (gravity, bounce when taut); the slack chain is only drawn, not simulated.
@@ -121,6 +128,10 @@ and looks, the tug of war, and what he does with the cursor while nobody pulls.
     those, or 3.2 s in one, he drops the act and simply goes for it, so a restless mouse cannot keep him there. `clap`: both hands. `fake`: a dummy or two first, with the body, not the arm.
 - **The snatch.** `wind` (the fist goes back and down, weight on the far foot), `snatch` (the shoulder leads, the fist whips to where the cursor is
   about to be), then it comes back in an arc into the hold. Quick passes are misses; after three in a row he puts his hands on his hips.
+- **Two hands on it, always, while it moves** (2027-01-02). The second hand follows right behind the snatching one. Only when the mouse has
+  been still for a second (`cat.quiet`) may one hand leave it, for an act; any move over 90 px/s or a pull brings it back. Two
+  fists with a spring each drift apart, so `catBoth` locks the second behind the first as the very last step, after springs and gait (`cat.fs.lock`). When he lets go, what the
+  lock had added goes into the pose (`cat.both2`), or the hand jumps. Before, he held it with one hand in a third to all of the frames and changed up to 14 times in 7 seconds.
 - **With it in his hand, while nobody pulls** (`CAT_PLAY`, one per catch from the `play` bag, `cat.show`): he turns it over like a jeweller
   (`look`), lifts it like a cup, sings into it, conducts, fences, shakes it and listens whether it is broken, combs his hair, or takes a call on it,
   which is for you (`phone` always ends with him holding it out). An act is a function of time that gives both hands, the
@@ -131,8 +142,8 @@ and looks, the tug of war, and what he does with the cursor while nobody pulls.
 - **One catch in four is firm** (`cat.firm`, the `grip` bag, so exactly one in each four). He digs in with wide feet and
   both hands at once, tires at 0.28 of the usual rate, is hardly dragged, and only a much harder yank tears it away (3.6 against 2.4 lengths).
 - **Lifted, he goes along** (`hang`). Every catch can do it: pull the cursor above his reach (`CAT_TOP`) and he hangs from it by both hands, up
-  to 2.5 units off the floor (3.3 when firm). He follows the mouse, swings like a pendulum (`cat.phi`), kicks,
-  then loses one hand before the other. `cat.hangS` is how long he lasts (2.3 to 3.8 s, 5.5 firm). Lower him to the floor in time and he still has
+  to 2.5 units off the floor (3.3 when firm). He follows the mouse, turns the way he is pulled, swings like a pendulum (`cat.phi`) with his legs trailing (`cat.psi`), kicks,
+  and in the end lets go with both. `cat.hangS` is how long he lasts (2.3 to 3.8 s, 5.5 firm). Lower him to the floor in time and he still has
   the cursor (`hang` to `held`). `catReleaseLift` lets go with the speed he had, so he can be thrown. A click still takes priority.
 - **The greeting fades behind him.** Up there he is in front of it, so its letters dim where his cells are (`figOver`, `figClear`) and
   come back with him. It works for the typed greeting and for the one laid out as items on a return visit
@@ -184,7 +195,7 @@ and looks, the tug of war, and what he does with the cursor while nobody pulls.
   | 600 | 2.2 | 5.1 |
   | 4000 | 1.0 | 3.3 |
 - **Tuning.** The `cat.grip` line in `held` is how fast he tires (pull, shaking, the mouse at the window's edge; left alone he recovers a little); the `over` line how
-  easily and how fast he is dragged; `CAT_ROOM` how far; `cat.peak>1.25` when it ends in a fall; `cat.bored` (3.4 to 4.9 s) when he gives it
+  easily and how fast he is dragged; `CAT_ROOM` how far; `cat.peak>1.25` when it ends in a fall; `cat.bored` (4.2 to 5.7 s) when he gives it
   back by himself, held out or flicked away (`cat.exit`); `CAT_W` how quick he is per state. `catRest()` is the pause before he tries again; it grows a little with every catch.
 - **Never a trap.** `catDrop()` gives the real cursor back at once: page change, the pointer out of the window, the window
   loses focus, and a timer (14 s, firm 20 s) in case drawing stops. He tires quickly after 8 s of holding (firm 12 s) whatever the mouse does; the longest

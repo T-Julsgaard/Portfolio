@@ -140,7 +140,7 @@ that he lands and moves on, and that Chess and each recording respect their own 
 - **The big figure's dances** (`joints:true` in `FIG_FX`: twist, hello, flip, fever) run on his characters directly, cell
   by cell; a second figure made of joints only (`budRig`) tells the clips where his joints are meanwhile. Effects without
   `joints` (pop) cannot be used here. `fx.lead` skips the wait for the disco ball, which exists on Welcome only.
-  He plays the twist in full (13.3 s), because the robot is at the end of it; it used to stop after 4.6 s.
+  He plays the twist in full (17.2 s), because the robot is at the end of it; it used to stop after 4.6 s.
 
 ## Project scenes
 
@@ -303,21 +303,34 @@ All of it is in the `CLG`/`clg*` block between his pointer code and the fight.
   `CLG_ODDS`, 35% the first time, more each time after. Afterwards he leaves it alone for 18–34 s. Not while he plays the piano or
   the chess board, while somebody types, during a fight, on touch or with reduced motion.
 - **The leap** (`clgLeap`) steers a little; a quick hand can pull the cursor away, and he closes his hands on nothing and drops back.
-- **Hanging** (`clgHang`, `clgForce`): mode `held` with `CLG.on`, the ragdoll with both hands pinned (`R.pin`, `R.pin2`). A page
+- **Hanging** (`clgHang`, `clgBody`): mode `held` with `CLG.on`. Since 2027-01-02 this is a body of its own (below), not the ragdoll. A page
   cannot hold the real cursor: it is hidden (`html.bud-cling`) and the one the big figure uses (`#cat-cur`, `welcome-stop.md`) is
   drawn in its place, with his weight on it: it trails, jolts and tips over towards him, but its point stays where the mouse is.
-  Shaking costs him one hand for a moment, never both. Left in peace he pulls himself up to it now and then.
+  **Both hands are on it from the catch until he lets go, whatever the mouse does** (the user's wish: one hand coming off for a split second
+  looked like a bug). Left in peace he hangs on nearly straight arms, breathes, looks about and pulls himself up to it now and then.
 - **Letting go**: tired after 3.6–6 s (`hold` → `want`), he waits until `clgSafe` finds a line he would land on, counting the swing
-  he has, then hangs by one hand, looks down (`look`) and drops. If the ground goes away meanwhile he shakes his head and grabs on again.
+  he has, then looks down, both hands still on it (`look`), and lets go with both at once. If the ground goes away meanwhile he shakes his head and grabs on again.
   Shaken without end he slips off 2.2 s later, also only above ground. With nothing below him he pulls his knees up and holds on; after
   5 s more he leaps to a line within reach, after 8 s to the nearest one anywhere. He never ends in the void by himself.
   Catching the cursor on the piano page is no opt-out: `budGrab(p,true)` leaves `budStopped` alone.
 - **Never a trap.** Links, wheel and page changes work under him and he comes along. A click only jolts him (within 0.45 s of the catch it
   still counts as the click on him it was meant to be). Leaving the window, a hidden tab, the start of a fight, Welcome and Roam give the cursor back at once (`clgEnd`).
 
-**Traps.** Whatever he does by his own strength needs its counterforce on his own body (`head`, the knees), or he swings himself over the
-top. With both hands on one point his arms can also prop him up *above* it, where he would stay: `clgForce` pushes him back under it.
-A slipped hand reaches back by force and is pinned only once it is there; pinned from afar it yanks the whole body along.
+**His body** (`CLK`, rewritten 2027-01-02). The ragdoll has no real joints: on the cursor his head lolled up to 150°, his knees bent sideways and
+a hand came up to 6.5 units off. Now one part pulls the next along, 240 steps a second (`clgStep`): the shoulders on a springy tether as long as his arms, his
+back, each leg, and knees that bend backwards only. `clgHold` starts it with the pose and speed of the leap.
+- **Muscles only move the goals** (`clgBody`): the length of the tether (`r0`: chin-ups, holding on tighter when shaken, trembling), `tuck`, `kick`, `cross`.
+- **The hands are solved last** (`clgPose`), from the shoulders to the stem. If an arm is too short the shoulders give way, never the hand. An elbow has weight (`K.el`), or it
+  flips from side to side.
+- **His feet find ground** (`clgFeet`): lowered onto a line he stands on it, and steps along when he is pulled on.
+- **His head** is `budFace`: `BUD.fyT` to the side, `BUD.fpT` up, in radians, to be set *every frame* by whoever wants it; otherwise it goes back to 0. It looks at the
+  cursor, where he is pulled, at the visitor, or down where he will land. `BUD.back` puts his arms behind his head. Looking up further than about 0.35 opens dark slits under his chin.
+
+**Traps.** His arms pull but never push, or he balances upside down *above* the cursor; `clgStep` also swings him down past it. With a hard
+spring in place of the tether he looks like a puppet, with less gravity like a balloon. Anything that frees the cursor (`clgFree`) has to send him off as well (`clgOff`), or he stays in `held`.
+
+**Checking** (1440x810, random mouse, circles, shaking, jerks; per frame at 60 fps): a hand at most 0.25 units from the cursor, no frame with one hand, no joint further than
+about 7 `c` against the cursor in normal use (9 with jerks). Before the rewrite: one hand off in up to 72% of the frames, joints 18.
 
 ## The fight
 

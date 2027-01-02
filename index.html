@@ -4889,13 +4889,14 @@ const figWin=(a,b,c,d,x)=>figS(a,b,x)*(1-figS(c,d,x)); // up over a..b, down ove
 const figSnap=x=>x<=0?0:x>=1?1:x<0.7?1.07*figS(0,0.7,x):1.07-0.07*figS(0.7,1,x); // quick, a hair too far, and still
 const figTick=x=>Math.max(-1,Math.min(1,2.4*Math.sin(x))); // to and fro, stopping at either end
 const figGear=x=>Math.max(0,Math.min(1,x)); // one speed and a dead stop, like a machine
+const figCog=x=>{ if(x<=0) return 0; if(x>=1) return 1; const n=Math.floor(x*3); return (n+Math.min(1,(x*3-n)/0.5))/3; }; // the same in three notches, like a ratchet
 function figKeys(K,t){ // K: [[second, seconds the move takes, pose, how it moves (figSnap)], ...]; between moves he holds still
   let i=-1; while(i<K.length-1&&t>=K[i+1][0]) i++; if(i<0) return {};
   const a=i?K[i-1][2]:{}, b=K[i][2], k=(K[i][3]||figSnap)((t-K[i][0])/K[i][1]), P={};
   for(const n in a) P[n]=a[n]*(1-k); for(const n in b) P[n]=(P[n]||0)+b[n]*k; return P;
 }
 function figMir(P){ const Q={}; // the same pose, other side
-  for(const n in P) Q[n[0]==='L'?'R'+n.slice(1):n[0]==='R'?'L'+n.slice(1):n]=/^(x|hx|hr|hw|cx|ct|cw|ht|nx|rot|yaw|[LR](x|w|kx))$/.test(n)?-P[n]:P[n]; return Q; }
+  for(const n in P) Q[n[0]==='L'?'R'+n.slice(1):n[0]==='R'?'L'+n.slice(1):n]=/^(x|hx|hr|hw|cx|ct|cw|ht|hn|nx|rot|yaw|[LR](x|w|kx))$/.test(n)?-P[n]:P[n]; return Q; }
 const figLen=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]), figAng=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]), figNear=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function figBone(p,J,e,b){ // an arm or a leg at rest: root, joint, end, their two bones, and how far to either side of the joint the flesh gives
   const l1=figLen(p,J), l2=figLen(J,e), a1=figAng(p,J), a2=figAng(J,e); return {p,J,e,b,l1,l2,a1,a2,ax:Math.cos(a1),ay:Math.sin(a1),bx:Math.cos(a2),by:Math.sin(a2)}; }
@@ -4920,7 +4921,7 @@ function figRig(list,W,hard){ // list: [{c,r}] grid cells; W: the WFIG entry; ha
     const w=q.hd>0.5?0.62:1.15, u=(q.x-(q.hd>0.5?R.neck[0]:0))/w; q.z=(q.hd>0.5?0.5:0.55)*Math.sqrt(Math.max(0,1-u*u)); // the rounded front of him, seen when he turns
     return q;
   });
-  if(J) for(const k of [0,1]) for(let r=0;r<G.rows;r++){ const foot=R.cells.filter(q=>q.leg===k&&q.t>=1&&q.r===r), m=foot.reduce((a,q)=>a+q.x-R.sides[k].an[0],0)/(foot.length||1); foot.forEach(q=>q.fm=m); } // the middle of each row of a foot, for turning it
+  if(J) for(const k of [0,1]) for(let r=0;r<G.rows;r++){ const foot=R.cells.filter(q=>q.leg===k&&q.t>=1&&q.r===r), m=foot.reduce((a,q)=>a+q.x-R.sides[k].an[0],0)/(foot.length||1); R.cells.forEach(q=>{ if(q.leg===k&&q.t>=1&&Math.round(q.r)===r) q.fm=m; }); } // the middle of each row of a foot, for turning it; small Thomas's background tiles lie between two rows
   return R;
 }
 function figWarp(x,w,t,deep){ // something round, w to either side, turned by t: what is on it moves across, its outline only gets narrower (deep: how thick it is, as a share of its width)
@@ -4977,6 +4978,50 @@ function figPose(R,P){ // fills R.x R.y R.z
   }
   R.cover=!!A;
 }
+/* The robot's body: the same characters as 15 stiff boxes with a seam between them. Nothing gives here. A limb is a
+   rectangle that turns about the middle of a square joint, and a box that turns shows its front and, darker, its side.
+   figBlock plays the same numbers as figPose (not hr, nx, ny, cf, side and the whole-body ones); P.bk 0..1 locks the boxes one after the other, from
+   the feet up, and 0 is figPose alone. */
+const FIG_BOX=[ // first and last row of the grid, width, depth (of the width), when it locks
+  [0,8,1.20,0.85,1],[9,26,2.16,0.50,0.55],[27,40,2.10,0.50,0.35],[13,25,0.60,0.9,0.7],[26,33,0.56,0.9,0.8],[34,40,0.56,0.9,0.85],[41,51,0.80,0.85,0.2],[52,61,0.76,0.85,0.1],[62,65,1.02,0.9,0]]; // head, chest, hips, upper arm, forearm, hand, thigh, shin, foot
+const FIG_SEAM=0.15;
+function figBoxes(R){ // where every cell sits in its box: u across, v up from the joint it hangs on
+  const W=R.W, cw=W.cw, ch=W.ch, last=W.grid.rows-1, part=q=>q.arm>=0?(q.r<25.5?3:q.r<33.5?4:5):q.r>40.5?(q.r<51.5?6:q.r<61.5?7:8):q.r<8.5?0:q.r<26.5?1:2, rows=new Map(), key=(q,p)=>p+','+(q.x<0||p<3?0:1)+','+Math.round(q.r);
+  for(const q of R.cells){ const k=key(q,part(q)), e=rows.get(k)||[1e6,-1e6]; e[0]=Math.min(e[0],q.x); e[1]=Math.max(e[1],q.x); rows.set(k,e); }
+  const top=p=>(last-FIG_BOX[p][0]+0.5)*ch, low=p=>(last-FIG_BOX[p][1]-0.5)*ch, half=FIG_BOX[3][2]/2;
+  const B=R.box={top,low,sh:[1.50,top(3)-half],el:top(3)-low(3)-2*half,leg:[0.62,top(6)],thigh:top(6)-low(6),shin:top(7)-low(7),foot:[R.sides[0].L.e[0]-0.12,top(8)]};
+  const from=[top(0)-(FIG_BOX[0][1]+1)*ch,low(1),top(2),B.sh[1],low(3)+half,low(3)+half,top(6),top(7),top(8)];
+  B.cells=R.cells.map(q=>{ const p=part(q), F=FIG_BOX[p], e=rows.get(key(q,p)), w=F[2], wide=e[1]-e[0]+cw, mid=(top(p)+low(p))/2, h=top(p)-low(p), r=Math.round(q.r);
+    return {p,i:p<3?0:q.x<0?0:1,u:(q.x-(e[0]+e[1])/2)*Math.min(1.9,w/wide),v:mid+(q.y-mid)*(h-FIG_SEAM)/h-from[p],edge:q.x<=e[0]+0.01||q.x>=e[1]-0.01||r===F[0]||r===F[1]?1:0}; });
+  return B;
+}
+function figFace(u,w,d,t,out){ // across a box turned by t; out[1]: how much of it is the side
+  const s=Math.abs(Math.sin(t))*d*w, c=Math.cos(t)*w; out[1]=0; if(s<0.02){ out[0]=u*Math.cos(t); return out; }
+  const g=t<0?-1:1, k=u/w*g, m=0.75*s/(s+c); // m: the share of its columns that goes to the side
+  if(k<m-0.5){ out[0]=g*((k+0.5)/m*s-(s+c)/2); out[1]=Math.min(1,s/(0.25*w)); }
+  else out[0]=g*(s/2+c*(k<0?k*0.5/(0.5-m):k));
+  return out; }
+const _fFace=[0,0];
+function figBlock(R,P,o){
+  figPose(R,P); const on=P.bk||0; if(on<=0||!R.sides||R.n<50) return; // the rig of joints only (small Thomas) has no boxes
+  const B=R.box||figBoxes(R), p=k=>P[k]||0, cs=Math.cos, sn=Math.sin, hw=p('hw'), cw=p('cw'), hn=p('hn')+cw, ct=p('ct'), hx=p('hx'), hy=p('hy'), wy=B.low(1), T=[];
+  const box=(n,x,y,a,t,k,up)=>({x,y,c:cs(a),s:sn(a),t,ct:cs(t),k,up,on:figS(0,1,on*1.6-FIG_BOX[n][4]*0.6)});
+  T[0]=[box(0,0,B.top(1),p('ht'),hn,1,1)]; T[1]=[box(1,0,wy,0,cw,1,1)]; T[2]=[box(2,0,B.top(2)+hy,0,hw,1,0)];
+  for(let n=3;n<9;n++) T[n]=[];
+  for(let i=0;i<2;i++){ const g=i?1:-1, K=i?'R':'L', a=p(K+'r')*g, b=a+p(K+'f')*g, c=cs(cw), sx=g*B.sh[0]*c, ex=sx+sn(a)*B.el*c, ey=B.sh[1]-cs(a)*B.el;
+    T[3][i]=box(3,sx,B.sh[1],a,cw,1,1); T[4][i]=box(4,ex,ey,b,cw,1,1); T[5][i]=box(5,ex,ey,b,cw,1,1);
+    // the shin keeps its length; a knee that comes up shortens the thigh, which then points at the visitor
+    const x0=g*B.leg[0]*cs(hw)+hx, y0=B.leg[1]+hy, x1=g*-B.foot[0]+p(K+'x'), y1=B.foot[1]+p(K+'y'), d=Math.max(0.1,y0-y1), q=Math.min(1,Math.max(0.12,(d-B.shin)/B.thigh)), r=Math.min(1,(d-q*B.thigh)/B.shin), l=Math.atan2(x1-x0,d), kx=x0+(x1-x0)*q*B.thigh/d;
+    T[6][i]=box(6,x0,y0,l,hw,q,0); T[7][i]=box(7,kx,y0-q*B.thigh,l,hw,r,0); T[8][i]=box(8,x1,y1,0,hw,1,0); }
+  const c=cs(ct), s=sn(ct);
+  for(let n=0;n<R.n;n++){
+    const e=B.cells[n], M=T[e.p][e.i], F=FIG_BOX[e.p]; if(M.on<=0) continue;
+    figFace(e.u,F[2],F[3],M.t,_fFace); const v=e.v*M.k; let x=M.x+_fFace[0]*M.c-v*M.s*M.ct, y=M.y+e.u*M.s+v*M.c;
+    if(M.up){ const dx=x, dy=y-wy; x=dx*c-dy*s+hx+p('cx'); y=wy+dx*s+dy*c+hy; } else if(e.p===2) x+=hx;
+    R.x[n]+=(x-R.x[n])*M.on; R.y[n]+=(y-R.y[n])*M.on;
+    o.op[n]*=1-0.55*_fFace[1]*Math.abs(M.c)*M.on; if(e.edge) o.tint[n]=Math.max(o.tint[n],0.30*M.on);
+  }
+}
 // Index by height the glyphs that lie over others: his arms, and turned to walk also his trunk and the nearer leg.
 // Only dim ink directly under them, with a smooth falloff inside one cell. A wider mask cuts a dark rim into his shirt.
 function figLayer(R,q){ // which lies over which: far arm 0, far leg 1, trunk and legs 2, arm 3; -1 the shoulder, which does neither
@@ -5023,8 +5068,9 @@ function figWave(P,t,W,k,lead){ // k: 'L' | 'R'; lead: 0 for a second arm, which
 const FIG_FX={
   /* the twist contest: twist down in steps and up again, thumb a lift both ways, then sink with
      one hand on the hip while the other waves goodbye. No hands at the face: he has no fingers to show.
-     He comes up again as a robot: jacked up in clicks, square arms changing over, then an elbow locked level
-     with the forearm dropping off it and swinging like a pendulum, first the one, then the other */
+     He comes up again as a robot, and his body is one too (figBlock): jacked up in clicks while it locks into boxes, the
+     head checks both ways, the arms go up one at a time and change over, he marches, an elbow stays level and the
+     forearm drops off it and swings like a pendulum, first the one, then the other; then his power goes, and he is himself again */
   twist:(()=>{
     const B=0.34, K=[], at=(n,P)=>K.push([n*B,0.17,P]);
     const T=(hy,d)=>{ const P={hw:0.62,cw:-0.55,hx:0.26,hr:0.07,cx:-0.16,ct:0.07,ht:-0.16,hy,cf:-0.28*hy,Lx:-0.12,Rx:0.12,Lw:-0.7,Rw:-0.7,Lkx:-0.1,Rkx:0.9,Lr:0.45,Lf:-2.0,Rr:0.75,Rf:0.95}; return d?figMir(P):P; };
@@ -5033,17 +5079,22 @@ const FIG_FX={
     for(let i=0;i<4;i++) at(10+i,H(i%2,0)); for(let i=0;i<4;i++) at(14+i,H(i%2,1));
     const N=(hy,s)=>({hy,cf:-0.32*hy,ht:0.10*s,hx:0.16*s,Lkx:-0.75,Rkx:0.75,Lx:-0.2,Rx:0.2,Lr:0.8,Lf:-1.62,Rr:2.45,Rf:0.55*s+0.1}); // under he goes
     [[-0.2,0],[-0.55,1],[-0.95,-1],[-1.35,1],[-1.7,-1],[-1.7,-1]].forEach(([h,s],i)=>at(18+i,N(h,s)));
-    const Z=24*B, W=8.8, OUT=1.48, UP=1.60, DOWN=-1.545, bot=(u,d,P)=>K.push([Z+u,d,{hy:-0.08,Lx:-0.14,Rx:0.14,Lkx:0,Rkx:0,...P},figGear]); // OUT: upper arm level; UP DOWN: the forearm square to it
-    const sq={Lr:OUT,Lf:DOWN,Rr:OUT,Rf:UP}, turn={...sq,hw:0.52,cw:0.52,hn:0.40};
-    bot(0,0.10,{...sq,hy:-1.15,Lr:0.8,Lf:-1.62}); bot(0.20,0.10,{...sq,hy:-0.6}); bot(0.40,0.10,turn); bot(0.78,0.14,figMir(turn)); bot(1.16,0.14,turn);
-    const D1=1.80, E1=D1+3.5*Math.PI/W, D2=E1+0.42, E2=D2+2.5*Math.PI/W; // let go and caught again: each time just as it passes the bottom
-    bot(1.54,0.14,{Lr:OUT,Rr:0.12,hn:-0.34}); bot(D1,0.05,{Lr:OUT,Lf:DOWN,Rr:0.12,hn:-0.34});
-    bot(E1,0.10,{Lr:OUT,Rr:0.7}); bot(E1+0.17,0.12,{Lr:OUT,Lf:UP,Rr:OUT,hn:0.34}); bot(D2,0.05,{Lr:OUT,Lf:UP,Rr:OUT,Rf:DOWN,hn:0.34});
-    bot(E2,0.10,{...sq,Lf:UP}); bot(E2+0.32,0.12,{Lr:0.5,Rr:0.5}); K.push([Z+E2+0.52,0.20,{}]);
-    const swing=u=>DOWN*(1-Math.cos(W*u)*Math.exp(-1.5*u));
-    return {s:Z+E2+0.8,joints:true,go(R,t){ const P=figKeys(K,t), u=t-Z;
-      if(u>=D1&&u<E1) P.Lf=swing(u-D1); else if(u>=D2&&u<E2) P.Rf=swing(u-D2);
-      figPose(R,P); }}; })(),
+    const Z=24*B, W=8.8, Q=Math.PI/2, bot=(u,d,P,ease)=>K.push([Z+u,d,{bk:1,Lx:0.30,Rx:-0.30,Lkx:0,Rkx:0,...P},ease||figGear]); // one part at a time, and everything else holds still
+    const hang={Lr:0,Rr:0}, sq={Lr:Q,Lf:-Q,Rr:Q,Rf:Q}, turn={...sq,cw:0.60,hn:-0.60}; // his chest turns under his head
+    bot(0,0.16,{...hang,bk:0.55,hy:-1.25}); bot(0.24,0.08,{...hang,hy:-0.80}); bot(0.44,0.08,{...hang,hy:-0.40}); bot(0.64,0.08,hang);
+    bot(0.92,0.24,{...hang,hn:-0.85},figCog); bot(1.28,0.36,{...hang,hn:0.85},figCog); bot(1.74,0.08,hang);
+    bot(1.90,0.26,{Lr:Q,Lf:-Q},figCog); bot(2.24,0.26,sq,figCog);
+    bot(2.62,0.22,turn,figCog); bot(2.98,0.22,figMir(turn),figCog);
+    [0,1,0,1].forEach((m,i)=>{ const P={...turn,cw:0.35,hn:-0.35,Ly:1.15,hx:0.06}; bot(3.34+i*0.34,0.13,m?figMir(P):P); bot(3.34+i*0.34+0.20,0.07,{...(m?figMir(P):P),Ly:0,Ry:0,hx:0}); }); // a knee up, and down it stamps
+    const D1=5.02, E1=D1+2.5*Math.PI/W, D2=E1+0.46, E2=D2+2.5*Math.PI/W, D3=E2+0.40, E3=D3+1.5*Math.PI/W; // let go and caught again: each time just as it passes the bottom
+    bot(4.72,0.16,{Lr:Q,hn:-0.6}); bot(D1,0.04,{Lr:Q,Lf:-Q,hn:-0.6});
+    bot(E1,0.12,{Lr:Q,Lf:Q,hn:-0.6}); bot(E1+0.18,0.16,{Lr:Q,Lf:Q,Rr:Q,hn:0.6}); bot(D2,0.04,{Lr:Q,Lf:Q,Rr:Q,Rf:-Q,hn:0.6});
+    bot(E2,0.12,{Lr:Q,Rr:Q}); bot(D3,0.04,{Lr:Q,Lf:-Q,Rr:Q,Rf:-Q,ht:0.20}); bot(D3+0.06,0.42,{Lr:Q,Lf:-Q,Rr:Q,Rf:-Q,ht:0.20,hy:-0.60},figCog); // the power goes
+    bot(E3+0.14,0.08,{...hang,ht:0.20,hy:-0.60}); K.push([Z+E3+0.46,0.24,{bk:0}]);
+    const swing=u=>-Q*(1-Math.cos(W*u)*Math.exp(-1.5*u));
+    return {s:Z+E3+0.8,joints:true,go(R,t,o){ const P=figKeys(K,t), u=t-Z;
+      if(u>=D1&&u<E1) P.Lf=swing(u-D1); else if(u>=D2&&u<E2) P.Rf=swing(u-D2); else if(u>=D3&&u<E3) P.Lf=P.Rf=swing(u-D3);
+      figBlock(R,P,o); }}; })(),
   /* he takes a breath, and another, and one too many */
   pop:{s:5.1,go(R,t,o){
     const B=1.75, a=t<B?0.30*figS(0,0.38,t)+0.32*figS(0.55,0.93,t)+0.38*figS(1.08,1.6,t):0, tr=t<B?0.05*figS(1.1,1.7,t):0;
@@ -5097,8 +5148,8 @@ const FIG_FX={
     return {s:W+7.5,lead:W,joints:true,go(R,t){ figPose(R,figKeys(K,t)); }}; })()
 };
 const FIG_FIRST=['twist','pop','fever','flip']; // the first round, always starting with the twist; after that shuffled
-/* Playing them. One effect at a time; a click during one goes straight to the next, from wherever his
-   characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
+/* Playing them. One effect at a time, always to its end: clicks during a dance do nothing. Only the greeting he gives by
+   himself makes way for a click, from wherever his characters are (figure.from). Nothing here touches a glyph while he simply stands there. */
 const FIG_LIGHT=new THREE.Color('#ffffff'), FIG_BLEND=240;
 const figure={F:null,holdT0:0,R:null,its:null,btn:null,fx:null,greet:false,t0:0,at:0,o:null,cur:null,from:null,hover:0,moving:false,wait:false,queue:[],rounds:0,last:'',title:[],high:[],dim:false};
 function figBind(F){ // a freshly assembled Welcome page
@@ -5118,7 +5169,7 @@ function figStart(fx,now){
 }
 function figGreeting(){ const W=WAVE_STYLES[welcomeWave]||WAVE_STYLES.friendly; return {s:figWaveMs(W)/1000,go(R,t){ const P={}; figWave(P,t,W,'L'); figPose(R,P); }}; }
 function figClick(){
-  const R=figure.R, now=performance.now(); if(!R||figure.wait||figure.F!==welcome.F||(figure.fx&&now-figure.t0<450)) return;
+  const R=figure.R, now=performance.now(); if(!R||figure.wait||figure.F!==welcome.F||(figure.fx&&!figure.greet)) return;
   welcome.wavePlayed=true; figure.greet=false; // he has been greeted back
   if(REDUCED_MOTION){ if(R.sides) figStart(figGreeting(),now); return; }
   if(!figure.queue.length){
