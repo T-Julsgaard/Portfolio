@@ -41,7 +41,7 @@ two-angle arm (`it.wave`, `lay.waveS/E`, `updateWelcomeWave`) is gone.
   (0.1 to 0.2 s, a hair too far, `figSnap`) and holds it. `figMir()` gives the same pose on the other side. Do not go
   back to sine-driven bodies; the holds are what gives him character.
 - **Greeting.** `figWave()`: arm up, forearm up, then the forearm ticks from side to side (`figTick`) with his head tipped
-  over. `WAVE_STYLES` holds swing, speed, number of swings, height. Still once per page session
+  over. `WAVE_STYLES` holds swing, speed, number of swings, height. Two swings, 1.8 s in all since 2027-01-02 (3.3 s was too long). Still once per page session
   (`welcome.wavePlayed`); clicking him also counts as greeted.
 - **Clicks.** The figure is a button of the main facet (`kind:'me'`, `figClick()`). `FIG_FX` holds four click dances:
   twist (*Pulp Fiction*: twist down in steps and up, thumb a lift both ways, sink waving goodbye, and up again as a robot), pop (he blows up and
@@ -113,7 +113,7 @@ and looks, the tug of war, and what he does with the cursor while nobody pulls.
   on the glances to the visitor: before a sneak, in the middle of a tug, after a miss.
 
 - **Where (`catZone`).** Only under the greeting: from the left edge of the H to its full stop (`lay.titleX`), from the top of the letters
-  down to his feet. Anywhere else he does not even look. Once the cursor is in, it may stray half a unit. A grab that has
+  down to his feet. Anywhere else he leaves it alone, except for the lasso and the calling over (next section). Once the cursor is in, it may stray half a unit. A grab that has
   begun is finished. The page sways with the mouse, so a cursor on the very edge can fall either side of it.
 - **Nothing comes twice in a row.** Whatever can happen in more than one way is drawn from a bag (`catDraw(name, list)`): all of the list
   comes before any returns. Add variety by adding to a list, not with another `Math.random()`.
@@ -219,6 +219,29 @@ and looks, the tug of war, and what he does with the cursor while nobody pulls.
   the cursor, and that he returns exactly to his resting place, or the page never stops drawing him. On 2026-12-31 (26 000 frames): a snatching
   hand 2.2 units, any other arm 1.3, a head 0.85 (falling), a foot 0.8, the longest hold 13 s, back to rest exactly. Also turn the page in the
   middle of a tug, a leap and an act. How the pull feels can only be judged with a real mouse.
+
+## 2027-01-02: the lasso, and "come closer"
+
+So that visitors find out about the cursor game before they click into a section. Same conditions as the catching (desktop with a mouse, no
+reduced motion). Code: `THE LASSO` in `index.html` (`las*` / `LAS_*`), and the states in `catPose()`.
+
+- **When.** 0.3 s after the greeting, if the cursor is on the page, outside `catZone` and more than `LAS_NEAR` from him. Once per page load
+  (`las.want`), and not if he has caught it before. A cursor that has not moved since ENTER was clicked counts too (`lasHave`).
+- **States.** `rope` (out from behind his back), `twirl` (overhead, about a second), `throw`, `noose` (drops over the cursor and tightens), `haul`
+  (hand over hand), then `catTake`, and from there it is an ordinary catch. A miss is `whiff`; after three he gives up with `huff`. From wave to
+  cursor in his hand takes about 5.5 s. The noose steers after a moving cursor in the first half of its flight only, so dodging works.
+- **The rope.** Two strands wound round each other (`lasLay`), from `- = + #`, the front one brighter and heavier. Each character belongs to a place **on the
+  rope**, counted from the knot, so the twist runs through his hands as he pulls. Glyphs cannot be rotated here; the twist gives the direction.
+  `lasBack` lays small page-coloured tiles behind it, so that letters do not show through and the turns of the coil stay apart.
+- **How it hangs.** From the knot to his hand 24 points with weight (`lasSim`, Verlet; it pulls, never pushes). The rest of `las.total` is slack and coil
+  (`lasLine`): in his other hand first, then in a heap behind him that grows as he hauls. At most about 600 glyphs, all released afterwards.
+- **`cat.cur` is `'roped'`** while the noose has the cursor: the drawn cursor is on the rope and the real one is hidden. Nobody may get stuck: a press frees it at once,
+  pulling away for long or hard slips it out of the noose, and there is a time limit. Leaving the window, a click on him and a page change end it as well.
+- **Whatever interrupts him, the rope drops.** `updateLasso` sees that the state is no longer in `LAS_ON` and calls `lasFree`: it falls to the floor and dissolves in
+  a second. Do not clean up by hand in new states.
+- **Come closer** (`CAT_LURE`, state `lure`). When the cursor has stayed out of his space for a long time he calls it over: one arm, both arms,
+  hands round his mouth, or pointing at the spot in front of him. From a bag, so never the same twice in a row. The first comes after 13 to 30 s, later ones after longer and
+  longer random waits, and after six he stops until the cursor has been with him. If it comes, he breaks off.
 
 ## 2026-12-29: columns are the site navigation
 

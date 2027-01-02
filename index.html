@@ -146,6 +146,7 @@
   #cat-cur g { transform-origin:7px 13px; } /* his fingers around it */
   #cat-cur g path { fill:none; stroke:#000; stroke-width:2.1; }
   #cat-cur g path + path { stroke:#b4b4b4; stroke-width:0.95; }
+  #cat-cur .las path { stroke-width:3; } #cat-cur .las path + path { stroke:#f4efe2; stroke-width:1.5; } /* the noose where it passes in front of it */
   html.bud-cling * { cursor:none !important; } html.bud-cling iframe { pointer-events:none !important; } /* the small one hangs from it: the page goes on working */
   html.cat-held * { cursor:none !important; pointer-events:none !important; } /* nothing may react to a cursor nobody sees */
   html.cat-held canvas { pointer-events:auto !important; }
@@ -5049,13 +5050,13 @@ function figArmShade(R,i){
    head tips over. amp swing (rad), hz swings per second, n swings, reach how high, arm how much the
    whole arm joins in */
 const WAVE_STYLES={
-  friendly:{amp:0.36,hz:1.75,n:4,reach:1.00,arm:0.10}, // default
+  friendly:{amp:0.36,hz:2.05,n:2,reach:1.00,arm:0.10}, // default: short, what comes after it is the lasso
   gentle:  {amp:0.22,hz:1.30,n:3,reach:0.88,arm:0.06},
   eager:   {amp:0.44,hz:2.50,n:7,reach:1.06,arm:0.12},
   arm:     {amp:0.24,hz:1.05,n:3,reach:1.12,arm:0.75},
   flap:    {amp:0.55,hz:2.10,n:5,reach:0.95,arm:0.30}
 };
-const figWaveMs=W=>(0.42+W.n/W.hz+0.55)*1000;
+const figWaveMs=W=>(0.42+W.n/W.hz+0.42)*1000;
 function figWave(P,t,W,k,lead){ // k: 'L' | 'R'; lead: 0 for a second arm, which does not steer the body
   const a=0.42, b=a+W.n/W.hz, sg=k==='L'?1:-1, up=figSnap((t-0.04)/0.24)-figSnap((t-b-0.14)/0.26), fore=figSnap((t-0.16)/0.24)-figSnap((t-b)/0.24);
   const sw=t>a&&t<b?figTick(2*Math.PI*W.hz*(t-a)):0;
@@ -5184,6 +5185,7 @@ function figClick(){
 function figOver(){ // the cells of him that are up there, in layout units
   const F=figure.F, R=figure.R, low=F.lay.discoTop-1.9-figure.by, H=figure.high; H.length=0;
   for(let i=0;i<R.n;i++) if(R.y[i]>low) H.push(R.x[i]+figure.bx,R.y[i]+figure.by);
+  if(las.mode==='on'){ const over=(a,b)=>{ const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.35)); for(let j=0;j<n;j++){ const y=a[1]+(b[1]-a[1])*j/n; if(y>low) H.push(a[0]+(b[0]-a[0])*j/n+figure.bx,y+figure.by); } }; for(let i=1;i<las.path.length;i++) over(las.path[i-1],las.path[i]); for(let i=1;i<las.noose.length;i++) over(las.noose[i-1],las.noose[i]); } // and the rope
   if(H.length||figure.dim) for(const it of figure.title){ const m=it.m; m.material.opacity=figClear(it.lx,it.ly); m.visible=true; } figure.dim=H.length>0; }
 function figClear(x,y){ const H=figure.high; let d=0.2; for(let i=0;i<H.length;i+=2){ const a=H[i]-x, b=H[i+1]-y; d=Math.min(d,a*a+b*b); } return 0.10+0.90*figS(0.03,0.2,d); }
 function figRest(){ // exactly the assembled picture again
@@ -5197,7 +5199,7 @@ function updateFigure(now,dt){
   if(figure.F!==F||figure.holdT0!==F.holdT0) figBind(F);
   if(figure.wait){ if(BUD.mode==='home') return; figure.wait=false; if(figure.R) figRest(); } // the small one has landed in his place
   const R=figure.R, o=figure.o; if(!R) return;
-  if(!figure.fx&&!welcome.wavePlayed&&R.sides&&WAVE_STYLES[welcomeWave]&&now>=figure.at){ figStart(figGreeting(),now); figure.greet=true; } // one greeting per page session
+  if(!figure.fx&&!welcome.wavePlayed&&R.sides&&WAVE_STYLES[welcomeWave]&&now>=figure.at){ figStart(figGreeting(),now); figure.greet=true; cat.next=now+figure.fx.s*1000+300; } // one greeting per page session
   if(figure.fx&&now-figure.t0>=figure.fx.s*1000){ if(figure.greet){ welcome.wavePlayed=true; figure.greet=false; } figure.fx=null; figRest(); }
   const P=figure.fx?null:catPose(now,dt); // no dance: he minds the cursor
   if(!figure.fx&&!P){ if(figure.moving) figRest(); return; }
@@ -5248,15 +5250,15 @@ const CAT_HOW=['ready','quick','cool','sneak','clap','cool','fake'], CAT_TOP=10;
 function catPull(dx,dy){ // px of elastic at which he has to give it all; less where the window ends soon (above him), or he could never be lifted
   const d=Math.hypot(dx,dy)||1, X=dx>0?innerWidth-cat.x0:cat.x0, Y=dy>0?innerHeight-cat.y0:cat.y0, room=Math.min(X*d/(Math.abs(dx)||1e-6),Y*d/(Math.abs(dy)||1e-6));
   return Math.max(150,Math.min(560,innerWidth*0.27,room*0.62)); }
-const CAT_W={calm:9,stroll:13,ready:15,cool:12,sneak:13,fake:26,clap:22,wind:26,snatch:42,miss:20,huff:20,held:18,hang:17,drop:23,land:24,give:16,loose:24,fall:32,creep:12,freeze:20,back:17,crouch:26,rise:24,flop:30}; // how quick he is, per state
+const CAT_W={calm:9,stroll:13,ready:15,cool:12,sneak:13,fake:26,clap:22,wind:26,snatch:42,miss:20,huff:20,held:18,hang:17,drop:23,land:24,give:16,loose:24,fall:32,creep:12,freeze:20,back:17,crouch:26,rise:24,flop:30,rope:17,twirl:26,throw:32,noose:20,haul:26,whiff:18,lure:15}; // how quick he is, per state
 const catEl=document.createElement('div'); catEl.id='cat-cur'; catEl.setAttribute('aria-hidden','true');
-catEl.innerHTML='<svg width="13" height="20" viewBox="0 0 13 20"><path d="M.5.5v16.2l3.8-3.6 2.4 5.7 2.5-1.1-2.4-5.5h5.3z"/><g><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/></g></svg>'; document.body.appendChild(catEl); const catFingers=catEl.querySelector('g');
+catEl.innerHTML='<svg width="13" height="20" viewBox="0 0 13 20"><path d="M.5.5v16.2l3.8-3.6 2.4 5.7 2.5-1.1-2.4-5.5h5.3z"/><g><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/><path d="M4.6 12.4h5.8M4.9 14.5h5.8M5.4 16.6h5.2"/></g><g class="las"><path d="M-1 11.4l4 2.6M2.4 10.9l4 2.6M5.8 10.9l4 2.6M9.2 11.4l3.4 2.2"/><path d="M-1 11.4l4 2.6M2.4 10.9l4 2.6M5.8 10.9l4 2.6M9.2 11.4l3.4 2.2"/></g></svg>'; document.body.appendChild(catEl); const catFingers=catEl.querySelector('g'), catNoose=catEl.querySelector('.las'); catNoose.style.display='none';
 if(/Mac/.test(navigator.platform)) catEl.classList.add('mac');
 const cat={on:false,in:false,x:0,y:0,vx:0,vy:0,mt:0, st:'calm',t0:0,next:0,wait:0.45,miss:0,caught:0, k:1,P:{},V:{},aim:null,hold:null,
   how:'',look:'',show:'',exit:'',bw:0,tw:0,rotTw:0,dig:0,scr:0,scp:0,cold:0,el:[null,null],bored:3.6,sudden:false,both:false,fakes:0,sideT:0,bags:{},last:{},
   bx:0,bv:0,goal:0,walk:false,to:0,took:0,skid:false,fs:{s:0,l:0,side:0,dip:0},fv:{},ft:[{x:0,y:0,t:1,a:0,to:0,p:0},{x:0,y:0,t:1,a:0,to:0,p:0}],
   firm:false,over:0,quiet:0,own:0,actT:0,psi:0,psv:0,hg:{x:0,y:0,o:0},hv:{},phi:0,phv:0,hangS:3,height:0,landing:'',feint:false,
-  cur:'',gx:0,gy:0,x0:0,y0:0,peak:0,grip:1,idle:0,ph:0,ox:0,oy:0,sx:0,sy:0,rot:0,flyT:0,flyMs:150,fx:0,fy:0,dir:1,pull:0,ux:0,dog:0,tries:(Math.random()*3)|0,lp:null,hands:null,rest:null,R:null};
+  cur:'',mouse:false,gx:0,gy:0,x0:0,y0:0,peak:0,grip:1,idle:0,ph:0,ox:0,oy:0,sx:0,sy:0,rot:0,flyT:0,flyMs:150,fx:0,fy:0,dir:1,pull:0,ux:0,dog:0,tries:(Math.random()*3)|0,lp:null,hands:null,rest:null,R:null};
 function catDraw(name,list){ // one of the list; all of them come before any returns, and none twice in a row
   let b=cat.bags[name]; if(!b||!b.length){ b=cat.bags[name]=list.slice(); for(let i=b.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [b[i],b[j]]=[b[j],b[i]]; } if(b.length>1&&b[b.length-1]===cat.last[name]) b.unshift(b.pop()); }
   return cat.last[name]=b.pop(); }
@@ -5549,7 +5551,66 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
     Q={...cat.hold,y:0}; spread=0.40; turn=cat.both?0:0.8*sg; if(cat.both){ eye=[cat.bx,6.0]; Q.ny=-0.13*sm(0.08,0.2,t); Q.ht=0.10*Math.sin(t*9); }
     if(t>=(cat.both?0.62:0.26)){ if(cat.miss>=3){ cat.miss=0; go('huff'); } else if(!inside) go('calm'); else { cat.both=false; cat.how=Math.random()<0.5?'quick':'ready'; cat.wait=0.2+0.4*Math.random(); go(near.off>0.6?'stroll':'ready'); } } }
   if(cat.st==='huff'){ Q={...CAT_HIPS,ht:t>0.45?0.14*figTick((t-0.45)*9):0}; if(t>0.40) eye=null; if(t>=1.35){ go('calm'); cat.next=now+1500+900*Math.random(); } }
-  cat.skid=false;
+  // The lasso. He has the cursor only once it is in his fists; until then it is the rope's (updateLasso)
+  if(cat.st==='calm'&&!inside&&lasHave(now)&&raw&&Math.hypot(raw[0]-cat.bx,raw[1]-7)>LAS_NEAR){ cat.k=raw[0]>cat.bx?1:0; las.tries=0; las.wait=0; go('rope'); }
+  if(cat.st==='calm'&&raw&&!inside&&!cat.cur){ // it stays away. For how long he looks on, nobody knows
+    if(!las.lure) las.lure=13+17*Math.random(); las.rest+=dt;
+    if(las.rest>las.lure&&now>=cat.next&&speed<700){ las.sign=catDraw('lure',Object.keys(CAT_LURE)); las.rest=0; las.lure=++las.lured>5?1e9:(14+28*Math.random())*(1+0.3*las.lured); cat.k=raw[0]>cat.bx?1:0; cat.goal=0; go('lure'); } }
+  else if(inside||cat.cur){ las.rest=las.lured=0; las.lure=14+20*Math.random(); }
+  if(cat.st==='lure'){
+    const A=CAT_LURE[las.sign], s=cat.k?1:-1; if(inside){ go('calm'); cat.next=now+150+700*Math.random(); } // it comes!
+    else if(!raw||t>=A.s){ go('calm'); cat.next=now+500; }
+    else { const g=A.go(t), turned=g.turn||0; Q=cat.k?{...g.P}:figMir(g.P); turn=turned*s; if(g.h) catArm(R,Q,cat.k,cat.bx+s*g.h[0],g.h[1]); if(g.o) catArm(R,Q,1-cat.k,cat.bx+s*g.o[0],g.o[1]); eye=g.me?null:g.down?[cat.bx+s*2.6,2]:raw; spread=0.16; } }
+  if(LAS_ON.test(cat.st)){
+    const L=las, s=cat.k?1:-1, at=raw||L.to, far=Math.hypot(at[0]-cat.bx,at[1]-7)||1, vx=(at[0]-cat.bx)/far, vy=(at[1]-7)/far, coil=(x,y)=>catArm(R,Q,1-cat.k,cat.bx-s*x,y); eye=at; if(raw&&cat.st!=='throw'&&cat.st!=='haul') L.to=raw;
+    if(cat.cur==='roped'&&!raw){ catDrop(); t=0; }
+    if(cat.st==='rope'){ // both hands go behind his back, and out comes a rope
+      const u=sm(0.28,0.56,t); if(t>=0.28&&L.mode!=='on'){ lasOut(now); L.total=Math.max(17,far*1.12+9); }
+      L.spin=0; L.grow=sm(0.28,0.62,t); turn=0.18*s; if(t<0.42) eye=null; Q={hy:-0.10*figWin(0.02,0.2,0.3,0.5,t),ht:0.10*s*(1-u),Lr:0.24*(1-u),Rr:0.24*(1-u),Lf:-0.75*(1-u),Rf:-0.75*(1-u)};
+      if(u>0){ for(const n of ['Lr','Rr','Lf','Rf']) delete Q[n]; catArm(R,Q,cat.k,cat.bx+s*(0.9+0.9*u),5.0+2.9*u); coil(0.9+0.6*u,4.9+0.9*u); }
+      if(t>=0.66) go('twirl'); }
+    if(cat.st==='twirl'){ // round and round over his head, faster and faster, eyes on it
+      L.spin=sm(0,0.34,t); L.grow=1; L.w=-s*(6+10*sm(0,0.75,t)); const c=Math.cos(L.a), v=Math.sin(L.a); turn=0.34*s; if(t>0.12&&t<0.42) eye=null;
+      Q={hx:0.15*c*L.spin-0.10*s,ct:-0.035*c,hy:-0.20-0.05*v,ht:0.03*c}; catArm(R,Q,cat.k,cat.bx+s*(1.8-0.45*L.spin)+0.24*c*L.spin,7.9+1.65*L.spin+0.10*v); coil(1.7,6.1); spread=0.26;
+      L.wait=raw?0:L.wait+dt; if(L.wait>1.6){ go('calm'); cat.next=now+3500; } else if(raw&&far<LAS_NEAR-0.6){ go('calm'); cat.next=now; } // it has come by itself
+      else if(raw&&t>=(L.tries?0.62:0.98)) { L.release=0; go('throw'); } }
+    if(cat.st==='throw'){ // back, and out with it
+      const W=0.13; turn=0.85*s; spread=0.48;
+      if(t<W){ Q={ct:0.14*vx,hx:-0.28*vx,hy:-0.30,cw:-0.2*s}; catArm(R,Q,cat.k,cat.bx-s*0.7,9.75); coil(1.5,6.0); L.spin=1; lead=-0.1*vx;
+        const c=Math.cos(L.a), v=Math.sin(L.a); L.x=L.hand[0]-0.42*c; L.y=L.hand[1]+0.5-0.1*v; }
+      else { if(!L.release){ L.release=1; L.from=[L.x,L.y]; L.T=0.30+0.0145*far; lasStart(); }
+        const u=Math.min(1,(t-W)/L.T), e=1-Math.pow(1-u,1.45); if(raw){ const dx=raw[0]-L.to[0], dy=raw[1]-L.to[1], d=Math.hypot(dx,dy)||1, m=Math.min(d,(u<0.55?140:30)*dt); L.to=[L.to[0]+dx/d*m,L.to[1]+dy/d*m]; } // it steers, but not for ever
+        L.x=L.from[0]+(L.to[0]-L.from[0])*e; L.y=L.from[1]+(L.to[1]+0.5-L.from[1])*e+Math.min(3.0,0.7+0.085*far)*4*u*(1-u); L.rx=1.75-0.5*sm(0.3,1,u); L.ry=0.38+0.34*sm(0,0.7,u); L.w*=Math.exp(-dt*5); const h=Math.atan2(L.hand[1]-L.y,L.hand[0]-L.x); L.a+=figNear(h-L.a)*(1-Math.exp(-dt*16*u));
+        const k=lasKnot(); L.L=Math.hypot(k[0]-L.hand[0],k[1]-L.hand[1])*(1.10-0.05*u)+0.5*(1-u);
+        const z=sm(0,0.10,t-W); Q=catLean(vx,vy,0.62*z*(1-0.35*sm(0.5,1,u))); const b=catTrunk(R,Q,S.sh[0]+catShift(S,Q),S.sh[1]); catArm(R,Q,cat.k,b[0]+vx*3,b[1]+vy*3+0.5*(1-u)); coil(1.35+0.3*z,5.9); lead=0.4*vx*z;
+        if(u>=1) go(raw&&Math.hypot(raw[0]-L.to[0],raw[1]-L.to[1])<1.7?'noose':'whiff'); } }
+    if(cat.st==='noose'){ // over it, and tight
+      turn=0.85*s; spread=0.5; const took=cat.cur==='roped', to=took?[L.cx,L.cy]:raw||L.to, z=sm(0,0.14,t), e=1-Math.exp(-dt*(took?40:24)), R0=Math.max(0.36,7.5/Math.max(1,catScreen(1,0)[0]-catScreen(0,0)[0]));
+      L.x+=(to[0]-L.x)*e; L.y+=(to[1]+0.5*(1-z)-L.y)*e; const q=1-Math.exp(-dt*(t>0.13?26:0)); L.rx+=(R0-L.rx)*q; L.ry+=(R0*0.40-L.ry)*q; const h=Math.atan2(L.hand[1]-L.y,L.hand[0]-L.x); L.a+=figNear(h-L.a)*(1-Math.exp(-dt*14)); L.w=0;
+      const k=lasKnot(); L.L=Math.hypot(k[0]-L.hand[0],k[1]-L.hand[1])*(1.05-0.045*sm(0.1,0.36,t));
+      Q=catLean(vx,vy,0.35); const b=catTrunk(R,Q,S.sh[0]+catShift(S,Q),S.sh[1]); catArm(R,Q,cat.k,b[0]+vx*2.9,b[1]+vy*2.9); coil(1.5,5.9);
+      if(!took&&t>=0.15){ if(raw&&Math.hypot(raw[0]-L.x,raw[1]-L.y)<1.5) lasTake(now,raw); else go('whiff'); }
+      else if(took&&t>=0.44){ L.grip=cat.k; L.ph=0; L.dir=s; go('haul'); } }
+    if(cat.st==='haul'){ // hand over hand. Who pulls the other way makes it harder, but not impossible
+      const c=Math.cos(L.th), v=Math.sin(L.th), flat=sm(0.12,0.6,Math.abs(c)), dir=L.dir, g=catTug(dt), away=Math.max(0,g.s*(g.ux*c+g.uy*v)), T=0.40, pace=1-Math.min(1.5,1.7*Math.max(0,away-0.10)); cat.dir=dir; L.away+=(away-L.away)*(1-Math.exp(-dt*10));
+      L.ph+=dt/T*Math.max(0.45,Math.min(1,pace)); const u=L.ph%1, pull=0.5-0.5*Math.cos(Math.PI*u), hv=Math.sin(Math.PI*u), turnNo=Math.floor(L.ph); if(turnNo!==L.no){ L.no=turnNo; L.grip=turnNo%2?1-cat.k:cat.k; L.jolt=1; }
+      L.d+=-(L.step/T)*(pace>0?Math.PI/2*hv:1)*pace*dt; L.d=Math.min(L.d,L.d0+3); L.jolt*=Math.exp(-dt*9); const near01=1-sm(3,10,L.d), goal=dir>0?0.02:Math.PI-0.02; L.th+=figNear(goal-L.th)*(1-Math.exp(-dt*(0.5+5*near01))); // the nearer, the more level
+      const bx=cat.bx+0.25*dir*flat, by=7.15, sway=0.16*Math.sin(now*0.011)*Math.min(1,L.d/8); L.ox+=(g.ux*Math.min(1.3,g.s*1.3)-L.ox)*(1-Math.exp(-dt*14)); L.oy+=(g.uy*Math.min(1.3,g.s*1.3)-L.oy)*(1-Math.exp(-dt*14));
+      L.cx=bx+Math.cos(L.th)*L.d-Math.sin(L.th)*sway+L.ox; L.cy=by+Math.sin(L.th)*L.d+Math.cos(L.th)*sway+L.oy; L.x=L.cx; L.y=L.cy; L.a=Math.atan2(L.hand[1]-L.y,L.hand[0]-L.x);
+      const k=lasKnot(); L.L=Math.hypot(k[0]-L.hand[0],k[1]-L.hand[1])*(1.001+0.022*(1-hv)*(1-Math.min(1,2*L.away)));
+      L.drag=away>0.45; if(L.drag){ const was=cat.bx; cat.bv+=(dir*flat*Math.min(5,5*(away-0.45))-cat.bv)*(1-Math.exp(-dt*12)); cat.bx+=cat.bv*dt; cat.walk=false; catWall(was,CAT_ROOM); } cat.goal=cat.bx;
+      const w=0.62+0.38*hv+0.5*Math.min(1,L.away); turn=dir*flat; spread=0.62; lead=0.55*c*flat; cat.dig=0.34*flat; cat.scr=sm(0.9,1.4,away)*flat;
+      Q={ct:0.30*w*c,hx:-0.58*w*c,hy:-0.42*w-0.10*hv+(v<0?0.5*v:0),ht:-0.10*c,cw:0.16*(L.grip===1?1:-1)*(0.5-pull)};
+      const ax=cat.bx+(Q.hx||0)-0.45*c, far1=3.15, near1=1.15, place=(k,r,up)=>catArm(R,Q,k,ax+Math.cos(L.th)*r,by-0.45+Math.sin(L.th)*r+up); place(L.grip,far1-(far1-near1)*pull,0); place(1-L.grip,near1+(far1-near1)*pull,0.42*hv);
+      shake=0.012*(1+3*Math.min(1,L.away)); eye=t>0.75&&t<1.15?null:[L.cx,L.cy]; L.fight=Math.max(0,L.fight+dt*(away>0.3?1:-0.5));
+      if(away>2.1||L.fight>2.8||t>8){ cat.dir=dir; catLoose(now,away>1.5); t=0; } // it slips out of the noose. He does not try that again
+      else if(L.d<=LAS_GOT){ cat.k=dir>0?1:0; const h=catScreen(...catFist(cat.k)), x=cat.sx, y=cat.sy; catTake(now,h); cat.sx=x; cat.sy=y; cat.ox=x-h[0]; cat.oy=y-h[1]; t=0; } }
+    if(cat.st==='whiff'){ // nothing in it
+      const u=sm(0.16,0.72,t), e=1-Math.exp(-dt*10); turn=0.6*s; spread=0.3; if(t<0.02){ L.from=[L.x,L.y]; L.w=0; } L.x=L.from[0]+(L.hand[0]-L.from[0])*u; L.y=L.from[1]+(L.hand[1]-0.6-L.from[1])*u-1.5*figWin(0,0.22,0.3,0.7,t)*(1-u); L.rx+=(0.5-L.rx)*e; L.ry+=(0.30-L.ry)*e; L.a=Math.atan2(L.hand[1]-L.y,L.hand[0]-L.x);
+      const k=lasKnot(); L.L=Math.hypot(k[0]-L.hand[0],k[1]-L.hand[1])*1.03+0.05; Q={hy:-0.2,ny:t<0.4?-0.12:0,ht:t>0.35?0.12*Math.sin(t*14):0,ct:0.10*vx*u}; catArm(R,Q,cat.k,cat.bx+s*(2.9-1.5*u),7.0+0.8*Math.sin(Math.PI*u)); coil(1.3,5.9); if(t>0.45&&t<0.75) eye=null;
+      if(t>=0.80){ if(++L.tries>=3){ L.want=false; go('huff'); cat.miss=0; } else if(raw){ L.wait=0; go('twirl'); } else { go('calm'); cat.next=now+3000; } } }
+  }
+  cat.skid=cat.st==='haul'&&las.drag;
   const tug=cat.st==='hang'||cat.st==='held'?catTug(dt,cat.st==='hang'):null;
   if(cat.st==='held'&&cat.cur==='held'){
     const {s,ux,uy,edge}=tug, firm=cat.firm, had=(now-cat.took)/1000, tired=had>(firm?12:8), c=tanh((firm?1.5:1.15)*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14&&speed<90?cat.idle+dt:0;
@@ -5608,7 +5669,7 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
       if(t<up){ const f=flop?1:Math.max(0,Math.min(1,(t-0.08)/0.46)), b=flop?-1:(t-0.54)/0.26, b2=flop?t/0.2:(t-0.80)/0.16; Q.rot=Math.PI/2*Math.min(1,1.15*f*f+0.05*f); Q.y=low*f*f+(b>0&&b<1?1.5*b*(1-b):0)+(b2>0&&b2<1?0.5*b2*(1-b2):0); }
       else { const u=Math.min(1,(t-up)/0.32); Q.rot=Math.PI/2*(1-u); Q.y=low*(1-u)+5.2*u*(1-u); } }
     if(cat.dir<0) Q=figMir(Q); if(t>=K[K.length-1][0]+0.25){ go('calm'); catRest(now,1400); }
-  } else if(!air&&cat.st!=='held') catWalk(dt,cat.st==='give'?cat.bx:cat.goal,vmax,face,turn);
+  } else if(!air&&cat.st!=='held'&&!cat.skid) catWalk(dt,cat.st==='give'?cat.bx:cat.goal,vmax,face,turn);
   if(down||air){ cat.walk=false; cat.sideT=turn; }
   // His head: it goes first and the rest of him follows. Up and down is a nod seen from the front and a tilt seen from the side
   const chest=(cat.P.cw||0)+FIG_SIDE*cat.fs.side, flying=down||cat.st==='leap'||cat.st==='rise'; let yaw=0, pit=0;
@@ -5646,8 +5707,8 @@ function catTake(now,h,leap){
   document.documentElement.classList.add('cat-held'); hideCalTip(); if(stopFacets) for(const F of pageFacets()) for(const b of F.btns) b.hover=!!b.kf;
   clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,cat.firm?20000:14000); // whatever happens to the drawing, the cursor comes back
 }
-function catFly(now){ catFingers.style.display='none'; cat.cur='fly'; cat.flyT=now; cat.fx=cat.sx; cat.fy=cat.sy; cat.flyMs=Math.max(110,Math.min(190,Math.hypot(cat.x-cat.sx,cat.y-cat.sy)/2.4)); }
-function catLoose(now,torn){ const v=torn?Math.min(9,4+2.4*cat.pull):2+2.2*Math.min(1.5,cat.pull); cat.exit=catDraw('loose',Object.keys(CAT_LOOSE)); catGo(torn?'fall':'loose',now); cat.bv=-cat.dir*v; if(cat.cur==='held') catFly(now); }
+function catFly(now){ catFingers.style.display=catNoose.style.display='none'; cat.cur='fly'; cat.flyT=now; cat.fx=cat.sx; cat.fy=cat.sy; cat.flyMs=Math.max(110,Math.min(190,Math.hypot(cat.x-cat.sx,cat.y-cat.sy)/2.4)); }
+function catLoose(now,torn){ const v=torn?Math.min(9,4+2.4*cat.pull):2+2.2*Math.min(1.5,cat.pull); cat.exit=catDraw('loose',Object.keys(CAT_LOOSE)); catGo(torn?'fall':'loose',now); cat.bv=-cat.dir*v; if(cat.cur==='held'||cat.cur==='roped') catFly(now); }
 function catReleaseLift(now){ // let go in the air: he flies on the way he was swung
   cat.height=cat.P.y||0; cat.bv=Math.max(-5,Math.min(5,0.7*(cat.hv.x||0)+3*cat.phv)); catGo('drop',now); catFly(now);
 }
@@ -5656,14 +5717,18 @@ function catDrop(){ // the real cursor is back, this instant
     if(cat.P.y>0.05) catReleaseLift(performance.now());
     else catLoose(performance.now(),false); // interrupted before his feet left the floor
   }
-  clearTimeout(cat.dog); if(!cat.cur) return; cat.cur=''; if(cat.st==='held'||cat.st==='give'){ catGo('calm',performance.now()); catRest(performance.now(),1800); }
+  clearTimeout(cat.dog); if(!cat.cur) return; cat.cur=''; catNoose.style.display='none'; if(/^(held|give|noose|haul)$/.test(cat.st)){ catGo('calm',performance.now()); catRest(performance.now(),1800); }
   document.documentElement.classList.remove('cat-held'); catEl.style.display='none'; }
 function updateCat(now,dt){ // after the figure has moved: the drawn cursor sits in his fist, or flies back to the real one
   if(figure.btn&&figure.F===welcome.F) figure.btn.cx=figure.btn.cx0+cat.bx; // he can be clicked where he stands
   if(!cat.cur) return;
   if(uiState!=='journey'||!welcome.active||!figure.F||figure.F!==welcome.F||welcome.F.state!=='hold'||!cat.on){ catDrop(); return; }
-  if(cat.cur==='held'){
-    const h=catScreen(...catFist(cat.k)), u=(catScreen(0,1)[1]-catScreen(0,2)[1])/20, e=1-Math.exp(-dt*9); cat.ox+=(-CAT_STEM[0]-cat.ox)*e; cat.oy+=(-CAT_STEM[1]-cat.oy)*e;
+  if(cat.cur==='roped'&&!LAS_ON.test(cat.st)) catFly(now); // he has let the rope go
+  if(cat.cur==='roped'){ // it goes where the rope goes
+    const q=catScreen(las.cx,las.cy); cat.sx=q[0]-CAT_STEM[0]; cat.sy=q[1]-CAT_STEM[1]; const e=1-Math.exp(-dt*16), to=cat.st==='haul'?-9*las.dir*Math.cos(las.th)*las.dir+las.dir*13*las.jolt*Math.cos(now*0.03)+14*las.ox:0; cat.rot+=(to-cat.rot)*e;
+    catFingers.style.display='none'; catNoose.style.display=las.rx<0.8?'':'none'; }
+  else if(cat.cur==='held'){
+    catNoose.style.display='none'; const h=catScreen(...catFist(cat.k)), u=(catScreen(0,1)[1]-catScreen(0,2)[1])/20, e=1-Math.exp(-dt*9); cat.ox+=(-CAT_STEM[0]-cat.ox)*e; cat.oy+=(-CAT_STEM[1]-cat.oy)*e;
     cat.sx=h[0]+cat.ox; cat.sy=h[1]+cat.oy; const sway=(h[0]-cat.hx)/u/Math.max(dt,0.004); cat.hx=h[0]; cat.rot+=(18*cat.ux*Math.tanh(cat.pull)+Math.max(-24,Math.min(24,0.055*sway))+cat.rotTw-cat.rot)*e; cat.rotTw+=(cat.tw-cat.rotTw)*(1-Math.exp(-dt*14)); // it tilts with the pull and with his swing
     catFingers.style.display=''; catFingers.style.transform='scale('+u.toFixed(2)+')'; // as big as the rest of him
   } else { const k=Math.min(1,(now-cat.flyT)/cat.flyMs), q=1-Math.pow(1-k,3); if(k>=1){ catDrop(); return; } cat.sx=cat.fx+(cat.x-cat.fx)*q; cat.sy=cat.fy+(cat.y-cat.fy)*q; cat.rot*=1-q; }
@@ -5673,13 +5738,111 @@ function updateCat(now,dt){ // after the figure has moved: the drawn cursor sits
 function catMove(e){ // true: he has the cursor, so nothing under the real one may react
   const now=performance.now(), d=Math.max(4,now-cat.mt)/1000, on=e.pointerType==='mouse'&&(!!cat.cur||!!e.target&&e.target.tagName==='CANVAS');
   if(on&&cat.on&&d<0.12){ cat.vx+=((e.clientX-cat.x)/d-cat.vx)*0.5; cat.vy+=((e.clientY-cat.y)/d-cat.vy)*0.5; } else cat.vx=cat.vy=0;
-  cat.on=on; cat.x=e.clientX; cat.y=e.clientY; cat.mt=now; if(cat.cur&&!on) catDrop(); return !!cat.cur; }
+  cat.mouse=e.pointerType==='mouse'; cat.on=on; cat.x=e.clientX; cat.y=e.clientY; cat.mt=now; if(cat.cur&&!on) catDrop(); return !!cat.cur; }
 function catDown(e){ // true: this press was a click on him
+  if(cat.cur==='roped'){ const now=performance.now(), here=Math.hypot(cat.sx-cat.x,cat.sy-cat.y)<60; catFly(now); catGo('calm',now); catRest(now,2500); return !here; } // on the rope a press frees it; if it is still about where the mouse is, it counts as well
   if(cat.cur!=='held') return false; const now=performance.now(); catFly(now); catGo('calm',now); if(e.button===0) figClick(); return true; }
 function catGone(){ // out of the window: pulled out of his hands
-  if(cat.cur==='held'&&cat.st!=='hang') catLoose(performance.now(),cat.peak>0.9);
-  catDrop(); cat.on=false; }
+  if((cat.cur==='held'&&cat.st!=='hang')||cat.cur==='roped') catLoose(performance.now(),cat.peak>0.9);
+  catDrop(); cat.on=cat.mouse=false; }
 document.documentElement.addEventListener('pointerleave',catGone); addEventListener('blur',catGone); document.addEventListener('visibilitychange',()=>{ if(document.hidden) catGone(); });
+/* ===== THE LASSO ================================================================
+   Right after the greeting he shows that the cursor is what he is after, wherever on the page it is: he pulls a rope from behind his
+   back, swings the noose over his head, throws it round the cursor and hauls it in, hand over hand, until he has it in his fists
+   (catTake; from there on it is an ordinary catch). Once per page load (las.want), up to three throws, unless he has caught it before.
+   States in catPose: rope (gets it out), twirl, throw, noose (it drops over the cursor and tightens), haul, whiff (missed; he pulls it back).
+   The rope is written in characters: two strands wound round each other (lasLay), the one in front brighter and heavier. Every
+   character belongs to a place ON the rope, counted from the knot, so the pattern runs through his hands as he pulls.
+   From the knot on it consists of: 24 points with weight (lasSim, Verlet) up to his hand, a slack piece, and the coil with what is left:
+   in his other hand at first, on the floor behind him as he hauls. The noose is a ring seen in perspective (las.x y, rx ry).
+   As soon as he does something else, for whatever reason, the rope belongs to nobody: it drops to the floor and dissolves (lasFree). */
+const LAS_N=24, LAS_PITCH=0.135, LAS_WIDE=0.115, LAS_LAY=5.6, LAS_SIZE=0.185, LAS_NEAR=4.4, LAS_G=34, LAS_GOT=2.5; // WIDE: half the rope; LAY: how tightly it is wound, rad per unit; NEAR: closer than this he needs no rope; GOT: how close he hauls it
+const LAS_ON=/^(rope|twirl|throw|noose|haul|whiff)$/;
+const las={want:true,mode:'off',F:null,tries:0,x:0,y:0,rx:0,ry:0,a:0,w:0,grow:0,total:0,L:1,px:new Float32Array(LAS_N+1),py:new Float32Array(LAS_N+1),qx:new Float32Array(LAS_N+1),qy:new Float32Array(LAS_N+1),sim:false,acc:0,
+  ms:[],ring:[],bg:[],nbg:0,coil:{x:0,y:0,rx:0.5,ry:0.7,n:0},cv:{},hand:[0,0],tail:[0,0],to:[0,0],from:[0,0],T:1,d:0,d0:0,th:0,step:1,ph:0,away:0,fight:0,jolt:0,ox:0,oy:0,t0:0,fall:null,op:1,rest:0,path:[],noose:[],cx:0,cy:0,dir:1,grip:0,no:-1,drag:false,spin:0,sag:0.5,sag2:0,age:0,release:0,wait:0,lure:0,lured:0,sign:'',sb:0};
+function lasHave(now){ // everything ready for a throw?
+  if(!las.want||cat.caught||!figure.F||now<cat.next) return false;
+  if(!cat.on&&cat.mouse){ const e=document.elementFromPoint(cat.x,cat.y); if(e&&e.tagName==='CANVAS') cat.on=true; } // it has not moved since ENTER was clicked
+  return cat.on; }
+function lasOut(now){ // the rope comes out from behind his back
+  lasDrop(); const L=las; L.mode='on'; L.F=figure.F; L.grow=0; L.sim=false; L.op=1; L.rx=0.25; L.ry=0.2; L.a=Math.PI/2; L.w=3; L.fall=null; L.t0=now; L.jolt=L.fight=L.away=0; L.coil={x:cat.bx,y:5,rx:0.42,ry:0.62,n:0}; L.cv={}; }
+function lasDrop(){ for(const m of las.ms) releaseGlyph(m); for(const m of las.ring) releaseGlyph(m); for(const m of las.bg) releaseGlyph(m); las.ms=[]; las.ring=[]; las.bg=[]; las.mode='off'; las.fall=null; las.path=[]; las.noose=[]; las.sim=false; glyphsDirty=renderDirty=true; }
+function lasFree(now){ // nobody holds it any more
+  const L=las; if(L.mode!=='on') return; L.mode='free'; L.t0=now; const P=L.path; if(P.length<4||L.grow<0.3){ lasDrop(); return; }
+  const gap=0.34, pts=[]; let left=0; for(let i=1;i<P.length;i++){ const a=P[i-1], b=P[i], d=Math.hypot(b[0]-a[0],b[1]-a[1]); let s=left; for(;s<d;s+=gap) pts.push([a[0]+(b[0]-a[0])*s/d,a[1]+(b[1]-a[1])*s/d]); left=s-d; }
+  L.fall={gap,x:pts.map(p=>p[0]),y:pts.map(p=>p[1]),u:pts.map((p,i)=>p[0]-0.03*Math.sin(i*1.7)),v:pts.map(p=>p[1]),f:pts.map((p,i)=>0.10+0.10*discoHash(i,3))}; }
+function lasStart(){ // the line from the knot to his hand gets weight
+  const L=las, [hx,hy]=L.hand, [kx,ky]=lasKnot(); for(let i=0;i<=LAS_N;i++){ const u=i/LAS_N; L.px[i]=L.qx[i]=kx+(hx-kx)*u; L.py[i]=L.qy[i]=ky+(hy-ky)*u; } L.sim=true; L.acc=0; }
+const lasKnot=()=>[las.x+las.rx*Math.cos(las.a),las.y+las.ry*Math.sin(las.a)];
+function lasSim(dt){ // knot and hand are given, between them it hangs, whips and straightens by itself
+  const L=las, N=LAS_N, X=L.px, Y=L.py, U=L.qx, V=L.qy, [kx,ky]=lasKnot(), [hx,hy]=L.hand, r=L.L/N, n=Math.max(1,Math.min(10,Math.ceil(dt*240))), h=dt/n, k0=[X[0],Y[0],X[N],Y[N]], damp=Math.exp(-h*2.2);
+  for(let s=1;s<=n;s++){ const u=s/n;
+    for(let i=1;i<N;i++){ const vx=(X[i]-U[i])*damp, vy=(Y[i]-V[i])*damp; U[i]=X[i]; V[i]=Y[i]; X[i]+=vx; Y[i]+=vy-LAS_G*h*h; }
+    X[0]=k0[0]+(kx-k0[0])*u; Y[0]=k0[1]+(ky-k0[1])*u; X[N]=k0[2]+(hx-k0[2])*u; Y[N]=k0[3]+(hy-k0[3])*u;
+    for(let q=0;q<14;q++) for(let j=0;j<N;j++){ const i=q&1?N-1-j:j, a=i===0?0:1, b=i+1===N?0:1, dx=X[i+1]-X[i], dy=Y[i+1]-Y[i], d=Math.hypot(dx,dy)||1e-6; if(d<=r||a+b===0) continue; const f=(d-r)/d/(a+b); X[i]+=dx*f*a; Y[i]+=dy*f*a; X[i+1]-=dx*f*b; Y[i+1]-=dy*f*b; } } // it only pulls, it never pushes
+}
+function lasLine(){ // the whole rope as points, from the knot on: line, slack, coil
+  const L=las, P=[], [hx,hy]=L.hand; if(L.sim) for(let i=0;i<=LAS_N;i++) P.push([L.px[i],L.py[i],0.1]); else { const [kx,ky]=lasKnot(); for(let i=0;i<=6;i++){ const u=i/6; P.push([kx+(hx-kx)*u,ky+(hy-ky)*u+0.12*Math.sin(Math.PI*u)*Math.cos(L.a),0.1]); } }
+  let used=0; for(let i=1;i<P.length;i++) used+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  const C=L.coil, [tx,ty]=L.tail, a0=Math.PI*0.5, cx=C.x+C.rx*Math.cos(a0), cy=C.y+C.ry*Math.sin(a0), slack=(ax,ay,bx,by,sag)=>{ const d=Math.hypot(bx-ax,by-ay); if(d<0.05) return; const n=Math.max(4,Math.ceil(d/0.3)); for(let i=1;i<=n;i++){ const u=i/n, x=ax+(bx-ax)*u, y=ay+(by-ay)*u-sag*4*u*(1-u), q=P[P.length-1]; used+=Math.hypot(x-q[0],y-q[1]); P.push([x,y,0.14]); } };
+  if(tx!==hx||ty!==hy) slack(hx,hy,tx,ty,L.sag2); slack(tx,ty,cx,cy,L.sag);
+  const left=Math.max(0,L.total-used), turn=Math.PI*(C.rx+C.ry), m=Math.min(C.ry>C.rx?2.55:3.6,left/turn); C.n+=(m-C.n)*0.3; const n=Math.ceil(C.n*18); // what is left lies in turns
+  for(let i=1;i<=n;i++){ const u=i/18, a=a0-u*2*Math.PI, k=1-0.10*((Math.floor(u)*2)%5)/2, o=Math.floor(u); P.push([C.x+C.rx*k*Math.cos(a)+(C.ry>C.rx?0.13*(u-1)*(L.hand[0]>C.x?1:-1):0.10*Math.sin(u*2.1)),C.y+C.ry*k*Math.sin(a)+(C.ry>C.rx?0.05*o:0.15*u),0.12+0.05*u]); }
+  return P; }
+const LAS_INK=['-','=','+','#'];
+function lasLay(ms,P,len,cut,turn){ // two strands along P, characters at fixed places on the rope. cut: how much of it can be seen; turn: closed ring
+  const L=las, F=L.F, f=F.f, put=(m,x,y,z)=>m.position.copy(F.anchor).addScaledVector(F.right,(figure.bx+x)*f).addScaledVector(F.up,(figure.by+y)*f).addScaledVector(F.dir,-z*f);
+  let i=1, at=0, d=P.length>1?Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]):0, n=0; const end=Math.min(len,cut), pitch=turn?len/Math.max(4,Math.round(len/LAS_PITCH)):LAS_PITCH, lay=turn?2*Math.PI*Math.max(1,Math.round(len*LAS_LAY/2/Math.PI))/len:LAS_LAY, gone=L.mode==='free';
+  for(let s=pitch*0.5;s<end;s+=pitch){ while(s>at+d&&i<P.length-1){ at+=d; i++; d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); } if(s>at+d+pitch) break;
+    const a=P[i-1], b=P[i], u=d?(s-at)/d:0, x=a[0]+(b[0]-a[0])*u, y=a[1]+(b[1]-a[1])*u, z=a[2]+(b[2]-a[2])*u, tx=d?(b[0]-a[0])/d:1, ty=d?(b[1]-a[1])/d:0, ph=s*lay;
+    for(const k of [0,1]){ const q=ph+k*Math.PI, w=Math.sin(q)*LAS_WIDE, h=Math.cos(q), g=(h+1)/2, ch=LAS_INK[Math.min(3,Math.floor(g*4))]; let m=ms[n]; if(!m) m=ms[n]=acquireGlyph(ch); else { const G=glyphGeo(ch); if(m.geometry!==G) m.geometry=G; } 
+      let op=L.op*(h<-0.35?0.34:1); if(gone){ const r=discoHash(n,7); op*=1-figS(0.25+0.5*r,0.55+0.5*r,L.age); } const v=(0.34+0.62*g)*(z<0?0.62:1); m.visible=op>0.02; m.material.opacity=op; if(inverted) m.material.color.setScalar(1-v); else m.material.color.setRGB(v,v*0.97,v*0.90);
+      m.scale.setScalar(LAS_SIZE*(0.82+0.22*g)*(z<0?0.9:1)*f); put(m,x-ty*w,y+tx*w,z+0.05*h); n++; } }
+  while(ms.length>n) releaseGlyph(ms.pop()); }
+const LAS_TILE=String.fromCharCode(BTN_TILE+15);
+function lasBack(P,len,cut){ // small tiles in the colour of the page behind it, so that letters it crosses do not show through, and one turn of the coil lies over another
+  const L=las, F=L.F, f=F.f, end=Math.min(len,cut); let i=1, at=0, d=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
+  for(let s=0.08;s<end;s+=0.17){ while(s>at+d&&i<P.length-1){ at+=d; i++; d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); } const u=d?Math.min(1,(s-at)/d):0, a=P[i-1], b=P[i], m=L.bg[L.nbg]||(L.bg[L.nbg]=acquireGlyph(LAS_TILE)); L.nbg++;
+    m.position.copy(F.anchor).addScaledVector(F.right,(figure.bx+a[0]+(b[0]-a[0])*u)*f).addScaledVector(F.up,(figure.by+a[1]+(b[1]-a[1])*u)*f).addScaledVector(F.dir,-(a[2]+(b[2]-a[2])*u-0.07)*f); m.scale.setScalar(0.19*f); m.material.opacity=1; m.visible=L.op>0.9; m.material.color.copy(scene.background); } }
+function lasLen(P){ let l=0; for(let i=1;i<P.length;i++) l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); return l; }
+function updateLasso(now,dt){ // after the figure has moved: his fists are where they are, and the rope follows
+  const L=las; if(L.mode==='off') return; dt=Math.min(dt,0.05);
+  const gone=L.F!==welcome.F||!welcome.F||welcome.F.state!=='hold'||uiState!=='journey'; if(gone){ L.op-=dt/0.22; if(L.op<=0||L.F!==welcome.F){ lasDrop(); return; } }
+  if(L.mode==='on'&&(figure.fx||!LAS_ON.test(cat.st))) lasFree(now);
+  if(L.mode==='off') return;
+  if(L.mode==='free'){ const f=L.fall, n=f.x.length, q=Math.max(1,Math.ceil(dt*200)), h=dt/q; L.age=(now-L.t0)/1000; if(L.age>1.08){ lasDrop(); return; }
+    for(let s=0;s<q;s++){ for(let i=0;i<n;i++){ const vx=(f.x[i]-f.u[i])*0.995, vy=(f.y[i]-f.v[i])*0.998; f.u[i]=f.x[i]; f.v[i]=f.y[i]; f.x[i]+=vx; f.y[i]+=vy-LAS_G*h*h; if(f.y[i]<f.f[i]&&f.v[i]>=f.f[i]-0.05){ f.y[i]=f.f[i]; f.v[i]=f.f[i]; f.u[i]=f.x[i]-vx*0.9; } }
+      for(let e=0;e<4;e++) for(let i=0;i<n-1;i++){ const dx=f.x[i+1]-f.x[i], dy=f.y[i+1]-f.y[i], d=Math.hypot(dx,dy)||1e-6; if(d<=f.gap) continue; const k=(d-f.gap)/d/2; f.x[i]+=dx*k; f.y[i]+=dy*k; f.x[i+1]-=dx*k; f.y[i+1]-=dy*k; } }
+    const P=f.x.map((x,i)=>[x,f.y[i],0.1]); L.path=P; lasLay(L.ms,P,lasLen(P),1e6,false); while(L.ring.length) releaseGlyph(L.ring.pop()); while(L.bg.length) releaseGlyph(L.bg.pop()); glyphsDirty=renderDirty=true; return; }
+  if(!figure.R||!cat.hands) return;
+  const k=cat.k, st=cat.st, g=st==='haul'?L.grip:k, A=catFist(g), B=catFist(1-k), e=1-Math.exp(-dt*(st==='haul'?40:60)), C=L.coil, E=(n,to,w)=>catEase(C,L.cv,n,to,w,dt);
+  if(L.hand0!==L.t0){ L.hand0=L.t0; L.hand=A; } L.hand=[L.hand[0]+(A[0]-L.hand[0])*e,L.hand[1]+(A[1]-L.hand[1])*e];
+  const sg=k?1:-1;
+  if(st==='haul'){ L.tail=L.hand; E('x',cat.bx-L.dir*2.0,9); E('y',0.24,10); E('rx',1.02,9); E('ry',0.24,9); L.sag=0.45; L.sag2=0; } // it falls in turns behind him
+  else { L.tail=B; E('x',B[0]-0.05*sg,40); E('y',B[1]-C.ry-0.1,40); E('rx',0.66,12); E('ry',1.02,12); L.sag=0; L.sag2=st==='throw'||st==='noose'?0.45:1.5; }
+  L.a+=L.w*dt;
+  if(st==='rope'||st==='twirl'){ const u=L.spin, r=0.42*u, c=Math.cos(L.a), s=Math.sin(L.a), e2=1-Math.exp(-dt*16); L.rx+=((0.5+1.25*u)-L.rx)*e2; L.ry+=((0.62-0.24*u)-L.ry)*e2; L.x=L.hand[0]-r*c-(1-u)*0.1; L.y=L.hand[1]+0.50*u-(1-u)*0.72-0.10*u*s; L.sim=false; }
+  if(L.sim) lasSim(dt);
+  const P=lasLine(); L.path=P; lasLay(L.ms,P,lasLen(P),L.grow*L.total,false);
+  const Q=[], n=40, t=st==='twirl'?0.16:0.05; for(let i=0;i<=n;i++){ const a=L.a+2*Math.PI*i/n, s=Math.sin(a), up=st==='twirl'||st==='throw'?1:-1; Q.push([L.x+L.rx*Math.cos(a),L.y+L.ry*s+t*L.rx*Math.sin(a-L.a*0.5)*(st==='twirl'?1:0),up*s*0.3+(s*up<0?-0.05:0.15)]); } // the near side is the upper one overhead, and the lower one round the cursor
+  L.noose=Q; lasLay(L.ring,Q,lasLen(Q),L.grow>=0.12?1e6:0,true);
+  L.nbg=0; lasBack(P,lasLen(P),L.grow*L.total); lasBack(Q,lasLen(Q),1e6); while(L.bg.length>L.nbg) releaseGlyph(L.bg.pop());
+  glyphsDirty=renderDirty=true;
+}
+/* Come closer: when the cursor has stayed away from him for a long time he calls it over. Nobody can tell when (las.lure), and he gets tired of it.
+   For his right hand (the viewer's right), towards the cursor: h the hand on that side, o the other one, both from his middle and the floor;
+   P the rest of the pose, turn how far round he stands, me: he looks at the visitor */
+const CAT_LURE={
+  come:{s:3.0,go(t){ const w=Math.max(0,t-0.42)*8.2, on=figWin(0.05,0.35,2.55,2.9,t), n=t>0.42&&t<2.72; return {h:[2.35+(n?1.0*Math.cos(w):1.0),7.55+(n?0.72*Math.sin(w):0)],P:{ct:-0.07*on,hx:0.16*on,ht:n?-0.07-0.07*Math.cos(w):-0.1,hy:-0.10*on-(n?0.07*Math.cos(w):0),Lr:0.8*on,Lf:-1.62*on},turn:0.55,me:t>1.55&&t<2.05}; }}, // over here, with the whole arm
+  both:{s:2.9,go(t){ const w=Math.max(0,t-0.40)*7.4, n=t>0.40&&t<2.55, c=n?Math.cos(w):1, s=n?Math.sin(w):0; return {h:[2.25+0.95*c,7.35+0.75*s],o:[-2.25-0.95*c,7.35+0.75*s],P:{hy:-0.16-0.12*c,ny:-0.05*c,ht:-0.06},turn:0.12,me:t>1.7&&t<2.2}; }}, // both arms, like somebody parking a car
+  call:{s:3.3,go(t){ const a=t<1.25, b=a?Math.max(0,Math.sin((t-0.28)*9.5))*figS(0.2,0.35,t):0, w=Math.max(0,t-1.42)*8.6, n=t>1.42&&t<2.95; return a?{h:[0.98,8.42],o:[0.18,8.22],P:{ct:-0.10-0.05*b,hx:0.20,ny:0.06*b,hy:-0.1*b},turn:0.50}:{h:[2.3+(n?0.95*Math.cos(w):0.95),7.5+(n?0.7*Math.sin(w):0)],P:{ht:-0.10,hy:n?-0.08*Math.cos(w):0,Lr:0.8,Lf:-1.62},turn:0.45,me:t>2.9}; }}, // hands round his mouth: hey! And then
+  here:{s:3.3,go(t){ const a=t<0.75, j=a?0:0.45*Math.max(0,Math.sin((t-0.75)*9.0))*(t<2.1?1:0); return a?{h:[3.35,8.0+0.15*Math.sin(t*16)*figS(0.3,0.4,t)],P:{ct:-0.08,hx:0.2},turn:0.6}:t<2.15?{h:[1.95,4.35-j],P:{ct:-0.13,hx:-0.05,hy:-0.22-0.3*j,Lr:0.8,Lf:-1.62},turn:0.5,down:true}:{P:{...CAT_HIPS,ht:0.10*figTick((t-2.15)*8),hx:0.18,hr:0.04},turn:0.2,me:t>2.7}; }} // you. Here
+};
+function lasTake(now,q){ // the noose is tight: from now on the drawn cursor is the one you see
+  const L=las; L.want=false; cat.cur='roped'; cat.gx=cat.x0=cat.sx=cat.x; cat.gy=cat.y0=cat.sy=cat.y; cat.rot=cat.pull=cat.peak=cat.ux=0; [L.cx,L.cy]=q; const dx=q[0]-cat.bx, dy=q[1]-7.15; L.d=L.d0=Math.hypot(dx,dy); L.th=Math.atan2(dy,dx); L.step=(L.d-LAS_GOT+0.05)/Math.max(2,Math.min(6,Math.ceil((L.d-LAS_GOT)/3.4))); L.no=-1; L.ox=L.oy=0; L.fight=L.away=0; L.drag=false;
+  document.documentElement.classList.add('cat-held'); hideCalTip(); if(stopFacets) for(const F of pageFacets()) for(const b of F.btns) b.hover=!!b.kf;
+  clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,11000); // it comes back whatever happens
+}
 /* ===== THE SMALL THOMAS =========================================================
    On every page but Welcome the figure is a small character who treats the page's letters as solid.
    Leaving Welcome he shrinks out of the big figure and leaps onto the new title; going back he leaps
@@ -6659,7 +6822,7 @@ const budHands=(ln,x)=>budTop(ln,x)-BUD_L.hang*BUD.c; // where his feet would be
 const BUD_ACTS={ // name -> list of steps from standing on a line
   letters:(n=4)=>{ const B=BUD, t=B.ln; let d=B.x>(t.x0+t.x1)/2?-1:1; const hop=()=>{ let c=null; for(const s of t.segs){ const x=(s[0]+s[1])/2, e=(x-B.x)*d; if(e>1.25&&(!c||e<c.e)) c={x,e}; } if(!c){ d=-d; return null; } return BUD_CLIPS.jump(t,c.x,{h:0.62,crouch:0.08,land:0.13}); }; return Array.from({length:n},()=>hop); },
   explore:()=>{ const C=BUD_CLIPS, s=budSpot(); if(!s||BUD.ln!==BUD.title) return BUD_ACTS.letters(5);
-    return [()=>C.run(budIn(BUD.title,s.x,0.6)),()=>C.small('peek'),()=>C.jump(null,s.x,{y1:budHands(s.ln,s.x),reach:true,h:0.7,land:0}),()=>C.hang(s.ln,s.x,1.5,0.32),()=>C.pull(s.ln,s.x),()=>C.small('look'),()=>Math.random()<0.5?C.dance('hello',3.9):C.small('scout')]; }, // and there he stays for a while
+    return [()=>C.run(budIn(BUD.title,s.x,0.6)),()=>C.small('peek'),()=>C.jump(null,s.x,{y1:budHands(s.ln,s.x),reach:true,h:0.7,land:0}),()=>C.hang(s.ln,s.x,1.5,0.32),()=>C.pull(s.ln,s.x),()=>C.small('look'),()=>Math.random()<0.5?C.dance('hello'):C.small('scout')]; }, // and there he stays for a while
   /* the space between two words: up to the edge, a look down, a few steps back, and over. Not always far enough */
   leap:()=>{ const B=BUD, C=BUD_CLIPS, t=B.ln, G=[]; t.segs.forEach((s,i)=>{ const n=t.segs[i+1]; if(n&&n[0]-s[1]>0.5) G.push([s[1],n[0]]); }); if(!G.length) return BUD_ACTS.bounce();
     const g=budPick(G), d=B.x<(g[0]+g[1])/2?1:-1, near=d>0?g[0]:g[1], far=d>0?g[1]:g[0], edge=budIn(t,near-d*0.5,0.4), x=far+d*0.5, on=budIn(t,far+d*(1.8+Math.random()*3),0.6), back=budIn(t,edge-d*3,0.6), look=Math.random()<0.6;
@@ -10465,7 +10628,7 @@ function updateAssembly(now,dt){
   if(stopFacets) for(const F of stopFacets.facets) updateFacet(F,now,dt);
   updateSideNav(now,dt); updateVideoPause(now,dt);
   updateWelcome(now,dt); // the commit banner waterfall (welcome stop only)
-  updateDisco(now,dt);
+  updateDisco(now,dt); updateLasso(now,dt);
   for(let i=asmRetired.length-1;i>=0;i--){
     const F=asmRetired[i]; updateFacet(F,now,dt);
     if(F.state==='home'){ disposeFacetTiles(F); asmRetired.splice(i,1); }
