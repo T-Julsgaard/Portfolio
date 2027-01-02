@@ -326,6 +326,16 @@ back, each leg, and knees that bend backwards only. `clgHold` starts it with the
 - **His head** is `budFace`: `BUD.fyT` to the side, `BUD.fpT` up, in radians, to be set *every frame* by whoever wants it; otherwise it goes back to 0. It looks at the
   cursor, where he is pulled, at the visitor, or down where he will land. `BUD.back` puts his arms behind his head. Looking up further than about 0.35 opens dark slits under his chin.
 
+**Round and round** (`clgWhirl`, `CLG.wh` 0 to 1, 2027-01-02; the user's wish: as good as holding him by one limb). When the cursor goes in circles he whirls round
+it, over the top as well, feet outwards, and the arrow turns with him.
+- **Only for circles.** `wn/wd` is how much of the change in the cursor's speed is turning, always the same way (1 in a circle, about 0 to and fro), `wa` how far it has turned
+  lately. Both have to be high, at some speed. Random movement and straight shaking stay at 0, and then everything is as it was.
+- `wh` fades out what keeps him upright in `clgStep` (`over`, the limits of his back), brings gravity down to the ragdoll's 30, pulls his arms straight, and keeps him from
+  tucking, turning about and looking for ground. It ends slowly (2.6 a second), so he swings out. The cursor trails less meanwhile (`hv`), or it would cut the corner.
+- Angles count on past half a turn (`K.aw`); `clgBody` takes a whole turn off *all* of them at once. An angle added to `CLK` has to go in there too.
+- His arms do not tire in a circle, but at most until `CLG_LONG`, and he lets go only once he hangs the right way up again (`calm`).
+- Checked against the limb ragdoll on the same path, circles of 40 to 250 px at 0.5 to 2.5 a second: mostly the same number of turns within 10%, slow small circles fewer; hands never off.
+
 **Traps.** His arms pull but never push, or he balances upside down *above* the cursor; `clgStep` also swings him down past it. With a hard
 spring in place of the tether he looks like a puppet, with less gravity like a balloon. Anything that frees the cursor (`clgFree`) has to send him off as well (`clgOff`), or he stays in `held`.
 
