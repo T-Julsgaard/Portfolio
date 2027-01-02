@@ -329,12 +329,17 @@ back, each leg, and knees that bend backwards only. `clgHold` starts it with the
 **Round and round** (`clgWhirl`, `CLG.wh` 0 to 1, 2027-01-02; the user's wish: as good as holding him by one limb). When the cursor goes in circles he whirls round
 it, over the top as well, feet outwards, and the arrow turns with him.
 - **Only for circles.** `wn/wd` is how much of the change in the cursor's speed is turning, always the same way (1 in a circle, about 0 to and fro), `wa` how far it has turned
-  lately. Both have to be high, at some speed. Random movement and straight shaking stay at 0, and then everything is as it was.
-- `wh` fades out what keeps him upright in `clgStep` (`over`, the limits of his back), brings gravity down to the ragdoll's 30, pulls his arms straight, and keeps him from
-  tucking, turning about and looking for ground. It ends slowly (2.6 a second), so he swings out. The cursor trails less meanwhile (`hv`), or it would cut the corner.
+  lately. Both have to be high, at some speed. Random movement and straight shaking stay at 0, and then everything is as it was. Nobody draws an even circle, so once he goes round
+  it takes much less to keep him going; before, `wh` sank to 0.5 in the slow part of a circle and he half stood up.
+- **One pendulum** (`K.th`, `K.tv`, `CLG_ROUND`: gravity, length, drag). Arms and back are a single stretched line that swings round the *point* of the cursor; `clgStep` draws the shoulders
+  and `ph` onto it, only the legs trail behind. The first version, a few hours older, only switched off what keeps him upright: shoulders and back went each their own way, his arms folded to
+  half their length and it felt buggy (the user). Not driven by the hands: they turn with the arrow, which turns with him.
+- The elbows are turned along with his body (`K.ep`). Without that their lag pulled the forearm up to 2.4 `c` out of length. The hands move together (`clgGap`), or one arm has to bend.
+- It ends when he has little swing left and hangs low (`on` in `clgWhirl`), at most 2.5 s after the last circle: about one more turn, upright after 2 to 3 s.
 - Angles count on past half a turn (`K.aw`); `clgBody` takes a whole turn off *all* of them at once. An angle added to `CLK` has to go in there too.
 - His arms do not tire in a circle, but at most until `CLG_LONG`, and he lets go only once he hangs the right way up again (`calm`).
-- Checked against the limb ragdoll on the same path, circles of 40 to 250 px at 0.5 to 2.5 a second: mostly the same number of turns within 15%; slow ones (0.5 to 0.7 a second) differ more, and small slow ones turn him less. Hands never off.
+- **Check it with uneven circles** (speed, radius and middle wander, whole pixels, late events), next to the ragdoll held by a hand on the same path. Perfect ones hid all of the above. 45 to 200 px
+  at 0.7 to 2 a second: arms 97% stretched (5% of the frames under 95%; before 88% and 52%), stutter (third difference of the joints) a third of before and well under the ragdoll's.
 
 **Traps.** His arms pull but never push, or he balances upside down *above* the cursor; `clgStep` also swings him down past it. With a hard
 spring in place of the tether he looks like a puppet, with less gravity like a balloon. Anything that frees the cursor (`clgFree`) has to send him off as well (`clgOff`), or he stays in `held`.
