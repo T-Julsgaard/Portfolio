@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2027-01-02T03:25:40.934Z",
+  "generatedAt": "2027-01-02T12:09:40.752Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 123,
-    "month": 240,
-    "year": 240,
-    "total": 4318,
+    "today": 206,
+    "month": 323,
+    "year": 323,
+    "total": 4401,
     "currentStreak": 6,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 240,
+      "commits": 323,
       "issues": 0,
       "pullRequests": 0,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 123,
-    "month": 240,
-    "year": 240,
-    "total": 4274
+    "today": 206,
+    "month": 323,
+    "year": 323,
+    "total": 4357
   },
   "calendar": [
     {
@@ -2244,8 +2244,8 @@
     },
     {
       "date": "2027-01-02",
-      "count": 56,
-      "level": "FIRST_QUARTILE",
+      "count": 139,
+      "level": "SECOND_QUARTILE",
       "weekday": 6
     }
   ],
@@ -2255,8 +2255,8 @@
     "languages": [
       {
         "name": "HTML",
-        "bytes": 60504595,
-        "percent": 81.4
+        "bytes": 60546651,
+        "percent": 81.5
       },
       {
         "name": "JavaScript",
@@ -2325,11 +2325,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Chess-Review",
-      "description": "Free, open source chess game review. [4000+ daily users]",
-      "url": "https://github.com/T-Julsgaard/Chess-Review",
-      "pushedAt": "2027-01-02T03:24:40Z",
-      "language": "JavaScript"
+      "name": "Portfolio",
+      "description": "http://julsgaard.dev/",
+      "url": "https://github.com/T-Julsgaard/Portfolio",
+      "pushedAt": "2027-01-02T10:46:11Z",
+      "language": "HTML"
     },
     "featured": [
       {
@@ -2337,7 +2337,7 @@
         "description": "Free, open source chess game review. [4000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2027-01-02T03:24:40Z",
+        "pushedAt": "2027-01-02T09:08:17Z",
         "stars": 44,
         "language": "JavaScript"
       },
@@ -2380,7 +2380,7 @@
     ]
   },
   "profile": {
-    "followers": 6,
+    "followers": 7,
     "createdAt": "2024-11-19T21:48:55Z"
   }
 }
