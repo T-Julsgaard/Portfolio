@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2027-01-01T03:46:49.538Z",
+  "generatedAt": "2027-01-02T03:25:40.934Z",
   "timezone": "Europe/Copenhagen",
   "contributions": {
-    "today": 117,
-    "month": 117,
-    "year": 117,
-    "total": 4195,
-    "currentStreak": 4,
+    "today": 123,
+    "month": 240,
+    "year": 240,
+    "total": 4318,
+    "currentStreak": 6,
     "longestStreak": 24,
     "breakdown": {
-      "commits": 117,
+      "commits": 240,
       "issues": 0,
       "pullRequests": 0,
       "reviews": 0
     }
   },
   "commits": {
-    "today": 117,
-    "month": 117,
-    "year": 117,
-    "total": 4151
+    "today": 123,
+    "month": 240,
+    "year": 240,
+    "total": 4274
   },
   "calendar": [
     {
@@ -2238,9 +2238,15 @@
     },
     {
       "date": "2027-01-01",
-      "count": 0,
-      "level": "NONE",
+      "count": 67,
+      "level": "FIRST_QUARTILE",
       "weekday": 5
+    },
+    {
+      "date": "2027-01-02",
+      "count": 56,
+      "level": "FIRST_QUARTILE",
+      "weekday": 6
     }
   ],
   "repos": {
@@ -2319,11 +2325,11 @@
       }
     ],
     "mostRecent": {
-      "name": "Portfolio",
-      "description": "http://julsgaard.dev/",
-      "url": "https://github.com/T-Julsgaard/Portfolio",
-      "pushedAt": "2026-12-31T13:02:10Z",
-      "language": "HTML"
+      "name": "Chess-Review",
+      "description": "Free, open source chess game review. [4000+ daily users]",
+      "url": "https://github.com/T-Julsgaard/Chess-Review",
+      "pushedAt": "2027-01-02T03:24:40Z",
+      "language": "JavaScript"
     },
     "featured": [
       {
@@ -2331,7 +2337,7 @@
         "description": "Free, open source chess game review. [4000+ daily users]",
         "url": "https://github.com/T-Julsgaard/Chess-Review",
         "homepageUrl": "https://chromewebstore.google.com/detail/chess-review/pdbffcjdmcadihmnmenkadndbdbigfam?hl=en",
-        "pushedAt": "2026-12-31T11:07:19Z",
+        "pushedAt": "2027-01-02T03:24:40Z",
         "stars": 44,
         "language": "JavaScript"
       },
