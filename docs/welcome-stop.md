@@ -227,17 +227,21 @@ reduced motion). Code: `THE LASSO` in `index.html` (`las*` / `LAS_*`), and the s
 
 - **When.** 0.3 s after the greeting, if the cursor is on the page, outside `catZone` and more than `LAS_NEAR` from him. Once per page load
   (`las.want`), and not if he has caught it before. A cursor that has not moved since ENTER was clicked counts too (`lasHave`).
-- **States.** `rope` (out from behind his back), `twirl` (overhead, about a second), `throw`, `noose` (drops over the cursor and tightens), `haul`
-  (hand over hand), then `catTake`, and from there it is an ordinary catch. A miss is `whiff`; after three he gives up with `huff`. From wave to
-  cursor in his hand takes about 5.5 s. The noose steers after a moving cursor in the first half of its flight only, so dodging works.
-- **The rope.** Two strands wound round each other (`lasLay`), from `- = + #`, the front one brighter and heavier. Each character belongs to a place **on the
-  rope**, counted from the knot, so the twist runs through his hands as he pulls. Glyphs cannot be rotated here; the twist gives the direction.
-  `lasBack` lays small page-coloured tiles behind it, so that letters do not show through and the turns of the coil stay apart.
-- **How it hangs.** From the knot to his hand 24 points with weight (`lasSim`, Verlet; it pulls, never pushes). The rest of `las.total` is slack and coil
-  (`lasLine`): in his other hand first, then in a heap behind him that grows as he hauls. At most about 600 glyphs, all released afterwards.
+- **Keep it quiet.** The first version (a thick rope of two wound strands, a coil, a big swing overhead, his whole weight in the throw) was "too
+  rambunctious" and did not look like ASCII. He now stands still with one hand in his pocket, and only digs in (`hard` in `haul`) against a visitor who pulls back.
+- **States.** `rope` (a hand to his back pocket, out with a loop), `twirl` (once round over his hand), `throw` (from the wrist), `noose` (drops over the cursor and tightens), `haul`
+  (hand over hand), then `catTake`, and from there it is an ordinary catch. A miss is `whiff`; after two he gives up with `huff`. From wave to
+  cursor in his hand takes about 6 s. The noose steers after a moving cursor in the first half of its flight only, so dodging works.
+- **The rope is a line of text** (`lasType`), in the font of the headings and about their size: `~`, and where it is steep `(` and `)` in turn (`LAS_INK`). Tried and dropped:
+  `-` and `|` (read as drawn lines, not characters), `/` and `\` (a diagonal became hatching), `o` and `%` (too heavy). Each character has its place **on the
+  rope**, counted from the knot, so the characters travel into his hand as he pulls, and each covers what is behind it with a page-coloured tile.
+- **How it hangs.** From the knot to his hand 24 points with weight (`lasSim`, Verlet; it pulls, never pushes, and is a little stiff so that it has no kinks). The loose end
+  hangs from his hand and lies on the floor behind him, longer the more he has pulled in (`las.end`). About 60 characters at most, all released afterwards.
+- **Once it is tight** the noose is drawn with the cursor, as brackets on either side of it (`catNoose`).
+- **His elbow.** He takes the loop out with a long arm. If the arm is bent while the elbow changes sides, it flips over within a frame.
 - **`cat.cur` is `'roped'`** while the noose has the cursor: the drawn cursor is on the rope and the real one is hidden. Nobody may get stuck: a press frees it at once,
   pulling away for long or hard slips it out of the noose, and there is a time limit. Leaving the window, a click on him and a page change end it as well.
-- **Whatever interrupts him, the rope drops.** `updateLasso` sees that the state is no longer in `LAS_ON` and calls `lasFree`: it falls to the floor and dissolves in
+- **Whatever interrupts him, the rope drops.** `updateLasso` sees that the state is no longer in `LAS_ON` and calls `lasFree`: it falls to the floor and its characters go out within
   a second. Do not clean up by hand in new states.
 - **Come closer** (`CAT_LURE`, state `lure`). When the cursor has stayed out of his space for a long time he calls it over: one arm, both arms,
   hands round his mouth, or pointing at the spot in front of him. From a bag, so never the same twice in a row. The first comes after 13 to 30 s, later ones after longer and
