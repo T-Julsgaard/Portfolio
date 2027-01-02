@@ -5255,7 +5255,7 @@ if(/Mac/.test(navigator.platform)) catEl.classList.add('mac');
 const cat={on:false,in:false,x:0,y:0,vx:0,vy:0,mt:0, st:'calm',t0:0,next:0,wait:0.45,miss:0,caught:0, k:1,P:{},V:{},aim:null,hold:null,
   how:'',look:'',show:'',exit:'',bw:0,tw:0,rotTw:0,dig:0,scr:0,scp:0,cold:0,el:[null,null],bored:3.6,sudden:false,both:false,fakes:0,sideT:0,bags:{},last:{},
   bx:0,bv:0,goal:0,walk:false,to:0,took:0,skid:false,fs:{s:0,l:0,side:0,dip:0},fv:{},ft:[{x:0,y:0,t:1,a:0,to:0,p:0},{x:0,y:0,t:1,a:0,to:0,p:0}],
-  firm:false,over:0,hg:{x:0,y:0,o:0},hv:{},phi:0,phv:0,hangS:3,height:0,landing:'',feint:false,
+  firm:false,over:0,quiet:0,own:0,actT:0,psi:0,psv:0,hg:{x:0,y:0,o:0},hv:{},phi:0,phv:0,hangS:3,height:0,landing:'',feint:false,
   cur:'',gx:0,gy:0,x0:0,y0:0,peak:0,grip:1,idle:0,ph:0,ox:0,oy:0,sx:0,sy:0,rot:0,flyT:0,flyMs:150,fx:0,fy:0,dir:1,pull:0,ux:0,dog:0,tries:(Math.random()*3)|0,lp:null,hands:null,rest:null,R:null};
 function catDraw(name,list){ // one of the list; all of them come before any returns, and none twice in a row
   let b=cat.bags[name]; if(!b||!b.length){ b=cat.bags[name]=list.slice(); for(let i=b.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [b[i],b[j]]=[b[j],b[i]]; } if(b.length>1&&b[b.length-1]===cat.last[name]) b.unshift(b.pop()); }
@@ -5348,6 +5348,10 @@ function catArm(R,P,k,tx,ty){ // puts fist k (0 L, 1 R) at tx,ty, or as far that
   const S=R.sides[k], n=k?'R':'L', H=cat.rest[k]; let [x,y]=catTrunk(R,P,tx,ty,true); x-=catShift(S,P); const dx=x-S.sh[0], dy=y-S.sh[1], d=Math.hypot(dx,dy)||1, m=Math.max(0.5,Math.min(CAT_REACH+0.1,d))/d; x=S.sh[0]+dx*m; y=S.sh[1]+dy*m;
   const side=cat.fs.side, a=Math.min(1,1.4*Math.abs(side)), out=0.5*S.s*(1-a)-0.5*Math.sign(side)*a, cost=e=>{ const E=catElbow(R,k,x,y,e).E; return E[1]-out*E[0]+(Math.abs((cat.P[n+'e']||0)-e)>1?0.5:0); }; // the elbow hangs down and away from him; turned, behind him
   P[n+'hx']=x-H[0]; P[n+'hy']=y-H[1]; P[n+'e']=cost(2)<cost(0)?2:0; return P; }
+function catBoth(R,P,w){ // the last word on his hands: the second fist is right behind the first, and if that is further than its arm is long, both come closer to him
+  const at=k=>{ const n=k?'R':'L', H=cat.rest[k]; return catTrunk(R,P,H[0]+(P[n+'hx']||0)+catShift(R.sides[k],P),H[1]+(P[n+'hy']||0)); }, k=cat.k, sg=k?1:-1, a=at(k), b=at(1-k), s=catShoulder(R,P,1-k), dx=-0.28*(Math.abs(cat.fs.side)>0.2?Math.sign(cat.fs.side):sg), dy=-0.40; if(w>0.995) w=1;
+  const vx=a[0]+dx-s[0], vy=a[1]+dy-s[1], d=Math.hypot(vx,vy)||1, over=Math.max(0,d-CAT_REACH-0.05)/d, ax=a[0]-vx*over*w, ay=a[1]-vy*over*w, el=[P.Le,P.Re];
+  catArm(R,P,k,ax,ay); catArm(R,P,1-k,b[0]+(ax+dx-b[0])*w,b[1]+(ay+dy-b[1])*w); [P.Le,P.Re]=el; }
 function catBent(S,H,r,f){ // the fist of an arm given in angles, from where it hangs
   const c=Math.cos(r), s=Math.sin(r), C=Math.cos(r+f), N=Math.sin(r+f), ux=S.el[0]-S.sh[0], uy=S.el[1]-S.sh[1], vx=H[0]-S.el[0], vy=H[1]-S.el[1];
   return [S.sh[0]+ux*c-uy*s+vx*C-vy*N-H[0],S.sh[1]+ux*s+uy*c+vx*N+vy*C-H[1]]; }
@@ -5409,7 +5413,7 @@ function catWalk(dt,goal,vmax,face,turn){
   cat.bx+=cat.bv*dt; if(D<0.006&&Math.abs(cat.bv)<0.05){ cat.bx=goal; cat.bv=0; }
   const k=cat.walk?figS(0.10,1.1,D):0; cat.sideT=to*k+turn*(1-k); }
 const catCoast=()=>{ const m=cat.bv*Math.abs(cat.bv)/20, d=cat.goal-cat.bx; return cat.bx+(d*m>0?Math.sign(d)*Math.min(Math.abs(d),Math.abs(m)):0); }; // where he comes to a stand if he stops now
-function catReset(now){ cat.P={}; cat.V={}; catGo('calm',now); cat.goal=0; cat.skid=cat.walk=false; cat.bv=cat.sideT=cat.bw=cat.tw=cat.dig=cat.scr=0; cat.fs={s:0,l:0,side:0,dip:0,yaw:0,pit:0,lean:0}; cat.fv={}; cat.el=[null,null]; cat.add=null; cat.ft.forEach(f=>{ f.x=cat.bx; f.y=f.p=0; f.t=1; }); }
+function catReset(now){ cat.P={}; cat.V={}; catGo('calm',now); cat.goal=0; cat.skid=cat.walk=false; cat.bv=cat.sideT=cat.bw=cat.tw=cat.dig=cat.scr=0; cat.fs={s:0,l:0,side:0,dip:0,yaw:0,pit:0,lean:0}; cat.fv={}; cat.el=[null,null]; cat.add=cat.both2=null; cat.ft.forEach(f=>{ f.x=cat.bx; f.y=f.p=0; f.t=1; }); }
 function catGait(R,out,free){ // what his steps do to the rest of him: hips sink when his feet are apart, the free arms swing against his legs, chest and hips turn against each other, and he leans into it when he sets off and back when he stops
   const f=cat.ft, S=R.sides, side=cat.fs.side, a=Math.min(1,Math.abs(side)), face=side<0?-1:1, l=2*S[0].L.l1; let dip=0;
   for(const k of [0,1]) if(f[k].y<0.2){ const dx=S[k].an[0]+f[k].x-cat.bx-(out.hx||0)-S[k].hip[0]*Math.cos(FIG_SIDE*side); dip=Math.max(dip,l-Math.sqrt(Math.max(4,l*l-dx*dx))); }
@@ -5526,17 +5530,17 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   if(cat.st==='rise'){ // he has it: slides on, up he hops, and never lets go
     turn=sg*(t<0.45?1:0.4); const low=catLow(R,Math.PI/2), u=Math.max(0,Math.min(1,(t-0.30)/0.34)), was=cat.bx, g=cat.cur==='held'?catTug(dt,true):{s:0,ux:0}; cat.bv=cat.bv*Math.exp(-dt*6)+g.ux*Math.max(0,g.s-0.45)*dt*22; cat.bx+=cat.bv*dt; catWall(was,CAT_ROOM+2);
     Q={rot:-sg*Math.PI/2*(1-u),y:low*(1-u)+5.2*u*(1-u),Ly:0.9*sm(0,0.3,u)*(1-sm(0.6,1,u)),ht:sg*0.45*(1-u)}; Q.Ry=Q.Ly; const s=catTrunk(R,Q,...S.sh), w=sm(0.25,1,u), hx=(s[0]+2.95*sg)*(1-w)+(cat.bx+2.35*sg)*w, hy=(s[1]+0.35)*(1-w)+8.1*w;
-    catArm(R,Q,cat.k,hx,hy); if(!u){ const v=catTrunk(R,Q,...R.sides[1-cat.k].sh); catArm(R,Q,1-cat.k,v[0]+2.6*sg,v[1]); } if(u>=1){ go(cat.cur==='held'?'held':'calm'); if(cat.st==='calm') catRest(now,1400); } }
+    catArm(R,Q,cat.k,hx,hy); if(!u){ const v=catTrunk(R,Q,...R.sides[1-cat.k].sh); catArm(R,Q,1-cat.k,v[0]+2.6*sg,v[1]); } else catArm(R,Q,1-cat.k,hx-0.30*sg,hy-0.42); if(u>=1){ go(cat.cur==='held'?'held':'calm'); if(cat.st==='calm') catRest(now,1400); } }
   if(cat.st==='wind'){ // the whole of him coils: weight on the far foot, chest turned away, fist back beside his shoulder
     Q={ct:0.13*near.ux,hx:-0.30*near.ux,cx:-0.08*near.ux,hy:-0.5,cw:-0.30*sg,hw:-0.10*sg}; turn=0.62*sg; const s=catShoulder(R,Q,cat.k), v=catTrunk(R,Q,...R.sides[1-cat.k].sh); catArm(R,Q,cat.k,s[0]-0.95*sg,s[1]-1.15); catArm(R,Q,1-cat.k,v[0]+2.2*sg,v[1]-0.2+0.5*near.uy); spread=0.42; lead=-0.12*near.ux; if(t>=cat.wait) go('snatch'); }
-  if(cat.st==='snatch'){ // he throws himself into it: hips first, the arm like a whip after them, the other one flung back
+  if(cat.st==='snatch'){ // he throws himself into it: hips first, the arm like a whip after them, and the other hand right behind it
     if(t<0.10||!cat.aim){
       const aim=catPoint(cat.x+CAT_STEM[0]+Math.max(-60,Math.min(60,cat.vx*0.06)),cat.y+CAT_STEM[1]+Math.max(-60,Math.min(60,cat.vy*0.06)))||p;
       cat.aim=(aim[0]-cat.bx)*(p[0]-cat.bx)<0?p:aim; // prediction must not cross his body
     }
     const q=catReach(R,cat.k,cat.aim[0],cat.aim[1],hop); Q=q.P; Q.cw=0.10*sg; turn=cat.both?0:0.85*sg;
     if(cat.both){ Q.cw=0; Q.y=Math.max(Q.y||0,0.22); catArm(R,Q,0,cat.aim[0]-0.22,cat.aim[1]); catArm(R,Q,1,cat.aim[0]+0.22,cat.aim[1]); }
-    else { catArm(R,Q,cat.k,cat.aim[0],cat.aim[1]); Q[o+'r']=1.15; Q[o+'f']=0.2; Q[o+'e']=0; }
+    else { catArm(R,Q,cat.k,cat.aim[0],cat.aim[1]); const v=catTrunk(R,Q,...R.sides[1-cat.k].sh), z=0.45+0.35*sm(0,0.12,t); catArm(R,Q,1-cat.k,v[0]+(cat.aim[0]-v[0])*z,v[1]+(cat.aim[1]-v[1])*z-0.35); } // the other hand is on its way too
     spread=0.50; lead=0.55*q.ux*Math.max(0.4,q.n); cat.hold={...Q};
     if(t>=0.10){ const h=catScreen(...catFist(cat.k)), off=Math.hypot(h[0]-cat.x-CAT_STEM[0],h[1]-cat.y-CAT_STEM[1]), u=catScreen(0,1)[1]-catScreen(0,2)[1];
       if(off<Math.max(16,(cat.both?1.15:0.9)*u)){ catTake(now,h); t=0; } else if(t>=0.21){ go('miss'); cat.miss++; } } }
@@ -5548,7 +5552,7 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   cat.skid=false;
   const tug=cat.st==='hang'||cat.st==='held'?catTug(dt,cat.st==='hang'):null;
   if(cat.st==='held'&&cat.cur==='held'){
-    const {s,ux,uy,edge}=tug, firm=cat.firm, had=(now-cat.took)/1000, tired=had>(firm?12:8), c=tanh((firm?1.5:1.15)*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14?cat.idle+dt:0;
+    const {s,ux,uy,edge}=tug, firm=cat.firm, had=(now-cat.took)/1000, tired=had>(firm?12:8), c=tanh((firm?1.5:1.15)*s), w=sm(0.05,0.20,s), was=cat.bx; cat.idle=s<0.14&&speed<90?cat.idle+dt:0;
     const tire=0.02+0.40*Math.pow(Math.max(0,s-0.2),1.5)+0.0002*speed+(edge?0.25:0)+(tired?1:0)-(s<0.2&&had<6?0.12:0); cat.grip=Math.min(1,cat.grip-dt*tire*(firm&&!tired?0.28:1)); // he tires; left in peace he gets his breath back
     cat.ph+=dt*(9+5*s); const over=Math.max(0,s-(firm?0.7:0.45)), jerk=0.35+0.65*Math.max(0,Math.sin(cat.ph)), beat=firm?0.78:0.95, hv=w*sm(0,0.16,t%beat)*(1-sm(0.30,0.60,t%beat))*(firm?1.5:1); // he heaves, about once a second
     const flat=sm(0.15,0.55,Math.abs(ux)), side=cat.dir*w*flat; // pulled sideways he turns to it and digs in like in a tug of war
@@ -5556,33 +5560,34 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
     else catWalk(dt,s>0.3?catCoast():0,3.4,0,0);
     if(s>0.3) cat.goal=cat.bx;
     catWall(was,CAT_ROOM);
-    const act=(cat.act=CAT_PLAY[cat.show]||CAT_PLAY.look)(Math.max(0,t-0.45)), on=(1-w)*sm(0.40,0.55,t)*(cat.walk?0:1), P0=cat.k?act.P:figMir(act.P), up=0.28*sm(0.40,1.15,s*uy)*(1-0.6*flat), dig=firm?w:0; // ordinarily just a little hop
+    cat.quiet=s<0.06&&speed<90&&!cat.walk?cat.quiet+dt:0; const alone=cat.quiet>1; cat.own+=((alone?1:0)-cat.own)*(1-Math.exp(-dt*(alone?7:20))); cat.actT=alone?cat.actT+dt:cat.own<0.05?0:cat.actT; // while it moves he has it in both hands. Only when it has been still for a second does he take one off to play with it, and the next move brings that hand straight back
+    const act=(cat.act=CAT_PLAY[cat.show]||CAT_PLAY.look)(cat.actT), on=(1-w)*cat.own, both=!alone||w>0.35, P0=cat.k?act.P:figMir(act.P), up=0.28*sm(0.40,1.15,s*uy)*(1-0.6*flat), dig=firm?w:0; // ordinarily just a little hop
     Q={ct:(0.40*c+0.20*hv+0.10*dig*c)*ux,hx:(-0.62*c-0.20*dig*c-0.12*hv)*ux,hy:(-0.60*c-0.45*dig*c)*(1-0.8*sm(0,0.5,up))-0.16*hv+(uy<0?0.8*uy*c:0),ht:-0.16*ux*c+0.20*hv*ux,y:up};
     if(on>0) for(const n in P0) Q[n]=(Q[n]||0)+P0[n]*on;
-    spread=(0.38+(firm?0.50:0.42)*c)*w+(act.spread||0)*on; lead=(0.72+0.18*dig)*ux*c+(act.lead||0)*sg*on; turn=side+(1-Math.min(1,w*1.5))*(t<0.45?0.5:(act.turn||0))*sg; if(!cat.walk||cat.skid) cat.sideT=turn;
+    spread=(0.38+(firm?0.50:0.42)*c)*w+(act.spread||0)*on; lead=(0.72+0.18*dig)*ux*c+(act.lead||0)*sg*on; turn=side+(1-Math.min(1,w*1.5))*(0.42*(1-cat.own)+(act.turn||0)*cat.own)*sg; if(!cat.walk||cat.skid) cat.sideT=turn;
     cat.dig=firm||hv>0.2?0.34*w*flat:0; cat.scr=firm?0:sm(0.62,0.95,s)*flat*(1-0.7*hv); cat.tw=(cat.k?act.tw:cat.show==='sword'?-68:-act.tw)*on;
     const S0=catTrunk(R,Q,S.sh[0]+catShift(S,Q),S.sh[1]), n=Math.hypot(ux,uy)||1, l=CAT_REACH-0.10-(firm?0.8:1.05)*hv, fresh=t<0.24?0.42*(1-sm(0.04,0.24,t)):0; // his arms are the rope: long, and short when he heaves
-    const rest=t<0.45||cat.walk?[2.2,7.7]:act.h, ix=sg*rest[0]+fresh*sg, iy=rest[1]-1.4*figWin(0,0.10,0.16,0.42,t), hx=ix*(1-w)+(S0[0]-cat.bx+ux/n*l)*w, hy=Math.max(0.55,(iy+(Q.y||0)*(1-w))*(1-w)+(S0[1]+uy/n*l-0.12)*w); // it comes back in an arc, not in a line
-    catArm(R,Q,cat.k,cat.bx+hx,hy); if(w>0.35||(firm&&w>0.1)||(cat.both&&t<0.45)){ delete Q[o+'r']; delete Q[o+'f']; catArm(R,Q,1-cat.k,cat.bx+hx-0.30*(w>0.35?cat.dir:sg),Math.max(0.5,hy-0.42)); } else if(act.o&&on>0.5){ delete Q[o+'r']; delete Q[o+'f']; catArm(R,Q,1-cat.k,cat.bx+sg*act.o[0],act.o[1]+(Q.y||0)); } // the other hand helps
+    const rest=[1.85+(act.h[0]-1.85)*cat.own,7.45+0.06*Math.sin(now*0.0031)*(1-cat.own)+(act.h[1]-7.45)*cat.own], ix=sg*rest[0]+fresh*sg, iy=rest[1]-1.4*figWin(0,0.10,0.16,0.42,t), hx=ix*(1-w)+(S0[0]-cat.bx+ux/n*l)*w, hy=Math.max(0.55,(iy+(Q.y||0)*(1-w))*(1-w)+(S0[1]+uy/n*l-0.12)*w); // it comes back in an arc, not in a line
+    catArm(R,Q,cat.k,cat.bx+hx,hy); if(both){ delete Q[o+'r']; delete Q[o+'f']; catArm(R,Q,1-cat.k,cat.bx+hx-0.30*(cat.dir*w+sg*(1-w)),Math.max(0.5,hy-0.42)); } else if(act.o&&on>0.5){ delete Q[o+'r']; delete Q[o+'f']; catArm(R,Q,1-cat.k,cat.bx+sg*act.o[0],act.o[1]+(Q.y||0)); } // the other hand helps
     shake=0.014*c*w*(1+1.8*(1-Math.max(0,cat.grip)))*(firm?1.5:1);
     if(w>0.4) eye=t>1.1&&(t%2.7)<0.42?null:[cat.bx+7*ux,8.0+4*uy]; // where it is going, and now and then a look at you: do something
-    else eye=cat.walk?undefined:act.look==='me'&&t>0.6?null:act.look==='on'?[cat.bx+7*sg,8.4]:[cat.bx+hx,hy];
+    else eye=cat.walk?undefined:on>0.5&&act.look==='me'||on<0.5&&t>0.7&&t%2.9>2.1?null:on>0.5&&act.look==='on'?[cat.bx+7*sg,8.4]:[cat.bx+hx,hy];
     cat.over=raw&&raw[1]>CAT_TOP+0.35?cat.over+dt:0;
     if(t>0.22&&cat.over>0&&(cat.over>(firm?0.7:0.35)||s*uy>(firm?0.55:0.30))){ // the mouse is higher than he can reach: up he goes
-      const h=catFist(cat.k); cat.dir=sg; cat.hg={x:h[0],y:0,o:h[0]-cat.bx}; cat.hv={}; cat.phi=cat.phv=0; cat.walk=false; go('hang'); }
+      const h=catFist(cat.k); cat.dir=sg; cat.hg={x:h[0],y:0,o:h[0]-cat.bx}; cat.hv={}; cat.phi=cat.phv=cat.psi=cat.psv=0; cat.walk=false; go('hang'); }
     else if(t>0.35&&(s>(firm?3.6:2.4)||cat.grip<=0)) catLoose(now,cat.peak>1.25); else if(cat.idle>cat.bored){ cat.exit=cat.show==='phone'?'offer':catDraw('give',['offer','flick']); go('give'); }
     if(cat.st!=='held') t=0;
   }
-  if(cat.st==='hang'){ // he hangs from it by both hands and goes where the mouse goes, swinging below it. The end: one hand slips, then the other
+  if(cat.st==='hang'){ // he hangs from it by both hands and goes where the mouse goes, swinging below it, his legs after the rest of him. The end: he trembles, looks down, and both hands give out
     const top=cat.firm?3.3:2.5, was=cat.hv.x||0, in0=sm(0,0.28,t), firm=cat.firm;
     catEase(cat.hg,cat.hv,'x',lim(raw[0],CAT_ROOM+1.4),8.5,dt); catEase(cat.hg,cat.hv,'y',Math.max(0,Math.min(top,raw[1]-CAT_TOP)),8,dt);
-    const acc=lim((cat.hv.x-was)/Math.max(dt,0.004),70), H=CAT_TOP-R.mid; cat.phv+=(-20*Math.sin(cat.phi)-0.155*acc*Math.cos(cat.phi)-1.9*cat.phv)*dt; cat.phi=lim(cat.phi+cat.phv*dt,0.62);
+    const acc=lim((cat.hv.x-was)/Math.max(dt,0.004),70), H=CAT_TOP-R.mid; cat.phv+=(-20*Math.sin(cat.phi)-0.155*acc*Math.cos(cat.phi)-1.9*cat.phv)*dt; cat.phi=lim(cat.phi+cat.phv*dt,0.62); for(let n=Math.ceil(dt/0.008),h=dt/n,i=0;i<n;i++){ cat.psv+=(95*(cat.phi-cat.psi)-0.10*acc-5.5*(cat.psv-0.4*cat.phv))*h; cat.psi+=cat.psv*h; } const lag=lim(cat.psi-cat.phi,0.75);
     cat.grip-=dt/cat.hangS*(1+0.0005*speed+(now-cat.took>16000?3:0)); const slip=sm(0.24,0.12,1-cat.grip>0.76?cat.grip:1), kick=1-sm(0.9,1.5,t%(firm?2.6:3.4)), k=t*13, y=cat.hg.y; // he kicks, then just hangs there a while
     cat.bx=cat.hg.x+H*Math.sin(cat.phi)-cat.hg.o*(1-in0); cat.bv=0; cat.goal=0;
-    Q={y:y+H*(1-Math.cos(cat.phi)),rot:cat.phi,ny:-0.10-0.07*slip,ht:0.10*sg-0.4*cat.phi,hx:-0.16*Math.sin(k*0.5)*kick,ct:0.05*Math.sin(k*0.5)*kick};
-    const air=sm(0.05,0.5,y); Object.assign(Q,{Lx:(0.12+0.45*Math.sin(k)*kick)*air,Rx:(-0.12-0.45*Math.sin(k)*kick)*air,Ly:(0.10+kick*(0.62+0.55*Math.cos(k)))*air,Ry:(0.10+kick*(0.62-0.55*Math.cos(k)))*air,Lkx:-0.75,Rkx:0.75});
-    const hx=cat.hg.x, hy=y+CAT_TOP; catArm(R,Q,cat.k,hx,hy); catArm(R,Q,1-cat.k,hx-sg*(0.30+2.7*slip),hy-0.12-2.6*slip);
-    shake=0.012*in0*(1+2*(1-Math.max(0,cat.grip))); eye=slip>0.2||t%2.4>1.7?[cat.bx+1.2*sg,2]:t%2.4<0.7?[cat.hg.x+0.8*sg,y+CAT_TOP+2]:null;
+    Q={y:y+H*(1-Math.cos(cat.phi)),rot:cat.phi,ny:-0.10-0.07*slip,ht:0.10*sg*(1-slip)-0.55*cat.phi,hx:-0.16*Math.sin(k*0.5)*kick+0.30*lag,ct:0.05*Math.sin(k*0.5)*kick-0.10*lag}; turn=0.55*sm(2,9,Math.abs(cat.hv.x||0))*Math.sign(cat.hv.x||0);
+    const air=sm(0.05,0.5,y); Object.assign(Q,{Lx:(0.12+0.45*Math.sin(k)*kick)*air,Rx:(-0.12-0.45*Math.sin(k)*kick)*air,Ly:(0.10+kick*(0.62+0.55*Math.cos(k)))*air,Ry:(0.10+kick*(0.62-0.55*Math.cos(k)))*air,Lkx:-0.75,Rkx:0.75}); { const f=4.4*Math.sin(lag)*air, g=4.4*(1-Math.cos(lag))*air; Q.Lx+=f*0.92; Q.Rx+=f*1.06; Q.Ly+=g+0.25*Math.abs(lag)*air; Q.Ry+=g; }
+    const hx=cat.hg.x, hy=y+CAT_TOP; catArm(R,Q,cat.k,hx,hy); catArm(R,Q,1-cat.k,hx-sg*0.30,hy-0.12);
+    shake=0.012*in0*(1+2*(1-Math.max(0,cat.grip))+2.5*slip); eye=slip>0.2||t%2.4>1.7?[cat.bx+1.2*sg,2]:t%2.4<0.7?[cat.hg.x+0.8*sg,y+CAT_TOP+2]:null;
     if(cat.grip<=0){ catReleaseLift(now); t=0; }
     else if(t>0.4&&raw[1]<CAT_TOP&&y<0.05){ cat.gx=cat.x; cat.gy=cat.y; cat.over=0; cat.idle=0; cat.peak=0; cat.goal=cat.bx; go('held'); } // let down again, and he still has it
   }
@@ -5614,6 +5619,7 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   for(const n in Q) if(P[n]===undefined) P[n]=0;
   const off=down||air;
   if(off&&cat.add){ for(const [n,d] of cat.add) if(d) P[n]=(P[n]||0)+d; cat.add=null; } if(off){ const o=cat.fs; o.dip=o.lean=o.go=o.a0=o.a1=0; for(const n of ['dip','lean','go','a0','a1']) cat.fv[n]=0; } // what his steps did to him becomes part of the pose he leaves the floor with
+  if(cat.both2&&cat.cur!=='held'){ for(const [n,d] of cat.both2) P[n]=(P[n]||0)+d; cat.both2=null; cat.fs.lock=cat.fv.lock=0; } // he has let go: his hands leave from where they were
   const flight=cat.st==='leap'||cat.st==='drop'||cat.st==='hang';
   catEase(cat.fs,cat.fv,'side',cat.sideT,cat.st==='snatch'||cat.st==='leap'?24:12,dt); if(!cat.sideT&&Math.abs(cat.fs.side)<0.003){ cat.fs.side=0; cat.fv.side=0; } if(cat.fs.side||cat.fs.yaw||cat.fs.pit) alive=true;
   for(const n in P){
@@ -5629,12 +5635,13 @@ function catPose(now,dt){ // what he does about the cursor while no dance plays;
   if(!alive){ cat.P={}; cat.V={}; cat.el=[null,null]; return null; }
   const out={...P,x:cat.bx,side:cat.fs.side,ht:(P.ht||0)+0.42*cat.fs.pit*Math.sin(cat.fs.yaw),ny:(P.ny||0)+0.10*cat.fs.pit*Math.cos(cat.fs.yaw),nx:(P.nx||0)+0.10*Math.sin(cat.fs.yaw),Lp:cat.ft[0].p,Rp:cat.ft[1].p}; if(shake){ out.ct=(P.ct||0)+shake*Math.sin(now*0.074); out.hx=(P.hx||0)+shake*Math.sin(now*0.061+1); }
   if(!off){ const N=['hy','ct','ht','cw','hw','Lhx','Lhy','Rhx','Rhy'], was=N.map(n=>out[n]||0); catGait(R,out,[cat.fs.a0,cat.fs.a1]); cat.add=N.map((n,i)=>[n,(out[n]||0)-was[i]]); }
+  catEase(cat.fs,cat.fv,'lock',cat.cur==='held'&&(cat.st==='hang'||cat.st==='held'&&cat.own<0.5||cat.st==='rise'&&t>0.5)?1:0,cat.cur==='held'?26:16,dt); if(cat.cur==='held'&&cat.fs.lock>0.004){ const N=['Lhx','Lhy','Rhx','Rhy'], was=N.map(n=>out[n]||0); catBoth(R,out,cat.fs.lock); cat.both2=N.map((n,i)=>[n,(out[n]||0)-was[i]]); }
   out.hn=cat.fs.yaw-0.2*((out.cw||0)+FIG_SIDE*cat.fs.side); catBones(R,out); return out;
 }
 function catRest(now,ms){ cat.next=now+ms*(0.7+0.6*Math.random())*Math.min(1.6,1+0.12*cat.caught); } // the more often he had it, the longer he leaves it alone
 function catTake(now,h,leap){
   cat.firm=catDraw('grip',['','','','firm'])==='firm'; // one catch in four he will not give up for anything
-  cat.show=catDraw('play',Object.keys(CAT_PLAY)); cat.bored=3.4+1.5*Math.random(); cat.dig=cat.scr=0; cat.hangS=cat.firm?5.5:2.3+1.5*Math.random(); cat.over=0; cat.took=now;
+  cat.show=catDraw('play',Object.keys(CAT_PLAY)); cat.bored=4.2+1.5*Math.random(); cat.quiet=cat.own=cat.actT=0; cat.dig=cat.scr=0; cat.hangS=cat.firm?5.5:2.3+1.5*Math.random(); cat.over=0; cat.took=now;
   if(!leap) catGo('held',now); cat.cur='held'; cat.caught++; cat.gx=cat.x0=cat.x; cat.gy=cat.y0=cat.y; cat.grip=1; cat.idle=cat.pull=cat.peak=cat.ph=0; cat.ox=cat.x-h[0]; cat.oy=cat.y-h[1]; cat.sx=cat.x; cat.sy=cat.y; cat.rot=cat.ux=0; cat.hx=h[0]; cat.dir=cat.k?1:-1; cat.goal=0;
   document.documentElement.classList.add('cat-held'); hideCalTip(); if(stopFacets) for(const F of pageFacets()) for(const b of F.btns) b.hover=!!b.kf;
   clearTimeout(cat.dog); cat.dog=setTimeout(catDrop,cat.firm?20000:14000); // whatever happens to the drawing, the cursor comes back
@@ -5727,7 +5734,7 @@ function budTuck(q,u,k){ let a=1e6, b=-1e6; const E=BUD_TRUNK.to; for(const r of
 const BUD={mode:'off', F:null, key:'', U:1, O:new THREE.Vector3(), D:20, c:BUD_H/22, g:1, x:0, y:0, ln:null, turn:0, turnT:0, clock:0, look:0, prose:[], springs:new Set(),
   plans:[], lastPlan:'', lastSide:0, lastBow:-Infinity, trip:null, passAt:0,
   T:new Float32Array(22), J:new Float32Array(22), J0:new Float32Array(22), off:new Float32Array(22), offT:-9, offS:0.18, swing:null, S:new Float32Array(8),
-  its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:null, free:0, won:-1, drawT:0, side:[], sideOf:null, past:[], path:[], up:0, curl:0, mv:0, mvT:-9, tried:false, more:false, thrown:false, away:'', q:[], lines:[], title:null, cover:null, men:null, scene:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
+  its:null, X:new Float32Array(BUD_R.n), Y:new Float32Array(BUD_R.n), Z:new Float32Array(BUD_R.n), A:new Float32Array(BUD_R.n), W:new Float32Array(BUD_R.n), co:null, coT:0, take:null, flat:false, lit:0, clip:null, press:null, signUntil:null, free:0, won:-1, drawT:0, side:[], sideOf:null, past:[], path:[], up:0, curl:0, fy:0, fp:0, fyT:0, fpT:0, back:0, mv:0, mvT:-9, tried:false, more:false, thrown:false, away:'', q:[], lines:[], title:null, cover:null, men:null, scene:null, pts:[], dips:[], o:0, oT:1, vt:20, vw:35, hover:false, sign:null, seen:new Set(), goneT:0, big:null};
 const budSm=figS, budWin=figWin;
 /* --- the page as ground: every line of text becomes a strip with the height of its letters --- */
 const budInk=(it,F,q,dx=0)=>{ if(!it.geoA.boundingBox) it.geoA.computeBoundingBox(); const b=it.geoA.boundingBox, s=it.s1/F.f; return {it,x:(it.lx+dx)*q,y:it.ly*q,hw:(b.max.x-b.min.x)/2*s*q,hh:(b.max.y-b.min.y)/2*s*q}; };
@@ -5987,6 +5994,7 @@ function budSet(gy,e,d){ // puts the pose down on gy with whatever is lowest, ha
   const B=BUD, J=B.T, c=B.c; let m=1e9; for(let i=0;i<11;i++) m=Math.min(m,J[i*2+1]-BUD_THICK[i]*c); if(d) m=Math.min(m,(J[1]+J[3])/2+(J[2]-J[0])/(BUD_L.spine*c)*d*(1.6+Math.abs(B.curl))*c);
   const mx=(J[0]+J[2]+J[14]+J[18])/4, dx=B.x-(J[0]+(mx-J[0])*e), dy=gy-m; for(let i=0;i<22;i+=2){ J[i]+=dx; J[i+1]+=dy; } }
 const BUD_YAW=1.15; // how far a full turn is, in radians
+function budFace(dt,w=11){ const B=BUD, k=1-Math.exp(-dt*w); B.fy+=(B.fyT-B.fy)*k; B.fp+=(B.fpT-B.fp)*k; B.fyT=B.fpT=0; B.back*=Math.exp(-dt*16); if(Math.abs(B.fy)+Math.abs(B.fp)<0.002) B.fy=B.fp=0; if(B.back<0.01) B.back=0; } // his head by itself, in radians: fy to the side, fp up. Whoever wants it says so every frame
 function budSockets(J,tn,c,S){ // shoulders and hips, from spine and turn
   let sx=J[2]-J[0], sy=J[3]-J[1]; const l=Math.hypot(sx,sy)||1; sx/=l; sy/=l; const w=Math.cos(BUD_YAW*tn), d=BUD_L.shd*c;
   for(let i=0;i<2;i++){ const a=BUD_J[i].sh[0]*w*c, b=BUD_J[i].hip[0]*w*c; S[i*2]=J[2]-sx*d+sy*a; S[i*2+1]=J[3]-sy*d-sx*a; S[4+i*2]=J[0]+sy*b; S[5+i*2]=J[1]-sx*b; }
@@ -6028,17 +6036,17 @@ function budSkin(){
   let hx=J[4]-J[2], hy=J[5]-J[3]; l=c/(Math.hypot(hx,hy)||1); hx*=l; hy*=l;
   // A gesturing arm stays in front of the jacket until he turns into profile.
   const armSide=figS(0.42,0.72,Math.abs(tn));
-  const pT=BUD_YAW*tn, pH=0.85*tn, cT=Math.cos(pT), sT=Math.sin(pT), cH=Math.cos(pH), sH=Math.sin(pH), turned=Math.abs(tn)>0.02; budTrunk(cT,sT,cH,sH,pT,pH);
+  const pT=BUD_YAW*tn, pH=Math.max(-1.35,Math.min(1.35,0.85*tn+B.fy)), cP=Math.cos(B.fp), sP=Math.sin(B.fp), cT=Math.cos(pT), sT=Math.sin(pT), cH=Math.cos(pH), sH=Math.sin(pH), turned=Math.abs(tn)>0.02||Math.abs(B.fy)>0.02; budTrunk(cT,sT,cH,sH,pT,pH);
   for(let i=0;i<4;i++){ // arms, legs: root, bone, across; the same for the lower piece; depth of both, light, foot
     const e=_budE[i], k=6+i*4, r=i*2, turn=i<2?armSide:side, near=(i&1?-1:1)*dir*turn, ax=S[r], ay=S[r+1], bx=J[k], by=J[k+1], ex=J[k+2], ey=J[k+3], l1=c/(Math.hypot(bx-ax,by-ay)||1), l2=c/(Math.hypot(ex-bx,ey-by)||1);
     e[0]=ax; e[1]=ay; e[2]=bx-ax; e[3]=by-ay; e[4]=-e[3]*l1; e[5]=e[2]*l1; e[6]=bx; e[7]=by; e[8]=ex-bx; e[9]=ey-by; e[10]=-e[9]*l2; e[11]=e[8]*l2; e[12]=ex; e[13]=ey;
-    if(i<2){ const q=BUD_J[i].a, u=Math.atan2(e[2],-e[3]), dev=figS(0.04,0.3,Math.abs(u-q[0])+Math.abs(Math.atan2(Math.sin(Math.atan2(e[8],-e[9])-u-q[1]),Math.cos(Math.atan2(e[8],-e[9])-u-q[1])))); e[14]=0.10*dev*(1-turn)+0.14*near; e[15]=0.20*dev*(1-turn)+0.20*near; }
+    if(i<2){ const q=BUD_J[i].a, u=Math.atan2(e[2],-e[3]), dev=figS(0.04,0.3,Math.abs(u-q[0])+Math.abs(Math.atan2(Math.sin(Math.atan2(e[8],-e[9])-u-q[1]),Math.cos(Math.atan2(e[8],-e[9])-u-q[1])))); e[14]=0.10*dev*(1-turn)+0.14*near; e[15]=0.20*dev*(1-turn)+0.20*near; if(B.back){ e[14]+=(-0.06-e[14])*B.back; e[15]+=(-0.20-e[15])*B.back; } } // back: his arms are up and his head is in front of them
     else { const q=BUD_J[i-2], g=B.flat?0:B.ln&&!B.air?figS(0.1,1.8,(ey-budTop(B.ln,ex))/c-L.sole):1, a=budNear(Math.atan2(e[8],-e[9])-q.shin)*Math.max(g,B.up,cl&&cl.toe?cl.toe[i-2]:0), f=(i===2?-1:1)*dir; e[14]=0.05*near; e[15]=0.06*near; e[16]=Math.cos(a)*c; e[17]=Math.sin(a)*c; e[18]=1+(f-1)*side; }
     e[19]=near<0?1+0.38*near:1; }
   for(let n=0;n<BUD_CELLS.length;n++){ const q=BUD_CELLS[n]; let x=0, y=0, z=0, a=1, w=1;
     if(q.leg<0){ // body and head
       const tuck=turned&&!!q.rows, u=(tuck?budTuck(q,q.x*cT+q.z*sT,0):q.x*cT+q.z*sT)-(B.curl?B.curl*Math.sin(Math.PI*Math.max(0,Math.min(1,q.t))):0); x=J[0]+vx*q.t+nx*u; y=J[1]+vy*q.t+ny*u;
-      if(q.hd){ const v=tuck?budTuck(q,q.x*cH+q.z*sH,2):q.x*cH+q.z*sH, k=q.hd; x+=(J[2]+hx*q.h+hy*v-x)*k; y+=(J[3]+hy*q.h-hx*v-y)*k; }
+      if(q.hd){ const v=tuck?budTuck(q,q.x*cH+q.z*sH,2):q.x*cH+q.z*sH, k=q.hd, h=B.fp?q.h+((q.h-1.7)*(cP-1)+(q.z*cH-q.x*sH)*sP)*figS(0,2.7,q.h):q.h; x+=(J[2]+hx*h+hy*v-x)*k; y+=(J[3]+hy*h-hx*v-y)*k; }
       a=q.arm<0?1-figS(1.40,1.52,Math.abs(q.fi+(q.hd>0.5?pH:pT))):1; w=1+glow*q.hd; }
     if(q.arm>=0||q.leg>=0){ const e=_budE[q.arm>=0?q.arm:2+q.leg], k=q.w1; let px, py;
       if(q.foot){ const fx=q.foot[0]*e[18], fy=q.foot[1]; px=e[12]+fx*e[16]-fy*e[17]; py=e[13]+fx*e[17]+fy*e[16]; }
@@ -6798,7 +6806,7 @@ function updateBuddy(now){
   const more=!!(F.moreSwap?F.moreSwap.detail:F.moreDetail); if(more!==B.more){ B.more=more; budRelay(F); } // read more: the letters have just been given new places
   budGround();
   if(FGT.call>now-9000&&fgtCan()) fgtStart(); // asked for (fgtCall): at once, in the middle of a jump, on the cursor, off the screen, or while the letters of another page are still on their way. The first picture of the way in fills the window and hides all that
-  if(B.mode==='fight') fgtFrame(now,dt); if(FGT.fx.length) fgtFx(dt); if(B.mode==='fight') return;
+  if(B.mode==='fight'){ budFace(dt); fgtFrame(now,dt); } if(FGT.fx.length) fgtFx(dt); if(B.mode==='fight') return;
   if(B.mode==='gone'){ if(performance.now()>=B.goneT&&F.state==='hold'&&!morph){ budSky(); } else { budDips(); return; } }
   if(B.mode==='held'||B.mode==='rag'){ budRagdoll(now,dt); return; }
   if(B.mode==='on'&&clgWatch(F,dt)){ budRagdoll(now,dt); return; }
@@ -6812,14 +6820,14 @@ function updateBuddy(now){
   B.turn+=(B.turnT-B.turn)*Math.min(1,dt*13); B.look+=(budGaze()-B.look)*Math.min(1,dt*4);
   if(B.ln&&B.ln.row&&!budRide()) t=0;
   if(B.ln&&(B.ln.kind==='piece'||B.ln.kind==='scene')&&!B.air&&B.mode==='on'&&(!B.lines.includes(B.ln)||!budOver(B.ln,B.x,0.6))){ budShift(budNew(),0); t=0; } // he came down where a piece, or a row of a scene, was a moment ago
-  B.flat=false; B.up=B.curl=0; B.clip.go(Math.min(t,B.clip.s)); B.lit+=((B.clip.lit?1:0)-B.lit)*Math.min(1,dt*(B.clip.lit?14:9)); if(B.lit<0.01) B.lit=0;
+  B.flat=false; B.up=B.curl=0; B.clip.go(Math.min(t,B.clip.s)); budFace(dt); B.lit+=((B.clip.lit?1:0)-B.lit)*Math.min(1,dt*(B.clip.lit?14:9)); if(B.lit<0.01) B.lit=0;
   const e=B.offS?Math.max(0,1-(B.clock-B.offT)/(B.offS*2)):0, k=e*e*(3-2*e); B.J0.set(B.J); if(k>0&&B.swing) budWrite(budRead(B.T,B.turn).map((v,i)=>v+B.swing[i]*k),B.turn,B.J); else { for(let i=0;i<22;i++) B.J[i]=B.T[i]+B.off[i]*k; if(k>0) budLimbs(B.J); } B.dt=dt;
   budDips(); if(!MOBILE_UI||!B.clip.calm||k>0||B.sign||B.dips.length||now-(B.drawT||0)>48){ B.drawT=now; budDraw(now); } budSign(now,dt);
 }
 /* --- picked up and thrown: the same 11 joints as loose points on strings (Verlet, 120 steps a second).
    The page is solid from above only, so he can be pulled up through a line and then falls onto it; the
    rows of the side columns catch him as well. Joint numbers here are half those in J. */
-const BUD_RAG={P:new Float64Array(22),Q:new Float64Array(22),A:new Float64Array(22),vy:new Float64Array(11),pin:-1,ox:0,oy:0,pin2:-1,ox2:0,oy2:0,gx:0,gy:0,cx:0,cy:0,acc:0,t:0,still:0,hit:0,hard:0,ln:null,hook:null,slip:null,catchX:null,solid:[],dipT:-9,tr:[]};
+const BUD_RAG={P:new Float64Array(22),Q:new Float64Array(22),A:new Float64Array(22),vy:new Float64Array(11),pin:-1,ox:0,oy:0,gx:0,gy:0,cx:0,cy:0,acc:0,t:0,still:0,hit:0,hard:0,ln:null,hook:null,slip:null,catchX:null,solid:[],dipT:-9,tr:[]};
 const BUD_THICK=[2.0,1.9,1.7,0.9,0.9,0.9,0.9,1.0,1.3,1.0,1.3], BUD_LIGHT=[0.45,0.45,0.8,1,1.3,1,1.3,0.9,1.2,0.9,1.2]; // radius in c; how easily each is moved
 function budSolids(){ // the page, and the side columns as they stand now
   const N=sideNav.F, out=BUD.lines.concat(BUD.side.filter(budSeen)); if(!N||MOBILE_UI) return out;
@@ -6837,7 +6845,7 @@ function budGrab(start,self){
   R.ox=R.P[R.pin*2]-x; R.oy=R.P[R.pin*2+1]-y; R.gx=x; R.gy=y; R.acc=R.t=0; R.hit=0; R.ln=R.hook=R.slip=R.catchX=null; R.tr.length=0;
   const activity=budActivity(B.F);
   if(activity){ if(!self){ if(B.F.games||budFilm()) budStopped.add(activity); else B.away=activity; } budScale(1); } // self: he took the cursor, nobody took him away from there
-  clgEnd(); R.pin2=-1;
+  clgEnd();
   B.mode='held'; B.trip=null; B.clip=null; B.q.length=0; B.ln=null; B.air=true; B.hover=false; B.goneT=0; budSignDrop();
 }
 // Wedged in a paragraph. He braces, loses a little ground, shoves again
@@ -6926,11 +6934,11 @@ function budStruggle(R,h){
 }
 function budRagStep(h){
   const B=BUD, R=BUD_RAG, P=R.P, Q=R.Q, A=R.A, c=B.c, L=BUD_L, S=B.S, held=R.pin>=0, damp=held?0.990:R.hit?0.994:0.9988, g=30*h*h, vmax=46*h;
-  const fuss=(CLG.on?CLG.kick:held?0.25+0.75*Math.exp(-R.t*0.6):R.hit?0:0.45)*64*h*h, iw=i=>i===R.pin||i===R.pin2?0:BUD_LIGHT[i]; R.t+=h; A.set(P);
+  const fuss=(held?0.25+0.75*Math.exp(-R.t*0.6):R.hit?0:0.45)*64*h*h, iw=i=>i===R.pin?0:BUD_LIGHT[i]; R.t+=h; A.set(P);
   for(let i=0;i<11;i++){ const k=i*2; let vx=(P[k]-Q[k])*damp, vy=(P[k+1]-Q[k+1])*damp; const v=Math.hypot(vx,vy); if(v>vmax){ vx*=vmax/v; vy*=vmax/v; }
-    Q[k]=P[k]; Q[k+1]=P[k+1]; if(i===R.pin){ P[k]=R.gx+R.ox; P[k+1]=R.gy+R.oy; continue; } if(i===R.pin2){ P[k]=R.gx+R.ox2; P[k+1]=R.gy+R.oy2; continue; }
+    Q[k]=P[k]; Q[k+1]=P[k+1]; if(i===R.pin){ P[k]=R.gx+R.ox; P[k+1]=R.gy+R.oy; continue; }
     const e=i===4||i===6||i===8||i===10?fuss*Math.sin(R.t*(i>7?12:9.5)+i*1.9):0; P[k]+=vx+e; P[k+1]+=vy-g; }
-  if(R.hook) budStruggle(R,h); if(CLG.on) clgForce(h);
+  if(R.hook) budStruggle(R,h);
   const pull=(ax,ay,b,len,wa,min)=>{ const k=b*2, wb=iw(b), dx=P[k]-ax, dy=P[k+1]-ay, d=Math.hypot(dx,dy)||1e-6; if(min&&d>=len||wa+wb===0) return null; const f=(d-len)/d/(wa+wb); P[k]-=dx*f*wb; P[k+1]-=dy*f*wb; return [dx*f*wa,dy*f*wa]; };
   const stick=(a,b,len,min)=>{ const q=pull(P[a*2],P[a*2+1],b,len,iw(a),min); if(q){ P[a*2]+=q[0]; P[a*2+1]+=q[1]; } };
   const joint=(s,a,b,len,min)=>{ const q=pull(S[s],S[s+1],b,len,iw(a),min); if(q){ P[a*2]+=q[0]; P[a*2+1]+=q[1]; } }; // shoulders ride on the neck, hips on the pelvis
@@ -6986,9 +6994,10 @@ function budRagStep(h){
   R.still=sp/11/h<1.1?R.still+h:0;
 }
 function budRagdoll(now,dt){
-  const B=BUD, R=BUD_RAG, P=R.P, h=1/120; B.turnT=0; B.turn-=B.turn*Math.min(1,dt*14); B.dt=dt;
-  if(CLG.on){ clgHang(now,dt); if(B.mode!=='held') return; }
-  else if(B.mode==='held'){ const p=budPoint(R.cx,R.cy); if(p){ budPX=p[0]; budPY=p[1]; } }
+  const B=BUD, R=BUD_RAG, P=R.P, h=1/120;
+  if(CLG.on){ clgHang(now,dt); if(B.mode==='held'){ clgBody(dt); B.dt=dt; budDips(); budDraw(now); budSign(now,dt); } return; }
+  B.turnT=0; B.turn-=B.turn*Math.min(1,dt*14); budFace(dt); B.dt=dt;
+  if(B.mode==='held'){ const p=budPoint(R.cx,R.cy); if(p){ budPX=p[0]; budPY=p[1]; } }
   else {
     R.solid=budSolids();
     // Side links get a fresh strip each frame as their list unfolds.
@@ -6998,7 +7007,7 @@ function budRagdoll(now,dt){
     }
     if(R.slip&&R.slip.row) R.slip=R.solid.find(l=>l.row===R.slip.row)||null;
   }
-  const gx=R.gx, gy=R.gy, n=Math.floor((R.acc+dt)/h); R.acc+=dt-n*h; if(!CLG.on){ R.ox*=Math.exp(-dt*8); R.oy*=Math.exp(-dt*8); }
+  const gx=R.gx, gy=R.gy, n=Math.floor((R.acc+dt)/h); R.acc+=dt-n*h; R.ox*=Math.exp(-dt*8); R.oy*=Math.exp(-dt*8);
   for(let i=1;i<=n;i++){ if(R.pin>=0){ R.gx=gx+(budPX-gx)*i/n; R.gy=gy+(budPY-gy)*i/n; } budRagStep(h); if(R.catchX!==null) break; }
   B.J0.set(B.J); B.J.set(P); B.x=P[0]; B.y=P[1]-BUD_L.stand*B.c;
   if(B.mode==='rag'){
@@ -7199,19 +7208,19 @@ function budHover(e,hit){
 document.documentElement.addEventListener('pointerleave',()=>{ BUD.hover=false; });
 /* ===== HE HANGS ON TO THE CURSOR ================================================
    Who keeps moving the cursor about in front of the small Thomas tempts him: now and then he crouches, wiggles and leaps
-   at it (clgLeap; a quick hand can pull it away, then he misses). If he gets it he dangles from it by both hands: the ragdoll of
-   "picked up and thrown" with its hands pinned to a drawn cursor (#cat-cur, the real one is hidden) that has his weight:
-   it trails behind the hand, is jolted, and the arrow tips over towards him while its point stays where the mouse is.
+   at it (clgLeap; a quick hand can pull it away, then he misses). If he gets it he dangles from it by both hands. The cursor is a
+   drawn one (#cat-cur, the real one is hidden) that has his weight: it trails behind the hand, is jolted, and the arrow tips over
+   towards him while its point stays where the mouse is. How he hangs is clgBody: a body with muscles and joints, not the ragdoll.
    The page goes on working under it: links, wheel and page changes, he comes along. So it is never a trap.
    The first time is different (clgMeet): until he has had it once after a page load there are no dice. As soon as the cursor is
    within CLG_SEE of him he runs after it, over the lines of the page, and jumps on to it, from above as well. After that, as before.
-   Shaking only costs him one hand for a moment. He lets go by himself, when his arms are tired and he has seen a line he
+   Nothing makes him let go with one hand only: he has it with both, or not at all. He lets go by himself, when his arms are tired and he has seen a line he
    would land on (clgSafe); over nothing he pulls himself up and holds on tighter. Mouse only. */
 const CLG_ODDS=[0.35,0.55,0.8,1], CLG_GRIP=[7.4,14.2]; // the chance that he goes for it the 1st, 2nd ... time he is tempted; where his fists are, px from the point of the arrow
 const CLG_SEE=13, CLG_FAR=21, CLG_TIRED=10, CLG_LOW=2.1; // the first time: page units (he is 4.2 tall) from which he goes after it, and at which he loses it; seconds until he is out of breath; what is lower than this above his feet he cannot reach by leaping up, he pounces on it
 const CLG={met:false, from:0, blind:0, spot:null, // met: he has had it once since the page was loaded. from, blind, spot: the chase before that
   on:false, over:false, x:0, y:0, tease:0, need:2, next:5, tries:0, lx:0, ly:0, sp0:0, // before: the pointer and how tempted he is
-  at:0, st:'', st0:0, hold:5, px:0, py:0, v:{}, jy:0, vj:0, load:0, rot:0, sp:0, shake:0, up:0, upT:0, knee:0, kick:0, slipT:0, back:false, seen:0, lost:0, nope:-9, to:null, free:0};
+  at:0, st:'', st0:0, hold:5, px:0, py:0, v:{}, jy:0, vj:0, load:0, rot:0, sp:0, shake:0, upT:0, seen:0, lost:0, nope:-9, to:null, free:0};
 const clgPx=()=>innerHeight/2/BUD.vt; // screen px per page unit
 function clgGrip(px,py,rot){ const a=rot*Math.PI/180, s=Math.sin(a), k=Math.cos(a); return [px+CLG_GRIP[0]*k-CLG_GRIP[1]*s,py+CLG_GRIP[0]*s+CLG_GRIP[1]*k]; }
 /* --- before: is he tempted? true: he has just got it --- */
@@ -7267,13 +7276,15 @@ function clgLeap(p,W=budRnd(0.46,0.62),v=0){ // eyes on it, down, a wiggle, and 
   return {s:9,leap:true,flies:false,miss:false,u:0,at:p,go(t){
     const c=B.c, q=this.at, dt=Math.max(0,t-t0); t0=t; const dir=Math.sign(q[0]-x0)||1, side=Math.min(1,Math.abs(q[0]-x0)/2);
     if(t<W){ // like a cat
+      B.fyT=dir*0.55*side; B.fpT=Math.max(-0.6,Math.min(0.6,(q[1]-y0-3.6)*0.2));
       if(first?!clgReach(q,x0,y0,4.5):Math.hypot(q[0]-x0,q[1]-y0-2.4)>7.5) this.miss=true; if(this.miss){ this.s=t; return; }
       ax=q[0]; ay=q[1]; const k=budSm(0,0.24,t), w=v?0:budWin(0.16,0.24,W-0.10,W,t); if(v){ x0=B.x=budIn(ln,xs+v*t*(1-t/(2*W)),Math.min(0.4,xs-ln.x0,ln.x1-xs)); y0+=(budStand()-y0)*Math.min(1,dt*16); B.y=y0; } else B.y=budStand(); B.turnT=dir*0.5*side*k;
       budPose({py:-3.9*k,px:(-dir*0.9*side*k+0.55*w*Math.sin(t*34)),lean:dir*(0.10+0.16*side)*k,hd:-dir*0.10*k,aL:[-0.45-0.35*k,-0.55*k+0.1*w*Math.sin(t*30)],aR:[0.45+0.35*k,0.55*k-0.1*w*Math.sin(t*30)]}); return; }
     if(!this.flies){ this.flies=true; y0=B.y; dive=first&&ay-y0<CLG_LOW; T=dive?Math.max(Math.abs(ax-x0)/13,0.2*(0.84+Math.sqrt(0.7+Math.max(0,y0-ay+4.15)))):0.17+0.026*Math.hypot(ax-x0,Math.max(0,ay-y0-3)); budDip(ln,x0,0.24); B.ln=null; B.air=true; }
     const u=this.u=Math.min(1,(t-W)/T); if(u<0.8){ const ex=q[0]-ax, ey=q[1]-ay, e=Math.hypot(ex,ey)||1, m=Math.min(1,19*dt/e); ax+=ex*m; ay+=ey*m; } // he steers a little, not enough for a quick hand
-    const xT=ax-dir*Math.min(1.1,Math.abs(ax-x0)*0.35), yT=Math.min(y0+5.2,Math.max(y0+0.5,ay-4.15)), e=1-(1-u)*(1-u)*(1-0.35*u);
+    const xT=ax-dir*Math.min(1.1,Math.abs(ax-x0)*0.35), yT=Math.min(y0+5.2,Math.max(y0+0.5,ay-4.38+0.2*Math.min(1.1,Math.abs(ax-x0)*0.35))), e=1-(1-u)*(1-u)*(1-0.35*u);
     B.x=x0+(xT-x0)*(dive?u:e); if(dive){ const y1=ay-4.15, hi=y0+0.7, k=0.84/(0.84+Math.sqrt(hi-y1)), z=u<k?1-u/k:(u-k)/(1-k); B.y=hi-(u<k?0.7:hi-y1)*z*z; } else B.y=y0+(yT-y0)*e+0.35*4*u*(1-u); B.turnT=dir*0.45*side; const r=budSm(0,0.55,u), hand=s=>[B.x+s*2.6*c+(ax+s*0.13-B.x-s*2.6*c)*r,B.y+10*c+(ay-B.y-10*c)*r];
+    B.fyT=dir*0.3*side; B.fpT=dive?0.3:0.42;
     if(dive){ // head first, his arms out for it, his legs behind him
       const f=dir*(0.5+0.5*side), w=budSm(0.04,0.42,u), z=w*(1-budSm(0.78,1,u)), k=budSm(0.10,0.48,u), h=s=>[B.x+(s*5.2*c)*(1-k)+(ax+s*0.13-B.x)*k,B.y+18*c*(1-k)+(ay-B.y)*k]; B.turnT=dir*(0.35+0.5*side);
       budPose({py:0.5*w,lean:f*(0.08+1.05*z),hd:-f*0.40*z,hL:h(-1),hR:h(1),lL:[-f*(0.2+1.15*z)-0.10,-f*0.45*w],lR:[-f*(0.1+0.75*z)+0.10,-f*0.95*w]}); if(u>=1){ this.miss=true; this.s=t; } return; }
@@ -7286,8 +7297,8 @@ function clgLeap(p,W=budRnd(0.46,0.62),v=0){ // eyes on it, down, a wiggle, and 
 }
 function clgCatch(){
   const B=BUD, C=CLG, R=BUD_RAG, now=performance.now(), g=clgGrip(C.x,C.y,0), p=budPoint(g[0],g[1]);
-  budPX=p[0]; budPY=p[1]; budGrab(p,true); R.pin=4; R.pin2=6; R.ox=R.P[8]-p[0]; R.oy=R.P[9]-p[1]; R.ox2=R.P[12]-p[0]; R.oy2=R.P[13]-p[1];
-  Object.assign(C,{on:true,met:true,at:now,st:'hold',st0:now,hold:budRnd(3.6,6),px:C.x,py:C.y,v:{},jy:0,vj:210,load:0,rot:0,sp:0,shake:0,up:0,upT:0,knee:0,kick:1,slipT:0,back:false,seen:0,lost:0,nope:-9,to:null,free:0,tries:0,tease:0});
+  budPX=p[0]; budPY=p[1]; const q=B.dt||0.016; budGrab(p,true); clgHold(p,q);
+  Object.assign(C,{on:true,met:true,at:now,st:'hold',st0:now,hold:budRnd(3.6,6),px:C.x,py:C.y,v:{},jy:0,vj:210,load:0,rot:0,sp:0,shake:0,upT:0,seen:0,lost:0,nope:-9,to:null,free:0,tries:0,tease:0});
   document.documentElement.classList.add('bud-cling'); catEl.style.transformOrigin='0 0'; catFingers.style.display=''; catFingers.style.transform='scale(0.66)'; clgDraw();
 }
 /* --- hanging: called every frame before the ragdoll moves --- */
@@ -7298,54 +7309,101 @@ function clgHang(now,dt){
   C.sp+=(Math.hypot(C.px-x0,C.py-y0)/clgPx()/Math.max(dt,0.004)-C.sp)*Math.min(1,dt*14); C.load+=(1-C.load)*Math.min(1,dt*9);
   const lean=Math.atan2(P[2]-budPX,Math.max(0.3,budPY-P[3]))*180/Math.PI, tip=Math.max(-62,Math.min(80,28-lean))*C.load; C.rot+=(tip-C.rot)*(1-Math.exp(-dt*13));
   const g=clgGrip(C.px,C.py+C.jy,C.rot), p=budPoint(g[0],g[1]); if(p){ budPX=p[0]; budPY=p[1]; }
-  // both fists on the stem, one above the other; a hand that slipped off comes back
-  const e=Math.exp(-dt*(t<0.5?16:11)), k=(n,to)=>{ R[n]=to+(R[n]-to)*e; }; k('ox',-0.05); k('oy',0.13); if(R.pin2>=0){ k('ox2',0.05); k('oy2',-0.13); }
-  C.shake=Math.max(0,C.shake+dt*(C.sp>26?(C.sp-20)/22:-0.9));
-  if(R.pin2>=0&&C.st!=='look'&&t>0.6&&now>C.slipT+650&&C.shake>0.55){ R.pin2=-1; C.back=false; C.slipT=now; C.shake=0; C.vj+=70; } // one hand gone!
-  if(R.pin2<0&&C.st!=='look'){ if(!C.back&&now>C.slipT+(C.sp>30?620:380)) clgRegrab(now); else if(C.back&&Math.hypot(P[12]-budPX,P[13]-budPY)<(now>C.slipT+700?1.3:0.4)){ R.pin2=6; R.ox2=P[12]-budPX; R.oy2=P[13]-budPY; C.back=false; C.slipT=now; } }
+  C.shake=Math.max(0,Math.min(1.5,C.shake+dt*(C.sp>26?(C.sp-20)/22:-0.9)));
   const solid=R.solid=budSolids(), to=clgSafe(solid); C.to=to; C.lost=to?0:C.lost+dt;
-  const scared=C.lost>0.35&&t>0.5; if(!scared&&C.sp<4&&now>C.upT+3200&&C.st==='hold'){ C.upT=now+budRnd(0,1500); } // left in peace he pulls himself up to it now and then
-  const chin=budWin(0,350,1100,1600,now-C.upT), tight=Math.min(1,C.shake*1.3+(R.pin2<0?0.25:0)), up=Math.max(scared?0.72+0.1*Math.sin(t*3):0,C.st==='hold'||scared?0.85*chin:0,0.9*tight,t<0.7?0.5:0);
-  C.up+=((C.st==='look'?0:up)-C.up)*Math.min(1,dt*7); C.knee+=((C.st==='look'?0:scared?0.8:tight>0.4?0.9:0.35*chin)-C.knee)*Math.min(1,dt*6);
-  C.kick=scared?0.85:C.st==='look'?0.05:0.10+0.9*Math.exp(-t*1.4)+Math.min(0.8,C.sp/45);
+  C.scared=C.lost>0.35&&t>0.5; if(!C.scared&&C.sp<4&&now>C.upT+3200&&C.st==='hold') C.upT=now+budRnd(0,1500); // left in peace he pulls himself up to it now and then
   if(C.st==='hold'&&t>C.hold) go('want'); // his arms are tired
   if(C.st==='want'){ C.seen=to&&C.sp<9&&Math.abs(C.v.py||0)<500?C.seen+dt:0;
-    if(C.seen>0.22&&now>C.nope+900){ R.pin2=-1; C.back=false; C.slipT=now; go('look'); }
+    if(C.seen>0.22&&now>C.nope+900) go('look');
     else if(to&&t>C.hold+2.2){ clgFree(now); clgOff(to.ln,to.x,{h:0.25}); return; } // shaken without end: his fingers give out, but not before there is ground
     else if(t>C.hold+5){ const far=clgFar(solid,t>C.hold+8?99:15); if(far){ clgFree(now); clgOff(far.ln,far.x,{h:1.6,star:true}); return; } } } // nothing below for so long: he throws himself at the nearest line
-  else if(C.st==='look'){ // hangs by one hand and looks where he will come down
-    if(C.lost>0.25||C.sp>16){ C.nope=now; clgRegrab(now); C.upT=now; go('want'); C.seen=0; } // no, better not
-    else if(to&&s>0.62){ clgFree(now); clgOff(to.ln,to.x,{h:0}); return; } }
+  else if(C.st==='look'){ // looks where he will come down, both hands still on it
+    if(C.lost>0.25||C.sp>16){ C.nope=now; C.upT=now; go('want'); C.seen=0; } // no, better not
+    else if(to&&s>0.75){ clgFree(now); clgOff(to.ln,to.x,{h:0}); return; } }
   clgDraw();
 }
-function clgRegrab(now){ CLG.back=true; CLG.slipT=now; } // the free hand goes back up, by its own strength (clgForce)
-function clgForce(h){ // his own strength, inside the ragdoll's step
-  const C=CLG, R=BUD_RAG, P=R.P, Q=R.Q, c=BUD.c, hh=h*h, t=R.t, pull=(i,x,y,w)=>{ const k=i*2, a=(x-P[k])*w*h, b=(y-P[k+1])*w*h; P[k]+=a; P[k+1]+=b; Q[k]+=a*0.72; Q[k+1]+=b*0.72; };
-  if(C.up>0.02) pull(1,R.gx+0.5*c*Math.sin(t*2.3),R.gy-(3.3+2*(1-C.up))*c,26*C.up);
-  if(C.up>0.02) pull(0,P[2]+(P[0]-P[2])*0.35,P[3]-BUD_L.spine*c*0.97,20*C.up); // his back stays under him, or he would go over the top
-  if(C.knee>0.02){ const x=P[0], y=P[1], a=Math.sin(t*7.5)*1.7*c, w=18*C.knee; pull(7,x-1.9*c,y-1.2*c+a,w); pull(9,x+1.9*c,y-1.2*c-a,w); pull(8,x-1.0*c,y-4.6*c+a,w); pull(10,x+1.0*c,y-4.6*c-a,w); pull(0,x,y-1.7*c,14*C.knee); } // and his hips carry the knees
-  const head=a=>{ P[4]+=a*hh; P[2]-=a*0.6*hh; P[0]-=a*0.4*hh; }; // what he does with his head costs his body the same, or he would swing by it
-  if(C.st==='look'){ head(34); P[5]-=22*hh; } // his head goes down to see
-  const no=(performance.now()-C.nope)/1000; if(no<0.7) head(190*Math.sin(no*30));
-  if(C.back&&R.pin2<0) pull(6,R.gx+0.05,R.gy-0.13,46); else if(R.pin2<0&&C.st!=='look'){ P[12]+=120*hh*Math.sin(t*17); P[13]+=(60+90*Math.sin(t*13+1))*hh; } // the other one gropes for it
-  if(C.sp<12&&t>0.5){ const q=1.7*h, y=R.gy-2.4*c; for(let k=0;k<22;k++) Q[k]+=(P[k]-Q[k])*q; // he steadies himself,
-    if(P[3]>y) pull(1,R.gx+(P[2]<R.gx?-2.4:2.4)*c,y-1.5*c,24); } // and hangs under it: propped up on top of it he would stay there
+/* --- his body while he hangs. Not the ragdoll (that has no joints to speak of: his head lolled, his knees bent sideways) but what hangs on a
+   pair of arms, one thing after the other, each pulled along by the one above: shoulders m on a springy tether as long as his arms, his back (ph),
+   each leg (le), and then knees that bend one way only. Angles in the picture are from straight down, + to the right; f and k (hip and knee) go
+   forward and back as seen from him, so they show when he turns (tn) and shorten the leg when he faces you. Muscles only move the goals.
+   Both hands are solved last, from the shoulders to the stem: whatever else happens, they are on it --- */
+const CLK={m:[0,0],v:[0,0],al:0,ph:0,pv:0,h:[0,0],hv:[0,0],hvx:0,le:[{a:0,v:0,f:0,fv:0,k:0,kv:0},{a:0,v:0,f:0,fv:0,k:0,kv:0}],ft:[{ln:null,x:0,w:0,s:1,a:0,y:0},{ln:null,x:0,w:0,s:1,a:0,y:0}],
+  r:1.2,r0:6.3,tuck:0,cross:0,kick:0,puff:0,pace:0,br:0,hw:0,hwv:0,go:0,turn:0,el:[[0,0],[0,0]],eye:'it',eyeT:0,off:new Float64Array(22),offK:0,T:new Float32Array(22),t:0};
+const clgTurn=(a,to)=>to+budNear(a-to); // the same angle, counted on from `to`
+function clgHold(g,dt){ // he has just got it: everything goes on from how he flew
+  const B=BUD, K=CLK, L=BUD_L, c=B.c, J=B.J, J0=B.J0, cap=(v,m)=>Math.max(-m,Math.min(m,v)), sh=J=>{ const x=J[2]-J[0], y=J[3]-J[1], l=Math.hypot(x,y)||1; return [J[2]-x/l*L.shd*c,J[3]-y/l*L.shd*c]; };
+  const m=sh(J), m0=sh(J0), down=(J,m)=>Math.atan2(J[0]-m[0],m[1]-J[1]); K.m=m; K.v=[cap((m[0]-m0[0])/dt,16),cap((m[1]-m0[1])/dt,16)]; K.al=0;
+  K.ph=down(J,m); K.pv=cap(budNear(down(J,m)-down(J0,m0))/dt,8); K.h=[J[0],J[1]]; K.hv=[cap((J[0]-J0[0])/dt,16),cap((J[1]-J0[1])/dt,16)]; K.hvx=K.hv[0];
+  K.le.forEach((q,i)=>{ const k=14+i*4; q.a=clgTurn(Math.atan2(J[k+2]-J[0],J[1]-J[k+3]),K.ph); q.v=0; q.f=0.15; q.k=0.35; q.fv=q.kv=0; }); K.ft.forEach(f=>{ f.ln=null; f.w=0; f.s=1; f.y=1e6; });
+  K.r0=Math.max(4,Math.min(6.3,Math.hypot(m[0]-g[0],m[1]-g[1])/c)); K.hw=Math.atan2(J[4]-J[2],J[5]-J[3]); K.hwv=0; K.go=0; K.turn=B.turn; K.tuck=K.puff=K.cross=0; K.kick=1; K.pace=0; K.t=0; K.eye='it'; K.eyeT=0.9; K.offK=0;
+  clgPose(g[0],g[1],0); for(let i=0;i<22;i++) K.off[i]=J[i]-K.T[i]; K.offK=1;
+}
+function clgStep(h,gx,gy,gvx,gvy){ // one small step of time; gx gy: where his hands are
+  const K=CLK, L=BUD_L, c=BUD.c, g=46, m=K.m, v=K.v, cap=(x,a)=>Math.max(-a,Math.min(a,x)), sy=Math.sin(BUD_YAW*BUD.turn), cy=Math.cos(BUD_YAW*BUD.turn), calm=1-budSm(3,14,CLG.sp), vx=v[0], vy=v[1];
+  const w=BUD_J[1].sh[0]*cy, far=Math.sqrt(Math.pow((L.ua+L.fa)*0.985,2)-w*w)*c; let dx=m[0]-gx, dy=m[1]-gy, d=Math.hypot(dx,dy)||1e-6, nx=dx/d, ny=dy/d; const rv=(v[0]-gvx)*nx+(v[1]-gvy)*ny, q=d-K.r0*c, pull=(q>0?q*520:Math.max(-95,q*520)*budSm(0.35,-0.5,ny)*budSm(0.1,0.5,d))+rv*26, drag=1.0+1.5*calm; // his arms: a spring, and what holds him back. They pull him up to it and keep him below it, but never prop him up on top
+  v[0]+=(-pull*nx-(v[0]-gvx)*drag)*h; v[1]+=(-pull*ny-(v[1]-gvy)*drag-g)*h; m[0]+=v[0]*h; m[1]+=v[1]*h;
+  dx=m[0]-gx; dy=m[1]-gy; d=Math.hypot(dx,dy)||1e-6; nx=dx/d; ny=dy/d; if(d>far){ m[0]=gx+nx*far; m[1]=gy+ny*far; const o=(v[0]-gvx)*nx+(v[1]-gvy)*ny; if(o>0){ v[0]-=o*nx; v[1]-=o*ny; } } // no longer than they are
+  const al=Math.atan2(nx,-ny), over=Math.max(0,Math.abs(al)-1.0), to=al*(1-budSm(1.1,2.5,Math.abs(al))), av=cap((to-K.al)/h,14); K.al=to; if(over){ const k=over*95*h*Math.sign(al); v[0]-=k*-ny; v[1]-=k*nx; v[0]-=(v[0]-gvx)*over*3*h; v[1]-=(v[1]-gvy)*over*3*h; } // his back goes along with his arms, but the right way up: with the cursor below his shoulders he holds it in front of him and comes down past it
+  const swing=(a,ax,ay,l)=>-(ax*Math.cos(a)+(g+ay)*Math.sin(a))/l, soft=(x,lo,hi)=>x>hi?(hi-x)*260:x<lo?(lo-x)*260:0; // what hangs from a point that is itself pulled about
+  let ax=cap((v[0]-vx)/h,190), ay=cap((v[1]-vy)/h,190); K.pv+=(swing(K.ph,ax,ay,1.25)-34*(K.ph-to)-7.5*(K.pv-0.6*av)+soft(K.ph-to,-0.9,0.9)+soft(K.ph,-1.45,1.45))*h; K.pv=cap(K.pv,22); K.ph+=K.pv*h;
+  const b=(L.spine-L.shd)*c, hx=m[0]+Math.sin(K.ph)*b, hy=m[1]-Math.cos(K.ph)*b, hvx=(hx-K.h[0])/h, hvy=(hy-K.h[1])/h; ax=cap((hvx-K.hv[0])/h,190); ay=cap((hvy-K.hv[1])/h,190); K.h[0]=hx; K.h[1]=hy; K.hv[0]=hvx; K.hv[1]=hvy; K.hvx+=(hvx-K.hvx)*Math.min(1,h*30);
+  const s=Math.abs(sy), hi=0.55*(1-s)+(sy>0?1.5:0.38)*s, lo=-0.55*(1-s)-(sy>0?0.38:1.5)*s; // turned, his legs go further to the front than to the back
+  for(let i=0;i<2;i++){ const q=K.le[i], sg=i?1:-1, ph=K.pace+i*Math.PI, u=K.kick, tk=K.tuck, side=sg*(0.03+0.10*u*(1-tk)+0.05*tk)*cy-(1-u)*K.cross*sg*0.10*cy;
+    q.v+=(swing(q.a,ax,ay,1.35)-24*(q.a-K.ph-side)-(5.6+0.8*i)*(q.v-0.5*K.pv)+soft(q.a-K.ph,lo,hi))*h; q.v=cap(q.v,24); q.a+=q.v*h;
+    const f0=0.10+0.05*i+u*(0.42+0.50*Math.sin(ph))+tk*(1.25+0.22*Math.sin(ph)), k0=0.22+0.10*i+u*(0.70+0.62*Math.sin(ph-1.1))+tk*(1.55+0.30*Math.sin(ph-0.9)); q.fv+=(150*(f0-q.f)-21*q.fv)*h; q.f+=q.fv*h;
+    const be=q.a+(q.f-q.k)*sy; q.kv+=(70*(k0-q.k)-9*q.kv-swing(be,ax,ay,0.95)*sy*0.8+(g/0.95)*Math.sin(q.f-q.k)*cy*0.3+soft(q.k,0.06,2.35))*h; q.kv=cap(q.kv,26); q.k+=q.kv*h; if(q.k<0.02){ q.k=0.02; q.kv=Math.max(0,q.kv); } } // a knee bends back, never forward
+}
+function clgFeet(T,dt){ // something solid comes up under him: he puts his feet on it, and steps along when he is pulled on
+  const B=BUD, K=CLK, L=BUD_L, c=B.c, S=B.S, tn=B.turn, side=Math.abs(tn)>0.4; if(!(dt>0)) return;
+  for(let i=0;i<2;i++){ const k=14+i*4, f=K.ft[i], sg=i?1:-1, hx=S[4+i*2], hy=S[5+i*2], x=T[k+2], y=T[k+3]-L.sole*c, was=f.y; f.y=y;
+    if(!f.ln&&CLG.sp<17&&K.t>0.3) for(const l of BUD_RAG.solid){ if(x<l.x0||x>l.x1||was<l.top-0.25||!budOver(l,x,0.15)) continue; const top=budTop(l,x); if(y<top&&was>=top-0.12&&hy>top+4*c){ f.ln=l; f.x=x; f.s=1; budDip(l,x,0.10); break; } }
+    if(f.ln){ const l=f.ln, top=budTop(l,f.x); if(!BUD_RAG.solid.includes(l)||hy<top+2.6*c||y>top+0.16||CLG.sp>24||!budOver(l,f.x,0.45)||Math.hypot(hx-f.x,hy-top)>(L.th+L.sn+L.sole)*c*1.03){ f.ln=null; }
+      else { const want=hx+sg*0.35*c+Math.max(-0.5,Math.min(0.5,K.hvx*0.10)); if(f.s>=1&&K.ft[1-i].s>=1&&Math.abs(want-f.x)>0.42){ f.s=0; f.a=f.x; f.to=budIn(l,want,0.1); } if(f.s<1){ f.s=Math.min(1,f.s+dt/0.17); f.x=f.a+(f.to-f.a)*budSm(0,1,f.s); } f.g=top+L.sole*c+0.9*c*Math.sin(Math.PI*f.s); f.px=f.x; } }
+    f.w+=((f.ln?1:0)-f.w)*(1-Math.exp(-dt*(f.ln?24:11))); if(f.w<0.01){ f.w=0; continue; } if(f.px===undefined) continue;
+    const q=_clgF; budIK(hx,hy,f.px,f.g,L.th*c,L.sn*c,side?Math.sign(tn):sg,q,0,side?1:0.34); for(let j=0;j<4;j++) T[k+j]+=(q[j]-T[k+j])*f.w; }
+}
+const _clgF=[0,0,0,0];
+function clgPose(gx,gy,dt){ // from those few numbers to his eleven joints
+  const B=BUD, K=CLK, C=CLG, L=BUD_L, S=B.S, T=K.T, c=B.c, tn=B.turn, sy=Math.sin(BUD_YAW*tn), cy=Math.cos(BUD_YAW*tn), ux=-Math.sin(K.ph), uy=Math.cos(K.ph);
+  const a=C.rot*Math.PI/180, u=2.7/clgPx(), px=(Math.sin(0.39)*Math.cos(a)-Math.cos(0.39)*Math.sin(a))*u, py=-(Math.sin(0.39)*Math.sin(a)+Math.cos(0.39)*Math.cos(a))*u; // along the stem, as it is tilted now
+  for(let n=0;n<14;n++) for(let i=0;i<2;i++){ const w=BUD_J[i].sh[0]*cy*c, e=i?1:-1, dx=K.m[0]+uy*w-gx-px*e, dy=K.m[1]-ux*w-gy-py*e, d=Math.hypot(dx,dy), q=d-(L.ua+L.fa)*c*0.995; if(q>0){ K.m[0]-=dx/d*q; K.m[1]-=dy/d*q; } } // both shoulders within an arm's length of their hands, however he is turned
+  T[2]=K.m[0]+ux*L.shd*c; T[3]=K.m[1]+uy*L.shd*c; T[0]=T[2]-ux*L.spine*c; T[1]=T[3]-uy*L.spine*c; T[4]=T[2]+Math.sin(K.hw)*L.head*c; T[5]=T[3]+Math.cos(K.hw)*L.head*c; budSockets(T,tn,c,S);
+  for(let i=0;i<2;i++){ const q=K.le[i], k=14+i*4, C=Math.cos(q.a), N=Math.sin(q.a), put=(x,y,f,l,o)=>{ const a=Math.sin(f)*sy*l*c, b=-Math.cos(f)*l*c; T[o]=x+a*C-b*N; T[o+1]=y+a*N+b*C; }; put(S[4+i*2],S[5+i*2],q.f,L.th,k); put(T[k],T[k+1],q.f-q.k,L.sn,k+2); }
+  clgFeet(T,dt); const o=K.offK; if(o>0.003){ for(let i=0;i<22;i++) T[i]+=K.off[i]*o; budLimbs(T); } budSockets(T,tn,c,S);
+  for(let i=0;i<2;i++){ const k=6+i*4, sg=i?1:-1, e=i?1:-1, hx=gx+px*e+K.off[k+2]*o, hy=gy+py*e+K.off[k+3]*o; const dx=hx-S[i*2], dy=hy-S[i*2+1], d=Math.hypot(dx,dy)||1, b=dy/d; budBend(S[i*2],S[i*2+1],hx,hy,L.ua*c,L.fa*c,Math.max(-1,Math.min(1,-(0.92*sg*cy+0.95*sy)*b*1.15-0.9*dx/d*(1-Math.abs(b)))),T,k); const E=K.el[i], z=dt>0?1-Math.exp(-dt*26):1, x=T[k]-S[i*2], y=T[k+1]-S[i*2+1]; E[0]+=(x-E[0])*z; E[1]+=(y-E[1])*z; const l=Math.min(1,L.ua*c/(Math.hypot(E[0],E[1])||1)); T[k]=S[i*2]+E[0]*l; T[k+1]=S[i*2+1]+E[1]*l; } // an elbow has weight: it follows. They point out, or ahead when he is turned; with his hands in front of him they hang
+}
+function clgBody(dt){ // every frame while he hangs
+  const B=BUD, K=CLK, C=CLG, R=BUD_RAG, c=B.c, t=(performance.now()-C.at)/1000, s=(performance.now()-C.st0)/1000, e=w=>1-Math.exp(-dt*w), cap=(x,a)=>Math.max(-a,Math.min(a,x)), gx0=R.gx, gy0=R.gy, gvx=(budPX-gx0)/Math.max(dt,0.004), gvy=(budPY-gy0)/Math.max(dt,0.004); K.t=t;
+  // what he wants. Hauled about he holds on tighter, over nothing he climbs up to it, left in peace he hangs there, breathes, and pulls himself up to it now and then
+  const tight=Math.min(1,C.shake*1.1), fast=budSm(10,40,C.sp), look=C.st==='look', chin=C.st==='hold'?budWin(0,420,1000,1650,performance.now()-C.upT):0, stands=Math.max(K.ft[0].w,K.ft[1].w);
+  K.puff+=(Math.min(1,0.35*fast+tight+0.9*chin+(t<1?0.7:0))-K.puff)*e(K.puff<0.35*fast+tight+0.9*chin?2.2:0.45); K.br+=dt*(1.9+4.6*K.puff);
+  const grab=t<0.55?budWin(0.10,0.24,0.34,0.55,t):0, haul=Math.max(0.95*chin,0.62*tight,C.scared?0.75+0.08*Math.sin(t*2.6):0,0.34*fast,0.45*grab); let r0=6.28-1.9*(look?0:haul)+(look?0.25:0)+(0.05+0.13*K.puff)*Math.sin(K.br)+(haul>0.5?0.05*Math.sin(t*23)*haul:0); // under strain he trembles
+  if(stands>0.3){ const l=K.ft[0].ln||K.ft[1].ln; if(l) r0=Math.min(r0,Math.max(3.7,(budPY-budTop(l,K.h[0]))/c-(BUD_L.stand+BUD_L.spine-BUD_L.shd)*0.985)); }
+  K.r0+=(r0-K.r0)*e(9); K.tuck+=((stands>0.3?0:C.scared?0.72:look?0:Math.max(0.55*tight,0.30*chin))-K.tuck)*e(6); K.kick+=((stands>0.3||look?0:Math.max(0.95*Math.exp(-t*1.1),0.55*tight*(1-K.tuck),0.10*K.puff))-K.kick)*e(7); K.pace+=dt*(5.2+5.5*Math.max(tight,Math.exp(-t*1.2))); K.cross+=((t>2&&C.sp<5&&C.st==='hold'&&!C.scared?1:0)-K.cross)*e(2.2);
+  // he turns the way he is pulled, not to and fro with every shake
+  K.go+=(cap(gvx,40)-K.go)*e(5.5); const way=budSm(3.5,15,Math.abs(K.go))*Math.sign(K.go); K.turn+=(way*0.72-K.turn)*e(8); B.turn+=(K.turn-B.turn)*e(12); B.turnT=B.turn;
+  // his eyes: on it, where it goes, at you, down where he will land. His head goes there first and keeps itself upright as far as his neck lets it
+  if((K.eyeT-=dt)<0){ K.eye=C.sp>12?'way':budPick(K.eye==='me'?['it','it','down']:['me','me','it']); K.eyeT=C.sp>12?0.4:budRnd(0.8,2.1); } if(C.sp>16) K.eye='way'; const no=(performance.now()-C.nope)/1000, eye=look?'down':t<0.9?'it':K.eye, to=C.to?cap((C.to.x-K.h[0])*0.12,0.5):0;
+  B.fyT=no<0.75?0.75*Math.sin(no*25)*(1-no/0.75):eye==='way'?0.45*way:eye==='down'?(to||0.35*(K.ph<0?1:-1)):eye==='it'?0.16*Math.sin(t*1.3):0; B.fpT=no<0.75?0:eye==='it'?0.32:eye==='down'?-0.5:eye==='way'?0.20:-0.05; budFace(dt,eye==='me'?9:13);
+  const up=-K.ph, n=cap(-0.62*Math.sin(up),0.55)+(eye==='down'?0.20*Math.sign(B.fyT||1):0)+0.03*Math.sin(K.br*0.5), nw=up+n; K.hwv+=(170*(nw-K.hw)-22*K.hwv)*dt; K.hw+=K.hwv*dt; K.hw=up+cap(K.hw-up,0.72); B.back+=(1-B.back)*e(18); B.curl=0;
+  const N=Math.max(1,Math.ceil(dt*240)), h=dt/N; for(let i=1;i<=N;i++) clgStep(h,gx0+(budPX-gx0)*i/N,gy0+(budPY-gy0)*i/N,gvx,gvy);
+  K.offK*=Math.exp(-dt*17); R.gx=budPX; R.gy=budPY; clgPose(budPX,budPY,dt); B.J0.set(B.J); B.J.set(K.T); R.P.set(K.T); B.x=K.T[0]; B.y=K.T[1]-BUD_L.stand*c;
 }
 /* --- where he would come down --- */
 function clgSafe(S){ // straight down from here, with the swing he has: the first line he would meet, if he can stand there
-  const B=BUD, R=BUD_RAG, P=R.P, y=P[1]-BUD_L.stand*B.c, vx=Math.max(-5,Math.min(5,(P[0]-R.Q[0])*120*0.5)); let best=null;
+  const B=BUD, P=BUD_RAG.P, y=P[1]-BUD_L.stand*B.c, on=CLK.ft[0].ln||CLK.ft[1].ln, vx=Math.max(-5,Math.min(5,CLK.hvx*0.5)); let best=null; if(on&&S.includes(on)&&budOver(on,P[0],0.3)) return {ln:on,x:budIn(on,P[0],0.3),d:0}; // his feet are on it already
   for(const l of S){ const d=y-l.top; if(d<0.15||d>17||l.top<-B.vt+0.8||l.x1-l.x0<1.5) continue; const T=0.3*Math.sqrt(d), x=P[0]+vx*T; if(!budOver(l,x,0.1)||x<l.x0+0.3||x>l.x1-0.3) continue; if(!best||l.top>best.ln.top) best={ln:l,x,d}; }
   return best;
 }
 function clgFar(S,reach=15){ let best=null; const P=BUD_RAG.P, y=P[1]-BUD_L.stand*BUD.c; for(const l of S){ if(l.x1-l.x0<1.5) continue; const x=budOn(l,budIn(l,P[0],0.6)), dx=Math.abs(x-P[0]), up=l.top-y; if(dx>reach||up>5&&reach<50) continue; const d=dx+Math.abs(up)*0.7; if(!best||d<best.d) best={ln:l,x,d}; } return best; }
 /* --- and off --- */
-function clgFree(now){ const C=CLG; if(!C.on) return; C.on=false; C.free=now; C.vj-=150; BUD_RAG.pin2=-1; catFingers.style.display='none'; } // the cursor springs back, relieved
+function clgFree(now){ const C=CLG; if(!C.on) return; C.on=false; C.free=now; C.vj-=150; catFingers.style.display='none'; } // the cursor springs back, relieved
 function clgOff(ln,x,o){
   const B=BUD, P=BUD_RAG.P, C=CLG; BUD_RAG.pin=-1; B.mode='on'; B.ln=null; B.air=true; B.x=P[0]; B.y=P[1]-BUD_L.stand*B.c; B.J.set(P); B.q.length=0; C.next=B.clock+budRnd(18,34); C.tease=0;
   budPlay(BUD_CLIPS.jump(ln,x,{crouch:0,land:0.42,...o}),0.16); budQueue(()=>BUD_CLIPS.small(Math.random()<0.6?'up':'cheer'),()=>BUD_CLIPS.stand(budRnd(0.6,1.4)));
 }
 function clgEnd(){ // the real cursor is back, this instant
-  const C=CLG; if(!C.on&&!C.free) return; C.on=false; C.free=0; BUD_RAG.pin2=-1; document.documentElement.classList.remove('bud-cling'); catEl.style.display='none'; catEl.style.transformOrigin=''; catFingers.style.display=''; }
+  const C=CLG; if(!C.on&&!C.free) return; C.on=false; C.free=0; document.documentElement.classList.remove('bud-cling'); catEl.style.display='none'; catEl.style.transformOrigin=''; catFingers.style.display=''; }
 function clgGone(){ // the mouse has left the window: he saves himself onto the nearest line
   const C=CLG, B=BUD; C.over=false; if(!C.on){ clgEnd(); return; } const far=clgSafe(BUD_RAG.solid)||clgFar(BUD_RAG.solid,99)||(B.title&&{ln:B.title,x:budMid(B.title)}); clgEnd();
   if(B.mode==='held'&&far) clgOff(far.ln,far.x,{h:1.2}); }
