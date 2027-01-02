@@ -334,7 +334,7 @@ it, over the top as well, feet outwards, and the arrow turns with him.
   tucking, turning about and looking for ground. It ends slowly (2.6 a second), so he swings out. The cursor trails less meanwhile (`hv`), or it would cut the corner.
 - Angles count on past half a turn (`K.aw`); `clgBody` takes a whole turn off *all* of them at once. An angle added to `CLK` has to go in there too.
 - His arms do not tire in a circle, but at most until `CLG_LONG`, and he lets go only once he hangs the right way up again (`calm`).
-- Checked against the limb ragdoll on the same path, circles of 40 to 250 px at 0.5 to 2.5 a second: mostly the same number of turns within 10%, slow small circles fewer; hands never off.
+- Checked against the limb ragdoll on the same path, circles of 40 to 250 px at 0.5 to 2.5 a second: mostly the same number of turns within 15%; slow ones (0.5 to 0.7 a second) differ more, and small slow ones turn him less. Hands never off.
 
 **Traps.** His arms pull but never push, or he balances upside down *above* the cursor; `clgStep` also swings him down past it. With a hard
 spring in place of the tether he looks like a puppet, with less gravity like a balloon. Anything that frees the cursor (`clgFree`) has to send him off as well (`clgOff`), or he stays in `held`.
