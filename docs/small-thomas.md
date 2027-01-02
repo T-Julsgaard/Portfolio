@@ -450,7 +450,7 @@ the visitor and `FGT.him` is Thomas.
   followed each other in 29 %. So `fgtDeal` picks the best of up to 80 shuffles: nothing that was among the last three (`FGT.past`, kept from one
   fight to the next) and never two entries of the same page in a row, if possible not with one page between them either. **Never Piano**: that page is kept for the last fight (the user's wish, twice).
   The two chess pages count as one page for this (`fgtKind`), so they do not follow each other. The last fight waits until they have been on 4 pages (`FGT.seen`).
-  Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. Nothing announces the change. It waits while READ MORE or a film is open, in the auto tour, after 6 s without a key, and until both stand.
+  Contact has no entries, hence no `scrollOrder`. Entries are named by their cover, so reordering a gallery does no harm. Nothing announces the change. Travel pauses during a READ MORE or READ LESS transition (`F.moreSwap`), while a film plays, in the auto tour and after 6 s without a key. Once the detail text settles, the timer runs as on the cover. Both fighters must be back from a knockout and done leaping between pages before the next change.
 - **Page changes** take the fight along (`fgtPage`: both leap and land with the new text; `finGo` on the way to the last fight); READ MORE too. Welcome, Roam and
   `budDrop` end it (`fgtStop`, `fgtDrop`).
 - **The camera looks up after him** (`FGT_LOOK`, `fgtLook`, added to the pitch in `frame()`), but only when the visitor's fighter would leave the picture at the top:

@@ -7704,8 +7704,8 @@ function fgtArena(){ // the next one: {k page, i entry on it}
     G.bag=[]; }
   return null;
 }
-function fgtTravel(dt){ // waits while somebody reads on, watches the film or has let go of the keys, and then for a quiet moment: nobody out, nobody between two pages
-  const G=FGT, F=BUD.F; if(FIN.on||finCall()) return; if(G.hp<=FGT_LAST&&finReady()) G.stay=Math.min(G.stay,FGT_CALL+2); if(autoTour||F.vOn||F.moreDetail||F.moreSwap||G.idle>6){ G.stay=Math.max(G.stay,FGT_CALL); return; }
+function fgtTravel(dt){ // READ MORE is playable ground once the letters settle. Only the swap pauses travel, here and in finCall.
+  const G=FGT, F=BUD.F; if(FIN.on||finCall()) return; if(G.hp<=FGT_LAST&&finReady()) G.stay=Math.min(G.stay,FGT_CALL+2); if(autoTour||F.vOn||F.moreSwap||G.idle>6){ G.stay=Math.max(G.stay,FGT_CALL); return; }
   G.stay-=dt; if(G.stay>0||!G.next&&!(G.next=fgtArena())) return;
   if(morph||F.state!=='hold'||G.me.st==='out'||G.him.st==='out'||G.me.st==='arc'||G.him.st==='arc') return;
   const n=G.next; G.stay=99; setTimeout(()=>{ if(G.on&&G.next===n) openEntry(n.k,n.i); },0); // not in the middle of a frame
@@ -8274,7 +8274,7 @@ document.addEventListener('visibilitychange',()=>{ const Z=FIN; if(!Z.play||Z.st
 function finCall(){ // his health is low. true: the last fight is on its way, no other page any more
   const Z=FIN, G=FGT, F=BUD.F; if(G.hp>FGT_LAST||G.seen<FGT_ROUND||!finReady()||autoTour||G.idle>6) return false; // not before they have been to a few pages (fgtTravel hurries then)
   if(!(G.time-Z.ask<30)) Z.ask=G.time; const wait=G.time-Z.ask, in_=f=>wait>6||Math.abs(f.x)<BUD.vw-2.5&&f.y>-BUD.vt+0.5&&f.y<BUD.vt-BUD_H-(f.ln?0:0.5);
-  if(morph||F.state!=='hold'||F.moreDetail||F.moreSwap||![G.me,G.him].every(f=>!/^(out|arc)$/.test(f.st)&&in_(f)&&(wait>3||f.ln&&/^(free|clip|atk)$/.test(f.st)))) return true; // both on their feet; some titles are so high that their heads nearly touch the edge. After 3 s it is enough that both can be seen, after 6 s that both are there
+  if(morph||F.state!=='hold'||F.moreSwap||![G.me,G.him].every(f=>!/^(out|arc)$/.test(f.st)&&in_(f)&&(wait>3||f.ln&&/^(free|clip|atk)$/.test(f.st)))) return true; // both on their feet; some titles are so high that their heads nearly touch the edge. After 3 s it is enough that both can be seen, after 6 s that both are there
   const k=STOPS.findIndex(s=>s.gallery&&s.gallery.some(g=>g.vids&&g.vids.some(v=>v.roll))), i=STOPS[k].scrollOrder.findIndex(n=>STOPS[k].gallery[n].vids);
   Object.assign(Z,{on:true,st:'page',t:0,p:0,play:false,tau:0,made:0,vol:1,rate:1,v:FIN_V,shake:0,floor:null,song:false,live:[],plan:Z.plan||finPlan()}); Z.press.clear(); Z.hot=[]; Z.aspect=0; G.next=null;
   Object.assign(Z,{ask:-1e9,ride:null,s:0,ox:0,oy:0,d:BUD.D+0.2}); Object.assign(Z.eye,{x:0,y:0,z:1,w:0,l:0,on:1,dev:null}); dockZoomT=1; resetDockLook();
